@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { ClaudeBinaryError, describeLaunchError, isAbortError, stderrReason } from '../src/services/claude/cliLaunch';
+import { ClaudeBinaryError, KODACT_INSTALL_HINT, describeLaunchError, isAbortError, stderrReason } from '../src/services/claude/cliLaunch';
 import { handleOpenOutputPanel } from '../src/services/claude/handlers/handlers';
 import { SESSION_LOAD_FAILED, Session } from '../src/webview/src/core/Session';
 import { signal } from 'alien-signals';
@@ -26,7 +26,7 @@ describe('describeLaunchError', () => {
   it('names the platforms KodAct runs on when there is no binary for this one', () => {
     const error = new ClaudeBinaryError('Unsupported platform: darwin-arm64. No compatible Claude Code binary found.', 'unsupported_platform');
     expect(describeLaunchError(error, 'darwin', 'arm64')).toBe(
-      'KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is darwin-arm64, and this build has no Claude Code binary for it.',
+      `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is darwin-arm64, and this build has no KodAct CLI for it. ${KODACT_INSTALL_HINT}`,
     );
     // The host passes String(error) through too: "ClaudeBinaryError: Unsupported platform: …"
     expect(describeLaunchError('ClaudeBinaryError: Unsupported platform: linux-arm64.', 'linux', 'arm64')).toMatch(/Windows x64 and Linux x64.*linux-arm64/);
@@ -34,26 +34,35 @@ describe('describeLaunchError', () => {
 
   it('on Linux x64, a missing binary is a damaged install (or a musl Linux), not an unsupported platform', () => {
     const error = new ClaudeBinaryError('Unsupported platform: linux-x64. No compatible Claude Code binary found.', 'unsupported_platform');
-    expect(describeLaunchError(error, 'linux', 'x64')).toBe('The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.');
+    expect(describeLaunchError(error, 'linux', 'x64')).toBe(`The KodAct CLI was not found. ${KODACT_INSTALL_HINT}`);
   });
 
   it('on Windows x64, a binary that does not resolve is a damaged install, not an unsupported platform', () => {
     const error = new ClaudeBinaryError('Unsupported platform: win32-x64. No compatible Claude Code binary found.', 'unsupported_platform');
-    expect(describeLaunchError(error, 'win32', 'x64')).toBe('The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.');
+    expect(describeLaunchError(error, 'win32', 'x64')).toBe(`The KodAct CLI was not found. ${KODACT_INSTALL_HINT}`);
   });
 
   it('says the binary is missing, and where it was expected', () => {
     const message = describeLaunchError(new Error('Claude CLI not found at: C:\\ext\\resources\\native-binary\\claude.exe'));
     expect(message).toBe(
-      'The Claude Code binary is missing from this KodAct install (C:\\ext\\resources\\native-binary\\claude.exe). Reinstall the KodAct extension.',
+      `The KodAct CLI was not found (C:\\ext\\resources\\native-binary\\claude.exe). ${KODACT_INSTALL_HINT}`,
     );
-    expect(describeLaunchError(new Error('spawn C:\\x\\claude.exe ENOENT'))).toMatch(/binary is missing.*Reinstall/);
+    expect(describeLaunchError(new Error('spawn C:\\x\\kodact.exe ENOENT'))).toMatch(/KodAct CLI was not found.*cargo install/);
+    // The SDK's own words when the path it was given is gone.
+    expect(describeLaunchError(new Error('Claude Code executable not found at /opt/kodact. Is options.pathToClaudeCodeExecutable set?'))).toBe(
+      `The KodAct CLI was not found (/opt/kodact). ${KODACT_INSTALL_HINT}`,
+    );
+  });
+
+  it('says how to get kodact when none is found', () => {
+    const error = new ClaudeBinaryError('KodAct CLI not found: no bundled kodact for linux-x64, and none on PATH.', 'kodact_not_found');
+    expect(describeLaunchError(error, 'linux', 'x64')).toBe(`KodAct CLI not found: no bundled kodact for linux-x64, and none on PATH. ${KODACT_INSTALL_HINT}`);
   });
 
   it('turns an exit code into a sentence, without the debug stderr tail', () => {
     const error = new Error('Claude Code process exited with code 1. stderr: [DEBUG] 4000 lines of --debug-to-stderr');
     expect(describeLaunchError(error)).toBe(
-      'Claude Code stopped unexpectedly (exit code 1). The KodAct output channel has the details.',
+      'The KodAct CLI stopped unexpectedly (exit code 1). The KodAct output channel has the details.',
     );
     expect(describeLaunchError(new Error('Claude Code process terminated by signal SIGKILL'))).toMatch(/stopped by the system \(SIGKILL\)/);
   });
@@ -68,10 +77,10 @@ describe('describeLaunchError', () => {
       '--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons',
     ].join('\n');
     expect(describeLaunchError(new Error(`Claude Code process exited with code 1. stderr: ${tail}`))).toBe(
-      'Claude Code stopped unexpectedly (exit code 1): --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons. The KodAct output channel has the details.',
+      'The KodAct CLI stopped unexpectedly (exit code 1): --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons. The KodAct output channel has the details.',
     );
     expect(describeLaunchError(new Error("Claude Code process exited with code 1. stderr: error: unknown option '--frobnicate'"))).toBe(
-      "Claude Code stopped unexpectedly (exit code 1): error: unknown option '--frobnicate'. The KodAct output channel has the details.",
+      "The KodAct CLI stopped unexpectedly (exit code 1): error: unknown option '--frobnicate'. The KodAct output channel has the details.",
     );
     expect(stderrReason('Claude Code process exited with code 1. stderr: cut\nError: boom.\n    at main (cli.js:1:1)')).toBe('Error: boom.');
     expect(stderrReason('Claude Code process exited with code 1')).toBeUndefined();
@@ -198,9 +207,9 @@ describe('a conversation that cannot be read (the official loadFailed)', () => {
   it('keeps an error that is not its own on retry', async () => {
     const s = session(async () => ({ messages: [] }));
     s.loadFailed(true);
-    s.error('Claude Code stopped unexpectedly (exit code 1).');
+    s.error('The KodAct CLI stopped unexpectedly (exit code 1).');
     await s.loadFromServer({ retry: true });
-    expect(s.error()).toBe('Claude Code stopped unexpectedly (exit code 1).');
+    expect(s.error()).toBe('The KodAct CLI stopped unexpectedly (exit code 1).');
   });
 
   it('does not report a relaunch failure as a load failure', async () => {

@@ -3,8 +3,8 @@
  * and freshness half of packaging is packaging.spec.ts.
  *
  * - It is one VSIX for Windows x64 and Linux x64, packaged after the gates.
- * - `check-dist --universal` refuses a package missing either target's Claude
- *   Code binary (or carrying the wrong kind, a stub, or a stray target), either
+ * - `check-dist --universal` refuses a package missing either target's
+ *   `kodact` binary (or carrying the wrong kind, a stub, or a stray target), either
  *   ripgrep, KodAct's plugin, or the manifest fields vsce needs unattended.
  * - The bundled ripgrep and binary are found where the package puts them, and
  *   made executable on Linux when the archive carried no execute bit.
@@ -16,7 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { extensionRoot, resolveRipgrep } from '../src/services/fileSystemService';
-import { RELEASE_TARGETS, ensureExecutable, releaseBinaryName, unsupportedPlatformMessage } from '../src/services/claude/cliLaunch';
+import { KODACT_INSTALL_HINT, RELEASE_TARGETS, ensureExecutable, releaseBinaryName, unsupportedPlatformMessage } from '../src/services/claude/cliLaunch';
 
 const ROOT = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -75,8 +75,8 @@ describe('the manifest', () => {
       expect(fs.readFileSync(path.join(ROOT, file), 'utf8'), file).toContain("RELEASE_TARGETS = ['win32-x64', 'linux-x64']");
     }
     expect(fs.readFileSync(path.join(ROOT, 'esbuild.ts'), 'utf8')).toContain('for (const releaseTarget of RELEASE_TARGETS)');
-    expect(releaseBinaryName('win32-x64')).toBe('claude.exe');
-    expect(releaseBinaryName('linux-x64')).toBe('claude');
+    expect(releaseBinaryName('win32-x64')).toBe('kodact.exe');
+    expect(releaseBinaryName('linux-x64')).toBe('kodact');
   });
 });
 
@@ -90,26 +90,26 @@ describe('the platform', () => {
     expect(unsupportedPlatformMessage('linux', 'x64', { musl: true })).toBe(
       'KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is linux-x64 on musl libc, which is untested.',
     );
-    expect(unsupportedPlatformMessage('linux', 'x64', { musl: true, binaryMissing: true })).toMatch(/on musl libc, and this build has no Claude Code binary for it\.$/);
+    expect(unsupportedPlatformMessage('linux', 'x64', { musl: true, binaryMissing: true })).toMatch(/on musl libc, and this build has no KodAct CLI for it\. Install it/);
   });
 
   it.each([['darwin', 'arm64'], ['win32', 'arm64'], ['linux', 'arm64']])('%s-%s is told plainly', (platform, arch) => {
     expect(unsupportedPlatformMessage(platform, arch)).toBe(`KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, which is untested.`);
     expect(unsupportedPlatformMessage(platform, arch, { binaryMissing: true })).toBe(
-      `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, and this build has no Claude Code binary for it.`,
+      `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, and this build has no KodAct CLI for it. ${KODACT_INSTALL_HINT}`,
     );
   });
 
   it('makes a Linux binary executable when the VSIX carried no execute bit, and leaves Windows alone', () => {
     const changed: string[] = [];
     const ops = (executable: boolean) => ({ canExecute: () => executable, makeExecutable: (f: string) => changed.push(f) });
-    expect(ensureExecutable('/ext/claude', 'linux', ops(false))).toBe(true);
-    expect(ensureExecutable('/ext/claude', 'linux', ops(true))).toBe(false);
-    expect(ensureExecutable('C:\\ext\\claude.exe', 'win32', ops(false))).toBe(false);
-    expect(changed).toEqual(['/ext/claude']);
+    expect(ensureExecutable('/ext/kodact', 'linux', ops(false))).toBe(true);
+    expect(ensureExecutable('/ext/kodact', 'linux', ops(true))).toBe(false);
+    expect(ensureExecutable('C:\\ext\\kodact.exe', 'win32', ops(false))).toBe(false);
+    expect(changed).toEqual(['/ext/kodact']);
     // For real, on this machine's file system.
     if (process.platform !== 'win32') {
-      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-x-')), 'claude');
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-x-')), 'kodact');
       fs.writeFileSync(file, '#!/bin/sh\n', { mode: 0o644 });
       expect(ensureExecutable(file)).toBe(true);
       expect(fs.statSync(file).mode & 0o111).toBe(0o111);
@@ -170,8 +170,8 @@ describe('check-dist --universal', () => {
     fs.utimesSync(path.join(dir, 'dist/media/main.js'), later, later);
     write('resources/kodact-plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'kodact' }));
     write('resources/kodact-plugin/output-styles/expert.md', '---\nname: Expert\n---\n');
-    write('resources/native-binaries/win32-x64/claude.exe', exe(11 * 1024 * 1024));
-    write('resources/native-binaries/linux-x64/claude', elf(11 * 1024 * 1024));
+    write('resources/native-binaries/win32-x64/kodact.exe', exe(11 * 1024 * 1024));
+    write('resources/native-binaries/linux-x64/kodact', elf(11 * 1024 * 1024));
     write('resources/ripgrep/x64-win32/rg.exe', exe(10));
     write('resources/ripgrep/x64-linux/rg', elf(10));
     write('resources/ripgrep/COPYING', 'MIT');
@@ -189,13 +189,13 @@ describe('check-dist --universal', () => {
   });
 
   it.each([
-    ['no Windows binary', () => fs.rmSync(path.join(dir, 'resources/native-binaries/win32-x64/claude.exe')), /win32-x64\/claude\.exe is missing/],
-    ['no Linux binary', () => fs.rmSync(path.join(dir, 'resources/native-binaries/linux-x64/claude')), /linux-x64\/claude is missing/],
-    ['a claude.exe that is not a Windows executable', () => write('resources/native-binaries/win32-x64/claude.exe', elf(11 * 1024 * 1024)), /claude\.exe is not a Windows executable/],
-    ['a Linux claude that is not an ELF', () => write('resources/native-binaries/linux-x64/claude', exe(11 * 1024 * 1024)), /linux-x64\/claude is not a Linux executable/],
-    ['a stub binary', () => write('resources/native-binaries/linux-x64/claude', elf(100)), /under 10 MB/],
-    ['something else beside a binary', () => write('resources/native-binaries/win32-x64/claude', 'x'), /win32-x64\/ holds more than claude\.exe: claude/],
-    ['a target that is not released', () => write('resources/native-binaries/darwin-arm64/claude', elf(10)), /not released: darwin-arm64/],
+    ['no Windows binary', () => fs.rmSync(path.join(dir, 'resources/native-binaries/win32-x64/kodact.exe')), /win32-x64\/kodact\.exe is missing/],
+    ['no Linux binary', () => fs.rmSync(path.join(dir, 'resources/native-binaries/linux-x64/kodact')), /linux-x64\/kodact is missing/],
+    ['a kodact.exe that is not a Windows executable', () => write('resources/native-binaries/win32-x64/kodact.exe', elf(11 * 1024 * 1024)), /kodact\.exe is not a Windows executable/],
+    ['a Linux kodact that is not an ELF', () => write('resources/native-binaries/linux-x64/kodact', exe(11 * 1024 * 1024)), /linux-x64\/kodact is not a Linux executable/],
+    ['a stub binary', () => write('resources/native-binaries/linux-x64/kodact', elf(100)), /under 1 MB/],
+    ['something else beside a binary', () => write('resources/native-binaries/win32-x64/kodact', 'x'), /win32-x64\/ holds more than kodact\.exe: kodact/],
+    ['a target that is not released', () => write('resources/native-binaries/darwin-arm64/kodact', elf(10)), /not released: darwin-arm64/],
     ['no Windows ripgrep', () => fs.rmSync(path.join(dir, 'resources/ripgrep/x64-win32/rg.exe')), /rg\.exe is missing/],
     ['no Linux ripgrep', () => fs.rmSync(path.join(dir, 'resources/ripgrep/x64-linux/rg')), /x64-linux\/rg is missing/],
     ['a Linux ripgrep that is not an ELF', () => write('resources/ripgrep/x64-linux/rg', exe(10)), /x64-linux\/rg is not a Linux executable/],

@@ -17,7 +17,7 @@
  * for Windows x64 and Linux x64 has to carry besides the two bundles, because
  * each of these has been missing or wrong in a VSIX before (production audit,
  * 2026-09-24):
- *   - each release target's Claude Code binary, of the right kind (MZ, ELF),
+ *   - each release target's `kodact` binary, of the right kind (MZ, ELF),
  *     in resources/native-binaries/<target>/ and nothing else there, and the
  *     dev build's resources/native-binary/ kept out of the package;
  *   - KodAct's own plugin (the Expert output style);
@@ -129,7 +129,7 @@ if (!existsSync(at('resources/kodact-plugin/output-styles/expert.md'))) {
 
 /** Must match `RELEASE_TARGETS` in src/services/claude/cliLaunch.ts (a spec checks it). */
 const RELEASE_TARGETS = ['win32-x64', 'linux-x64'];
-const MIN_BINARY = 10 * 1024 * 1024;
+const MIN_BINARY = 1024 * 1024;
 const isWindowsExe = (file) => head(file) === 'MZ';
 const isElf = (file) => head(file, 4) === '\x7fELF';
 
@@ -142,17 +142,17 @@ if (universal) {
   // nothing else there.
   const root = at('resources/native-binaries');
   for (const releaseTarget of RELEASE_TARGETS) {
-    const name = releaseTarget.startsWith('win32-') ? 'claude.exe' : 'claude';
+    const name = releaseTarget.startsWith('win32-') ? 'kodact.exe' : 'kodact';
     const rel = `resources/native-binaries/${releaseTarget}/${name}`;
     const binary = at(rel);
     if (!existsSync(binary)) {
-      contents.push(`${rel} is missing — run \`node scripts/fetch-native-binaries.mjs\`, then the build with --universal.`);
+      contents.push(`${rel} is missing — run \`node scripts/fetch-native-binaries.mjs\` (it stages KODACT_BIN_<TARGET> builds), then the build with --universal.`);
       continue;
     }
     const windows = releaseTarget.startsWith('win32-');
     if (windows && !isWindowsExe(binary)) contents.push(`${rel} is not a Windows executable.`);
     if (!windows && !isElf(binary)) contents.push(`${rel} is not a Linux executable.`);
-    if (statSync(binary).size < MIN_BINARY) contents.push(`${rel} is under 10 MB; it is not the Claude Code binary.`);
+    if (statSync(binary).size < MIN_BINARY) contents.push(`${rel} is under 1 MB; it is not the kodact binary.`);
     const extra = readdirSync(join(root, releaseTarget)).filter((entry) => entry !== name);
     if (extra.length) contents.push(`resources/native-binaries/${releaseTarget}/ holds more than ${name}: ${extra.join(', ')}`);
   }
@@ -188,6 +188,6 @@ if (contents.length) {
 
 console.log(
   universal
-    ? `check-dist: the universal VSIX contents are complete (${RELEASE_TARGETS.join(', ')}: claude, ripgrep; kodact-plugin; manifest).`
+    ? `check-dist: the universal VSIX contents are complete (${RELEASE_TARGETS.join(', ')}: kodact, ripgrep; kodact-plugin; manifest).`
     : 'check-dist: kodact-plugin is complete (pass --universal to check a release package).',
 );

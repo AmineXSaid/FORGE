@@ -181,6 +181,37 @@ Starting from K3, each item turns on one KodAct feature that phase 2 can test.
 | **4. Endpoints native** | F2 extended: OpenAI-compatible, Gemini and plain-key Anthropic profiles skip the relay | The same e2e run passes on a relay profile and a native profile. `kodact-eval compare` shows native is no worse |
 | **5. Only KodAct** | K9; F7, F8, F9, F10 | No `claude` binary on the test machine and everything passes. The `.vsix` installs and works on a clean Windows machine |
 
+### Phase 1 status (2026-12-08)
+
+Done and proved:
+
+- **K1, K2** (KodAct `6447d08`): the SDK's launch line is accepted, and SDK callback
+  hooks run through `hook_callback`. `e2e::sdk_launch_line_is_accepted` and
+  `e2e::host_hook_blocks_a_tool_call` fail on the commit before.
+- **F1, F2**: the extension finds `kodact` (`kodact.kodactPath`, the bundled
+  binary, PATH; never `claude`), passes the relay as `KODACT_BASE_URL`,
+  `KODACT_AUTH_TOKEN` and `KODACT_MODEL`, and the build bundles `kodact`.
+- `test/kodactBackendE2E.spec.ts` (opt-in, `KODACT_CLI_E2E=1`) drives the SDK's
+  `query()` into the real `kodact` through the relay: a streamed reply, a
+  `can_use_tool` prompt before Bash, a UserPromptSubmit context and a PreToolUse
+  deny. 3/3 pass; all three fail on `kodact` from before K1/K2.
+- `test/hermesAgentE2E.spec.ts` on `kodact`: 4/4 pass.
+
+Not done: `test/cliGuardsE2E.spec.ts` on `kodact` fails 7 scenarios. These are KodAct's
+own guards, and phase 1 is not finished until they pass:
+
+| Scenario | First cause found |
+| --- | --- |
+| a claim no tool call backs (SDK and CLI mode) | a Stop hook's `additionalContext` does not continue the turn (only `decision: block` does), and Stop input has no `last_assistant_message` |
+| an Edit whose `old_string` is not in the file | not yet diagnosed |
+| 48a: a cut-off Write is not run | not yet diagnosed (relay truncation signal on the OpenAI wire) |
+| 48b Alpha on a standard profile | not yet diagnosed (it reads the transcript under `~/.claude/projects`, which is phase 3 storage) |
+| the gateway reads only the start of the prompt | not yet diagnosed |
+| a model that repeats itself (one variant) | not yet diagnosed |
+
+The run also hit the container's memory limit when the scenarios ran together; run
+them one at a time (`-t`) until that is understood.
+
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 
 Each phase is a pull request in each repository. The KodAct PR merges first, then the

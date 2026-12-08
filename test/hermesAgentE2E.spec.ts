@@ -2,7 +2,7 @@
  * A Hermes agent's scope, against the real Claude Code CLI.
  *
  * Opt-in, because it spawns the CLI binary: set KODACT_CLI_E2E=1 (the binary as
- * in cliGuardsE2E: KODACT_CLI_PATH, else resources/native-binary/claude). Each
+ * in cliGuardsE2E: KODACT_CLI_PATH, else resources/native-binary/kodact). Each
  * scenario puts a scripted OpenAI-compatible gateway behind KodAct's relay and
  * runs the CLI through the Agent SDK with the options `AgentService` produces
  * and the PreToolUse hook `ClaudeSdkService` adds. What this proves that the
@@ -15,12 +15,14 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { relayEnvironment } from '../src/services/endpoints/endpointService';
+import { kodactBinaryName } from '../src/services/claude/cliLaunch';
 import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { AgentService } from '../src/services/agents/agentService';
 import type { Agent } from '../src/services/agents/loader';
 
-const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
+const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary', kodactBinaryName())]
   .find((p): p is string => !!p && fs.existsSync(p));
 const suite = process.env.KODACT_CLI_E2E === '1' && CLI ? describe : describe.skip;
 
@@ -119,8 +121,7 @@ suite('Hermes agent scope against the real CLI', () => {
           },
           env: {
             PATH: process.env.PATH ?? '', HOME: dir, TMPDIR: dir,
-            ANTHROPIC_BASE_URL: relay.baseUrl, ANTHROPIC_AUTH_TOKEN: relay.token, ANTHROPIC_API_KEY: '',
-            ANTHROPIC_DEFAULT_HAIKU_MODEL: 'small', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+            KODACT_HOME: path.join(dir, '.kodact'), ...relayEnvironment(relay, 'small'),
           },
         } as any,
       })) { /* drain */ }

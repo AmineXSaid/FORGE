@@ -1,10 +1,9 @@
 /**
- * The small-model guards against the real Claude Code CLI.
+ * The small-model guards against the real `kodact` CLI.
  *
  * Opt-in, because it spawns the CLI binary: set KODACT_CLI_E2E=1. The binary
  * is KODACT_CLI_PATH, else the one `pnpm run build` copies into
- * resources/native-binary (the version KodAct ships), else
- * /opt/claude-code/bin/claude. Without one the suite skips.
+ * resources/native-binary (the version KodAct ships). Without one the suite skips.
  *
  * Each scenario puts a scripted OpenAI-compatible gateway behind KodAct's
  * relay and drives the CLI through the Agent SDK with the hooks wired the way
@@ -19,6 +18,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { relayEnvironment } from '../src/services/endpoints/endpointService';
+import { kodactBinaryName } from '../src/services/claude/cliLaunch';
 import { startRelay, type RunningRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { LoopGuard } from '../src/kodact-sdk/guards/loopGuard';
@@ -30,7 +31,7 @@ import { RepeatGuard } from '../src/kodact-sdk/guards/repeatGuard';
 import { FailureHints } from '../src/kodact-sdk/guards/failureHints';
 import { spawn } from 'node:child_process';
 
-const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
+const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary', kodactBinaryName())]
   .find((p): p is string => !!p && fs.existsSync(p));
 const suite = process.env.KODACT_CLI_E2E === '1' && CLI ? describe : describe.skip;
 
@@ -114,8 +115,7 @@ suite('small-model guards against the real CLI', () => {
 
     const baseEnv = {
       PATH: process.env.PATH ?? '', HOME: dir, TMPDIR: dir,
-      ANTHROPIC_BASE_URL: relay.baseUrl, ANTHROPIC_AUTH_TOKEN: relay.token, ANTHROPIC_API_KEY: '',
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: 'small', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+      KODACT_HOME: path.join(dir, '.kodact'), ...relayEnvironment(relay, 'small'),
     };
     if (s.cli) {
       const hookServer = await startGuardHookServer((m) => logs.push(m));

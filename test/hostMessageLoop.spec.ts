@@ -70,7 +70,7 @@ describe('the message loop survives a failed launch', () => {
         // In words a user can act on (`describeLaunchError`), not the raw error.
         // (`process.platform` decides the wording: the platforms KodAct runs
         // on, or, on one of them, a damaged install.)
-        expect(closed.error).toMatch(/^(KodAct runs on Windows x64 and Linux x64 \(glibc\)\.|The Claude Code binary is missing from this KodAct install)/);
+        expect(closed.error).toMatch(/^(KodAct runs on Windows x64 and Linux x64 \(glibc\)\.|The KodAct CLI was not found)/);
     });
 
     it('survives input for a channel that never launched', async () => {

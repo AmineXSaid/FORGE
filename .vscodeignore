@@ -27,7 +27,7 @@ TODO.md
 scripts/**
 README_CN.md
 # An old copy of the Claude Code CLI (2.0.76) nothing loads: sessions run the
-# SDK's native binaries (resources/native-binaries/), and the only file KodAct used
+# kodact binaries (resources/native-binaries/), and the only file KodAct used
 # from it, ripgrep, now lives in resources/ripgrep/.
 resources/claude-code/**
 # A dev build's single binary (the build machine's). The VSIX carries the

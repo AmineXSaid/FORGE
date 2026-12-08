@@ -80,7 +80,7 @@
         "kodact.cliArgs": {
           "type": "object",
           "default": {},
-          "markdownDescription": "Extra flags passed straight through to the `claude` CLI that backs KodAct.\n\nKeys are flag names with or without leading dashes; values are:\n- a string for `--flag value`\n- `true` or `null` for a valueless `--flag`\n- `false` to switch off a flag KodAct sets by default (e.g. `debug`)\n\nExample:\n```json\n{ \"add-dir\": \"../shared\", \"allowedTools\": \"Read,Grep\", \"mcp-config\": \"./mcp.json\" }\n```\n\nFlags the SDK stream protocol depends on (`--print`, `--output-format`, `--input-format`, `--include-partial-messages`, `--permission-prompt-tool`) are rejected, and so are `--allow-dangerously-skip-permissions` and `--dangerously-skip-permissions`: bypass is `#kodact.allowDangerouslySkipPermissions#` alone. Every other flag is applied. A flag the SDK also derives from an option KodAct sets on that launch (for example `--model`, `--permission-mode`, `--setting-sources`, `--thinking`), or one that replaces KodAct's own `--debug` or `--settings`, is logged as a duplicate. See the KodAct output channel for exactly what was passed.",
+          "markdownDescription": "Extra flags passed straight through to the `kodact` CLI that backs KodAct.\n\nKeys are flag names with or without leading dashes; values are:\n- a string for `--flag value`\n- `true` or `null` for a valueless `--flag`\n- `false` to switch off a flag KodAct sets by default (e.g. `debug`)\n\nExample:\n```json\n{ \"add-dir\": \"../shared\", \"allowedTools\": \"Read,Grep\", \"mcp-config\": \"./mcp.json\" }\n```\n\nFlags the SDK stream protocol depends on (`--print`, `--output-format`, `--input-format`, `--include-partial-messages`, `--permission-prompt-tool`) are rejected, and so are `--allow-dangerously-skip-permissions` and `--dangerously-skip-permissions`: bypass is `#kodact.allowDangerouslySkipPermissions#` alone. Every other flag is applied. A flag the SDK also derives from an option KodAct sets on that launch (for example `--model`, `--permission-mode`, `--setting-sources`, `--thinking`), or one that replaces KodAct's own `--debug` or `--settings`, is logged as a duplicate. See the KodAct output channel for exactly what was passed.",
           "additionalProperties": {
             "type": [
               "string",
@@ -89,6 +89,12 @@
               "null"
             ]
           },
+          "scope": "machine"
+        },
+        "kodact.kodactPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The `kodact` CLI that runs every conversation. Empty: the binary bundled with this extension, else `kodact` on PATH. Set it to use a build of your own, for example `~/KodAct/target/release/kodact`.",
           "scope": "machine"
         },
         "kodact.runDoctorOnStartup": {

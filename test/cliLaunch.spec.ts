@@ -1,10 +1,10 @@
 /**
- * Tests for the Claude Code binary KodAct spawns (the official host's `xh0` /
- * `o1$`) and the environment defaults it copies from `l3`.
+ * Tests for the `kodact` binary the extension spawns, and the environment
+ * defaults it copies from the official host's `l3`.
  *
- * Agent SDK 0.3.x has no cli.js and passes flags only its own CLI release knows,
- * so the refusals matter most: a script must never be picked, and a missing
- * binary must fail with the official error rather than launch something older.
+ * `kodact` is the only backend: a `claude` binary or the old cli.js must never
+ * be picked, and a missing binary must fail with a message that says how to
+ * get one.
  */
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
@@ -14,7 +14,8 @@ import {
   findClaudeBinary,
   isMuslLinux,
   resolveClaudeExecutable,
-  sdkPlatformBinarySpecifiers,
+  KODACT_INSTALL_HINT,
+  pathDirectories,
   type ClaudeBinaryHost,
 } from '../src/services/claude/cliLaunch';
 
@@ -34,26 +35,26 @@ function host(overrides: Partial<ClaudeBinaryHost> & { files?: string[] } = {}):
 
 const rel = (...parts: string[]) => path.join(...parts);
 
-describe('findClaudeBinary (official xh0)', () => {
+describe('findClaudeBinary (the kodact CLI)', () => {
   it('prefers resources/native-binaries/<platform>-<arch>', () => {
     const h = host({
-      files: [rel('resources', 'native-binaries', 'win32-x64', 'claude.exe'), rel('resources', 'native-binary', 'claude.exe')],
+      files: [rel('resources', 'native-binaries', 'win32-x64', 'kodact.exe'), rel('resources', 'native-binary', 'kodact.exe')],
     });
-    expect(findClaudeBinary(h)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'win32-x64', 'claude.exe'));
+    expect(findClaudeBinary(h)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'win32-x64', 'kodact.exe'));
   });
 
-  it('falls back to resources/native-binary/claude[.exe]', () => {
-    expect(findClaudeBinary(host({ files: [rel('resources', 'native-binary', 'claude.exe')] }))).toBe(
-      path.join(ROOT, 'resources', 'native-binary', 'claude.exe')
+  it('falls back to resources/native-binary/kodact[.exe]', () => {
+    expect(findClaudeBinary(host({ files: [rel('resources', 'native-binary', 'kodact.exe')] }))).toBe(
+      path.join(ROOT, 'resources', 'native-binary', 'kodact.exe')
     );
-    const linux = host({ platform: 'linux', files: [rel('resources', 'native-binary', 'claude')] });
-    expect(findClaudeBinary(linux)).toBe(path.join(ROOT, 'resources', 'native-binary', 'claude'));
+    const linux = host({ platform: 'linux', files: [rel('resources', 'native-binary', 'kodact')] });
+    expect(findClaudeBinary(linux)).toBe(path.join(ROOT, 'resources', 'native-binary', 'kodact'));
   });
 
-  it('names the binary claude.exe only on win32', () => {
-    const darwin = host({ platform: 'darwin', arch: 'arm64', files: [rel('resources', 'native-binaries', 'darwin-arm64', 'claude')] });
-    expect(findClaudeBinary(darwin)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'darwin-arm64', 'claude'));
-    const wrongName = host({ platform: 'darwin', arch: 'arm64', files: [rel('resources', 'native-binaries', 'darwin-arm64', 'claude.exe')] });
+  it('names the binary kodact.exe only on win32', () => {
+    const darwin = host({ platform: 'darwin', arch: 'arm64', files: [rel('resources', 'native-binaries', 'darwin-arm64', 'kodact')] });
+    expect(findClaudeBinary(darwin)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'darwin-arm64', 'kodact'));
+    const wrongName = host({ platform: 'darwin', arch: 'arm64', files: [rel('resources', 'native-binaries', 'darwin-arm64', 'kodact.exe')] });
     expect(findClaudeBinary(wrongName)).toBeUndefined();
   });
 
@@ -61,33 +62,64 @@ describe('findClaudeBinary (official xh0)', () => {
     const musl = host({
       platform: 'linux',
       isMusl: () => true,
-      files: [rel('resources', 'native-binaries', 'linux-x64-musl', 'claude'), rel('resources', 'native-binaries', 'linux-x64', 'claude')],
+      files: [rel('resources', 'native-binaries', 'linux-x64-musl', 'kodact'), rel('resources', 'native-binaries', 'linux-x64', 'kodact')],
     });
-    expect(findClaudeBinary(musl)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'linux-x64-musl', 'claude'));
-    const onlyGlibc = host({ platform: 'linux', isMusl: () => true, files: [rel('resources', 'native-binaries', 'linux-x64', 'claude')] });
+    expect(findClaudeBinary(musl)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'linux-x64-musl', 'kodact'));
+    const onlyGlibc = host({ platform: 'linux', isMusl: () => true, files: [rel('resources', 'native-binaries', 'linux-x64', 'kodact')] });
     expect(findClaudeBinary(onlyGlibc)).toBeUndefined();
   });
 
   it('runs the win32-x64 binary on win32-arm64 when there is no arm64 one', () => {
-    const arm = host({ arch: 'arm64', files: [rel('resources', 'native-binaries', 'win32-x64', 'claude.exe')] });
-    expect(findClaudeBinary(arm)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'win32-x64', 'claude.exe'));
-    const armLinux = host({ platform: 'linux', arch: 'arm64', files: [rel('resources', 'native-binaries', 'win32-x64', 'claude.exe')] });
+    const arm = host({ arch: 'arm64', files: [rel('resources', 'native-binaries', 'win32-x64', 'kodact.exe')] });
+    expect(findClaudeBinary(arm)).toBe(path.join(ROOT, 'resources', 'native-binaries', 'win32-x64', 'kodact.exe'));
+    const armLinux = host({ platform: 'linux', arch: 'arm64', files: [rel('resources', 'native-binaries', 'win32-x64', 'kodact.exe')] });
     expect(findClaudeBinary(armLinux)).toBeUndefined();
   });
 
-  it('never picks the old bundled cli.js', () => {
-    const h = host({ files: [rel('resources', 'claude-code', 'cli.js')] });
+  it('never picks a claude binary or the old bundled cli.js', () => {
+    const h = host({
+      files: [rel('resources', 'claude-code', 'cli.js'), rel('resources', 'native-binary', 'claude.exe'), rel('resources', 'native-binaries', 'win32-x64', 'claude.exe')],
+      pathDirs: [path.join(ROOT, 'bin')],
+    });
     expect(findClaudeBinary(h)).toBeUndefined();
+  });
+
+  it('uses kodact.kodactPath first, and only it when it is set', () => {
+    const bundled = rel('resources', 'native-binary', 'kodact');
+    const own = path.join(ROOT, 'own', 'kodact');
+    const set = host({ platform: 'linux', files: [bundled, rel('own', 'kodact')], configuredPath: ` ${own} ` });
+    expect(findClaudeBinary(set)).toBe(own);
+    // A wrong path is an error, not a quiet switch to another CLI.
+    const wrong = host({ platform: 'linux', files: [bundled], configuredPath: '/nowhere/kodact' });
+    expect(findClaudeBinary(wrong)).toBeUndefined();
+    const blank = host({ platform: 'linux', files: [bundled], configuredPath: '  ' });
+    expect(findClaudeBinary(blank)).toBe(path.join(ROOT, bundled));
+  });
+
+  it('finds kodact on PATH after the bundled binary', () => {
+    const bin = path.join(ROOT, 'bin');
+    const onPath = host({ platform: 'linux', files: [rel('bin', 'kodact')], pathDirs: ['/usr/bin', bin] });
+    expect(findClaudeBinary(onPath)).toBe(`${bin}/kodact`);
+    const both = host({ platform: 'linux', files: [rel('bin', 'kodact'), rel('resources', 'native-binary', 'kodact')], pathDirs: [bin] });
+    expect(findClaudeBinary(both)).toBe(path.join(ROOT, 'resources', 'native-binary', 'kodact'));
   });
 });
 
-describe('resolveClaudeExecutable (official o1$)', () => {
+describe('pathDirectories', () => {
+  it('splits PATH the way the platform does', () => {
+    expect(pathDirectories('/a:/b::/c', 'linux')).toEqual(['/a', '/b', '/c']);
+    expect(pathDirectories('C:\\a;C:\\b', 'win32')).toEqual(['C:\\a', 'C:\\b']);
+    expect(pathDirectories('', 'linux')).toEqual([]);
+  });
+});
+
+describe('resolveClaudeExecutable', () => {
   it('returns the binary when one is there', () => {
-    const h = host({ files: [rel('resources', 'native-binary', 'claude.exe')] });
-    expect(resolveClaudeExecutable(h)).toBe(path.join(ROOT, 'resources', 'native-binary', 'claude.exe'));
+    const h = host({ files: [rel('resources', 'native-binary', 'kodact.exe')] });
+    expect(resolveClaudeExecutable(h)).toBe(path.join(ROOT, 'resources', 'native-binary', 'kodact.exe'));
   });
 
-  it('throws the official unsupported_platform error when none is there, even with cli.js present', () => {
+  it('throws kodact_not_found when none is there, even with cli.js present', () => {
     const h = host({ platform: 'freebsd', arch: 'x64', files: [rel('resources', 'claude-code', 'cli.js')] });
     let caught: unknown;
     try {
@@ -96,30 +128,15 @@ describe('resolveClaudeExecutable (official o1$)', () => {
       caught = error;
     }
     expect(caught).toBeInstanceOf(ClaudeBinaryError);
-    expect((caught as ClaudeBinaryError).errorClass).toBe('unsupported_platform');
-    expect((caught as Error).message).toBe('Unsupported platform: freebsd-x64. No compatible Claude Code binary found.');
-  });
-});
-
-describe('sdkPlatformBinarySpecifiers (the SDK AG order)', () => {
-  it('maps win32 and darwin to one package', () => {
-    expect(sdkPlatformBinarySpecifiers('win32', 'x64', false)).toEqual(['@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe']);
-    expect(sdkPlatformBinarySpecifiers('darwin', 'arm64', true)).toEqual(['@anthropic-ai/claude-agent-sdk-darwin-arm64/claude']);
+    expect((caught as ClaudeBinaryError).errorClass).toBe('kodact_not_found');
+    expect((caught as Error).message).toBe('KodAct CLI not found: no bundled kodact for freebsd-x64, and none on PATH.');
   });
 
-  it('tries glibc then musl on Linux, or musl first when preferred', () => {
-    expect(sdkPlatformBinarySpecifiers('linux', 'x64', false)).toEqual([
-      '@anthropic-ai/claude-agent-sdk-linux-x64/claude',
-      '@anthropic-ai/claude-agent-sdk-linux-x64-musl/claude',
-    ]);
-    expect(sdkPlatformBinarySpecifiers('linux', 'arm64', true)).toEqual([
-      '@anthropic-ai/claude-agent-sdk-linux-arm64-musl/claude',
-      '@anthropic-ai/claude-agent-sdk-linux-arm64/claude',
-    ]);
-  });
-
-  it('maps android to the linux android package', () => {
-    expect(sdkPlatformBinarySpecifiers('android', 'arm64', false)).toEqual(['@anthropic-ai/claude-agent-sdk-linux-arm64-android/claude']);
+  it('names the setting when kodact.kodactPath points nowhere', () => {
+    expect(() => resolveClaudeExecutable(host({ configuredPath: 'D:/tools/kodact.exe' }))).toThrow(
+      'KodAct CLI not found at D:/tools/kodact.exe (kodact.kodactPath).',
+    );
+    expect(KODACT_INSTALL_HINT).toMatch(/kodact\.kodactPath/);
   });
 });
 
@@ -140,8 +157,12 @@ describe('OFFICIAL_CLI_ENV_DEFAULTS (official l3)', () => {
   });
 });
 
-describe('ClaudeSdkService.checkCliHealth without a bundled binary', () => {
-  it('reports the official unsupported_platform message instead of throwing', async () => {
+describe('ClaudeSdkService.checkCliHealth without a kodact binary', () => {
+  it('reports kodact_not_found instead of throwing', async () => {
+    // Nothing on PATH either, wherever the suite runs.
+    const savedPath = process.env.PATH;
+    process.env.PATH = '';
+    try {
     const vscode = await import('vscode');
     const { InstantiationServiceBuilder } = await import('../src/di/instantiationServiceBuilder');
     const { registerServices } = await import('../src/services/serviceRegistry');
@@ -158,7 +179,10 @@ describe('ClaudeSdkService.checkCliHealth without a bundled binary', () => {
     registerServices(builder, context);
     const result = await builder.seal().invokeFunction((accessor) => accessor.get(IClaudeSdkService).checkCliHealth());
     expect(result.ok).toBe(false);
-    expect(result.error).toBe(`Unsupported platform: ${process.platform}-${process.arch}. No compatible Claude Code binary found.`);
+    expect(result.error).toBe(`KodAct CLI not found: no bundled kodact for ${process.platform}-${process.arch}, and none on PATH.`);
+    } finally {
+      process.env.PATH = savedPath;
+    }
     // Its own timeout, because the four dynamic imports above pull in the whole
     // service graph and `registerServices` instantiates it. Cold, that alone
     // exceeds vitest's 5s default; warm it takes milliseconds -- so on the

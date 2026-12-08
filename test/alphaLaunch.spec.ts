@@ -35,7 +35,7 @@ function service(profile: Record<string, unknown> | undefined) {
     );
     vi.spyOn(s, 'getClaudeExecutablePath').mockResolvedValue('/tmp/claude-0/fakebin/claude');
     vi.spyOn(s, 'getMergedEnvironmentVariables').mockResolvedValue(
-        profile ? { ANTHROPIC_BASE_URL: 'http://127.0.0.1:1/', ANTHROPIC_MODEL: 'm' } : {},
+        profile ? { KODACT_BASE_URL: 'http://127.0.0.1:1/', KODACT_MODEL: 'm' } : {},
     );
     return s;
 }

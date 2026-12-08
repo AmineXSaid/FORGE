@@ -2,32 +2,55 @@ import esbuild from "esbuild";
 import { createRequire } from "module";
 import path from "path";
 import fs from "fs/promises";
-import { realpathSync } from "fs";
-import { isMuslLinux, RELEASE_TARGETS, releaseBinaryName, sdkPlatformBinarySpecifiers } from "./src/services/claude/cliLaunch";
+import { kodactBinaryName, RELEASE_TARGETS, releaseBinaryName } from "./src/services/claude/cliLaunch";
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 
 /**
  * `--target <platform>-<arch>` (e.g. `win32-x64`): the platform the VSIX is
- * for, as `vsce package --target` names it. The Claude Code binary copied into
+ * for, as `vsce package --target` names it. The `kodact` binary copied into
  * resources/native-binary/ is that platform's, and a build that cannot find it
  * fails instead of warning, so a package never ships without a CLI or with
- * the build machine's. Without it, the build machine's binary is copied (dev).
+ * the build machine's. Without it, a local build is copied when there is one
+ * (dev); otherwise the extension finds `kodact` on PATH or `kodact.kodactPath`.
  */
 const targetArg = process.argv[process.argv.indexOf('--target') + 1];
 const target = process.argv.includes('--target') && targetArg ? parseTarget(targetArg) : undefined;
 
 /**
  * `--universal`: the one VSIX for Windows x64 and Linux x64. Each release
- * target's binary goes to resources/native-binaries/<target>/claude[.exe], the
- * official layout `findClaudeBinary` reads first; a target whose binary cannot
- * be found fails the build. pnpm installs only the build machine's binary, so
- * the others come from the cache `scripts/fetch-native-binaries.mjs` fills
- * (the SDK's own package for that platform, at the SDK's exact version).
+ * target's binary goes to resources/native-binaries/<target>/kodact[.exe], the
+ * layout `findClaudeBinary` reads first; a target whose binary cannot be found
+ * fails the build. They come from `KODACT_BIN_<TARGET>` (e.g.
+ * `KODACT_BIN_WIN32_X64`) or `.kodact-cache/native-binaries/<target>/`.
  */
 const universal = process.argv.includes('--universal');
 const NATIVE_CACHE = path.resolve('.kodact-cache', 'native-binaries');
+
+/** Where a target's `kodact` comes from: its env variable, else the cache. */
+function releaseBinarySource(releaseTarget: string): string[] {
+    const fromEnv = process.env[`KODACT_BIN_${releaseTarget.replace('-', '_').toUpperCase()}`];
+    return [...(fromEnv ? [fromEnv] : []), path.join(NATIVE_CACHE, releaseTarget, releaseBinaryName(releaseTarget))];
+}
+
+/**
+ * A single-platform build's `kodact`: `KODACT_BIN`, then (dev builds only) a
+ * KodAct checkout next to this one, release build first.
+ */
+function localBinarySources(platform: string): string[] {
+    const name = kodactBinaryName(platform);
+    const fromEnv = process.env.KODACT_BIN ? [process.env.KODACT_BIN] : [];
+    if (target) return [...fromEnv, ...releaseBinarySource(`${target.platform}-${target.arch}`)];
+    return [...fromEnv, path.resolve('..', 'KodAct', 'target', 'release', name), path.resolve('..', 'KodAct', 'target', 'debug', name)];
+}
+
+async function firstExisting(candidates: string[]): Promise<string | undefined> {
+    for (const candidate of candidates) {
+        if (await fs.stat(candidate).then((st) => st.isFile(), () => false)) return candidate;
+    }
+    return undefined;
+}
 
 function parseTarget(value: string): { platform: string; arch: string } {
 	const match = /^(win32|linux|darwin|alpine)-(x64|arm64)$/.exec(value);
@@ -62,14 +85,8 @@ const esbuildProblemMatcherPlugin = {
 
 
 /**
- * Copy the Agent SDK's native Claude Code binary to resources/native-binary/.
- *
- * Since SDK 0.2.113 the CLI is a per-platform optional dependency of the SDK
- * (there is no cli.js), and the SDK's flags follow that CLI's release. The
- * extension host resolves it the way the official host does (`xh0`), which
- * looks under resources/, and node_modules is not packaged. So the build copies
- * the binary the installed SDK would run, resolved from the SDK's own directory
- * in the SDK's own candidate order. Skipped when an identical-size copy is there.
+ * Copy the `kodact` CLI to resources/native-binary/, so the extension runs
+ * the CLI it was built with. Skipped when an identical-size copy is there.
  * @type {import('esbuild').Plugin}
  */
 const copyNativeBinaryPlugin = {
@@ -77,44 +94,26 @@ const copyNativeBinaryPlugin = {
     setup(build: { onEnd: (arg0: () => Promise<void>) => void; }) {
         build.onEnd(async () => {
             try {
-                const sdkPackageJson = realpathSync(path.resolve('node_modules/@anthropic-ai/claude-agent-sdk/package.json'));
-                const sdkRequire = createRequire(sdkPackageJson);
                 const platform = target?.platform ?? process.platform;
                 const arch = target?.arch ?? process.arch;
-                const candidates = sdkPlatformBinarySpecifiers(platform, arch, target ? false : isMuslLinux());
-                let source: string | undefined;
-                for (const specifier of candidates) {
-                    try {
-                        source = sdkRequire.resolve(specifier);
-                        break;
-                    } catch {}
-                }
+                const candidates = localBinarySources(platform);
+                const source = await firstExisting(candidates);
                 if (!source) {
-                    const message = `[build] no Claude Code binary for ${platform}-${arch} (tried ${candidates.join(', ')})`;
+                    const message = `[build] no kodact binary for ${platform}-${arch} (tried ${candidates.join(', ')})`;
                     if (target) {
-                        // pnpm installs only the build machine's optional binary: a
-                        // Windows VSIX is packaged on Windows.
-                        console.error(`${message}. Package on ${platform}-${arch}, where pnpm installs it.`);
+                        console.error(`${message}. Set KODACT_BIN to the ${platform}-${arch} build.`);
                         process.exit(1);
                     }
-                    console.warn(message);
+                    console.warn(`${message}; the extension will use kodact.kodactPath or kodact on PATH.`);
                     return;
                 }
                 const binaryDir = path.resolve('resources', 'native-binary');
-                const destination = path.join(binaryDir, path.basename(source));
-                if (target) {
-                    // Only the target's binary: a leftover `claude` from a dev
-                    // build on another OS must not ride along in the VSIX.
-                    for (const entry of await fs.readdir(binaryDir).catch(() => [] as string[])) {
-                        if (entry !== path.basename(source)) await fs.rm(path.join(binaryDir, entry), { recursive: true, force: true });
-                    }
+                const name = kodactBinaryName(platform);
+                // Only this platform's CLI: a leftover from another build must not ride along.
+                for (const entry of await fs.readdir(binaryDir).catch(() => [] as string[])) {
+                    if (entry !== name) await fs.rm(path.join(binaryDir, entry), { recursive: true, force: true });
                 }
-                const [from, to] = await Promise.all([fs.stat(source), fs.stat(destination).catch(() => undefined)]);
-                if (to && to.size === from.size) return;
-                await fs.mkdir(binaryDir, { recursive: true });
-                await fs.copyFile(source, destination);
-                await fs.chmod(destination, 0o755);
-                console.log(`[build] Copied ${path.relative(process.cwd(), source)} -> ${path.relative(process.cwd(), destination)}`);
+                await copyBinary(source, path.join(binaryDir, name));
             } catch (err: any) {
                 if (target) {
                     console.error('[build] copy-native-binary failed:', err?.message || err);
@@ -155,40 +154,26 @@ async function copyBinary(source: string, destination: string): Promise<void> {
 }
 
 /**
- * The release build's binaries: every `RELEASE_TARGETS` entry, from the SDK's
- * installed package or the fetch cache, and nothing else in native-binaries/.
+ * The release build's binaries: every `RELEASE_TARGETS` entry, and nothing
+ * else in native-binaries/.
  * @type {import('esbuild').Plugin}
  */
 const copyUniversalBinariesPlugin = {
     name: 'copy-universal-binaries',
     setup(build: { onEnd: (arg0: () => Promise<void>) => void; }) {
         build.onEnd(async () => {
-            const sdkPackageJson = realpathSync(path.resolve('node_modules/@anthropic-ai/claude-agent-sdk/package.json'));
-            const sdkRequire = createRequire(sdkPackageJson);
             const root = path.resolve('resources', 'native-binaries');
             const missing: string[] = [];
             for (const releaseTarget of RELEASE_TARGETS) {
-                const [platform, arch] = releaseTarget.split('-');
-                const name = releaseBinaryName(releaseTarget);
-                let source: string | undefined;
-                for (const specifier of sdkPlatformBinarySpecifiers(platform, arch, false)) {
-                    try {
-                        source = sdkRequire.resolve(specifier);
-                        break;
-                    } catch {}
-                }
-                if (!source) {
-                    const cached = path.join(NATIVE_CACHE, releaseTarget, name);
-                    if (await fs.stat(cached).then(() => true, () => false)) source = cached;
-                }
+                const source = await firstExisting(releaseBinarySource(releaseTarget));
                 if (!source) {
                     missing.push(releaseTarget);
                     continue;
                 }
-                await copyBinary(source, path.join(root, releaseTarget, name));
+                await copyBinary(source, path.join(root, releaseTarget, releaseBinaryName(releaseTarget)));
             }
             if (missing.length) {
-                console.error(`[build] no Claude Code binary for ${missing.join(', ')}. Run \`node scripts/fetch-native-binaries.mjs\` first.`);
+                console.error(`[build] no kodact binary for ${missing.join(', ')}. Set KODACT_BIN_<TARGET> or put it in .kodact-cache/native-binaries/<target>/.`);
                 process.exit(1);
             }
             // Only the release targets: a stray directory would ship as dead weight.

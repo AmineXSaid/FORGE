@@ -9,7 +9,7 @@
  *
  * The spawned `claude` binary can do none of that, so when a profile is active
  * this service stands up a loopback relay (see relay.ts) and hands the SDK an
- * `ANTHROPIC_BASE_URL` pointing at it.
+ * `KODACT_BASE_URL` pointing at it.
  *
  * Profiles come from two places. `kodact.endpoints` in `settings.json` is the
  * primary one -- it gets a JSON schema in package.json, so it has IntelliSense,
@@ -74,17 +74,14 @@ export function resolveProfile(
  * it does not serve.
  */
 export function relayEnvironment(relay: { baseUrl: string; token: string }, model: string): Record<string, string> {
+  // The names `kodact` reads (crates/kodact-core/src/endpoint.rs): the relay
+  // address, its token (sent as a bearer token), and the profile's model.
+  // KodAct uses the session's model for subagents and side calls unless a
+  // setting names another, so one model slot is enough.
   return {
-    ANTHROPIC_BASE_URL: relay.baseUrl,
-    ANTHROPIC_AUTH_TOKEN: relay.token,
-    // The CLI prefers x-api-key when this is set; the relay accepts either and
-    // drops both before forwarding.
-    ANTHROPIC_API_KEY: relay.token,
-    ANTHROPIC_MODEL: model,
-    ANTHROPIC_DEFAULT_OPUS_MODEL: model,
-    ANTHROPIC_DEFAULT_SONNET_MODEL: model,
-    ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
-    CLAUDE_CODE_SUBAGENT_MODEL: model,
+    KODACT_BASE_URL: relay.baseUrl,
+    KODACT_AUTH_TOKEN: relay.token,
+    KODACT_MODEL: model,
   };
 }
 

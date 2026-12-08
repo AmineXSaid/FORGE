@@ -38,15 +38,12 @@ describe('which pair a launch runs on', () => {
     expect(resolveProfile([], undefined)).toBeUndefined();
   });
 
-  it('puts the model in every slot the CLI picks one from', () => {
+  it('gives kodact the relay and the model, in its own variables and nothing else', () => {
     const env = relayEnvironment({ baseUrl: 'http://127.0.0.1:5555', token: 't' }, 'qwen3-coder');
-    expect(env).toMatchObject({
-      ANTHROPIC_BASE_URL: 'http://127.0.0.1:5555',
-      ANTHROPIC_MODEL: 'qwen3-coder',
-      ANTHROPIC_DEFAULT_OPUS_MODEL: 'qwen3-coder',
-      ANTHROPIC_DEFAULT_SONNET_MODEL: 'qwen3-coder',
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: 'qwen3-coder',
-      CLAUDE_CODE_SUBAGENT_MODEL: 'qwen3-coder',
+    expect(env).toEqual({
+      KODACT_BASE_URL: 'http://127.0.0.1:5555',
+      KODACT_AUTH_TOKEN: 't',
+      KODACT_MODEL: 'qwen3-coder',
     });
   });
 });
@@ -101,8 +98,8 @@ describe('a selected endpoint that cannot be used is an error, never Anthropic',
     const svc = service();
     expect(svc.resolveActiveProfile()?.name).toBe('ollama-qwen');
     const env = await svc.getEnvironment();
-    expect(env.ANTHROPIC_MODEL).toBe('qwen3-coder');
-    expect(env.ANTHROPIC_BASE_URL).toMatch(/^http:\/\/127\.0\.0\.1:\d+/);
+    expect(env.KODACT_MODEL).toBe('qwen3-coder');
+    expect(env.KODACT_BASE_URL).toMatch(/^http:\/\/127\.0\.0\.1:\d+/);
     await svc.reset();
   });
 });

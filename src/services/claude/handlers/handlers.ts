@@ -2573,7 +2573,7 @@ export async function handleOpenClaudeInTerminal(
     const activeProfile = context.endpointService.resolveActiveProfile?.();
     const brand = {
         endpoint: activeProfile?.name,
-        model: endpointEnv.ANTHROPIC_MODEL,
+        model: endpointEnv.KODACT_MODEL,
         agent: vscode.workspace.getConfiguration("kodact").get<string>("activeAgent", "")?.trim() || undefined
     };
     // One `--settings` file carries both: the guards' hooks are folded into it.
@@ -2594,7 +2594,7 @@ export async function handleOpenClaudeInTerminal(
             endpointEnv,
             await context.configService.getEnvironmentVariables(),
             brandEnvironment(brand),
-            activeProfile ? statedContextWindow(activeProfile, endpointEnv.ANTHROPIC_MODEL) : undefined
+            activeProfile ? statedContextWindow(activeProfile, endpointEnv.KODACT_MODEL) : undefined
         ),
         [LAUNCH_ENV.cli]: executable,
         [LAUNCH_ENV.settings]: settingsPath,

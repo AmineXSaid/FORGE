@@ -365,29 +365,25 @@ describe('the terminal runs on the chat`s endpoint', () => {
   // The terminal was started with no endpoint environment, and the CLI with
   // no key and no relay answers "Not logged in · Please run /login".
   const RELAY = {
-    ANTHROPIC_BASE_URL: 'http://127.0.0.1:5555',
-    ANTHROPIC_AUTH_TOKEN: 'relay-token',
-    ANTHROPIC_API_KEY: 'relay-token',
-    ANTHROPIC_MODEL: 'qwen3-coder',
+    KODACT_BASE_URL: 'http://127.0.0.1:5555',
+    KODACT_AUTH_TOKEN: 'relay-token',
+    KODACT_MODEL: 'qwen3-coder',
   };
 
   it('gets the relay address, token and model', async () => {
-    expect(terminalEnvironment(RELAY, {})).toMatchObject({ ...RELAY, ANTHROPIC_API_KEY: null, NoDefaultCurrentDirectoryInExePath: '1' });
+    expect(terminalEnvironment(RELAY, {})).toMatchObject({ ...RELAY, KODACT_API_KEY: null, NoDefaultCurrentDirectoryInExePath: '1' });
   });
 
-  it('keeps the user`s own variables, but no API key: the interactive CLI asks about one', async () => {
-    // "Detected a custom API key in your environment · Do you want to use this
-    // API key? › No (recommended)": the recommended answer left the terminal
-    // without the relay. The auth token is never asked about.
-    const env = terminalEnvironment(RELAY, { ANTHROPIC_API_KEY: 'sk-ant-old', MY_FLAG: '1' });
-    expect(env.ANTHROPIC_API_KEY).toBeNull();
-    expect(env.ANTHROPIC_AUTH_TOKEN).toBe('relay-token');
+  it('keeps the user`s own variables, but no API key that could win over the relay token', async () => {
+    const env = terminalEnvironment(RELAY, { KODACT_API_KEY: 'sk-ant-old', MY_FLAG: '1' });
+    expect(env.KODACT_API_KEY).toBeNull();
+    expect(env.KODACT_AUTH_TOKEN).toBe('relay-token');
     expect(env.MY_FLAG).toBe('1');
   });
 
   it('passes a stated context window to the CLI, and no guess', async () => {
-    expect(terminalEnvironment(RELAY, {}, {}, 131072).CLAUDE_CODE_MAX_CONTEXT_TOKENS).toBe('131072');
-    expect(terminalEnvironment(RELAY, {}, {})).not.toHaveProperty('CLAUDE_CODE_MAX_CONTEXT_TOKENS');
+    expect(terminalEnvironment(RELAY, {}, {}, 131072).KODACT_CONTEXT_WINDOW).toBe('131072');
+    expect(terminalEnvironment(RELAY, {}, {})).not.toHaveProperty('KODACT_CONTEXT_WINDOW');
   });
 
   // The welcome page's `$ kodact` chip sends this request while there is, by
@@ -443,7 +439,7 @@ describe('the terminal runs on the chat`s endpoint', () => {
     await handleOpenClaudeInTerminal({ type: 'open_claude_in_terminal' } as any, context);
     expect(ranSetup).toHaveBeenCalledWith('kodact.addEndpoint');
     expect(createTerminal).toHaveBeenCalledTimes(1);
-    expect((createTerminal.mock.calls[0] as any)[0].env).toMatchObject({ ...RELAY, ANTHROPIC_API_KEY: null });
+    expect((createTerminal.mock.calls[0] as any)[0].env).toMatchObject({ ...RELAY, KODACT_API_KEY: null });
     offer.mockRestore();
     ranSetup.mockRestore();
   });
@@ -531,7 +527,7 @@ describe('quoteArgument: a host-side path for the shell that reads it', () => {
 // a token in the environment and `--settings <file>` on the command line,
 // both added by the host. `off` adds neither.
 describe('Open KodAct in Terminal: the small-model guards', () => {
-  const RELAY = { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ANTHROPIC_API_KEY: 'relay-token' };
+  const RELAY = { KODACT_BASE_URL: 'http://127.0.0.1:9', KODACT_AUTH_TOKEN: 'relay-token' };
   async function launch(profile: Record<string, unknown>, alpha = false) {
     vi.useFakeTimers();
     const sendText = vi.fn();

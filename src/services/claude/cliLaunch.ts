@@ -1,21 +1,17 @@
 /**
- * Which `claude` binary KodAct spawns, and the environment it gets.
+ * Which `kodact` binary KodAct spawns, and the environment it gets.
  *
- * Since @anthropic-ai/claude-agent-sdk 0.2.113 the SDK runs a native Claude Code
- * binary shipped in a per-platform optional dependency; there is no bundled
- * cli.js any more, and the SDK's arguments follow the CLI of its own release
- * (0.3.274 pairs with CLI 2.1.274 and emits flags such as `--thinking` that an
- * older cli.js rejects). So KodAct resolves the binary exactly the way the
- * official extension host does, and never falls back to a script.
+ * The Agent SDK starts whatever `pathToClaudeCodeExecutable` names and talks
+ * stream-json to it. KodAct points that at the `kodact` CLI, which accepts the
+ * SDK's launch line and control protocol. It is found, in order: the
+ * `kodact.kodactPath` setting, a binary bundled under resources/ (the release
+ * layout), then `kodact` on PATH. There is no other backend.
  *
  * Kept free of `vscode` so the build script and the specs can import it.
  */
 import { execSync } from 'node:child_process';
 import { accessSync, chmodSync, constants as fsConstants, existsSync } from 'node:fs';
 import * as path from 'node:path';
-
-/** The SDK's own package-name prefix for its per-platform binaries (`yu` in sdk.mjs). */
-export const SDK_PLATFORM_PACKAGE_PREFIX = '@anthropic-ai/claude-agent-sdk';
 
 export interface ClaudeBinaryHost {
   platform: NodeJS.Platform | string;
@@ -24,6 +20,10 @@ export interface ClaudeBinaryHost {
   asAbsolutePath(relativePath: string): string;
   exists(absolutePath: string): boolean;
   isMusl(): boolean;
+  /** `kodact.kodactPath`, when the user set one. */
+  configuredPath?: string;
+  /** The directories of PATH, in order. */
+  pathDirs?: string[];
 }
 
 /** An error carrying the official host's `errorClass` (`Rh0`). */
@@ -32,6 +32,11 @@ export class ClaudeBinaryError extends Error {
     super(message);
     this.name = 'ClaudeBinaryError';
   }
+}
+
+/** The file name of the KodAct CLI on a platform. */
+export function kodactBinaryName(platform: string = process.platform): string {
+  return platform === 'win32' ? 'kodact.exe' : 'kodact';
 }
 
 /** The official `jh0`: a musl libc on Linux (the loader files, else `ldd /bin/ls`). */
@@ -52,14 +57,24 @@ export function isMuslLinux(platform: string = process.platform): boolean {
   }
 }
 
+/** PATH split the way the platform splits it. */
+export function pathDirectories(value: string | undefined = process.env.PATH, platform: string = process.platform): string[] {
+  return (value ?? '').split(platform === 'win32' ? ';' : ':').filter(Boolean);
+}
+
 /**
- * The official `xh0`, in its order:
- *   resources/native-binaries/<platform>-<arch>[-musl]/claude[.exe]
- *   resources/native-binaries/win32-x64/claude.exe      (win32-arm64 only)
- *   resources/native-binary/claude[.exe]
+ * The `kodact` binary, in this order:
+ *   the `kodact.kodactPath` setting (used as given: a wrong path is an error, not a fallback)
+ *   resources/native-binaries/<platform>-<arch>[-musl]/kodact[.exe]
+ *   resources/native-binaries/win32-x64/kodact.exe      (win32-arm64 only)
+ *   resources/native-binary/kodact[.exe]
+ *   kodact[.exe] on PATH
  */
 export function findClaudeBinary(host: ClaudeBinaryHost): string | undefined {
-  const binary = host.platform === 'win32' ? 'claude.exe' : 'claude';
+  const configured = host.configuredPath?.trim();
+  if (configured) return host.exists(configured) ? configured : undefined;
+
+  const binary = kodactBinaryName(host.platform);
   const archDir = host.isMusl() ? `${host.arch}-musl` : host.arch;
 
   const exact = host.asAbsolutePath(path.join('resources', 'native-binaries', `${host.platform}-${archDir}`, binary));
@@ -72,6 +87,12 @@ export function findClaudeBinary(host: ClaudeBinaryHost): string | undefined {
 
   const single = host.asAbsolutePath(path.join('resources', 'native-binary', binary));
   if (host.exists(single)) return single;
+
+  const join = host.platform === 'win32' ? path.win32.join : path.posix.join;
+  for (const dir of host.pathDirs ?? []) {
+    const onPath = join(dir, binary);
+    if (host.exists(onPath)) return onPath;
+  }
 
   return undefined;
 }
@@ -103,37 +124,22 @@ export function ensureExecutable(
   return true;
 }
 
-/** The official `o1$` without a process wrapper: the binary, or an `unsupported_platform` error. */
+/** The binary, or a `kodact_not_found` error saying how to get one. */
 export function resolveClaudeExecutable(host: ClaudeBinaryHost): string {
   const found = findClaudeBinary(host);
-  if (!found) {
-    throw new ClaudeBinaryError(
-      `Unsupported platform: ${host.platform}-${host.arch}. No compatible Claude Code binary found.`,
-      'unsupported_platform'
-    );
-  }
-  return found;
+  if (found) return found;
+  const configured = host.configuredPath?.trim();
+  throw new ClaudeBinaryError(
+    configured
+      ? `KodAct CLI not found at ${configured} (kodact.kodactPath).`
+      : `KodAct CLI not found: no bundled ${kodactBinaryName(host.platform)} for ${host.platform}-${host.arch}, and none on PATH.`,
+    'kodact_not_found',
+  );
 }
 
-/**
- * The SDK's per-platform binary specifiers, in the order its `AG` tries them
- * (musl first on a musl Linux). A dev build copies the first one that resolves
- * into `resources/native-binary/`; the release build puts each target's in
- * `resources/native-binaries/<target>/`. `findClaudeBinary` reads both.
- */
-export function sdkPlatformBinarySpecifiers(platform: string, arch: string, preferMusl: boolean): string[] {
-  const ext = platform === 'win32' ? '.exe' : '';
-  const prefix = SDK_PLATFORM_PACKAGE_PREFIX;
-  const packages =
-    platform === 'android'
-      ? [`${prefix}-linux-${arch}-android`]
-      : platform === 'linux'
-        ? preferMusl
-          ? [`${prefix}-linux-${arch}-musl`, `${prefix}-linux-${arch}`]
-          : [`${prefix}-linux-${arch}`, `${prefix}-linux-${arch}-musl`]
-        : [`${prefix}-${platform}-${arch}`];
-  return packages.map((pkg) => `${pkg}/claude${ext}`);
-}
+/** How to get the CLI, for messages that report it missing. */
+export const KODACT_INSTALL_HINT =
+  'Install it with `cargo install --git https://github.com/AmineXSaid/KodAct kodact-cli`, or set kodact.kodactPath to the binary.';
 
 /**
  * The variables the official host (`l3`) sets on the CLI environment before the
@@ -199,7 +205,7 @@ export function mergeLaunchEnvironment(
  * (production audit, 2026-09-24). Anything not recognised keeps its own text.
  */
 /**
- * The platforms the one KodAct VSIX carries a Claude Code binary for, each in
+ * The platforms the one KodAct VSIX carries a `kodact` binary for, each in
  * `resources/native-binaries/<platform>-<arch>/` (the official layout, which
  * `findClaudeBinary` reads first). Linux is glibc: a musl Linux (Alpine) has
  * no binary here.
@@ -209,7 +215,7 @@ export type ReleaseTarget = (typeof RELEASE_TARGETS)[number];
 
 /** A target's binary file name. */
 export function releaseBinaryName(target: string): string {
-  return target.startsWith('win32-') ? 'claude.exe' : 'claude';
+  return kodactBinaryName(target.startsWith('win32-') ? 'win32' : 'linux');
 }
 
 /**
@@ -227,10 +233,10 @@ export function unsupportedPlatformMessage(
   const onMusl = platform === 'linux' && (musl ?? isMuslLinux(platform));
   if (!onMusl && (RELEASE_TARGETS as readonly string[]).includes(`${platform}-${arch}`)) return undefined;
   const base = `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}${onMusl ? ' on musl libc' : ''}`;
-  return binaryMissing ? `${base}, and this build has no Claude Code binary for it.` : `${base}, which is untested.`;
+  return binaryMissing ? `${base}, and this build has no KodAct CLI for it. ${KODACT_INSTALL_HINT}` : `${base}, which is untested.`;
 }
 
-const MISSING_BINARY = 'The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.';
+const MISSING_BINARY = `The KodAct CLI was not found. ${KODACT_INSTALL_HINT}`;
 
 export function describeLaunchError(
   error: unknown,
@@ -238,6 +244,9 @@ export function describeLaunchError(
   arch: string = process.arch,
 ): string {
   const message = (error instanceof Error ? error.message : String(error ?? '')).replace(/^(\w*Error):\s*/, '').trim();
+  if ((error instanceof ClaudeBinaryError && error.errorClass === 'kodact_not_found') || /^KodAct CLI not found\b/.test(message)) {
+    return `${message.replace(/\.?$/, '.')} ${KODACT_INSTALL_HINT}`;
+  }
   if ((error instanceof ClaudeBinaryError && error.errorClass === 'unsupported_platform') || /^Unsupported platform:/.test(message)) {
     // On a supported platform this error only means the bundled binary is
     // gone (a damaged install, or a musl Linux, which the Linux build does not
@@ -245,22 +254,23 @@ export function describeLaunchError(
     // end-to-end run, 2026-09-24).
     return unsupportedPlatformMessage(platform, arch, { binaryMissing: true }) ?? MISSING_BINARY;
   }
-  const notFound = message.match(/^Claude CLI not found at:\s*(.+)$/);
+  // The SDK's own words when the path it was given is not there.
+  const notFound = message.match(/^(?:Claude CLI not found at:|Claude Code (?:native binary|executable) not found at)\s*(.+?)(?:\. (?:Please|Is) .*)?$/);
   if (notFound || /\bspawn\b.*\bENOENT\b/.test(message)) {
     const where = notFound ? ` (${notFound[1].trim()})` : '';
-    return `The Claude Code binary is missing from this KodAct install${where}. Reinstall the KodAct extension.`;
+    return `The KodAct CLI was not found${where}. ${KODACT_INSTALL_HINT}`;
   }
   const exited = message.match(/process exited with code (-?\d+)/i);
   if (exited) {
     const reason = stderrReason(message);
     const said = reason ? `: ${reason}${/[.!?]$/.test(reason) ? '' : '.'}` : '.';
-    return `Claude Code stopped unexpectedly (exit code ${exited[1]})${said} The KodAct output channel has the details.`;
+    return `The KodAct CLI stopped unexpectedly (exit code ${exited[1]})${said} The KodAct output channel has the details.`;
   }
   const killed = message.match(/process terminated by signal (\w+)/i);
   if (killed) {
-    return `Claude Code was stopped by the system (${killed[1]}). The KodAct output channel has the details.`;
+    return `The KodAct CLI was stopped by the system (${killed[1]}). The KodAct output channel has the details.`;
   }
-  return message || 'Claude Code stopped unexpectedly. The KodAct output channel has the details.';
+  return message || 'The KodAct CLI stopped unexpectedly. The KodAct output channel has the details.';
 }
 
 /** A `--debug-to-stderr` line (`2026-09-24T18:24:36.605Z [DEBUG] …`) or a stack frame. */

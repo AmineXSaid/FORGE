@@ -2,7 +2,7 @@
  * Local relay that puts the endpoint transport in front of the Claude CLI.
  *
  * KodAct's backend is the real `claude` binary, spawned by the Agent SDK. That
- * binary talks to whatever `ANTHROPIC_BASE_URL` points at using plain Node fetch:
+ * binary talks to whatever `KODACT_BASE_URL` points at using plain Node fetch:
  * it has no client-certificate story, it will not read a custom CA bundle, it
  * cannot tunnel through an authenticating proxy, and it cannot reshape a request
  * for a gateway that is not quite Anthropic-shaped.
@@ -64,9 +64,9 @@ export interface RelayOptions {
 }
 
 export interface RunningRelay {
-  /** What to set ANTHROPIC_BASE_URL to. */
+  /** What to set KODACT_BASE_URL to. */
   baseUrl: string;
-  /** What to set ANTHROPIC_AUTH_TOKEN to. */
+  /** What to set KODACT_AUTH_TOKEN to. */
   token: string;
   /** Lines describing how the transport was built, for the output channel. */
   report: string[];

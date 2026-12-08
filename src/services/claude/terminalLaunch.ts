@@ -310,22 +310,18 @@ export function terminalPlacement(location: TerminalLocation | undefined): Termi
  *
  * The same endpoint the chat uses: the relay's address and token and the
  * pair's model (`relayEnvironment`), after the user's own variables so a
- * leftover `ANTHROPIC_API_KEY` cannot replace the relay token. Without these
+ * leftover `KODACT_API_KEY` cannot replace the relay token. Without these
  * the terminal CLI believed it was talking to api.anthropic.com with no
  * account and printed "Not logged in · Please run /login" -- the report that
  * found this. The relay is the extension's, so the terminal session works
  * while VS Code is open and on the endpoint that was in use when it started.
  *
- * The relay token goes as `ANTHROPIC_AUTH_TOKEN` only, and `ANTHROPIC_API_KEY`
- * is removed (`null` unsets a variable in `TerminalOptions.env`). The
- * interactive CLI asks about any API key it finds -- "Detected a custom API
- * key in your environment · Do you want to use this API key? › No
- * (recommended)" -- and the recommended answer left the terminal unable to
- * reach the relay. It never asks about the auth token, which the relay
- * accepts the same. (The chat keeps both: the SDK asks nothing.)
+ * The relay token goes as `KODACT_AUTH_TOKEN` only, and `KODACT_API_KEY` is
+ * removed (`null` unsets a variable in `TerminalOptions.env`), so a key left
+ * in the shell cannot win over the relay token.
  *
  * `contextWindow`, when the endpoint states one, becomes
- * `CLAUDE_CODE_MAX_CONTEXT_TOKENS`: the CLI then compacts at the model's real
+ * `KODACT_CONTEXT_WINDOW`: `kodact` then compacts at the model's real
  * window and does not print its unknown-model notice. A guessed window is
  * never passed.
  */
@@ -338,8 +334,8 @@ export function terminalEnvironment(
   return {
     ...customVars,
     ...endpointEnv,
-    ...(endpointEnv.ANTHROPIC_AUTH_TOKEN ? { ANTHROPIC_API_KEY: null } : {}),
-    ...(contextWindow && contextWindow > 0 ? { CLAUDE_CODE_MAX_CONTEXT_TOKENS: String(Math.floor(contextWindow)) } : {}),
+    ...(endpointEnv.KODACT_AUTH_TOKEN ? { KODACT_API_KEY: null } : {}),
+    ...(contextWindow && contextWindow > 0 ? { KODACT_CONTEXT_WINDOW: String(Math.floor(contextWindow)) } : {}),
     // What KodAct's status line shows (terminalBrand.ts).
     ...brandEnv,
     // cmd.exe must not resolve an executable out of the working directory.

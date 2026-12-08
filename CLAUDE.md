@@ -1,8 +1,9 @@
 # KodAct — working rules
 
 KodAct is Claude Code in VS Code: the **real Claude Code extension's UI**, the
-Pajamas brand, the Claude Code CLI as the backend, plus Hermes agents and custom
-endpoints. Claudix supplies the engine and two small marks (the brain icon, the
+Pajamas brand, the **`kodact` CLI as the only backend** (`AmineXSaid/KodAct`, driven
+through the Agent SDK; never the `claude` binary), plus Hermes agents and custom
+endpoints. The backend switch is planned in `docs/kodact-backend-plan.md`. Claudix supplies the engine and two small marks (the brain icon, the
 agent avatar) — **not the look**.
 
 ## Rules — these are not optional
@@ -227,7 +228,7 @@ must change files on disk. Verify the effect, not the UI state.
 3. Harness: the mock host answers the new requests, every affected row is
    clicked, and `probe-oracle.js` shows **0 structural diffs** on each affected
    window.
-4. A **VS Code checklist for the user**: numbered steps against the real CLI,
+4. A **VS Code checklist for the user**: numbered steps against the real `kodact` CLI,
    each with the exact expected result (a file changed, a setting written, a
    session renamed on disk). The agent can't observe real VS Code, so it must not
    claim real-CLI behaviour it has not seen. It hands over the checklist and says

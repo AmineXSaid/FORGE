@@ -15,6 +15,14 @@ Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
   stem, its cube sending a trail of smaller cubes up and away. Drawn by
   `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
 
+### The backend is the KodAct CLI
+
+Conversations now run on `kodact`, not the `claude` binary. The extension
+uses `kodact.kodactPath` when it is set, else the `kodact` bundled with the
+extension, else `kodact` on PATH. If none is found, the chat says how to
+install it. The endpoint reaches `kodact` as `KODACT_BASE_URL`,
+`KODACT_AUTH_TOKEN` and `KODACT_MODEL`.
+
 ### Small models: fewer invented tools, no endless loops
 
 On an endpoint profile KodAct now guards small self-hosted models (the

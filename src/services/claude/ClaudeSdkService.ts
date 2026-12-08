@@ -38,7 +38,7 @@ import { IAgentService } from '../agents/agentService';
 import { AsyncStream } from './transport';
 import { buildExtraArgs, describeBuild, kodactBaseCliArgs } from './cliArgs';
 import type { ClaudeBinary } from './permissionRules';
-import { ensureExecutable, isMuslLinux, mergeLaunchEnvironment, resolveClaudeExecutable } from './cliLaunch';
+import { ensureExecutable, isMuslLinux, mergeLaunchEnvironment, pathDirectories, resolveClaudeExecutable } from './cliLaunch';
 import { runDoctor, type DoctorResult } from './doctor';
 
 // SDK 类型导入
@@ -388,12 +388,12 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // profile name), which is not a model id, and a Claude default would be
         // sent to a gateway that does not serve it -- the "first message fails"
         // report. `relayEnvironment` put the profile's model in the env.
-        const endpointModel = env.ANTHROPIC_BASE_URL && env.ANTHROPIC_MODEL ? env.ANTHROPIC_MODEL : undefined;
+        const endpointModel = env.KODACT_BASE_URL && env.KODACT_MODEL ? env.KODACT_MODEL : undefined;
 
         // The rules KodAct ships for the gateway this session runs on, matched
         // on the host of the profile's baseUrl whatever the profile is called
         // (`endpointRules.ts`). Only when an endpoint is in use.
-        const rulesProfile = env.ANTHROPIC_BASE_URL
+        const rulesProfile = env.KODACT_BASE_URL
             ? resolveProfile(
                 this.endpointService.listProfiles().profiles,
                 this.agentService.getActiveSdkOptions()?.endpointProfile?.trim() || this.endpointService.resolveActiveProfile()?.name,
@@ -981,7 +981,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // Anthropic endpoint is used untouched.
         const endpointEnv = await this.endpointService.getEnvironment(endpointProfile);
         if (Object.keys(endpointEnv).length > 0) {
-            this.logService.info(`🔌 Endpoint in use: ANTHROPIC_BASE_URL=${endpointEnv.ANTHROPIC_BASE_URL}`);
+            this.logService.info(`🔌 Endpoint in use: KODACT_BASE_URL=${endpointEnv.KODACT_BASE_URL}`);
         }
 
         // User-defined variables win over the host's and the official defaults,
@@ -1040,8 +1040,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
     /**
      * 获取 Claude CLI 可执行文件路径
      *
-     * The official `xh0`: a native binary under resources/, or an error. There is
-     * no cli.js fallback: the SDK's flags follow its own CLI release.
+     * The `kodact` CLI (`findClaudeBinary`), or an error saying how to get it.
      */
     private async getClaudeExecutablePath(): Promise<string> {
         return this.resolveClaudeExecutablePath();
@@ -1058,6 +1057,8 @@ export class ClaudeSdkService implements IClaudeSdkService {
             asAbsolutePath: (relativePath) => this.context.asAbsolutePath(relativePath),
             exists: (absolutePath) => fs.existsSync(absolutePath),
             isMusl: () => isMuslLinux(),
+            configuredPath: expandHome(vscode.workspace.getConfiguration('kodact').get<string>('kodactPath', '')),
+            pathDirs: pathDirectories(),
         });
         // One VSIX serves Windows and Linux; packaged on Windows it carries no
         // execute bit, so the Linux binary is made executable on first use.
@@ -1217,4 +1218,10 @@ export function stderrLineLevel(line: string): 'error' | 'warn' | 'trace' {
 
 export function logStderrLine(log: Pick<ILogService, 'error' | 'warn' | 'trace'>, line: string): void {
     log[stderrLineLevel(line)](`[CLI] ${line}`);
+}
+
+/** `~/x` to the home directory's `x`, for a path typed in settings. */
+function expandHome(value: string | undefined): string | undefined {
+    if (!value) return value;
+    return value === '~' || value.startsWith('~/') || value.startsWith('~\\') ? path.join(os.homedir(), value.slice(1)) : value;
 }

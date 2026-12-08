@@ -3,6 +3,14 @@
  * 负责管理多层级配置：Local Project > Shared Project > Global Profile > Defaults
  */
 
+import {
+  MANAGED_SETTINGS_PATH,
+  flagSettingsPath,
+  kodactConfigDir,
+  localSettingsPath,
+  profileSettingsPath,
+  projectSettingsPath,
+} from './claude/kodactPaths';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
@@ -264,7 +272,7 @@ export class ConfigurationService implements IConfigurationService {
     assertProfileName(name);
 
     const filename = `settings.${name}.json`;
-    const filepath = path.join(os.homedir(), '.claude', filename);
+    const filepath = path.join(kodactConfigDir(), filename);
 
     if (await this.fileSystemService.pathExists(filepath)) {
       throw new Error(`Profile '${name}' already exists.`);
@@ -279,7 +287,7 @@ export class ConfigurationService implements IConfigurationService {
     assertProfileName(name);
 
     const filename = `settings.${name}.json`;
-    const filepath = path.join(os.homedir(), '.claude', filename);
+    const filepath = path.join(kodactConfigDir(), filename);
 
     if (await this.fileSystemService.pathExists(filepath)) {
       // Check if active, switch to default if so
@@ -301,21 +309,20 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   /**
-   * CLI config path: ~/.claude/kodact.json
-   * Synced with active Profile
+   * The `--settings` file every launch passes: the active profile's overrides,
+   * in the kodact CLI's user folder (`kodactPaths.ts`).
    */
   private getKodActConfigPath(): string {
-    return path.join(os.homedir(), '.claude', 'kodact.json');
+    return flagSettingsPath();
   }
 
-  // Mock implementation for Managed Settings path
+  /** The CLI's managed policy file. */
   private getManagedSettingsPath(): string {
-    return path.join(os.homedir(), '.claude', 'managed-settings.json');
+    return MANAGED_SETTINGS_PATH;
   }
 
   private getGlobalSettingsPath(profile: string | null): string {
-    const filename = profile ? `settings.${profile}.json` : 'settings.json';
-    return path.join(os.homedir(), '.claude', filename);
+    return profileSettingsPath(profile);
   }
 
   get hasWorkspace(): boolean {
@@ -332,12 +339,12 @@ export class ConfigurationService implements IConfigurationService {
 
   private getSharedSettingsPath(): string | undefined {
     const root = this.getWorkspaceRoot();
-    return root ? path.join(root, '.claude', 'settings.json') : undefined;
+    return root ? projectSettingsPath(root) : undefined;
   }
 
   private getLocalSettingsPath(): string | undefined {
     const root = this.getWorkspaceRoot();
-    return root ? path.join(root, '.claude', 'settings.local.json') : undefined;
+    return root ? localSettingsPath(root) : undefined;
   }
 
   // --- File Operations ---
@@ -510,7 +517,7 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   async getProfiles(): Promise<string[]> {
-    const claudeDir = path.join(os.homedir(), '.claude');
+    const claudeDir = kodactConfigDir();
     if (!(await this.fileSystemService.pathExists(claudeDir))) {return [];}
 
     try {

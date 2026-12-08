@@ -29,13 +29,17 @@ let saved: Record<string, string | undefined>;
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-settings-file-'));
-  saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, KODACT_HOME: process.env.KODACT_HOME };
   process.env.HOME = dir;
+  // The kodact CLI's user folder (`kodactPaths.ts`), inside the fake home.
+  process.env.KODACT_HOME = path.join(dir, '.kodact');
   process.env.USERPROFILE = dir;
 });
 
 afterEach(() => {
   process.env.HOME = saved.HOME;
+  if (saved.KODACT_HOME === undefined) delete process.env.KODACT_HOME;
+  else process.env.KODACT_HOME = saved.KODACT_HOME;
   process.env.USERPROFILE = saved.USERPROFILE;
   vi.restoreAllMocks();
   fs.rmSync(dir, { recursive: true, force: true });
@@ -127,10 +131,10 @@ describe('apply_settings to userSettings (effort)', () => {
     s.channels = new Map();
     return s;
   };
-  const settingsPath = () => path.join(dir, '.claude', 'settings.json');
+  const settingsPath = () => path.join(dir, '.kodact', 'settings.json');
 
   it('refuses a settings.json that does not parse and leaves it byte for byte', async () => {
-    fs.mkdirSync(path.join(dir, '.claude'));
+    fs.mkdirSync(path.join(dir, '.kodact'));
     const original = '{\n  // my model\n  "model": "opus",\n}\n';
     fs.writeFileSync(settingsPath(), original);
 
@@ -140,7 +144,7 @@ describe('apply_settings to userSettings (effort)', () => {
   });
 
   it('merges into a valid file, keeping every other key', async () => {
-    fs.mkdirSync(path.join(dir, '.claude'));
+    fs.mkdirSync(path.join(dir, '.kodact'));
     fs.writeFileSync(settingsPath(), JSON.stringify({ model: 'opus', permissions: { allow: ['Bash(ls:*)'] } }));
 
     await service().applySettings(undefined, { effortLevel: 'high' });
@@ -150,7 +154,7 @@ describe('apply_settings to userSettings (effort)', () => {
       permissions: { allow: ['Bash(ls:*)'] },
       effortLevel: 'high',
     });
-    expect(fs.readdirSync(path.join(dir, '.claude'))).toEqual(['settings.json']);
+    expect(fs.readdirSync(path.join(dir, '.kodact'))).toEqual(['settings.json']);
   });
 
   it('creates the file when there is none', async () => {

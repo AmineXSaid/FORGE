@@ -2,7 +2,7 @@
  * KodAct never damages the user's Claude Code settings.
  *
  * Found in the production-readiness audit (2026-09-24). On every VS Code start
- * the configuration service merged five defaults into ~/.claude/settings.json.
+ * the configuration service merged five defaults into the CLI's user settings.json.
  * Two problems:
  *
  * - The file was read with a helper that answered `{}` when it did not parse
@@ -14,7 +14,7 @@
  *   included, not only the sessions KodAct launches.
  *
  * Now startup writes nothing there. The defaults go to KodAct's own flag layer
- * (~/.claude/kodact.json, passed with `--settings`), only for keys none of the
+ * (kodact.json in the CLI's user folder, passed with `--settings`), only for keys none of the
  * user's layers sets; every settings write refuses a file that does not parse;
  * and writes are atomic.
  */
@@ -27,7 +27,7 @@ import { ConfigurationService, assertExtensionConfigEntry } from '../src/service
 let home: string;
 let savedHome: Record<string, string | undefined>;
 
-const claudeDir = () => path.join(home, '.claude');
+const claudeDir = () => path.join(home, '.kodact');
 const settingsPath = () => path.join(claudeDir(), 'settings.json');
 const kodactJsonPath = () => path.join(claudeDir(), 'kodact.json');
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -55,8 +55,9 @@ async function start(): Promise<ConfigurationService> {
 
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-settings-'));
-  savedHome = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  savedHome = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, KODACT_HOME: process.env.KODACT_HOME };
   process.env.HOME = home;
+  process.env.KODACT_HOME = claudeDir();
   process.env.USERPROFILE = home;
   for (const name of ['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'CLAUDE_CODE_ATTRIBUTION_HEADER', 'DISABLE_INSTALLATION_CHECKS']) {
     delete process.env[name];
@@ -65,12 +66,14 @@ beforeEach(() => {
 
 afterEach(() => {
   process.env.HOME = savedHome.HOME;
+  if (savedHome.KODACT_HOME === undefined) delete process.env.KODACT_HOME;
+  else process.env.KODACT_HOME = savedHome.KODACT_HOME;
   process.env.USERPROFILE = savedHome.USERPROFILE;
   fs.rmSync(home, { recursive: true, force: true });
 });
 
 describe('startup', () => {
-  it('does not create ~/.claude/settings.json', async () => {
+  it('does not create the CLI user settings.json', async () => {
     await start();
     expect(fs.existsSync(settingsPath())).toBe(false);
   });

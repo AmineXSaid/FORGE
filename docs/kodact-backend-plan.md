@@ -211,6 +211,30 @@ other six took:
 48b (Alpha mode) was removed by the user on 2026-12-08, with its scenario; every
 remaining scenario passes on kodact.
 
+### Phase 2 status (2026-12-08)
+
+| Item | What | Proof (fails on `kodact` before phase 2) |
+| --- | --- | --- |
+| K3 | `get_settings` (`effective`, `sources`, `applied`), `apply_flag_settings` (session-only flag layer, `null` clears, invalid values refused, effort / model / fast / thinking / output style applied live; `ultracode` runs effort `xhigh`), `update_settings` (`localSettings`, `outputStyle` only) | KodAct `e2e::host_changes_effort_mid_session`, `e2e::host_writes_output_style_to_local_settings`; here "changes effort through the flag layer" |
+| K4 | `list_permission_rules` in the SDK's `SDKControlPermissionRulesState` shape, with `source` and `editability`; the hidden `kodact edit-permission-rules --json` the extension's `pe.edit` runs. Listing re-reads the rule files, so a rule the IDE saved is in effect at once | KodAct `e2e::host_lists_rules_by_source`; here "saves a rule with the extension's edit-permission-rules run" |
+| K5 | `mcp_set_servers`: host servers (scope `dynamic`) started, restarted on a changed config, stopped when left out; their tools join the next turn | KodAct `mcp::host_adds_an_mcp_server_and_uses_it`; here "adds an MCP server to the running session" |
+| F3 | Every settings path the host reads or writes is the CLI's (`kodactPaths.ts`): the user folder `$KODACT_HOME`, `$XDG_CONFIG_HOME/kodact` or the platform config folder; `.kodact/` in the project; `kodact.json` (the `--settings` file) and profiles beside the user settings; managed policy `/etc/kodact/managed-settings.json`; memory files `KODACT.md` | `test/kodactPaths.spec.ts`, and the updated `settingsFile`, `settingsSafety`, `openConfigHelp` specs |
+| F6 | The launch gate's flags, run against `kodact` itself (hidden flags count). Seven SDK flags `kodact` lacks are listed with why: `channels`, `managed-settings`, `plugin-dir-no-mcp`, `resume-drops-turn`, `resume-session-at` (fork and rewind, phase 3), `session-mirror`, `task-budget`. KodAct's launches set none of their options | here "takes every flag the launch gate names" |
+
+`test/kodactBackendE2E.spec.ts` on `kodact`: 7/7 pass; the three control tests fail on
+`kodact` from before phase 2.
+
+Not done in phase 2, and why:
+- Customizations (skills, agents, commands) are still created under `~/.claude/<kind>` and
+  `.claude/<kind>`; `kodact` reads both as aliases. Moving them is F10 (phase 5).
+- `managedOnly` is always false: `kodact` has no `allowManagedPermissionRulesOnly`.
+- Keys in the flag layer other than the six above are stored and reported, not acted on
+  (`permissions` there does not change the rules).
+- The ui-parity harness: no webview file changed. `drive-all.mjs --no-oracle` passes every
+  row but the plan preview step (a script error in the step itself, not investigated); the
+  oracle can't run here, as the official stylesheet is not in this container.
+- Nothing was seen in desktop VS Code.
+
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 
 Each phase is a pull request in each repository. The KodAct PR merges first, then the

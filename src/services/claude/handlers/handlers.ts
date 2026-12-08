@@ -5,6 +5,7 @@
  * 依赖：通过 HandlerContext 注入所有服务
  */
 
+import { kodactConfigDir, userSettingsPath } from "../kodactPaths";
 import { buildExport, exportFileName, MAX_IMPORT_BYTES, parseImport, parseTranscript, rekeyTranscript, toJsonl } from '../chatExport';
 import { findTranscriptFile, getProjectHistoryDir } from '../ClaudeSessionService';
 import { describeStaged, stageAttachment } from '../attachmentStaging';
@@ -2478,7 +2479,7 @@ async function writeTerminalSettings(
     statusLine: string,
     guardSettingsFile?: string
 ): Promise<string> {
-    const dir = path.join(os.homedir(), ".claude");
+    const dir = kodactConfigDir();
     let base: Record<string, unknown> = {};
     try {
         const parsed = JSON.parse(await fs.promises.readFile(path.join(dir, "kodact.json"), "utf8"));
@@ -3026,7 +3027,6 @@ const MEMORY_FILE_TYPES = new Set(["user-claude-md", "project-claude-md", "local
  * Exported for the spec.
  */
 export function getConfigFilePath(configType: string, workspaceRoot: string | undefined): string {
-    const homeDir = os.homedir();
     const project = (file: string) => {
         if (!workspaceRoot) {
             throw new Error("No workspace folder open");
@@ -3035,25 +3035,23 @@ export function getConfigFilePath(configType: string, workspaceRoot: string | un
     };
 
     switch (configType) {
+        // The kodact CLI keeps its settings, and its user-scope MCP servers
+        // (`mcpServers`), in one user settings file (`kodactPaths.ts`).
         case "settings":
-            return path.join(homeDir, ".claude", "settings.json");
         case "config":
-            return path.join(homeDir, ".claude", "config.json");
         case "mcp-global":
-            // Global MCP servers: ~/.claude.json (home directory root, NOT inside .claude/)
-            return path.join(homeDir, ".claude.json");
+            return userSettingsPath();
         case "mcp-project":
             // Project MCP servers: .mcp.json in workspace root
             return project(".mcp.json");
-        // The CLI's memory files: the user's in its config home (which honours
-        // CLAUDE_CONFIG_DIR), the project's shared one at the root, and the
-        // personal, git-ignored one beside it.
+        // The CLI's memory files: the user's in its config folder, the
+        // project's shared one at the root, and the personal one beside it.
         case "user-claude-md":
-            return path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(homeDir, ".claude"), "CLAUDE.md");
+            return path.join(kodactConfigDir(), "KODACT.md");
         case "project-claude-md":
-            return project("CLAUDE.md");
+            return project("KODACT.md");
         case "local-claude-md":
-            return project("CLAUDE.local.md");
+            return project("KODACT.local.md");
         default:
             throw new Error(`Not a config file: ${configType}`);
     }

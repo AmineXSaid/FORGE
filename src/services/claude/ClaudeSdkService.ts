@@ -12,6 +12,7 @@
  * - IConfigurationService: 配置服务
  */
 
+import { flagSettingsPath } from './kodactPaths';
 import { BYPASS_REFUSED_AS_ROOT, cliRefusesBypass } from './bypassGate';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
@@ -348,7 +349,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         }
 
         // 记录 CLI 路径
-        const kodactPath = path.join(os.homedir(), '.claude', 'kodact.json');
+        const kodactPath = flagSettingsPath();
         this.logService.info(`📂 CLI binary and settings:`);
         this.logService.info(`  - CLI Path: ${cliPath}`);
         this.logService.info(`  - Settings Path: ${kodactPath}`);
@@ -714,7 +715,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // which the echo of a prompt the webview sent relies on being dropped by
         // the uuid guard in `messageUtils.processAndAttachMessage` (step 24).
         const cliArgs = buildExtraArgs(
-            kodactBaseCliArgs(path.join(os.homedir(), '.claude', 'kodact.json')),
+            kodactBaseCliArgs(flagSettingsPath()),
             vscode.workspace.getConfiguration('kodact').get('cliArgs'),
             // The Options of this launch: a configured flag is reported as a
             // duplicate only when the SDK also derives it from one of them.

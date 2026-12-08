@@ -15,6 +15,7 @@
  * - 其他基础服务
  */
 
+import { userSettingsPath } from './kodactPaths';
 import { moveToGroup, withoutSessions } from '../../shared/sessionGroups';
 import { createDecorator } from '../../di/instantiation';
 import { ILogService } from '../logService';
@@ -2142,7 +2143,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
     }
 
     /**
-     * Merge a patch into `~/.claude/settings.json`, keeping every other key.
+     * Merge a patch into the kodact CLI's user settings file (`kodactPaths.ts`), keeping every other key.
      * The official writes with two-space JSON and a trailing newline.
      *
      * Unlike the official, a file that exists but does not parse is refused,
@@ -2151,7 +2152,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * atomic (`writeJsonAtomic`).
      */
     private async writeUserSettings(settings: Record<string, unknown>): Promise<void> {
-        const file = path.join(os.homedir(), '.claude', 'settings.json');
+        const file = userSettingsPath();
         const current = await readJsonObjectForWrite(file);
         const merged = mergeSettings(current, settings);
         await writeJsonAtomic(file, merged);

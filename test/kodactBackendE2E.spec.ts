@@ -10,7 +10,10 @@
  * What it proves that the unit specs cannot: kodact accepts the SDK's launch
  * line and the extension's environment, streams a reply back, asks the host
  * before running a tool (`can_use_tool`), runs the host's SDK callback hooks
- * (`hook_callback`), and lets a PreToolUse hook stop a command.
+ * (`hook_callback`), and lets a PreToolUse hook stop a command. Phase 2: the
+ * controls a running session answers (`getSettings`, `applyFlagSettings`,
+ * `listPermissionRules`, `setMcpServers`), the extension's own
+ * `edit-permission-rules` run, and the CLI flags the launch gate names.
  */
 import * as fs from 'node:fs';
 import * as http from 'node:http';
@@ -22,6 +25,9 @@ import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { relayEnvironment } from '../src/services/endpoints/endpointService';
 import { kodactBinaryName } from '../src/services/claude/cliLaunch';
+import { readClaudeSettings, toClaudeSettingsSnapshot } from '../src/services/claude/claudeSettings';
+import { readPermissionRules, runPermissionRuleEdit } from '../src/services/claude/permissionRules';
+import { execFileSync } from 'node:child_process';
 
 const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary', kodactBinaryName())]
   .find((p): p is string => !!p && fs.existsSync(p));
@@ -35,12 +41,8 @@ suite('the kodact backend under the Agent SDK', () => {
     for (const fn of cleanup.splice(0)) await fn();
   });
 
-  async function run(opts: {
-    reply: (n: number, body: any) => Reply;
-    hooks?: Record<string, unknown>;
-    canUseTool?: (tool: string, input: any) => Promise<any>;
-    prompt?: string;
-  }) {
+  /** A run's folder, scripted gateway and relay; `env` is the extension's launch environment. */
+  async function setup(reply: (n: number, body: any) => Reply) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-backend-e2e-'));
     cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
     const requests: any[] = [];
@@ -50,16 +52,16 @@ suite('the kodact backend under the Agent SDK', () => {
       req.on('end', () => {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
         const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
-        const reply: Reply = hasTools ? opts.reply(requests.length, body) : { text: 'Title' };
+        const answer: Reply = hasTools ? reply(requests.length, body) : { text: 'Title' };
         if (hasTools) requests.push(body);
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         const send = (o: unknown) => res.write(`data: ${JSON.stringify(o)}\n\n`);
-        if (reply.call) {
+        if (answer.call) {
           const id = `call_${requests.length}`;
-          send({ choices: [{ delta: { tool_calls: [{ index: 0, id, function: { name: reply.call.name, arguments: JSON.stringify(reply.call.args) } }] } }] });
+          send({ choices: [{ delta: { tool_calls: [{ index: 0, id, function: { name: answer.call.name, arguments: JSON.stringify(answer.call.args) } }] } }] });
           send({ choices: [{ delta: {}, finish_reason: 'tool_calls' }] });
         } else {
-          send({ choices: [{ delta: { content: reply.text ?? '' } }] });
+          send({ choices: [{ delta: { content: answer.text ?? '' } }] });
           send({ choices: [{ delta: {}, finish_reason: 'stop' }] });
         }
         send({ choices: [], usage: { prompt_tokens: 100, completion_tokens: 10 } });
@@ -79,7 +81,20 @@ suite('the kodact backend under the Agent SDK', () => {
       log: () => {},
     });
     cleanup.push(() => relay.close());
+    // The extension's launch environment: the relay in KodAct's names, and a home of the run's own.
+    const env: Record<string, string> = {
+      PATH: process.env.PATH ?? '', HOME: dir, KODACT_HOME: path.join(dir, '.kodact'), ...relayEnvironment(relay, 'small'),
+    };
+    return { dir, requests, env };
+  }
 
+  async function run(opts: {
+    reply: (n: number, body: any) => Reply;
+    hooks?: Record<string, unknown>;
+    canUseTool?: (tool: string, input: any) => Promise<any>;
+    prompt?: string;
+  }) {
+    const { dir, requests, env } = await setup(opts.reply);
     const { query } = await import('@anthropic-ai/claude-agent-sdk');
     const messages: any[] = [];
     let error: unknown;
@@ -96,9 +111,7 @@ suite('the kodact backend under the Agent SDK', () => {
           canUseTool: opts.canUseTool as any,
           hooks: opts.hooks as any,
           includePartialMessages: true,
-          // The extension's launch environment: the relay in KodAct's names,
-          // and a home of the run's own.
-          env: { PATH: process.env.PATH ?? '', HOME: dir, KODACT_HOME: path.join(dir, '.kodact'), ...relayEnvironment(relay, 'small') },
+          env,
         },
       })) messages.push(m);
     } catch (e) {
@@ -163,4 +176,107 @@ suite('the kodact backend under the Agent SDK', () => {
     expect(fs.existsSync(path.join(out.dir, 'blocked.txt'))).toBe(false);
     expect(toolResults(out.requests[1])).toContain('GUARD: no writes here');
   }, 90_000);
+
+  /** A streaming session, as the extension opens one: `fn` drives it while it is open. */
+  async function live(fn: (q: any, dir: string, env: Record<string, string>) => Promise<void>) {
+    const { dir, env } = await setup(() => ({ text: 'ok' }));
+    const { query } = await import('@anthropic-ai/claude-agent-sdk');
+    let finish!: () => void;
+    const done = new Promise<void>((r) => (finish = r));
+    async function* input() {
+      await done;
+    }
+    const q = query({
+      prompt: input() as any,
+      options: { cwd: dir, pathToClaudeCodeExecutable: CLI, model: 'small', settingSources: ['user', 'project', 'local'], env },
+    });
+    const drain = (async () => {
+      for await (const _ of q) { /* keep the stream moving */ }
+    })();
+    try {
+      await q.initializationResult();
+      await fn(q, dir, env);
+    } finally {
+      finish();
+      await drain.catch(() => {});
+    }
+  }
+
+  it('changes effort through the flag layer and reads back what the CLI applies', async () => {
+    await live(async (q, dir) => {
+      fs.mkdirSync(path.join(dir, '.kodact'), { recursive: true });
+      await q.applyFlagSettings({ effortLevel: 'high' });
+      const snap = toClaudeSettingsSnapshot(await readClaudeSettings(q));
+      expect(snap?.applied?.effort).toBe('high');
+      expect(snap?.effective.effortLevel).toBe('high');
+      await expect(q.applyFlagSettings({ effortLevel: 'huge' })).rejects.toThrow(/effortLevel/);
+      await q.applyFlagSettings({ effortLevel: null });
+      expect(toClaudeSettingsSnapshot(await readClaudeSettings(q))?.applied?.effort ?? null).toBe(null);
+    });
+  }, 90_000);
+
+  it('saves a rule with the extension`s edit-permission-rules run, and the session lists it by source', async () => {
+    await live(async (q, dir, env) => {
+      const binary = { pathToClaudeCodeExecutable: CLI!, executableArgs: [], env };
+      const out = await runPermissionRuleEdit(binary, { op: 'add', rules: ['Bash(npm test)'], behavior: 'allow', destination: 'localSettings' }, dir);
+      expect(out.stored).toEqual(['Bash(npm test)']);
+      expect(JSON.parse(fs.readFileSync(path.join(dir, '.kodact', 'settings.local.json'), 'utf8')).permissions.allow).toEqual(['Bash(npm test)']);
+      const state = await readPermissionRules(q);
+      expect(state.rules).toContainEqual(expect.objectContaining({ behavior: 'allow', source: 'localSettings', rule: 'Bash(npm test)', editability: 'persistent' }));
+      await expect(
+        runPermissionRuleEdit(binary, { op: 'remove', rule: 'Bash(nope)', behavior: 'allow', source: 'localSettings' }, dir),
+      ).rejects.toThrow(/not a allow rule|is not/);
+    });
+  }, 90_000);
+
+  it('adds an MCP server to the running session and removes it', async () => {
+    await live(async (q) => {
+      const added = await q.setMcpServers({ ide: { type: 'stdio', command: CLI!, args: ['mcp', 'serve'] } });
+      expect(added).toEqual({ added: ['ide'], removed: [], errors: {} });
+      const status = await q.mcpServerStatus();
+      expect(status.find((s: any) => s.name === 'ide')?.status).toBe('connected');
+      const removed = await q.setMcpServers({});
+      expect(removed.removed).toEqual(['ide']);
+    });
+  }, 90_000);
+
+  /**
+   * The flags the launch gate (`cliArgs.ts`) names, against the CLI itself: run
+   * with the flag alone, kodact either takes it or says "unexpected argument".
+   * Hidden flags (`--await-initialize`) count. The ones kodact lacks are the
+   * SDK's, emitted only for options KodAct's launches never set; each is named
+   * here so a new one cannot slip in unseen.
+   */
+  it('takes every flag the launch gate names, except the SDK flags KodAct never sends', () => {
+    const source = fs.readFileSync(path.resolve('src/services/claude/cliArgs.ts'), 'utf8');
+    const protocol = source.match(/PROTOCOL_FLAGS = new Set\(\[([\s\S]*?)\]\)/)![1];
+    const named = [
+      ...new Set([
+        ...[...source.matchAll(/^\s*\['([a-z][a-z0-9-]+)',/gm)].map((m) => m[1]),
+        ...[...protocol.matchAll(/'([a-z][a-z0-9-]*)'/g)].map((m) => m[1]),
+      ]),
+    ];
+    expect(named.length).toBeGreaterThan(30);
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-flags-'));
+    cleanup.push(() => fs.rmSync(home, { recursive: true, force: true }));
+    const unknown = named.filter((f) => {
+      const flag = f.length === 1 ? `-${f}` : `--${f}`;
+      let out = '';
+      try {
+        out = execFileSync(CLI!, [flag], { cwd: home, env: { HOME: home, PATH: '/usr/bin:/bin' }, input: '', timeout: 10_000, encoding: 'utf8', stdio: 'pipe' });
+      } catch (e: any) {
+        out = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+      }
+      return out.includes(`unexpected argument '${flag}'`);
+    });
+    expect(unknown.sort()).toEqual([
+      'channels', // internal SDK channels, not a public option
+      'managed-settings', // Options.managedSettings: KodAct reads /etc/kodact/managed-settings.json
+      'plugin-dir-no-mcp', // plugins[].skipMcpDiscovery, never set
+      'resume-drops-turn', // Options.resumeDropsTurn, never set
+      'resume-session-at', // Options.resumeSessionAt: fork and rewind, phase 3
+      'session-mirror', // Options.sessionStore, never set
+      'task-budget', // Options.taskBudget, never set
+    ]);
+  }, 120_000);
 });

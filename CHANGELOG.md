@@ -15,6 +15,15 @@ Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
   stem, its cube sending a trail of smaller cubes up and away. Drawn by
   `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
 
+### Settings, permission rules and MCP servers on kodact
+
+Effort, Ultracode, output style, the permission-rule menu and MCP servers added
+from the IDE now work against `kodact` in a running conversation. Every settings
+file the extension reads or writes is `kodact`'s own: its user folder (for
+example `~/.config/kodact/settings.json` on Linux), `.kodact/` in the project,
+and `KODACT.md` for memory. Settings left in `~/.claude` are no longer read by
+the extension.
+
 ### Alpha mode is removed
 
 The "/" menu's **Alpha mode** switch is gone, with everything behind it: the

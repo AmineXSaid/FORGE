@@ -212,21 +212,21 @@ describe('open_config_file no longer runs commands', () => {
         ).rejects.toThrow(/no longer runs commands/);
     });
 
-    it('maps each config file name to one path, the memory files included', () => {
-        const home = os.homedir();
-        const saved = process.env.CLAUDE_CONFIG_DIR;
-        delete process.env.CLAUDE_CONFIG_DIR;
+    it('maps each config file name to one path in the kodact CLI\'s folders, the memory files included', () => {
+        const saved = process.env.KODACT_HOME;
+        process.env.KODACT_HOME = path.join(os.tmpdir(), 'kodact-cfg');
         try {
-            expect(getConfigFilePath('user-claude-md', undefined)).toBe(path.join(home, '.claude', 'CLAUDE.md'));
-            expect(getConfigFilePath('project-claude-md', 'C:/repo')).toBe(path.join('C:/repo', 'CLAUDE.md'));
-            expect(getConfigFilePath('local-claude-md', 'C:/repo')).toBe(path.join('C:/repo', 'CLAUDE.local.md'));
+            const cfg = process.env.KODACT_HOME;
+            expect(getConfigFilePath('user-claude-md', undefined)).toBe(path.join(cfg, 'KODACT.md'));
+            expect(getConfigFilePath('project-claude-md', 'C:/repo')).toBe(path.join('C:/repo', 'KODACT.md'));
+            expect(getConfigFilePath('local-claude-md', 'C:/repo')).toBe(path.join('C:/repo', 'KODACT.local.md'));
             expect(getConfigFilePath('mcp-project', 'C:/repo')).toBe(path.join('C:/repo', '.mcp.json'));
-            expect(getConfigFilePath('mcp-global', undefined)).toBe(path.join(home, '.claude.json'));
-            process.env.CLAUDE_CONFIG_DIR = 'C:/cfg';
-            expect(getConfigFilePath('user-claude-md', undefined)).toBe(path.join('C:/cfg', 'CLAUDE.md'));
+            // The CLI's user-scope MCP servers live in its user settings file.
+            expect(getConfigFilePath('mcp-global', undefined)).toBe(path.join(cfg, 'settings.json'));
+            expect(getConfigFilePath('settings', undefined)).toBe(path.join(cfg, 'settings.json'));
         } finally {
-            if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
-            else process.env.CLAUDE_CONFIG_DIR = saved;
+            if (saved === undefined) delete process.env.KODACT_HOME;
+            else process.env.KODACT_HOME = saved;
         }
     });
 

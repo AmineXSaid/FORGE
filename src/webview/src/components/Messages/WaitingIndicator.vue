@@ -1,13 +1,13 @@
 <template>
   <!--
     The official working indicator: an animated mark, then a verb that types
-    itself in. The mark is Forge's cube; the markup and styles are the official
+    itself in. The mark is KodAct's cube; the markup and styles are the official
     spinner's (styles/official/spinner.css), permission-mode tint included.
   -->
   <div class="fg-spinner__container" :data-permission-mode="permissionMode">
     <span aria-hidden="true" class="fg-spinner__icon" :style="{ fontSize: `${size}px` }">
       <!-- The cube fills the whole 1.5em glyph box, so its voxels read at a glance. -->
-      <ForgeCube :size="size * 1.5" />
+      <KodActCube :size="size * 1.5" />
     </span>
     <!--
       While the CLI is retrying, the verb gives way to what is actually
@@ -17,7 +17,7 @@
       with no way to tell the difference. Not animated: it is a fact, not a mood.
     -->
     <span v-if="statusText" class="fg-spinner__text fg-spinner__text--status">{{ statusText }}</span>
-    <!-- The turn has ended but work it started is still going (Forge). -->
+    <!-- The turn has ended but work it started is still going (KodAct). -->
     <span v-else-if="backgroundLine" class="fg-spinner__text fg-spinner__text--step fg-live__shimmer">{{ backgroundLine }}</span>
     <!-- The official: `if(Z==="compacting")H="Compacting"`. -->
     <template v-else-if="status === 'compacting'">
@@ -37,14 +37,14 @@
     <span v-else aria-hidden="true" class="fg-spinner__text fg-live__shimmer">{{ animatedText }}</span>
     <!-- Like the Claude app's "Contemplating… · 1 running task": other work this session has going. -->
     <span v-if="tasksSuffix" class="fg-spinner__tasks">· {{ tasksSuffix }}</span>
-    <span class="fg-vh__visuallyHidden">{{ statusText || backgroundLine || stepText || 'Forge is working' }}{{ tasksSuffix ? `, ${tasksSuffix}` : '' }}</span>
+    <span class="fg-vh__visuallyHidden">{{ statusText || backgroundLine || stepText || 'KodAct is working' }}{{ tasksSuffix ? `, ${tasksSuffix}` : '' }}</span>
   </div>
 </template>
 
 <style scoped>
   /* Muted, like the line's own meta; the verb or step stays the subject. */
   .fg-spinner__tasks {
-    color: var(--forge-text-muted);
+    color: var(--kodact-text-muted);
     white-space: nowrap;
   }
 </style>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
   import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
   import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
-  import ForgeCube from '../forge/ForgeCube.vue';
+  import KodActCube from '../kodact/KodActCube.vue';
   import { retryStatusText, type ApiRetryState } from '../../core/retryStatus';
   import { formatElapsed, liveStep, runningTasksLabel, stepLabel, type StepSourceMessage, type StepSubagentTask } from '../../core/currentStep';
 

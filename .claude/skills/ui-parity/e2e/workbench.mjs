@@ -1,11 +1,11 @@
 /**
  * Driving a real VS Code workbench (desktop or code-server) over CDP: the
- * command palette, notifications, the Forge webview's frame, and real input
+ * command palette, notifications, the KodAct webview's frame, and real input
  * inside it.
  *
- * The Forge webview is two frames deep: the workbench's `iframe.webview`
+ * The KodAct webview is two frames deep: the workbench's `iframe.webview`
  * (VS Code's `pre/index.html?id=<uuid>`) holds `#active-frame`
- * (`fake.html?id=<uuid>`), which holds Forge's `#app`. Clicks are real mouse
+ * (`fake.html?id=<uuid>`), which holds KodAct's `#app`. Clicks are real mouse
  * events on the page target at page coordinates, which Chromium routes into
  * the right frame, in process or not. The frame's offset is the outer
  * iframe's box: `#active-frame` fills its parent at 0,0.
@@ -26,8 +26,8 @@ const KEYS = {
 };
 export const MOD = { alt: 1, ctrl: 2, meta: 4, shift: 8 };
 
-/** The expression that is true only in a Forge webview document. */
-export const IS_FORGE = `!!document.querySelector('#app') && typeof acquireVsCodeApi === 'function'`;
+/** The expression that is true only in a KodAct webview document. */
+export const IS_KODACT = `!!document.querySelector('#app') && typeof acquireVsCodeApi === 'function'`;
 
 export function workbench(cdp, page) {
   const wb = {
@@ -104,7 +104,7 @@ export function workbench(cdp, page) {
       await sleep(1500);
     },
 
-    /** Run a command by its palette title ("Forge: Open in New Tab"). */
+    /** Run a command by its palette title ("KodAct: Open in New Tab"). */
     async runCommand(title) {
       await wb.key('Escape');
       await wb.key('F1');
@@ -143,11 +143,11 @@ export function workbench(cdp, page) {
     title: () => wb.evaluate('return document.title'),
 
     /**
-     * Every Forge webview frame: [{ sessionId, contextId, id, visible }].
+     * Every KodAct webview frame: [{ sessionId, contextId, id, visible }].
      * `id` is the webview's uuid, which names its outer iframe in the page.
      */
-    async forgeFrames() {
-      const found = await cdp.findContexts(IS_FORGE);
+    async kodactFrames() {
+      const found = await cdp.findContexts(IS_KODACT);
       const frames = [];
       for (const f of found) {
         try {
@@ -160,11 +160,11 @@ export function workbench(cdp, page) {
       return frames;
     },
 
-    /** Wait for a Forge frame whose document matches `test` (default: any). */
-    async forge({ test = 'true', timeoutMs = 30_000, label = 'a Forge webview' } = {}) {
+    /** Wait for a KodAct frame whose document matches `test` (default: any). */
+    async kodact({ test = 'true', timeoutMs = 30_000, label = 'a KodAct webview' } = {}) {
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
-        for (const f of await wb.forgeFrames()) {
+        for (const f of await wb.kodactFrames()) {
           try {
             if ((f.w > 0) && (await cdp.evaluate(f.sessionId, `return !!(${test})`, f.contextId))) return frame(wb, f);
           } catch {
@@ -179,7 +179,7 @@ export function workbench(cdp, page) {
   return wb;
 }
 
-/** A handle on one Forge webview frame. */
+/** A handle on one KodAct webview frame. */
 function frame(wb, f) {
   const { cdp } = wb;
   const handle = {
@@ -232,7 +232,7 @@ function frame(wb, f) {
         if (again && Math.abs(again.x - rect.x) < 0.5 && Math.abs(again.y - rect.y) < 0.5) break;
         rect = again;
       }
-      if (!rect) throw new Error(`no element ${selector}${text ? ` with "${text}"` : ''} in the Forge webview`);
+      if (!rect) throw new Error(`no element ${selector}${text ? ` with "${text}"` : ''} in the KodAct webview`);
       const o = await handle.offset();
       return { x: o.x + rect.x, y: o.y + rect.y };
     },

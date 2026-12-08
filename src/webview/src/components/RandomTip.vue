@@ -1,7 +1,7 @@
 <template>
   <!-- The official opening tip: mascot above one line of advice. -->
   <div class="fg-tip__container">
-    <ForgeHammer :size="64" />
+    <KodActHammer :size="64" />
     <div v-if="props.showMessage" class="fg-tip__messageContainer">
       <div class="fg-tip__message">
         <template v-for="(part, i) in tip" :key="i">
@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import ForgeHammer from './forge/ForgeHammer.vue';
+import KodActHammer from './kodact/KodActHammer.vue';
 import { firstRunBypassed, isWindowsPlatform } from '../utils/firstRun';
 import { pickDifferent, readLastTip, rememberTip } from '../utils/tipRotation';
 
@@ -46,7 +46,7 @@ const OPENING_TIP: Part[] = ['What to do first? Ask about this codebase or we ca
 
 /**
  * The official tip list, verbatim and in its order -- including its repeated
- * /model tip -- voiced as Forge. The two memory-file tips name the file by what
+ * /model tip -- voiced as KodAct. The two memory-file tips name the file by what
  * it is rather than by its filename, so no other product's name reaches the UI.
  */
 const tips = computed<Part[][]>(() => {
@@ -55,11 +55,11 @@ const tips = computed<Part[][]>(() => {
     ['// TODO: Everything. Let’s start.'],
     ['Ready to code?', BR, "Let's write something worth deploying."],
     ['Type /model to pick the right tool for the job.'],
-    ['Make a memory file for instructions Forge will read every single time.'],
-    ['Tired of repeating yourself? Tell Forge to remember what you’ve told it in its memory file.'],
+    ['Make a memory file for instructions KodAct will read every single time.'],
+    ['Tired of repeating yourself? Tell KodAct to remember what you’ve told it in its memory file.'],
     ['Press', ' ', { keys: ['Shift', 'Tab'] }, ' ', 'to automatically approve code edits'],
     ['Highlight any text and press', ' ', { keys: shortcut }, ' ', 'to chat about it'],
-    ['Use Forge in the terminal to configure MCP servers. They’ll work here, too!'],
+    ['Use KodAct in the terminal to configure MCP servers. They’ll work here, too!'],
     ['Use planning mode to talk through big changes before a commit. Press', ' ', { keys: ['Shift', 'Tab'] }, ' ', 'to cycle between modes.'],
     ['Type /model to pick the right tool for the job.'],
     ['You’ve come to the absolutely right place!'],

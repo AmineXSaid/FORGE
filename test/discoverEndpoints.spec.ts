@@ -21,7 +21,7 @@ function probeFor(answers: Record<string, string[]>): ModelProbe {
   return async (baseUrl) => answers[baseUrl];
 }
 
-describe('the runtimes Forge knows', () => {
+describe('the runtimes KodAct knows', () => {
   it('are all OpenAI-wire, which is what makes an unauthenticated probe possible', () => {
     for (const runtime of LOCAL_RUNTIMES) expect(runtime.wire).toBe('openai');
   });

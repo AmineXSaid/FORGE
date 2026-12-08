@@ -3,7 +3,7 @@
  * `open_file`, `open_diff`, `open_content` and `stat_path_request`.
  *
  * The official host opens whatever path it is given (`openFile` resolves and
- * calls `showTextDocument`, no checks). Forge is stricter, on purpose
+ * calls `showTextDocument`, no checks). KodAct is stricter, on purpose
  * (production audit, 2026-09-24): these paths come from rendered model output,
  * and on Windows even a `stat` of `\\host\share\x` sends the user's NTLM hash
  * to that host. So network and device paths, URIs, NUL bytes and absurd sizes
@@ -87,7 +87,7 @@ describe('open_file', () => {
   });
 
   it('opens a real local file', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-open-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-open-'));
     const file = path.join(dir, 'a.ts');
     fs.writeFileSync(file, 'x');
     const ctx = context();
@@ -121,7 +121,7 @@ describe('stat_path_request', () => {
   });
 
   it('still stats local paths', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-stat-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-stat-'));
     fs.writeFileSync(path.join(dir, 'f.txt'), '');
     const response = await handleStatPath({ type: 'stat_path_request', paths: [path.join(dir, 'f.txt'), dir, path.join(dir, 'missing')] }, context());
     expect(response.entries.map((e) => e.type)).toEqual(['file', 'directory', 'not_found']);

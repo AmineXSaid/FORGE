@@ -10,7 +10,7 @@
  *
  * That matters, because the webview renders whatever the stream carries:
  *
- *   - stream carries the REWRITTEN text -> the transcript shows Forge's
+ *   - stream carries the REWRITTEN text -> the transcript shows KodAct's
  *     abridged copy, and the full output exists only in `fullOutputStore` with
  *     nothing surfacing it. A regression introduced by A5.
  *   - stream carries the ORIGINAL text -> the transcript is untouched and A5
@@ -19,21 +19,21 @@
  * Opt-in, like the other live test, because it spawns the real CLI and needs a
  * working endpoint:
  *
- *   FORGE_E2E_BASE_URL, FORGE_E2E_API_KEY, FORGE_E2E_MODEL
+ *   KODACT_E2E_BASE_URL, KODACT_E2E_API_KEY, KODACT_E2E_MODEL
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as path from 'node:path';
 import { startRelay, type RunningRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 
-const BASE_URL = process.env.FORGE_E2E_BASE_URL;
-const API_KEY = process.env.FORGE_E2E_API_KEY;
-const MODEL = process.env.FORGE_E2E_MODEL ?? 'auto/best-fast';
+const BASE_URL = process.env.KODACT_E2E_BASE_URL;
+const API_KEY = process.env.KODACT_E2E_API_KEY;
+const MODEL = process.env.KODACT_E2E_MODEL ?? 'auto/best-fast';
 
 const suite = BASE_URL && API_KEY ? describe : describe.skip;
 
 /** Text only the hook can produce, so its presence is unambiguous. */
-const SENTINEL = 'FORGE_HOOK_REWROTE_THIS';
+const SENTINEL = 'KODACT_HOOK_REWROTE_THIS';
 
 suite('updatedToolOutput: what reaches the transcript', () => {
   let relay: RunningRelay;
@@ -46,7 +46,7 @@ suite('updatedToolOutput: what reaches the transcript', () => {
           wire: 'openai',
           baseUrl: BASE_URL,
           model: MODEL,
-          auth: { kind: 'bearer', value: '${env:FORGE_E2E_API_KEY}' },
+          auth: { kind: 'bearer', value: '${env:KODACT_E2E_API_KEY}' },
           timeoutMs: 120_000,
           capabilities: { tools: true, contextWindow: 128_000, maxOutputTokens: 2048 },
         },
@@ -80,7 +80,7 @@ suite('updatedToolOutput: what reaches the transcript', () => {
           ANTHROPIC_BASE_URL: relay.baseUrl,
           ANTHROPIC_AUTH_TOKEN: relay.token,
           ANTHROPIC_API_KEY: relay.token,
-          CLAUDE_CODE_ENTRYPOINT: 'forge-test',
+          CLAUDE_CODE_ENTRYPOINT: 'kodact-test',
         },
         hooks: {
           PostToolUse: [{
@@ -146,7 +146,7 @@ suite('updatedToolOutput: what reaches the transcript', () => {
     // the one tool most likely to emit ten thousand lines.
     const { query } = await import('@anthropic-ai/claude-agent-sdk');
     const { budgetFor, filterToolResponse, toolResponseText } =
-      await import('../src/forge-sdk/guards/smartStream');
+      await import('../src/kodact-sdk/guards/smartStream');
 
     let sawResponse: unknown;
     let filtered: ReturnType<typeof filterToolResponse>;
@@ -163,7 +163,7 @@ suite('updatedToolOutput: what reaches the transcript', () => {
           ANTHROPIC_BASE_URL: relay.baseUrl,
           ANTHROPIC_AUTH_TOKEN: relay.token,
           ANTHROPIC_API_KEY: relay.token,
-          CLAUDE_CODE_ENTRYPOINT: 'forge-test',
+          CLAUDE_CODE_ENTRYPOINT: 'kodact-test',
         },
         hooks: {
           PostToolUse: [{

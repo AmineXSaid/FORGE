@@ -54,12 +54,12 @@ wins.
   common single-model case.
 
 ### No profile, no change
-With `forge.endpointProfile` unset, `getStatus().profile` is undefined and
+With `kodact.endpointProfile` unset, `getStatus().profile` is undefined and
 `handleSdkProbe` returns the CLI's answer untouched.
 
 ## Validate
 - [x] Gates pass: `vitest` 796 passed / 6 skipped, `typecheck:all`,
-      `lint:forge`.
+      `lint:kodact`.
 - [x] The row shape is asserted against the SDK field names, so a rename in
       either place fails the build rather than silently un-gating the UI.
 
@@ -68,7 +68,7 @@ Unverified against real VS Code.
 
 1. With a profile active, open the model picker. **Expected:** it lists your
    gateway's model ids, not Claude tiers.
-2. Run **Forge: List Endpoint Models** and copy ids into `models[]`.
+2. Run **KodAct: List Endpoint Models** and copy ids into `models[]`.
    **Expected:** each appears in the picker with its context window.
 3. Set `capabilities.effort: false`. **Expected:** the effort rows disappear.
 4. Set `capabilities.effort: true` with `effortLevels: ["low","medium","high"]`
@@ -77,5 +77,5 @@ Unverified against real VS Code.
    `xhigh` did not survive the intersection.
 5. Add `xhigh` to `capabilities.effortLevels`. **Expected:** Ultracode appears.
 6. Set a model `unavailable: true`. **Expected:** it is greyed, not hidden.
-7. Unset `forge.endpointProfile` and reload. **Expected:** the picker returns to
+7. Unset `kodact.endpointProfile` and reload. **Expected:** the picker returns to
    the CLI's own model list, unchanged.

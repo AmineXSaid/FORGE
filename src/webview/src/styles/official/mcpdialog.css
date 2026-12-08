@@ -5,13 +5,13 @@
  * Ported from the official Claude Code VS Code webview (module IHCQeQ).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-mcpdialog__<local>.
  */
 .fg-mcpdialog__successMessage {
-  color:var(--forge-success);
-  background-color:color-mix(in srgb, var(--forge-success) 20%, transparent);
-  border:1px solid var(--forge-success);
+  color:var(--kodact-success);
+  background-color:color-mix(in srgb, var(--kodact-success) 20%, transparent);
+  border:1px solid var(--kodact-success);
   border-radius:4px;
   margin-bottom:12px;
   padding:8px 12px;
@@ -19,9 +19,9 @@
 }
 
 .fg-mcpdialog__errorMessage {
-  color:var(--forge-danger);
-  background-color:var(--forge-danger-surface);
-  border:1px solid var(--forge-danger);
+  color:var(--kodact-danger);
+  background-color:var(--kodact-danger-surface);
+  border:1px solid var(--kodact-danger);
   border-radius:4px;
   margin-bottom:12px;
   padding:8px 12px;
@@ -105,23 +105,23 @@
 }
 
 .fg-mcpdialog__statusBadge.fg-mcpdialog__connected {
-  color:var(--forge-on-brand);
-  background-color:var(--forge-success);
+  color:var(--kodact-on-brand);
+  background-color:var(--kodact-success);
 }
 
 .fg-mcpdialog__statusBadge.fg-mcpdialog__failed {
-  color:var(--forge-on-brand);
-  background-color:var(--forge-danger);
+  color:var(--kodact-on-brand);
+  background-color:var(--kodact-danger);
 }
 
 .fg-mcpdialog__statusBadge.needs-auth_IHCQeQ {
-  color:var(--forge-shadow-color);
-  background-color:var(--forge-warning);
+  color:var(--kodact-shadow-color);
+  background-color:var(--kodact-warning);
 }
 
 .fg-mcpdialog__statusBadge.fg-mcpdialog__pending {
   background-color:var(--app-secondary-foreground);
-  color:var(--forge-on-brand);
+  color:var(--kodact-on-brand);
 }
 
 .fg-mcpdialog__statusBadge.fg-mcpdialog__disabled {
@@ -262,13 +262,13 @@
 }
 
 .fg-mcpdialog__actionButton.fg-mcpdialog__dangerButton {
-  color:var(--forge-danger);
-  background-color:color-mix(in srgb, var(--forge-danger) 10%, transparent);
-  border-color:color-mix(in srgb, var(--forge-danger) 30%, transparent);
+  color:var(--kodact-danger);
+  background-color:color-mix(in srgb, var(--kodact-danger) 10%, transparent);
+  border-color:color-mix(in srgb, var(--kodact-danger) 30%, transparent);
 }
 
 .fg-mcpdialog__actionButton.fg-mcpdialog__dangerButton:hover:not(:disabled) {
-  background-color:var(--forge-danger-surface);
+  background-color:var(--kodact-danger-surface);
 }
 
 .fg-mcpdialog__scopeHeading {
@@ -324,16 +324,16 @@
 }
 
 .fg-mcpdialog__toolAnnotation {
-  color:var(--forge-success);
-  background-color:color-mix(in srgb, var(--forge-success) 20%, transparent);
+  color:var(--kodact-success);
+  background-color:color-mix(in srgb, var(--kodact-success) 20%, transparent);
   border-radius:3px;
   padding:2px 6px;
   font-size:11px;
 }
 
 .fg-mcpdialog__toolAnnotation.fg-mcpdialog__destructive {
-  color:var(--forge-danger);
-  background-color:var(--forge-danger-surface);
+  color:var(--kodact-danger);
+  background-color:var(--kodact-danger-surface);
 }
 
 .fg-mcpdialog__footer {

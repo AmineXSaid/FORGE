@@ -1,5 +1,5 @@
 /**
- * A Forge panel whose files cannot be read says so, instead of staying blank.
+ * A KodAct panel whose files cannot be read says so, instead of staying blank.
  *
  * Found on Windows (2026-09-25): the side bar and the editor tab were both
  * empty, and the webview console showed VS Code failing to read
@@ -24,7 +24,7 @@ import {
 let ext: string;
 
 beforeEach(() => {
-    ext = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-assets-'));
+    ext = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-assets-'));
 });
 
 afterEach(() => {
@@ -58,13 +58,13 @@ describe('which of the webview files are missing', () => {
 
 describe('the page shown instead', () => {
     it('names each missing file, the folder, and the fix', () => {
-        const html = assetsMissingHtml('C:\\Users\\me\\.vscode\\extensions\\msaid.forge-0.1.0', [
-            'C:\\Users\\me\\.vscode\\extensions\\msaid.forge-0.1.0\\dist\\media\\main.js',
+        const html = assetsMissingHtml('C:\\Users\\me\\.vscode\\extensions\\msaid.kodact-0.1.0', [
+            'C:\\Users\\me\\.vscode\\extensions\\msaid.kodact-0.1.0\\dist\\media\\main.js',
         ]);
-        expect(html).toContain('Forge could not load its interface');
-        expect(html).toContain('<code>C:\\Users\\me\\.vscode\\extensions\\msaid.forge-0.1.0\\dist\\media\\main.js</code>');
-        expect(html).toContain('Delete the folder <code>C:\\Users\\me\\.vscode\\extensions\\msaid.forge-0.1.0</code>');
-        expect(html).toContain('Install the Forge VSIX again');
+        expect(html).toContain('KodAct could not load its interface');
+        expect(html).toContain('<code>C:\\Users\\me\\.vscode\\extensions\\msaid.kodact-0.1.0\\dist\\media\\main.js</code>');
+        expect(html).toContain('Delete the folder <code>C:\\Users\\me\\.vscode\\extensions\\msaid.kodact-0.1.0</code>');
+        expect(html).toContain('Install the KodAct VSIX again');
     });
 
     it('runs no script and loads nothing', () => {
@@ -99,7 +99,7 @@ describe('the page the host builds', () => {
         return { log, panels, load: async () => {
             const { WebViewService } = await import('../src/services/webViewService');
             const s = new WebViewService({ extensionPath, extensionMode: 1, subscriptions: [], globalState: { get: () => undefined } } as any, log as any);
-            s.openEditorPage('chat', 'Forge', undefined);
+            s.openEditorPage('chat', 'KodAct', undefined);
             return panels[0].webview.html as string;
         } };
     }
@@ -114,10 +114,10 @@ describe('the page the host builds', () => {
         // The guard runs before the stylesheet starts loading, and under the page's nonce.
         const nonce = /'nonce-([^']+)'/.exec(html)![1];
         const guard = html.indexOf(`<script nonce="${nonce}">(function () {`);
-        const link = html.indexOf('rel="stylesheet" data-forge-asset');
+        const link = html.indexOf('rel="stylesheet" data-kodact-asset');
         expect(guard).toBeGreaterThan(-1);
         expect(link).toBeGreaterThan(guard);
-        expect(html).toMatch(/<script type="module" nonce="[^"]+" src="[^"]*main\.js" data-forge-asset><\/script>/);
+        expect(html).toMatch(/<script type="module" nonce="[^"]+" src="[^"]*main\.js" data-kodact-asset><\/script>/);
         expect(log.error).not.toHaveBeenCalled();
     });
 
@@ -125,7 +125,7 @@ describe('the page the host builds', () => {
         const { log, load } = service(ext);
         const html = await load();
 
-        expect(html).toContain('Forge could not load its interface');
+        expect(html).toContain('KodAct could not load its interface');
         expect(html).not.toContain('id="app"');
         expect(log.error).toHaveBeenCalledTimes(1);
         const line = log.error.mock.calls[0][0] as string;
@@ -166,19 +166,19 @@ describe('the load guard in the page', () => {
         };
     }
 
-    const MAIN = 'https://file%2B.vscode-resource.vscode-cdn.net/c%3A/Users/me/.vscode/extensions/msaid.forge-0.1.0/dist/media/main.js';
+    const MAIN = 'https://file%2B.vscode-resource.vscode-cdn.net/c%3A/Users/me/.vscode/extensions/msaid.kodact-0.1.0/dist/media/main.js';
 
     it('shows the script that did not load, decoded', () => {
         const p = page();
         p.parseBody();
-        p.fail(p.element({ 'data-forge-asset': '', src: MAIN }));
-        expect(p.sentinel.textContent).toContain('Forge could not load its interface: https://file+.vscode-resource.vscode-cdn.net/c:/Users/me/.vscode/extensions/msaid.forge-0.1.0/dist/media/main.js did not load.\n');
+        p.fail(p.element({ 'data-kodact-asset': '', src: MAIN }));
+        expect(p.sentinel.textContent).toContain('KodAct could not load its interface: https://file+.vscode-resource.vscode-cdn.net/c:/Users/me/.vscode/extensions/msaid.kodact-0.1.0/dist/media/main.js did not load.\n');
         expect(p.sentinel.textContent).toContain(REINSTALL_ADVICE);
     });
 
     it('keeps a stylesheet failure that arrives before <body> exists', () => {
         const p = page();
-        p.fail(p.element({ 'data-forge-asset': '', href: 'https://x/dist/media/style.css' }));
+        p.fail(p.element({ 'data-kodact-asset': '', href: 'https://x/dist/media/style.css' }));
         expect(p.sentinel.textContent).toBe('');
         p.parseBody();
         expect(p.sentinel.textContent).toContain('https://x/dist/media/style.css did not load');
@@ -187,8 +187,8 @@ describe('the load guard in the page', () => {
     it('keeps the first failure, not the last', () => {
         const p = page();
         p.parseBody();
-        p.fail(p.element({ 'data-forge-asset': '', href: 'https://x/style.css' }));
-        p.fail(p.element({ 'data-forge-asset': '', src: 'https://x/main.js' }));
+        p.fail(p.element({ 'data-kodact-asset': '', href: 'https://x/style.css' }));
+        p.fail(p.element({ 'data-kodact-asset': '', src: 'https://x/main.js' }));
         expect(p.sentinel.textContent).toContain('style.css did not load');
     });
 

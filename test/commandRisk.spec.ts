@@ -27,7 +27,7 @@ import {
 } from '../src/services/claude/commandRisk';
 
 const HOME = '/home/dev';
-const CWD = '/home/dev/projects/forge';
+const CWD = '/home/dev/projects/kodact';
 const ctx = { homeDirectory: HOME, workingDirectory: CWD };
 
 const levelOf = (command: string) => assess(command, ctx).level;
@@ -121,7 +121,7 @@ describe('isCatastrophicTarget', () => {
 
   it('does not protect /home recursively, because projects live under it', () => {
     expect(isCatastrophicTarget('/home', ctx)).toBe(true);
-    expect(isCatastrophicTarget('/home/dev/projects/forge/build', ctx)).toBe(false);
+    expect(isCatastrophicTarget('/home/dev/projects/kodact/build', ctx)).toBe(false);
   });
 
   it.each(['/dev/null', '/dev/stdout', '/dev/stderr'])(

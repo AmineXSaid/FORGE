@@ -1,7 +1,7 @@
 {
-  "name": "forge",
-  "displayName": "Forge",
-  "description": "Forge in VS Code: an agentic coding assistant wearing the Pajamas design system, extended with Hermes agents and custom endpoints.",
+  "name": "kodact",
+  "displayName": "KodAct",
+  "description": "KodAct in VS Code: an agentic coding assistant wearing the Pajamas design system, extended with Hermes agents and custom endpoints.",
   "version": "0.1.1",
   "publisher": "msaid",
   "repository": {
@@ -16,28 +16,28 @@
     "AI",
     "Other"
   ],
-  "icon": "resources/forge-logo.png",
+  "icon": "resources/kodact-logo.png",
   "activationEvents": [
     "onStartupFinished"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Forge runs the Claude Code CLI in the open folder, which loads that folder's .claude settings, hooks and MCP servers. Trust the folder to use Forge."
+      "description": "KodAct runs the Claude Code CLI in the open folder, which loads that folder's .claude settings, hooks and MCP servers. Trust the folder to use KodAct."
     },
     "virtualWorkspaces": false
   },
   "main": "./dist/extension.cjs",
   "contributes": {
     "configuration": {
-      "title": "Forge",
+      "title": "KodAct",
       "properties": {
-        "forge.selectedModel": {
+        "kodact.selectedModel": {
           "type": "string",
           "default": "default",
-          "description": "The AI model for Forge"
+          "description": "The AI model for KodAct"
         },
-        "forge.environmentVariables": {
+        "kodact.environmentVariables": {
           "type": "array",
           "items": {
             "type": "object",
@@ -57,30 +57,30 @@
             ]
           },
           "default": [],
-          "description": "Environment variables to set when launching Forge",
+          "description": "Environment variables to set when launching KodAct",
           "scope": "machine"
         },
-        "forge.allowDangerouslySkipPermissions": {
+        "kodact.allowDangerouslySkipPermissions": {
           "type": "boolean",
           "default": false,
           "scope": "machine",
           "description": "Allow bypass permissions mode. Recommended only for sandboxes with no internet access."
         },
-        "forge.autoApproveSafeCommands": {
+        "kodact.autoApproveSafeCommands": {
           "type": "boolean",
           "default": true,
           "scope": "machine",
-          "markdownDescription": "On by default. Shell commands that Forge's risk check finds harmless (reads, searches, `git log` / `git diff` / `git show`, alone or chained) run without asking in **every** mode. In **Edit automatically**, commands that only write or move files inside the project (`mv`, `git mv`, output redirects) also run unasked. Anything that deletes (`rm`, `git rm`, `find -delete`, `git clean`), raises privileges (`sudo`), rewrites or pushes git history, publishes a package or pipes a download into a shell always asks. Machine scope: a repository cannot change it."
+          "markdownDescription": "On by default. Shell commands that KodAct's risk check finds harmless (reads, searches, `git log` / `git diff` / `git show`, alone or chained) run without asking in **every** mode. In **Edit automatically**, commands that only write or move files inside the project (`mv`, `git mv`, output redirects) also run unasked. Anything that deletes (`rm`, `git rm`, `find -delete`, `git clean`), raises privileges (`sudo`), rewrites or pushes git history, publishes a package or pipes a download into a shell always asks. Machine scope: a repository cannot change it."
         },
-        "forge.followEdits": {
+        "kodact.followEdits": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show each file edit as it happens: when Claude edits or writes a file, the file opens as a tab (or comes to the front) without taking focus, and never over an editor you are clicking or typing in. The changed lines scroll into view and are highlighted, and removed lines are marked, for a few seconds. Any mode. Turn off to leave your editors as they are."
         },
-        "forge.cliArgs": {
+        "kodact.cliArgs": {
           "type": "object",
           "default": {},
-          "markdownDescription": "Extra flags passed straight through to the `claude` CLI that backs Forge.\n\nKeys are flag names with or without leading dashes; values are:\n- a string for `--flag value`\n- `true` or `null` for a valueless `--flag`\n- `false` to switch off a flag Forge sets by default (e.g. `debug`)\n\nExample:\n```json\n{ \"add-dir\": \"../shared\", \"allowedTools\": \"Read,Grep\", \"mcp-config\": \"./mcp.json\" }\n```\n\nFlags the SDK stream protocol depends on (`--print`, `--output-format`, `--input-format`, `--include-partial-messages`, `--permission-prompt-tool`) are rejected, and so are `--allow-dangerously-skip-permissions` and `--dangerously-skip-permissions`: bypass is `#forge.allowDangerouslySkipPermissions#` alone. Every other flag is applied. A flag the SDK also derives from an option Forge sets on that launch (for example `--model`, `--permission-mode`, `--setting-sources`, `--thinking`), or one that replaces Forge's own `--debug` or `--settings`, is logged as a duplicate. See the Forge output channel for exactly what was passed.",
+          "markdownDescription": "Extra flags passed straight through to the `claude` CLI that backs KodAct.\n\nKeys are flag names with or without leading dashes; values are:\n- a string for `--flag value`\n- `true` or `null` for a valueless `--flag`\n- `false` to switch off a flag KodAct sets by default (e.g. `debug`)\n\nExample:\n```json\n{ \"add-dir\": \"../shared\", \"allowedTools\": \"Read,Grep\", \"mcp-config\": \"./mcp.json\" }\n```\n\nFlags the SDK stream protocol depends on (`--print`, `--output-format`, `--input-format`, `--include-partial-messages`, `--permission-prompt-tool`) are rejected, and so are `--allow-dangerously-skip-permissions` and `--dangerously-skip-permissions`: bypass is `#kodact.allowDangerouslySkipPermissions#` alone. Every other flag is applied. A flag the SDK also derives from an option KodAct sets on that launch (for example `--model`, `--permission-mode`, `--setting-sources`, `--thinking`), or one that replaces KodAct's own `--debug` or `--settings`, is logged as a duplicate. See the KodAct output channel for exactly what was passed.",
           "additionalProperties": {
             "type": [
               "string",
@@ -91,17 +91,17 @@
           },
           "scope": "machine"
         },
-        "forge.runDoctorOnStartup": {
+        "kodact.runDoctorOnStartup": {
           "type": "boolean",
           "default": true,
-          "description": "Run `claude doctor` when Forge activates and report the CLI version and health in the output channel. Useful because CLI flags drift between versions."
+          "description": "Run `claude doctor` when KodAct activates and report the CLI version and health in the output channel. Useful because CLI flags drift between versions."
         },
-        "forge.enableNewConversationShortcut": {
+        "kodact.enableNewConversationShortcut": {
           "type": "boolean",
           "default": false,
-          "description": "Enable Ctrl+N / Cmd+N to start a new Forge conversation while Forge has focus. Off by default because it shadows the editor New File shortcut."
+          "description": "Enable Ctrl+N / Cmd+N to start a new KodAct conversation while KodAct has focus. Off by default because it shadows the editor New File shortcut."
         },
-        "forge.preferredLocation": {
+        "kodact.preferredLocation": {
           "type": "string",
           "enum": [
             "panel",
@@ -110,56 +110,56 @@
           ],
           "enumDescriptions": [
             "Panel (New Tab): the chat opens as an editor tab in a column of its own, beside your code. Claude Code's default.",
-            "Show Forge in the secondary side bar (the right-hand panel).",
-            "Show Forge in the primary side bar, from the activity bar."
+            "Show KodAct in the secondary side bar (the right-hand panel).",
+            "Show KodAct in the primary side bar, from the activity bar."
           ],
           "default": "panel",
-          "markdownDescription": "Where the Forge chat opens.\n\n`panel` matches Claude Code's default (`claudeCode.preferredLocation`): opening a conversation from **Past Conversations**, or **Forge: Open**, puts the chat in an editor tab in a column of its own, beside your code, at half the editor's width, and the history stays on the left. `secondary` keeps the chat in the right-hand side bar instead. Forge falls back to the primary side bar on its own when the VS Code build is too old to host a container in the secondary side bar, so you only need `primary` if you prefer the chat on the left, and there the activity bar button opens the chat instead of your history."
+          "markdownDescription": "Where the KodAct chat opens.\n\n`panel` matches Claude Code's default (`claudeCode.preferredLocation`): opening a conversation from **Past Conversations**, or **KodAct: Open**, puts the chat in an editor tab in a column of its own, beside your code, at half the editor's width, and the history stays on the left. `secondary` keeps the chat in the right-hand side bar instead. KodAct falls back to the primary side bar on its own when the VS Code build is too old to host a container in the secondary side bar, so you only need `primary` if you prefer the chat on the left, and there the activity bar button opens the chat instead of your history."
         },
-        "forge.showSessionsSidebar": {
+        "kodact.showSessionsSidebar": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show past conversations in their own activity bar container. Claude Code always does; turning this off leaves Forge with no activity bar entry when the chat is in the secondary side bar."
+          "markdownDescription": "Show past conversations in their own activity bar container. Claude Code always does; turning this off leaves KodAct with no activity bar entry when the chat is in the secondary side bar."
         },
-        "forge.endpointProfile": {
+        "kodact.endpointProfile": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Name of the endpoint profile Forge routes through, from `#forge.endpoints#` or from the profiles directory.\n\nEmpty means talk to the Anthropic API directly, with no relay and no behaviour change. Pick one interactively with **Forge: Select Endpoint Profile**."
+          "markdownDescription": "Name of the endpoint profile KodAct routes through, from `#kodact.endpoints#` or from the profiles directory.\n\nEmpty means talk to the Anthropic API directly, with no relay and no behaviour change. Pick one interactively with **KodAct: Select Endpoint Profile**."
         },
-        "forge.activeAgent": {
+        "kodact.activeAgent": {
           "type": "string",
           "default": "",
-          "markdownDescription": "The Hermes agent Forge runs as: its persona, model and tool scope. Empty for none. Set by **Forge: Select Agent**; the agent is read from `#forge.agentsDir#`. Applies from the next conversation."
+          "markdownDescription": "The Hermes agent KodAct runs as: its persona, model and tool scope. Empty for none. Set by **KodAct: Select Agent**; the agent is read from `#kodact.agentsDir#`. Applies from the next conversation."
         },
-        "forge.agentsDir": {
+        "kodact.agentsDir": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Folder of Hermes agent files. A relative path is resolved against the first workspace folder. Defaults to `.forge/agents` in the workspace."
+          "markdownDescription": "Folder of Hermes agent files. A relative path is resolved against the first workspace folder. Defaults to `.kodact/agents` in the workspace."
         },
-        "forge.agentEndpoints": {
+        "kodact.agentEndpoints": {
           "type": "object",
           "default": {},
           "additionalProperties": {
             "type": "string"
           },
-          "markdownDescription": "Binds an agent to one of your endpoints: agent name to `#forge.endpoints#` profile name. Kept here rather than in the agent file, so sharing an agent does not share one machine's gateway."
+          "markdownDescription": "Binds an agent to one of your endpoints: agent name to `#kodact.endpoints#` profile name. Kept here rather than in the agent file, so sharing an agent does not share one machine's gateway."
         },
-        "forge.endpointProfilesDir": {
+        "kodact.endpointProfilesDir": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Directory of YAML endpoint profiles, a secondary source alongside `#forge.endpoints#`.\n\nDefaults to `~/.forge/endpoints`. A profile defined in both places uses the `#forge.endpoints#` one, and the collision is logged to the Forge output channel.",
+          "markdownDescription": "Directory of YAML endpoint profiles, a secondary source alongside `#kodact.endpoints#`.\n\nDefaults to `~/.kodact/endpoints`. A profile defined in both places uses the `#kodact.endpoints#` one, and the collision is logged to the KodAct output channel.",
           "scope": "application"
         },
-        "forge.endpointHealth.syncIntervalMinutes": {
+        "kodact.endpointHealth.syncIntervalMinutes": {
           "type": "number",
           "default": 5,
           "minimum": 0,
-          "markdownDescription": "How often Forge checks that each endpoint's model still answers, in minutes. `0` turns the schedule off and leaves it to the refresh button in the model picker and the **Sync** buttons in **Settings → Endpoints**.\n\n**This costs tokens, a few.** Being listed by a gateway is not the same as being servable, so the only reliable check is a real request. Forge sends the smallest one it can, four tokens with no streaming, to the one model each endpoint runs: at the default of 5 minutes that is twelve tiny requests an hour per endpoint. On a metered endpoint, raise this or set it to `0`.\n\nThe model picker lists only the endpoints whose model answered, each with its ping; one that did not answer is shown, greyed with the reason, only while it is the one in use. What answered is remembered per machine and never synced: a verdict is a statement about what *this* machine can reach."
+          "markdownDescription": "How often KodAct checks that each endpoint's model still answers, in minutes. `0` turns the schedule off and leaves it to the refresh button in the model picker and the **Sync** buttons in **Settings → Endpoints**.\n\n**This costs tokens, a few.** Being listed by a gateway is not the same as being servable, so the only reliable check is a real request. KodAct sends the smallest one it can, four tokens with no streaming, to the one model each endpoint runs: at the default of 5 minutes that is twelve tiny requests an hour per endpoint. On a metered endpoint, raise this or set it to `0`.\n\nThe model picker lists only the endpoints whose model answered, each with its ping; one that did not answer is shown, greyed with the reason, only while it is the one in use. What answered is remembered per machine and never synced: a verdict is a statement about what *this* machine can reach."
         },
-        "forge.endpoints": {
+        "kodact.endpoints": {
           "type": "object",
           "default": {},
-          "markdownDescription": "Endpoint profiles, keyed by name. Each describes an OpenAI- or Anthropic-compatible endpoint that is not `api.anthropic.com` (a company gateway, a self-hosted vLLM or Ollama instance, an air-gapped deployment), plus everything needed to reach it: client certificates, a custom CA bundle, an authenticating proxy, a token exchange.\n\nSelect the active one with `#forge.endpointProfile#`.\n\n**Never put a secret here.** `settings.json` syncs between machines and tends to get committed. Write `${secret:KEY}`, `${env:VAR}` or `${file:/path/to/token}` in `auth.value` instead; all three are resolved at request time.\n\n`${secret:KEY}` reads VS Code's own secret storage - the OS keychain, per machine, never synced. **Forge: Add Endpoint Profile** takes the token and puts it there for you, which is the easiest way to get one in.\n\n```json\n\"forge.endpoints\": {\n  \"company-llama\": {\n    \"wire\": \"openai\",\n    \"baseUrl\": \"https://llm.internal.example/v1\",\n    \"model\": \"llama-3.3-70b-instruct\",\n    \"auth\": { \"kind\": \"bearer\", \"value\": \"${env:COMPANY_LLM_TOKEN}\" },\n    \"capabilities\": { \"contextWindow\": 131072, \"tools\": true, \"effort\": true }\n  }\n}\n```",
+          "markdownDescription": "Endpoint profiles, keyed by name. Each describes an OpenAI- or Anthropic-compatible endpoint that is not `api.anthropic.com` (a company gateway, a self-hosted vLLM or Ollama instance, an air-gapped deployment), plus everything needed to reach it: client certificates, a custom CA bundle, an authenticating proxy, a token exchange.\n\nSelect the active one with `#kodact.endpointProfile#`.\n\n**Never put a secret here.** `settings.json` syncs between machines and tends to get committed. Write `${secret:KEY}`, `${env:VAR}` or `${file:/path/to/token}` in `auth.value` instead; all three are resolved at request time.\n\n`${secret:KEY}` reads VS Code's own secret storage - the OS keychain, per machine, never synced. **KodAct: Add Endpoint Profile** takes the token and puts it there for you, which is the easiest way to get one in.\n\n```json\n\"kodact.endpoints\": {\n  \"company-llama\": {\n    \"wire\": \"openai\",\n    \"baseUrl\": \"https://llm.internal.example/v1\",\n    \"model\": \"llama-3.3-70b-instruct\",\n    \"auth\": { \"kind\": \"bearer\", \"value\": \"${env:COMPANY_LLM_TOKEN}\" },\n    \"capabilities\": { \"contextWindow\": 131072, \"tools\": true, \"effort\": true }\n  }\n}\n```",
           "additionalProperties": {
             "type": "object",
             "required": [
@@ -180,7 +180,7 @@
                   "raw"
                 ],
                 "enumDescriptions": [
-                  "OpenAI /chat/completions. Forge translates the CLI's Anthropic requests to and from this shape.",
+                  "OpenAI /chat/completions. KodAct translates the CLI's Anthropic requests to and from this shape.",
                   "Anthropic /v1/messages. Forwarded as-is; no translation.",
                   "Neither: supply a transform module that reshapes the request and response yourself."
                 ],
@@ -406,7 +406,7 @@
               },
               "capabilities": {
                 "type": "object",
-                "markdownDescription": "What this endpoint can actually do. Forge gates its UI on these: a feature declared off has its rows hidden rather than shown and broken. **Forge: Detect Endpoint Capabilities** probes a live endpoint and proposes a block for you to accept.",
+                "markdownDescription": "What this endpoint can actually do. KodAct gates its UI on these: a feature declared off has its rows hidden rather than shown and broken. **KodAct: Detect Endpoint Capabilities** probes a live endpoint and proposes a block for you to accept.",
                 "properties": {
                   "streaming": {
                     "type": "boolean",
@@ -416,7 +416,7 @@
                   "tools": {
                     "type": "boolean",
                     "default": true,
-                    "description": "The model can call tools. Off makes Forge a chat window: no file edits, no commands."
+                    "description": "The model can call tools. Off makes KodAct a chat window: no file edits, no commands."
                   },
                   "toolChoice": {
                     "type": "boolean",
@@ -539,7 +539,7 @@
                       "The endpoint reasons invisibly, or not at all."
                     ],
                     "default": "none",
-                    "description": "Which streamed delta field carries reasoning text, so Forge can re-emit it as a thinking block."
+                    "description": "Which streamed delta field carries reasoning text, so KodAct can re-emit it as a thinking block."
                   },
                   "fastMode": {
                     "type": "boolean",
@@ -563,7 +563,7 @@
                 "required": [
                   "model"
                 ],
-                "description": "Image generation, when this endpoint offers it. Omit the block and Forge exposes no image tool.",
+                "description": "Image generation, when this endpoint offers it. Omit the block and KodAct exposes no image tool.",
                 "properties": {
                   "model": {
                     "type": "string"
@@ -585,7 +585,7 @@
               },
               "ocr": {
                 "type": "object",
-                "markdownDescription": "How pictures reach a model that cannot see them. By default (`auto`) Forge asks the vision model named in `model` (on this same endpoint) to transcribe each picture, else runs the `tesseract` command when it is installed; the text replaces the picture. Each picture is read once per session.",
+                "markdownDescription": "How pictures reach a model that cannot see them. By default (`auto`) KodAct asks the vision model named in `model` (on this same endpoint) to transcribe each picture, else runs the `tesseract` command when it is installed; the text replaces the picture. Each picture is read once per session.",
                 "properties": {
                   "engine": {
                     "type": "string",
@@ -641,7 +641,7 @@
                   "standard",
                   "off"
                 ],
-                "markdownDescription": "How hard Forge watches the model for loops, repeated failures and unverified claims. `strict` suits small self-hosted models: a loop is flagged after 3 identical steps, and a run that loops again after the warning is stopped. `standard` uses the looser thresholds tuned for Claude. `off` disables the guards. Unset, an `openai`-wire profile gets `strict` and any other profile `standard`.",
+                "markdownDescription": "How hard KodAct watches the model for loops, repeated failures and unverified claims. `strict` suits small self-hosted models: a loop is flagged after 3 identical steps, and a run that loops again after the warning is stopped. `standard` uses the looser thresholds tuned for Claude. `off` disables the guards. Unset, an `openai`-wire profile gets `strict` and any other profile `standard`.",
                 "enumDescriptions": [
                   "Small models: flag a loop after 3 identical steps.",
                   "Claude-class models: flag a loop after 5 identical steps.",
@@ -654,7 +654,7 @@
               },
               "models": {
                 "type": "array",
-                "markdownDescription": "Every model this endpoint serves. When present, this replaces the CLI's built-in model table in the Forge picker, since that table lists Anthropic tiers your gateway does not serve, so showing it would offer models that cannot answer.\n\nUI gating is the **intersection** of these entries and `capabilities`: a model claiming `supportsEffort` against an endpoint whose `capabilities.effort` is false stays greyed out. Populate the ids with **Forge: List Endpoint Models**.",
+                "markdownDescription": "Every model this endpoint serves. When present, this replaces the CLI's built-in model table in the KodAct picker, since that table lists Anthropic tiers your gateway does not serve, so showing it would offer models that cannot answer.\n\nUI gating is the **intersection** of these entries and `capabilities`: a model claiming `supportsEffort` against an endpoint whose `capabilities.effort` is false stays greyed out. Populate the ids with **KodAct: List Endpoint Models**.",
                 "items": {
                   "type": "object",
                   "required": [
@@ -714,7 +714,7 @@
                 "additionalProperties": {
                   "type": "string"
                 },
-                "markdownDescription": "Rewrites model ids on the way out, keyed by the id the CLI sends.\n\nThe CLI makes internal small-model calls (conversation titles, memory, subagent chores) using ids from its own table, which your gateway will not recognise. Run a session, then check the Forge output channel: every distinct id the relay sees is logged, so you can map exactly the ones that appear instead of guessing."
+                "markdownDescription": "Rewrites model ids on the way out, keyed by the id the CLI sends.\n\nThe CLI makes internal small-model calls (conversation titles, memory, subagent chores) using ids from its own table, which your gateway will not recognise. Run a session, then check the KodAct output channel: every distinct id the relay sees is logged, so you can map exactly the ones that appear instead of guessing."
               }
             }
           },
@@ -735,247 +735,247 @@
     ],
     "commands": [
       {
-        "command": "forge.sidebar.open",
-        "title": "Forge: Open in Side Bar"
+        "command": "kodact.sidebar.open",
+        "title": "KodAct: Open in Side Bar"
       },
       {
-        "command": "forge.editor.open",
-        "title": "Forge: Open in New Tab"
+        "command": "kodact.editor.open",
+        "title": "KodAct: Open in New Tab"
       },
       {
-        "command": "forge.editor.openLast",
-        "title": "Forge: Open",
-        "icon": "resources/forge-logo-brand.svg"
+        "command": "kodact.editor.openLast",
+        "title": "KodAct: Open",
+        "icon": "resources/kodact-logo-brand.svg"
       },
       {
-        "command": "forge.sessions.open",
-        "title": "Forge: Past Conversations"
+        "command": "kodact.sessions.open",
+        "title": "KodAct: Past Conversations"
       },
       {
-        "command": "forge.welcome",
-        "title": "Forge: Welcome"
+        "command": "kodact.welcome",
+        "title": "KodAct: Welcome"
       },
       {
-        "command": "forge.newConversation",
-        "title": "Forge: New Conversation"
+        "command": "kodact.newConversation",
+        "title": "KodAct: New Conversation"
       },
       {
-        "command": "forge.focus",
-        "title": "Forge: Focus input"
+        "command": "kodact.focus",
+        "title": "KodAct: Focus input"
       },
       {
-        "command": "forge.blur",
-        "title": "Forge: Blur input"
+        "command": "kodact.blur",
+        "title": "KodAct: Blur input"
       },
       {
-        "command": "forge.focusLastMessage",
-        "title": "Forge: Focus last message"
+        "command": "kodact.focusLastMessage",
+        "title": "KodAct: Focus last message"
       },
       {
-        "command": "forge.insertAtMention",
-        "title": "Forge: Insert @-Mention Reference"
+        "command": "kodact.insertAtMention",
+        "title": "KodAct: Insert @-Mention Reference"
       },
       {
-        "command": "forge.acceptProposedDiff",
-        "title": "Forge: Accept Proposed Changes",
+        "command": "kodact.acceptProposedDiff",
+        "title": "KodAct: Accept Proposed Changes",
         "icon": "$(check)"
       },
       {
-        "command": "forge.rejectProposedDiff",
-        "title": "Forge: Reject Proposed Changes",
+        "command": "kodact.rejectProposedDiff",
+        "title": "KodAct: Reject Proposed Changes",
         "icon": "$(discard)"
       },
       {
-        "command": "forge.createWorktree",
-        "title": "Forge: Create Worktree"
+        "command": "kodact.createWorktree",
+        "title": "KodAct: Create Worktree"
       },
       {
-        "command": "forge.openSettings",
-        "title": "Forge: Open Settings",
+        "command": "kodact.openSettings",
+        "title": "KodAct: Open Settings",
         "icon": "$(gear)"
       },
       {
-        "command": "forge.showLogs",
-        "title": "Forge: Show Logs"
+        "command": "kodact.showLogs",
+        "title": "KodAct: Show Logs"
       },
       {
-        "command": "forge.runDoctor",
-        "title": "Forge: Run CLI Doctor"
+        "command": "kodact.runDoctor",
+        "title": "KodAct: Run CLI Doctor"
       },
       {
-        "command": "forge.openWalkthrough",
-        "title": "Forge: Open Walkthrough"
+        "command": "kodact.openWalkthrough",
+        "title": "KodAct: Open Walkthrough"
       },
       {
-        "command": "forge.selectAgent",
-        "title": "Forge: Select Agent"
+        "command": "kodact.selectAgent",
+        "title": "KodAct: Select Agent"
       },
       {
-        "command": "forge.createAgent",
-        "title": "Forge: Create Agent"
+        "command": "kodact.createAgent",
+        "title": "KodAct: Create Agent"
       },
       {
-        "command": "forge.selectEndpoint",
-        "title": "Forge: Select Endpoint Profile"
+        "command": "kodact.selectEndpoint",
+        "title": "KodAct: Select Endpoint Profile"
       },
       {
-        "command": "forge.addEndpoint",
-        "title": "Forge: Add Endpoint Profile"
+        "command": "kodact.addEndpoint",
+        "title": "KodAct: Add Endpoint Profile"
       },
       {
-        "command": "forge.editEndpoints",
-        "title": "Forge: Edit Endpoint Profiles"
+        "command": "kodact.editEndpoints",
+        "title": "KodAct: Edit Endpoint Profiles"
       },
       {
-        "command": "forge.endpointStatus",
-        "title": "Forge: Show Endpoint Status"
+        "command": "kodact.endpointStatus",
+        "title": "KodAct: Show Endpoint Status"
       },
       {
-        "command": "forge.runEndpointDiagnostics",
-        "title": "Forge: Run Endpoint Diagnostics"
+        "command": "kodact.runEndpointDiagnostics",
+        "title": "KodAct: Run Endpoint Diagnostics"
       },
       {
-        "command": "forge.detectCapabilities",
-        "title": "Forge: Detect Endpoint Capabilities"
+        "command": "kodact.detectCapabilities",
+        "title": "KodAct: Detect Endpoint Capabilities"
       },
       {
-        "command": "forge.listEndpointModels",
-        "title": "Forge: List Endpoint Models"
+        "command": "kodact.listEndpointModels",
+        "title": "KodAct: List Endpoint Models"
       },
       {
-        "command": "forge.createSkill",
-        "title": "Forge: Create Skill"
+        "command": "kodact.createSkill",
+        "title": "KodAct: Create Skill"
       },
       {
-        "command": "forge.addSkill",
-        "title": "Forge: Add Skill from Folder"
+        "command": "kodact.addSkill",
+        "title": "KodAct: Add Skill from Folder"
       },
       {
-        "command": "forge.addMcpServer",
-        "title": "Forge: Add MCP Server"
+        "command": "kodact.addMcpServer",
+        "title": "KodAct: Add MCP Server"
       },
       {
-        "command": "forge.createSubagent",
-        "title": "Forge: Create Subagent"
+        "command": "kodact.createSubagent",
+        "title": "KodAct: Create Subagent"
       },
       {
-        "command": "forge.createSlashCommand",
-        "title": "Forge: Create Slash Command"
+        "command": "kodact.createSlashCommand",
+        "title": "KodAct: Create Slash Command"
       }
     ],
     "keybindings": [
       {
-        "command": "forge.insertAtMention",
+        "command": "kodact.insertAtMention",
         "key": "alt+k",
         "mac": "alt+k",
         "when": "editorTextFocus"
       },
       {
-        "command": "forge.focus",
+        "command": "kodact.focus",
         "key": "ctrl+escape",
         "mac": "cmd+escape",
         "when": "editorTextFocus"
       },
       {
-        "command": "forge.blur",
+        "command": "kodact.blur",
         "key": "ctrl+escape",
         "mac": "cmd+escape",
         "when": "!editorTextFocus"
       },
       {
-        "command": "forge.editor.open",
+        "command": "kodact.editor.open",
         "key": "ctrl+shift+escape",
         "mac": "cmd+shift+escape"
       },
       {
-        "command": "forge.newConversation",
+        "command": "kodact.newConversation",
         "key": "ctrl+n",
         "mac": "cmd+n",
-        "when": "config.forge.enableNewConversationShortcut && forge.sideBarActive && !editorFocus && !panelFocus"
+        "when": "config.kodact.enableNewConversationShortcut && kodact.sideBarActive && !editorFocus && !panelFocus"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "forge-sidebar",
-          "title": "Forge",
-          "icon": "resources/forge-logo.svg",
-          "when": "forge:doesNotSupportSecondarySidebar || config.forge.preferredLocation == 'primary'"
+          "id": "kodact-sidebar",
+          "title": "KodAct",
+          "icon": "resources/kodact-logo.svg",
+          "when": "kodact:doesNotSupportSecondarySidebar || config.kodact.preferredLocation == 'primary'"
         },
         {
-          "id": "forge-sessions-sidebar",
-          "title": "Forge",
-          "icon": "resources/forge-logo.svg",
-          "when": "forge:sessionsListEnabled && config.forge.showSessionsSidebar"
+          "id": "kodact-sessions-sidebar",
+          "title": "KodAct",
+          "icon": "resources/kodact-logo.svg",
+          "when": "kodact:sessionsListEnabled && config.kodact.showSessionsSidebar"
         }
       ],
       "secondarySidebar": [
         {
-          "id": "forge-sidebar-secondary",
-          "title": "Forge",
-          "icon": "resources/forge-logo.svg",
-          "when": "!forge:doesNotSupportSecondarySidebar && config.forge.preferredLocation != 'primary'"
+          "id": "kodact-sidebar-secondary",
+          "title": "KodAct",
+          "icon": "resources/kodact-logo.svg",
+          "when": "!kodact:doesNotSupportSecondarySidebar && config.kodact.preferredLocation != 'primary'"
         }
       ]
     },
     "views": {
-      "forge-sidebar": [
+      "kodact-sidebar": [
         {
           "type": "webview",
-          "id": "forge.chatView",
-          "name": "Forge",
-          "icon": "resources/forge-logo.svg",
-          "when": "forge:doesNotSupportSecondarySidebar || config.forge.preferredLocation == 'primary'"
+          "id": "kodact.chatView",
+          "name": "KodAct",
+          "icon": "resources/kodact-logo.svg",
+          "when": "kodact:doesNotSupportSecondarySidebar || config.kodact.preferredLocation == 'primary'"
         }
       ],
-      "forge-sidebar-secondary": [
+      "kodact-sidebar-secondary": [
         {
           "type": "webview",
-          "id": "forge.chatViewSecondary",
-          "name": "Forge",
-          "icon": "resources/forge-logo.svg",
-          "when": "!forge:doesNotSupportSecondarySidebar && config.forge.preferredLocation != 'primary'"
+          "id": "kodact.chatViewSecondary",
+          "name": "KodAct",
+          "icon": "resources/kodact-logo.svg",
+          "when": "!kodact:doesNotSupportSecondarySidebar && config.kodact.preferredLocation != 'primary'"
         }
       ],
-      "forge-sessions-sidebar": [
+      "kodact-sessions-sidebar": [
         {
           "type": "webview",
-          "id": "forge.sessionsView",
+          "id": "kodact.sessionsView",
           "name": "",
-          "icon": "resources/forge-logo.svg",
-          "when": "forge:sessionsListEnabled && config.forge.showSessionsSidebar"
+          "icon": "resources/kodact-logo.svg",
+          "when": "kodact:sessionsListEnabled && config.kodact.showSessionsSidebar"
         }
       ]
     },
     "walkthroughs": [
       {
-        "id": "forge-walkthrough",
-        "title": "Get started with Forge",
-        "description": "Forge in VS Code, wearing Pajamas, with Hermes agents.",
+        "id": "kodact-walkthrough",
+        "title": "Get started with KodAct",
+        "description": "KodAct in VS Code, wearing Pajamas, with Hermes agents.",
         "steps": [
           {
             "id": "welcome",
             "title": "Your AI coding partner",
-            "description": "Forge drives its agent CLI from inside VS Code.",
+            "description": "KodAct drives its agent CLI from inside VS Code.",
             "media": {
               "markdown": "resources/walkthrough/step1.md"
             }
           },
           {
-            "id": "open-forge",
-            "title": "Open Forge",
-            "description": "Click the Forge icon in the activity bar, or press Ctrl+Escape (Cmd+Escape on Mac).",
+            "id": "open-kodact",
+            "title": "Open KodAct",
+            "description": "Click the KodAct icon in the activity bar, or press Ctrl+Escape (Cmd+Escape on Mac).",
             "media": {
               "markdown": "resources/walkthrough/step2.md"
             },
             "completionEvents": [
-              "onCommand:forge.sidebar.open",
-              "onCommand:forge.editor.open"
+              "onCommand:kodact.sidebar.open",
+              "onCommand:kodact.editor.open"
             ]
           },
           {
             "id": "chat",
-            "title": "Chat with Forge",
+            "title": "Chat with KodAct",
             "description": "Ask questions, request changes, and pull files into context with @-mentions.",
             "media": {
               "markdown": "resources/walkthrough/step3.md"
@@ -989,7 +989,7 @@
               "markdown": "resources/walkthrough/step4.md"
             },
             "completionEvents": [
-              "onCommand:forge.sessions.open"
+              "onCommand:kodact.sessions.open"
             ]
           }
         ]
@@ -998,39 +998,39 @@
     "menus": {
       "editor/title": [
         {
-          "command": "forge.acceptProposedDiff",
-          "when": "forge.viewingProposedDiff",
+          "command": "kodact.acceptProposedDiff",
+          "when": "kodact.viewingProposedDiff",
           "group": "navigation@1"
         },
         {
-          "command": "forge.rejectProposedDiff",
-          "when": "forge.viewingProposedDiff",
+          "command": "kodact.rejectProposedDiff",
+          "when": "kodact.viewingProposedDiff",
           "group": "navigation@2"
         },
         {
-          "command": "forge.editor.openLast",
+          "command": "kodact.editor.openLast",
           "group": "navigation@3"
         }
       ],
       "commandPalette": [
         {
-          "command": "forge.createSubagent",
+          "command": "kodact.createSubagent",
           "when": "false"
         },
         {
-          "command": "forge.acceptProposedDiff",
-          "when": "forge.viewingProposedDiff"
+          "command": "kodact.acceptProposedDiff",
+          "when": "kodact.viewingProposedDiff"
         },
         {
-          "command": "forge.rejectProposedDiff",
-          "when": "forge.viewingProposedDiff"
+          "command": "kodact.rejectProposedDiff",
+          "when": "kodact.viewingProposedDiff"
         }
       ]
     },
     "colors": [
       {
-        "id": "forge.followEdits.addedBackground",
-        "description": "Background of the lines Forge just changed, while forge.followEdits highlights them.",
+        "id": "kodact.followEdits.addedBackground",
+        "description": "Background of the lines KodAct just changed, while kodact.followEdits highlights them.",
         "defaults": {
           "dark": "#2ea04359",
           "light": "#2ea04333",
@@ -1039,8 +1039,8 @@
         }
       },
       {
-        "id": "forge.followEdits.addedBorder",
-        "description": "The bar beside the lines Forge just changed, and the trail it leaves.",
+        "id": "kodact.followEdits.addedBorder",
+        "description": "The bar beside the lines KodAct just changed, and the trail it leaves.",
         "defaults": {
           "dark": "#3fb950",
           "light": "#1a7f37",
@@ -1049,8 +1049,8 @@
         }
       },
       {
-        "id": "forge.followEdits.removedBorder",
-        "description": "The rule where Forge just removed lines.",
+        "id": "kodact.followEdits.removedBorder",
+        "description": "The rule where KodAct just removed lines.",
         "defaults": {
           "dark": "#f85149",
           "light": "#cf222e",
@@ -1068,7 +1068,7 @@
     "dev:webview": "vite --config src/webview/vite.config.ts --port 5173 --strictPort",
     "build:extension": "tsx esbuild.ts --production",
     "build:webview": "vite build --config src/webview/vite.config.ts",
-    "build": "pnpm run lint && pnpm run lint:forge && pnpm run build:webview && pnpm run build:extension",
+    "build": "pnpm run lint && pnpm run lint:kodact && pnpm run build:webview && pnpm run build:extension",
     "tokens:pajamas": "node scripts/gen-pajamas-tokens.mjs",
     "lint:brand": "node scripts/check-brand.mjs && stylelint \"src/**/*.css\" \"src/**/*.vue\"",
     "lint:brand:selftest": "node scripts/check-brand.mjs --selftest",
@@ -1080,20 +1080,20 @@
     "typecheck": "tsc --noEmit",
     "typecheck:webview": "vue-tsc -p src/webview/tsconfig.json --noEmit",
     "typecheck:all": "pnpm run typecheck && pnpm run typecheck:webview",
-    "package": "pnpm run verify && vsce package --no-dependencies -o forge.vsix",
+    "package": "pnpm run verify && vsce package --no-dependencies -o kodact.vsix",
     "vscode:prepublish": "npm run build:webview && npm run fetch:native && npm run build:extension:universal && npm run lint:dist:universal",
     "lint": "eslint src --max-warnings 390",
     "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,vue}\" && eslint src --ext ts,tsx,vue --fix",
     "lint:commands": "node scripts/check-commands.mjs",
-    "lint:forge": "pnpm run lint:brand && pnpm run lint:tokens && pnpm run lint:commands",
-    "marks": "node scripts/gen-forge-marks.mjs",
+    "lint:kodact": "pnpm run lint:brand && pnpm run lint:tokens && pnpm run lint:commands",
+    "marks": "node scripts/gen-kodact-marks.mjs",
     "lint:tokens": "node scripts/check-tokens.mjs",
     "lint:dist": "node scripts/check-dist.mjs",
     "ui:port": "node scripts/port-official-css.mjs",
     "build:extension:universal": "tsx esbuild.ts --production --universal",
     "fetch:native": "node scripts/fetch-native-binaries.mjs",
-    "verify": "pnpm run lint && pnpm run typecheck:all && pnpm test && pnpm run lint:forge",
+    "verify": "pnpm run lint && pnpm run typecheck:all && pnpm test && pnpm run lint:kodact",
     "lint:dist:universal": "node scripts/check-dist.mjs --universal",
     "release:check": "node scripts/release-check.mjs"
   },
@@ -1153,7 +1153,7 @@
     "extension",
     "ai",
     "coding-assistant",
-    "forge",
+    "kodact",
     "agents"
   ],
   "license": "AGPL-3.0",

@@ -16,7 +16,7 @@ defineProps<Props>();
 </script>
 
 <style scoped>
-/* 对齐 Forge SystemMessage 样式 */
+/* 对齐 KodAct SystemMessage 样式 */
 .interrupt-block {
   display: flex;
   align-items: center;
@@ -27,7 +27,7 @@ defineProps<Props>();
 }
 
 .interrupt-block .codicon {
-  color: var(--forge-warning);
+  color: var(--kodact-warning);
   flex-shrink: 0;
 }
 

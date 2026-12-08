@@ -2,7 +2,7 @@
  * Following edits: the file Claude has just changed opens beside the chat, its
  * changed lines in view and highlighted for a moment.
  *
- * Asked for on 2026-09-25: "when the LLM or Forge is editing files I want to
+ * Asked for on 2026-09-25: "when the LLM or KodAct is editing files I want to
  * see it in real time, values change and files open in real time". Driven by
  * the CLI's PostToolUse hook, so only an edit that was applied is shown.
  */
@@ -134,9 +134,9 @@ describe('the lines an edit changed, from the CLI\'s own patch', () => {
 });
 
 describe('where an edited file opens', () => {
-    const chat = (viewColumn: number) => ({ viewColumn, showsForge: true, showsText: false });
-    const text = (viewColumn: number) => ({ viewColumn, showsForge: false, showsText: true });
-    const other = (viewColumn: number) => ({ viewColumn, showsForge: false, showsText: false });
+    const chat = (viewColumn: number) => ({ viewColumn, showsKodAct: true, showsText: false });
+    const text = (viewColumn: number) => ({ viewColumn, showsKodAct: false, showsText: true });
+    const other = (viewColumn: number) => ({ viewColumn, showsKodAct: false, showsText: false });
 
     it('is the editor in use, when it is not the chat', () => {
         expect(followColumn([text(1), chat(2), text(3)], 3)).toBe(3);
@@ -203,7 +203,7 @@ describe('following an applied edit in the editor', () => {
         (vscode.window as any).visibleTextEditors = [];
         // The chat is an editor tab in column 1.
         (vscode.window.tabGroups as any).all = [
-            { viewColumn: 1, activeTab: { input: new (vscode as any).TabInputWebview('mainThreadWebview-forge.chat') } },
+            { viewColumn: 1, activeTab: { input: new (vscode as any).TabInputWebview('mainThreadWebview-kodact.chat') } },
         ];
     });
 
@@ -303,7 +303,7 @@ describe('following an applied edit in the editor', () => {
             await follower.follow('Edit', edit, '/w');
             expect(show.mock.calls[1]![1].viewColumn).toBe(1);
 
-            // Forge's own moves (a command) are not the user.
+            // KodAct's own moves (a command) are not the user.
             selection({ textEditor: mine, kind: vscode.TextEditorSelectionChangeKind.Command });
             await follower.follow('Edit', edit, '/w');
             expect(show.mock.calls[2]![1].viewColumn).toBe(1);
@@ -384,7 +384,7 @@ describe('following an applied edit in the editor', () => {
         expect(show).not.toHaveBeenCalled();
     });
 
-    it('does nothing when forge.followEdits is off, or for a tool that does not edit', async () => {
+    it('does nothing when kodact.followEdits is off, or for a tool that does not edit', async () => {
         await new EditFollower(() => false).follow('Edit', edit, '/w');
         await new EditFollower(() => true).follow('Read', { file_path: FILE }, '/w');
         expect(open).not.toHaveBeenCalled();
@@ -421,7 +421,7 @@ describe('the setting and the hook', () => {
         expect(source).toMatch(/editFollower\.watchUser\(\);\s*context\.subscriptions\.push\(editFollower\);/);
     });
 
-    it('highlights in Forge\'s own, stronger theme colours, declared for every theme kind', () => {
+    it('highlights in KodAct\'s own, stronger theme colours, declared for every theme kind', () => {
         // Reported 2026-10-03: the diff editor's colour was too faint in dark themes.
         const colors = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).contributes.colors as Array<{ id: string; defaults: Record<string, string> }>;
         for (const id of Object.values(EDIT_COLORS)) {
@@ -431,9 +431,9 @@ describe('the setting and the hook', () => {
         }
     });
 
-    it('forge.followEdits is declared, on by default', () => {
+    it('kodact.followEdits is declared, on by default', () => {
         const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-        const setting = manifest.contributes.configuration.properties['forge.followEdits'];
+        const setting = manifest.contributes.configuration.properties['kodact.followEdits'];
         expect(setting.type).toBe('boolean');
         expect(setting.default).toBe(true);
     });

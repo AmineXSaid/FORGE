@@ -41,7 +41,7 @@ const handleClick = (event: MouseEvent) => {
  * Settings buttons. One geometry for every variant -- 28px tall, 6px corners,
  * 12px text at weight 500, 12px of side padding -- so a row of mixed buttons
  * lines up, and one set of states: a colour step on hover, a small give on
- * press, a ring for the keyboard. Primary is the brand fill Forge's composer
+ * press, a ring for the keyboard. Primary is the brand fill KodAct's composer
  * uses for send; the rest step down from it.
  */
 .cursor-button {
@@ -80,7 +80,7 @@ const handleClick = (event: MouseEvent) => {
 }
 
 .cursor-button:focus-visible {
-    outline: 2px solid var(--forge-focus-ring);
+    outline: 2px solid var(--kodact-focus-ring);
     outline-offset: 2px;
 }
 
@@ -89,57 +89,57 @@ const handleClick = (event: MouseEvent) => {
 }
 
 /*
- * Primary: the one accent (forge-style), flat, with the signature bottom-only
+ * Primary: the one accent (kodact-style), flat, with the signature bottom-only
  * radius. One per view: the decisive action. Hover is the accent's own
  * pressed step, never a glow.
  */
 .cursor-button-primary {
-    background-color: var(--forge-action);
+    background-color: var(--kodact-action);
     border-radius: 0 0 8px 8px;
 }
 
 .cursor-button-primary, .cursor-button-primary .codicon {
-    color: var(--forge-action-fg);
+    color: var(--kodact-action-fg);
 }
 
 .cursor-button-primary-clickable:not(.disabled):hover {
-    background-color: var(--forge-action-hover);
+    background-color: var(--kodact-action-hover);
 }
 
 /* Secondary: outlined, 8px all round, on the surface it sits on. */
 .cursor-button-secondary {
     background-color: transparent;
-    border-color: var(--forge-outline);
+    border-color: var(--kodact-outline);
     border-radius: 8px;
-    color: var(--forge-text);
+    color: var(--kodact-text);
 }
 
 .cursor-button-secondary-clickable:not(.disabled):hover {
-    background-color: var(--forge-surface-hover);
-    border-color: var(--forge-text-subtle);
+    background-color: var(--kodact-surface-hover);
+    border-color: var(--kodact-text-subtle);
 }
 
 /* Tertiary: a text button; hover is a tonal step, never the accent. */
 .cursor-button-tertiary {
     border-color: transparent;
-    color: var(--forge-text-muted);
+    color: var(--kodact-text-muted);
 }
 
 .cursor-button-tertiary-clickable:not(.disabled):hover {
-    background-color: var(--forge-surface-hover);
-    color: var(--forge-text);
+    background-color: var(--kodact-surface-hover);
+    color: var(--kodact-text);
 }
 
 .cursor-button-danger {
-    background-color: var(--forge-danger);
+    background-color: var(--kodact-danger);
 }
 
 .cursor-button-danger, .cursor-button-danger .codicon {
-    color: var(--forge-on-brand);
+    color: var(--kodact-on-brand);
 }
 
 .cursor-button-danger-clickable:not(.disabled):hover {
-    background-color: color-mix(in srgb, var(--forge-danger) 86%, var(--forge-on-brand));
+    background-color: color-mix(in srgb, var(--kodact-danger) 86%, var(--kodact-on-brand));
 }
 
 .cursor-button.disabled,
@@ -164,7 +164,7 @@ const handleClick = (event: MouseEvent) => {
 }
 
 .cursor-button.tab-focusable:focus-visible {
-    outline: 2px solid var(--forge-focus-ring);
+    outline: 2px solid var(--kodact-focus-ring);
     outline-offset: 2px
 }
 

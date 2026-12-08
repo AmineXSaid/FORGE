@@ -12,7 +12,7 @@ import type { SelectionRange } from './Session';
  *   else                z.push({type:"text", text:`<ide_opened_file>…`});
  * ```
  *
- * Forge shipped only the first arm. The consequence was not subtle: with a
+ * KodAct shipped only the first arm. The consequence was not subtle: with a
  * plain cursor in a file and nothing highlighted, the model was told nothing at
  * all about the editor, so "what file am I seeing rn?" was answered with "I
  * don't have visibility into what file you're currently viewing" while the file

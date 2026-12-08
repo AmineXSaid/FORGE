@@ -2,12 +2,12 @@
 
 No code changed. The user's `d496deb` glyphs and order are kept on purpose
 (see the step file). This is a re-measure on `dc98afd` (steps 03 and 04 applied),
-harness `--port 8735` started from that build (checked: `window.__forgeSent`
+harness `--port 8735` started from that build (checked: `window.__kodactSent`
 is an array; stylesheets `[1, 5, 9819]`). Viewport emulated at 460×900, then 320×900.
 
 ## Official, for reference
 `index.js` header: `x9 {ariaLabel:"Session history", iconSize:20} → En`, then
-`x9 {ariaLabel:"New session", iconSize:20} → fX0`. Forge deliberately uses
+`x9 {ariaLabel:"New session", iconSize:20} → fX0`. KodAct deliberately uses
 New session, then Session history (user decision in `d496deb`).
 
 ## Measurements

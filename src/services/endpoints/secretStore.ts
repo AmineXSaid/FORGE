@@ -24,7 +24,7 @@ const SECRET_REFERENCE = /\$\{secret:([^}]+)\}/g;
 
 /** The SecretStorage key a profile's token is filed under. */
 export function secretKeyFor(profileName: string): string {
-    return `forge.endpoint.${profileName}.token`;
+    return `kodact.endpoint.${profileName}.token`;
 }
 
 /** The `${secret:…}` reference that points at it. */

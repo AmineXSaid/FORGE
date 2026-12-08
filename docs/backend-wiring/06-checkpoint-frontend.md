@@ -9,7 +9,7 @@
 - [x] Don't start group 2 until this report is written.
 
 ## Notes from the checkpoint
-- The base `forge/backend-wiring` (`a74df01`) also contains the user's merge of the
+- The base `kodact/backend-wiring` (`a74df01`) also contains the user's merge of the
   ui-parity transcript branch (`fe6833f`), so the harness checks ran on steps 01–05
   **plus** that merge. Two recorded values changed for official reasons: the thinking
   label after a stream is "Thinking" (official `rf1`, no duration), and the dot's `top`

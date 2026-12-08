@@ -33,7 +33,7 @@
 - Handler: **[was: "`forkedFromSession` is a known session; `resumeSessionAt` is
   a message in it".]** The host cannot check either — it has no transcript. The
   official's *store* raises `Session … not found` / `Message … not found in
-  session …` when it reads the file. Forge validates the **shapes** (B3) and
+  session …` when it reads the file. KodAct validates the **shapes** (B3) and
   lets the SDK raise the rest.
 - `test/forkConversation.spec.ts`: happy path, and rejection of unknown ids.
 

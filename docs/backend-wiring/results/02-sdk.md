@@ -8,7 +8,7 @@ Checkpoint (step 08), 2026-09-17, on `36b614e` ("Upgrade the Agent SDK to 0.3.27
   [`07-sdk-upgrade.md`](07-sdk-upgrade.md).
 - **Did I wait for your streaming check in VS Code? No.** Nothing in this batch is feature work, and step 09
   (`open_claude_in_terminal`) comes next. I couldn't observe real VS Code or the real CLI, so every VS Code item below
-  is **unverified**. Please run checklist items 2–4 before step 09 is merged onto `forge/backend-wiring`. If streaming
+  is **unverified**. Please run checklist items 2–4 before step 09 is merged onto `kodact/backend-wiring`. If streaming
   or tool rows fail there, the SDK upgrade is the first suspect.
 
 ## Results
@@ -22,7 +22,7 @@ The harness only proves the webview's side. "Host result" is the mock host, exce
 | --- | --- | --- | --- | --- |
 | CLI binary resolution | `resolveClaudeExecutable` (official `xh0`) | `resources/native-binary/claude.exe` → `2.1.274 (Claude Code)`; no binary → `Unsupported platform: …` (spec, and `checkCliHealth` returns `ok:false`) | — | works (host check, not real VS Code) |
 | Build copies the binary | `esbuild.ts` `copyNativeBinaryPlugin` | copied when missing (identical per `cmp`); skipped when present | — | works |
-| CLI flag gate | `buildExtraArgs(base, forge.cliArgs, options)` | 40 SDK-derived flags classified against the installed `sdk.mjs`; 6 protocol flags rejected | — | works (spec) |
+| CLI flag gate | `buildExtraArgs(base, kodact.cliArgs, options)` | 40 SDK-derived flags classified against the installed `sdk.mjs`; 6 protocol flags rejected | — | works (spec) |
 | Chat: composer send | `io_message` user text | accepted | turn added, Stop button | works |
 | 03 T1–T6 streamed text, with 0.3.x wrapper fields | `stream_event` (`ttft_ms`, `user_message_uuid(s)`), final `assistant` (`request_id`, ISO `timestamp`) | — | partial paragraph held back; fence and table held until closed; final message replaces the row (1 row) | works |
 | 03 T7 thinking | `thinking_delta` | — | "Thinking..." → "Thinking" | works |
@@ -50,9 +50,9 @@ The harness only proves the webview's side. "Host result" is the mock host, exce
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, exit 0.
 - `pnpm run build`: exit 0.
   ```
-  Forge brand guardrail: clean (283 files scanned)
-  Forge token check: clean (222 tokens used, 374 defined)
-  Forge command check: clean (20 commands, 13 references)
+  KodAct brand guardrail: clean (283 files scanned)
+  KodAct token check: clean (222 tokens used, 374 defined)
+  KodAct command check: clean (20 commands, 13 references)
   ✓ built in 4m 40s
   [watch] build finished
   ```
@@ -87,13 +87,13 @@ Group 2 adds no rows. The out-of-scope list, copied from `out-of-scope.md`:
 | Remote Control | `toggle_remote_control`, `remoteControlAtStartup`, `/remote-control` | the `remote-control-at-startup` row and the `/remote-control` row | out of scope: account and cloud |
 | Feedback | `submit_feedback`, `/feedback`, `/bug`, "Report a problem" | those rows; the live "Report a problem" button is **removed** in step 33, and the version text stays | out of scope: account and cloud |
 | Thumbs rating | `message_rated` (`WU0`) | the thumbs | out of scope |
-| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags Forge never receives |
+| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags KodAct never receives |
 | Side question | `/btw`, `side_question` | the `/btw` row | out of scope |
-| Ultracode | `ultracode` flag, the `xhigh`+flag mode | any Ultracode option; `ultracode` isn't in Forge's settings whitelist | out of scope |
+| Ultracode | `ultracode` flag, the `xhigh`+flag mode | any Ultracode option; `ultracode` isn't in KodAct's settings whitelist | out of scope |
 
 New SDK capabilities with no UI and no step yet (auto mode, fallback model, budgets, background tasks, MCP toggles,
 `prompt_suggestion`, `conversation_reset`, `supersedes`) are listed in `docs/sdk-upgrade.md`. They are reachable
-through `forge.cliArgs` where flag-based. Adding UI for them needs a scope decision.
+through `kodact.cliArgs` where flag-based. Adding UI for them needs a scope decision.
 
 ## Open issues
 1. The mock host answers `set_model` / `set_permission_mode` without `success`, so harness labels revert.
@@ -103,7 +103,7 @@ through `forge.cliArgs` where flag-based. Adding UI for them needs a scope decis
 5. `pnpm-workspace.yaml` carries `minimumReleaseAgeExclude` for the nine 0.3.274 packages (published about 12 hours
    before install). Remove it after a day, or pin `^0.3.273`.
 6. `maxThinkingTokens` / `setMaxThinkingTokens` are deprecated. Step 14 moves to `thinking`.
-7. The first session's env reports `CLAUDE_CODE_ENTRYPOINT=sdk-ts`, because Forge sets it on `process.env` after
+7. The first session's env reports `CLAUDE_CODE_ENTRYPOINT=sdk-ts`, because KodAct sets it on `process.env` after
    building the env. This was already the case before the upgrade.
 8. Carried from group 1: busy sends are dropped; ChatPage's row-count watcher scrolls when scrolled up before a new
    row; the composer oracle has 3 rows; Settings heading overlap; "刚刚"; Ultracode in the empty state.
@@ -111,18 +111,18 @@ through `forge.cliArgs` where flag-based. Adding UI for them needs a scope decis
 ## VS Code checklist for the user (unverified until you run it)
 1. `pnpm install`, then `pnpm run build`. **Expected:** `resources/native-binary/claude.exe` exists (233,691,808
    bytes), and running it with `--version` prints `2.1.274 (Claude Code)`.
-2. Install or launch the build and open the Forge output channel. **Expected:**
+2. Install or launch the build and open the KodAct output channel. **Expected:**
    `CLI Path: …\resources\native-binary\claude.exe`; `claude doctor` reports version 2.1.274; no
    `Claude CLI not found` or `Unsupported platform` line.
 3. Send a message that uses a tool (e.g. "Read package.json and summarise it") and approve the permission.
    **Expected:** text streams, the tool row and its output render, the result arrives and the Stop button goes away.
-   No `unknown option` or `process exited with code` errors in the Forge log.
+   No `unknown option` or `process exited with code` errors in the KodAct log.
 4. Resume an old session from the history dropdown. **Expected:** the history loads, and a new message continues it.
 5. Turn Thinking **off** in the "/" menu and send a message. **Expected:** the session starts and answers (the SDK
    now passes `--thinking disabled`).
 6. Ask for a 3-step todo list. **Expected:** if the model uses a todo tool, it's `TodoWrite` (a todo row), not
    `TaskCreate`.
-7. Set `"forge.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
+7. Set `"kodact.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
    - the log shows `! --model opus -- the SDK also emits it from model on this launch…`;
    - `+ --effort high (passthrough (SDK option effort is not set))`;
    - `x --print REJECTED`;

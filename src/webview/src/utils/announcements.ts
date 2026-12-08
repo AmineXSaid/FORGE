@@ -3,7 +3,7 @@ import { firstRunBypassed } from './firstRun';
 
 /**
  * The empty state's topic cards, built on the official startup-announcement card.
- * Each introduces one thing Forge can do and offers to do it.
+ * Each introduces one thing KodAct can do and offers to do it.
  *
  * Only one thing is shown under the mascot at a time. The first visit gets the
  * official opening tip; after that, each new conversation alternates between the
@@ -38,16 +38,16 @@ export interface WelcomeCard {
  * conversation is a prompt that reads as noise.
  *
  * It retires for good on dismiss, because running against Anthropic directly
- * is a perfectly normal way to use Forge and a permanent nag would be wrong.
+ * is a perfectly normal way to use KodAct and a permanent nag would be wrong.
  * It also stops appearing the moment a profile exists, without a dismissal.
  */
 export const ENDPOINT_SETUP_CARD: WelcomeCard = {
   id: 'endpoint-setup',
   icon: 'endpoint',
   tone: 'purple',
-  title: ['Run Forge on ', 'your own endpoint'],
+  title: ['Run KodAct on ', 'your own endpoint'],
   description:
-    'Forge looks for an Ollama, LM Studio or vLLM already running here and offers it with its own model list. Or point it at a company gateway. A token goes to the OS keychain, never to settings.json.',
+    'KodAct looks for an Ollama, LM Studio or vLLM already running here and offers it with its own model list. Or point it at a company gateway. A token goes to the OS keychain, never to settings.json.',
   action: 'Add an endpoint',
 };
 
@@ -65,7 +65,7 @@ export const WELCOME_CARDS: readonly WelcomeCard[] = [
     icon: 'plan',
     tone: 'blue',
     title: ['Think it through in ', 'Plan mode'],
-    description: 'Forge explores the code and lays out a plan before it changes anything. Press Shift+Tab to cycle between modes.',
+    description: 'KodAct explores the code and lays out a plan before it changes anything. Press Shift+Tab to cycle between modes.',
     action: 'Switch to Plan mode',
   },
   {
@@ -73,15 +73,15 @@ export const WELCOME_CARDS: readonly WelcomeCard[] = [
     icon: 'edit',
     tone: 'green',
     title: ['Keep moving with ', 'Edit automatically'],
-    description: 'Forge applies its edits without stopping to ask each time, and every change is still there to review.',
+    description: 'KodAct applies its edits without stopping to ask each time, and every change is still there to review.',
     action: 'Turn on Edit automatically',
   },
   {
     id: 'mentions',
     icon: 'mention',
     tone: 'orange',
-    title: ['Point Forge at files with ', '@'],
-    description: 'Type @ in the message box to mention any file in this project, so Forge reads exactly what you mean.',
+    title: ['Point KodAct at files with ', '@'],
+    description: 'Type @ in the message box to mention any file in this project, so KodAct reads exactly what you mean.',
     action: 'Mention a file',
   },
   {
@@ -109,8 +109,8 @@ export const WELCOME_CARDS: readonly WelcomeCard[] = [
   },
 ];
 
-const DISMISSED_PREFIX = 'forge-vscode-startup-announcement-dismissed:';
-const CURSOR_KEY = 'forge-vscode-welcome-cursor';
+const DISMISSED_PREFIX = 'kodact-vscode-startup-announcement-dismissed:';
+const CURSOR_KEY = 'kodact-vscode-welcome-cursor';
 
 function storageGet(key: string): string | null {
   try {
@@ -167,7 +167,7 @@ export function nextWelcomeCard(
   // A brand-new install with no endpoint is exactly who this is for, and a
   // setup prompt that waits until after the first message is a prompt that
   // arrives after the failure it was meant to prevent. Recorded as a
-  // divergence in `docs/forge-design.md`.
+  // divergence in `docs/kodact-design.md`.
   //
   // It deliberately does not advance the cursor, so the rotation resumes where
   // it left off once this card is gone.

@@ -20,7 +20,7 @@
       `messageHovered` key and `index.css` has no such rule -- checked both:
       one occurrence in index.js, zero in index.css, zero in the module map. The
       official therefore renders the literal class `undefined` while the message
-      is hovered. It is inert, and Forge omits it.
+      is hovered. It is inert, and KodAct omits it.
     - the last two options are gated on `y = Z.uuid`, i.e. on the message
       carrying a uuid. Not a capability check: a message with no uuid has no
       checkpoint to rewind to and no point to fork at.
@@ -77,7 +77,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type { Message } from '../../models/Message';
 import type { Session } from '../../core/Session';
-import RewindDialog from '../forge/RewindDialog.vue';
+import RewindDialog from '../kodact/RewindDialog.vue';
 import { rewindResultMessage } from '../../core/rewind';
 
 interface Props {

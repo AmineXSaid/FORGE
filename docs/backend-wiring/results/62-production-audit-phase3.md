@@ -3,8 +3,8 @@
 `node .claude/skills/ui-parity/scripts/drive-all.mjs --port 8771` drives the
 real built webview (`dist/media`, byte-compared with what the harness served)
 against the stub host, in headless Chromium, with real mouse and key input.
-For each row it reads what was sent (`__forgeSent`), whether the stub answered
-with a real handler or its empty fallback (`__forgeFallbacks`, new), and what
+For each row it reads what was sent (`__kodactSent`), whether the stub answered
+with a real handler or its empty fallback (`__kodactFallbacks`, new), and what
 the page did. Each window is measured with `probe-oracle.js` against the
 official `index.css` (2.1.270), and its structural rows are compared with
 `.claude/skills/ui-parity/baselines/oracle.json`; a new row fails the run.
@@ -26,13 +26,13 @@ This proves the webview <-> host contract. Nothing here reached a real CLI.
 | "/" menu | Thinking | set_thinking_level | real | menu stays open | PASS |
 | "/" menu | Toggle fast mode |  |  | not registered for this model (as the official) | LEFT OUT |
 | "/" menu | Output styles | get_output_style | real | output style picker open; menu closes | PASS |
-| "/" menu | MCP servers | open_forge_settings{tab:mcp-servers} | real | menu closes | PASS |
-| "/" menu | Hooks | open_forge_settings{tab:hooks} | real | menu closes | PASS |
+| "/" menu | MCP servers | open_kodact_settings{tab:mcp-servers} | real | menu closes | PASS |
+| "/" menu | Hooks | open_kodact_settings{tab:hooks} | real | menu closes | PASS |
 | "/" menu | Permissions | list_permission_rules | real | permission rules dialog open; menu closes | PASS |
-| "/" menu | Endpoints | open_forge_settings{tab:endpoints} | real | menu closes | PASS |
-| "/" menu | Slash commands | open_forge_settings{tab:slash-commands} | real | menu closes | PASS |
-| "/" menu | Manage plugins | open_forge_settings{tab:plugins} | real | menu closes | PASS |
-| "/" menu | Open Forge in Terminal | open_claude_in_terminal | real | menu closes | PASS |
+| "/" menu | Endpoints | open_kodact_settings{tab:endpoints} | real | menu closes | PASS |
+| "/" menu | Slash commands | open_kodact_settings{tab:slash-commands} | real | menu closes | PASS |
+| "/" menu | Manage plugins | open_kodact_settings{tab:plugins} | real | menu closes | PASS |
+| "/" menu | Open KodAct in Terminal | open_claude_in_terminal | real | menu closes | PASS |
 | "/" menu | Focus view | set_focus_view | real | menu stays open | PASS |
 | "/" menu | General config… | open_config | real | menu closes | PASS |
 | "/" menu | View help docs | open_help | real | menu closes | PASS |
@@ -93,10 +93,10 @@ This proves the webview <-> host contract. Nothing here reached a real CLI.
 | settings | sandbox | get_settings, sdk_probe | real | Sandbox | PASS |
 | settings | network | get_settings, sdk_probe | real | Network | PASS |
 | settings | hooks | get_settings, sdk_probe | real | Hooks | PASS |
-| settings | skills | get_settings, sdk_probe, list_forge_items | real | Skills | PASS |
-| settings | agents | get_settings, sdk_probe, list_forge_items | real | Agents | PASS |
+| settings | skills | get_settings, sdk_probe, list_kodact_items | real | Skills | PASS |
+| settings | agents | get_settings, sdk_probe, list_kodact_items | real | Agents | PASS |
 | settings | mcp-servers | get_settings, sdk_probe | real | MCP Servers | PASS |
-| settings | slash-commands | get_settings, sdk_probe, list_forge_items | real | Slash Commands | PASS |
+| settings | slash-commands | get_settings, sdk_probe, list_kodact_items | real | Slash Commands | PASS |
 | settings | endpoints | get_settings, sdk_probe, get_endpoint_health | real | Endpoints | PASS |
 | plan preview | page | — |  | probe-planpreview: {"checked":29,"clean":29,"structural":0} | PASS |
 
@@ -140,12 +140,12 @@ exactly these:
   records.
 - **composer (1):** the send icon at 0.35 opacity while Send is disabled
   (2026-09-19 baseline).
-- **transcript (8):** the working indicator, the voxel cube (`ForgeCube.vue`),
+- **transcript (8):** the working indicator, the voxel cube (`KodActCube.vue`),
   in place of the official glyph: its canvas and hidden colour probes, and a
   spinner row 24.6px tall where the official's is 31px. Recorded now as #46 in
-  `docs/forge-design.md`; **the row height is a question for you** (it moves
+  `docs/kodact-design.md`; **the row height is a question for you** (it moves
   the transcript's last line by 6.4px).
-- **welcome (26 / 30 / 30):** the page's Forge-only hierarchy (#17, #20, #36);
+- **welcome (26 / 30 / 30):** the page's KodAct-only hierarchy (#17, #20, #36);
   the no-endpoint state matches the 2026-09-24 measurement (43 checked, 26
   structural against 27 then).
 
@@ -161,7 +161,7 @@ exactly these:
    for anything fixed inside it. `backwards` plays the same entrance and ends
    on `transform: none`; the dropdown is now 57/57 clean.
 3. **The harness itself:** `cdp-driver.mjs` finds Chromium on Linux
-   (`FORGE_CHROME`, Playwright's browsers) and runs as root; `drive-health.mjs`
+   (`KODACT_CHROME`, Playwright's browsers) and runs as root; `drive-health.mjs`
    scrolls before it clicks; the mock host records fallback answers, takes
    `?editorTab` for a chat in an editor tab (`?tab` was already the Settings
    tab), and the permission prompt is measured with its input shown (inside a

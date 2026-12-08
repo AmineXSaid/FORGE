@@ -3,11 +3,11 @@
  *
  * Production audit (2026-09-24): the host sent `close_channel` with the error
  * and the webview stored it on `session.error`, but no template rendered it,
- * so a missing binary, a platform Forge does not ship for, or a crash mid-turn
+ * so a missing binary, a platform KodAct does not ship for, or a crash mid-turn
  * left the chat looking as if nothing happened.
  *
  * - `describeLaunchError` turns the failures into sentences a user can act on;
- * - an abort Forge caused itself (closing a query it no longer needs) is not
+ * - an abort KodAct caused itself (closing a query it no longer needs) is not
  *   reported;
  * - `ChatPage.vue` renders the error in the official chat module's
  *   errorBanner, with a dismiss button.
@@ -23,10 +23,10 @@ import { signal } from 'alien-signals';
 import { OFFICIAL_DIR, readOfficial } from './helpers/officialBundle';
 
 describe('describeLaunchError', () => {
-  it('names the platforms Forge runs on when there is no binary for this one', () => {
+  it('names the platforms KodAct runs on when there is no binary for this one', () => {
     const error = new ClaudeBinaryError('Unsupported platform: darwin-arm64. No compatible Claude Code binary found.', 'unsupported_platform');
     expect(describeLaunchError(error, 'darwin', 'arm64')).toBe(
-      'Forge runs on Windows x64 and Linux x64 (glibc). This VS Code is darwin-arm64, and this build has no Claude Code binary for it.',
+      'KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is darwin-arm64, and this build has no Claude Code binary for it.',
     );
     // The host passes String(error) through too: "ClaudeBinaryError: Unsupported platform: …"
     expect(describeLaunchError('ClaudeBinaryError: Unsupported platform: linux-arm64.', 'linux', 'arm64')).toMatch(/Windows x64 and Linux x64.*linux-arm64/);
@@ -34,18 +34,18 @@ describe('describeLaunchError', () => {
 
   it('on Linux x64, a missing binary is a damaged install (or a musl Linux), not an unsupported platform', () => {
     const error = new ClaudeBinaryError('Unsupported platform: linux-x64. No compatible Claude Code binary found.', 'unsupported_platform');
-    expect(describeLaunchError(error, 'linux', 'x64')).toBe('The Claude Code binary is missing from this Forge install. Reinstall the Forge extension.');
+    expect(describeLaunchError(error, 'linux', 'x64')).toBe('The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.');
   });
 
   it('on Windows x64, a binary that does not resolve is a damaged install, not an unsupported platform', () => {
     const error = new ClaudeBinaryError('Unsupported platform: win32-x64. No compatible Claude Code binary found.', 'unsupported_platform');
-    expect(describeLaunchError(error, 'win32', 'x64')).toBe('The Claude Code binary is missing from this Forge install. Reinstall the Forge extension.');
+    expect(describeLaunchError(error, 'win32', 'x64')).toBe('The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.');
   });
 
   it('says the binary is missing, and where it was expected', () => {
     const message = describeLaunchError(new Error('Claude CLI not found at: C:\\ext\\resources\\native-binary\\claude.exe'));
     expect(message).toBe(
-      'The Claude Code binary is missing from this Forge install (C:\\ext\\resources\\native-binary\\claude.exe). Reinstall the Forge extension.',
+      'The Claude Code binary is missing from this KodAct install (C:\\ext\\resources\\native-binary\\claude.exe). Reinstall the KodAct extension.',
     );
     expect(describeLaunchError(new Error('spawn C:\\x\\claude.exe ENOENT'))).toMatch(/binary is missing.*Reinstall/);
   });
@@ -53,7 +53,7 @@ describe('describeLaunchError', () => {
   it('turns an exit code into a sentence, without the debug stderr tail', () => {
     const error = new Error('Claude Code process exited with code 1. stderr: [DEBUG] 4000 lines of --debug-to-stderr');
     expect(describeLaunchError(error)).toBe(
-      'Claude Code stopped unexpectedly (exit code 1). The Forge output channel has the details.',
+      'Claude Code stopped unexpectedly (exit code 1). The KodAct output channel has the details.',
     );
     expect(describeLaunchError(new Error('Claude Code process terminated by signal SIGKILL'))).toMatch(/stopped by the system \(SIGKILL\)/);
   });
@@ -68,10 +68,10 @@ describe('describeLaunchError', () => {
       '--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons',
     ].join('\n');
     expect(describeLaunchError(new Error(`Claude Code process exited with code 1. stderr: ${tail}`))).toBe(
-      'Claude Code stopped unexpectedly (exit code 1): --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons. The Forge output channel has the details.',
+      'Claude Code stopped unexpectedly (exit code 1): --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons. The KodAct output channel has the details.',
     );
     expect(describeLaunchError(new Error("Claude Code process exited with code 1. stderr: error: unknown option '--frobnicate'"))).toBe(
-      "Claude Code stopped unexpectedly (exit code 1): error: unknown option '--frobnicate'. The Forge output channel has the details.",
+      "Claude Code stopped unexpectedly (exit code 1): error: unknown option '--frobnicate'. The KodAct output channel has the details.",
     );
     expect(stderrReason('Claude Code process exited with code 1. stderr: cut\nError: boom.\n    at main (cli.js:1:1)')).toBe('Error: boom.');
     expect(stderrReason('Claude Code process exited with code 1')).toBeUndefined();
@@ -79,7 +79,7 @@ describe('describeLaunchError', () => {
   });
 
   it('keeps any other message, minus the "Error:" prefix', () => {
-    expect(describeLaunchError(new Error('Forge relay: bad token'))).toBe('Forge relay: bad token');
+    expect(describeLaunchError(new Error('KodAct relay: bad token'))).toBe('KodAct relay: bad token');
     expect(describeLaunchError('Error: something else')).toBe('something else');
     expect(describeLaunchError(undefined)).toMatch(/stopped unexpectedly/);
   });
@@ -113,8 +113,8 @@ describe('the host', () => {
     expect(source.match(/describeLaunchError\(error\)/g)).toHaveLength(2);
   });
 
-  it('does not report an abort, or a query Forge already replaced', () => {
-    expect(source).toMatch(/const stoppedByForge = this\.channels\.get\(channelId\)\?\.query !== query \|\| isAbortError\(error\);/);
+  it('does not report an abort, or a query KodAct already replaced', () => {
+    expect(source).toMatch(/const stoppedByKodAct = this\.channels\.get\(channelId\)\?\.query !== query \|\| isAbortError\(error\);/);
   });
 });
 
@@ -126,7 +126,7 @@ describe('the chat', () => {
     expect(page).toMatch(/<div class="fg-chat__errorMessage">\{\{ sessionError \}\}<br>/);
     // Retry only after a failed load, then the output logs. The official's
     // third link, "Troubleshooting resources", goes to a documentation website;
-    // Forge's help is local, so the banner ends at the logs.
+    // KodAct's help is local, so the banner ends at the logs.
     expect(page).toMatch(/<template v-if="sessionLoadFailed"><a[\s\S]*?@click\.prevent\.stop="retrySessionLoad"\s*>Retry<\/a> · <\/template>/);
     expect(page).toMatch(/@click\.prevent\.stop="openOutputPanel"\s*>View output logs<\/a><\/div>/);
     expect(page).not.toContain('Troubleshooting resources');
@@ -213,7 +213,7 @@ describe('a conversation that cannot be read (the official loadFailed)', () => {
 });
 
 describe('open_output_panel (the banner\'s "View output logs")', () => {
-  it('shows the Forge output channel', async () => {
+  it('shows the KodAct output channel', async () => {
     const show = vi.fn();
     expect(await handleOpenOutputPanel({ type: 'open_output_panel' }, { logService: { show } } as any)).toEqual({
       type: 'open_output_panel_response',

@@ -45,7 +45,7 @@ describe('Services', () => {
 		});
 	});
 
-	it('should expose show() so the forge.showLogs command has something to call', () => {
+	it('should expose show() so the kodact.showLogs command has something to call', () => {
 		const builder = new InstantiationServiceBuilder();
 		registerServices(builder, fakeContext());
 

@@ -50,10 +50,10 @@ function parseFrame(raw: string): any {
 describe('toOpenAI: request translation', () => {
   it('puts the system prompt in a leading system message by default', () => {
     const { body } = toOpenAI(
-      { system: 'You are Forge.', messages: [{ role: 'user', content: 'hi' }] },
+      { system: 'You are KodAct.', messages: [{ role: 'user', content: 'hi' }] },
       profile(),
     );
-    expect((body.messages as any[])[0]).toEqual({ role: 'system', content: 'You are Forge.' });
+    expect((body.messages as any[])[0]).toEqual({ role: 'system', content: 'You are KodAct.' });
   });
 
   it('flattens Anthropic system blocks into one string', () => {

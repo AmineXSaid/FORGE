@@ -298,7 +298,7 @@ describe('a realistic small-model report', () => {
 
 describe('which commands count as running the tests', async () => {
   const { TEST_COMMAND: claims } = await import('../src/shared/claimCheck');
-  const { TEST_COMMAND: gate } = await import('../src/forge-sdk/guards/stopGate');
+  const { TEST_COMMAND: gate } = await import('../src/kodact-sdk/guards/stopGate');
 
   // Found by the showcase demo: the model ran `python3 -m unittest -v …`,
   // the transcript showed "Ran 3 tests … OK", and the badge still said "no

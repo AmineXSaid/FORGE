@@ -1,9 +1,9 @@
 /**
  * The desktop app's own calls, for the `desktop` page (DesktopShell.vue).
  *
- * Forge Desktop (AmineXSaid/forge-desktop) puts `window.forgeDesktop` on the
+ * KodAct Desktop (AmineXSaid/forge-desktop) puts `window.kodactDesktop` on the
  * page before it loads; in VS Code there is none and the desktop page is never
- * booted. Forge's chat, sessions and settings keep talking to the host through
+ * booted. KodAct's chat, sessions and settings keep talking to the host through
  * the transport as everywhere else; only what has no VS Code equivalent goes
  * through here: the project folder, the working tree's changes, the window.
  */
@@ -65,12 +65,12 @@ export interface DesktopHost {
 
 declare global {
   interface Window {
-    forgeDesktop?: DesktopHost;
+    kodactDesktop?: DesktopHost;
   }
 }
 
 export function desktopHost(): DesktopHost | undefined {
-  return window.forgeDesktop;
+  return window.kodactDesktop;
 }
 
 /** Totals for the header's `+N −M`. */

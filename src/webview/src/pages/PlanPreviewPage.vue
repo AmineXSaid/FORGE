@@ -4,14 +4,14 @@
     Markup, ids, copy and behaviour are the official's: a "Ready for review"
     banner while comments are on, the rendered plan, an "Add Comment" button
     under a selection, and the comment box. The official page is the whole
-    document and scrolls it; here the root is the scroll container (Forge's
+    document and scrolls it; here the root is the scroll container (KodAct's
     #app is a fixed-height box), and positions are taken relative to it.
 
     Colours are VS Code's theme variables, as in the official page. Fonts are
-    Forge's own and the shadows are tokens, because Forge never falls back to
+    KodAct's own and the shadows are tokens, because KodAct never falls back to
     host or system fonts (CLAUDE.md, brand gate).
   -->
-  <div ref="rootEl" class="forge-plan-preview" @mouseup="handleMouseUp">
+  <div ref="rootEl" class="kodact-plan-preview" @mouseup="handleMouseUp">
     <div id="comment-banner" :style="{ display: commentsEnabled ? 'block' : 'none' }">
       <strong>Ready for review</strong>
       <div class="banner-hint">Select text to add comments on the plan</div>
@@ -213,14 +213,14 @@ onBeforeUnmount(() => {
 /*
   The official page's stylesheet (zd$), scoped to this page's root. Colours are
   VS Code theme variables, as in the official; fonts and shadows go through
-  Forge's tokens.
+  KodAct's tokens.
 */
-.forge-plan-preview {
+.kodact-plan-preview {
   position: relative;
   box-sizing: border-box;
   height: 100vh;
   overflow: auto;
-  font-family: var(--forge-font-sans);
+  font-family: var(--kodact-font-sans);
   font-size: var(--vscode-markdown-font-size, 14px);
   line-height: 1.6;
   color: var(--vscode-editor-foreground);
@@ -228,57 +228,57 @@ onBeforeUnmount(() => {
   padding: 16px 24px;
   margin: 0;
 }
-.forge-plan-preview h1,
-.forge-plan-preview h2,
-.forge-plan-preview h3,
-.forge-plan-preview h4,
-.forge-plan-preview h5,
-.forge-plan-preview h6 {
+.kodact-plan-preview h1,
+.kodact-plan-preview h2,
+.kodact-plan-preview h3,
+.kodact-plan-preview h4,
+.kodact-plan-preview h5,
+.kodact-plan-preview h6 {
   color: var(--vscode-editor-foreground);
   margin-top: 24px;
   margin-bottom: 8px;
   font-weight: 600;
 }
-.forge-plan-preview h1 { font-size: 1.6em; border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 8px; }
-.forge-plan-preview h2 { font-size: 1.3em; border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 6px; }
-.forge-plan-preview h3 { font-size: 1.1em; }
-.forge-plan-preview code {
+.kodact-plan-preview h1 { font-size: 1.6em; border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 8px; }
+.kodact-plan-preview h2 { font-size: 1.3em; border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 6px; }
+.kodact-plan-preview h3 { font-size: 1.1em; }
+.kodact-plan-preview code {
   font-family: var(--app-monospace-font-family);
   font-size: var(--vscode-editor-font-size, 13px);
   background: var(--vscode-textCodeBlock-background);
   padding: 2px 4px;
   border-radius: 3px;
 }
-.forge-plan-preview pre {
+.kodact-plan-preview pre {
   background: var(--vscode-textCodeBlock-background);
   padding: 12px;
   border-radius: 4px;
   overflow-x: auto;
 }
-.forge-plan-preview pre code { background: none; padding: 0; }
-.forge-plan-preview blockquote {
+.kodact-plan-preview pre code { background: none; padding: 0; }
+.kodact-plan-preview blockquote {
   border-left: 3px solid var(--vscode-textBlockQuote-border);
   margin: 8px 0;
   padding: 4px 12px;
   color: var(--vscode-textBlockQuote-foreground);
 }
-.forge-plan-preview a { color: var(--vscode-textLink-foreground); }
-.forge-plan-preview a:hover { color: var(--vscode-textLink-activeForeground); }
-.forge-plan-preview ul,
-.forge-plan-preview ol { padding-left: 32px; }
-.forge-plan-preview li { margin: 4px 0; }
-.forge-plan-preview table { border-collapse: collapse; width: 100%; }
-.forge-plan-preview th,
-.forge-plan-preview td { border: 1px solid var(--vscode-panel-border); padding: 6px 12px; text-align: left; }
-.forge-plan-preview th { background: var(--vscode-textCodeBlock-background); }
-.forge-plan-preview hr { border: none; border-top: 1px solid var(--vscode-panel-border); margin: 16px 0; }
-.forge-plan-preview mark {
+.kodact-plan-preview a { color: var(--vscode-textLink-foreground); }
+.kodact-plan-preview a:hover { color: var(--vscode-textLink-activeForeground); }
+.kodact-plan-preview ul,
+.kodact-plan-preview ol { padding-left: 32px; }
+.kodact-plan-preview li { margin: 4px 0; }
+.kodact-plan-preview table { border-collapse: collapse; width: 100%; }
+.kodact-plan-preview th,
+.kodact-plan-preview td { border: 1px solid var(--vscode-panel-border); padding: 6px 12px; text-align: left; }
+.kodact-plan-preview th { background: var(--vscode-textCodeBlock-background); }
+.kodact-plan-preview hr { border: none; border-top: 1px solid var(--vscode-panel-border); margin: 16px 0; }
+.kodact-plan-preview mark {
   background: color-mix(in srgb, var(--vscode-editor-findMatchHighlightBackground) 60%, transparent);
   border-radius: 2px;
   padding: 1px 0;
   position: relative;
 }
-.forge-plan-preview mark .comment-indicator {
+.kodact-plan-preview mark .comment-indicator {
   display: inline-block;
   width: 14px;
   height: 14px;
@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
   vertical-align: middle;
 }
 
-.forge-plan-preview #comment-btn {
+.kodact-plan-preview #comment-btn {
   position: absolute;
   background: var(--vscode-button-background);
   color: var(--vscode-button-foreground);
@@ -303,11 +303,11 @@ onBeforeUnmount(() => {
   font-size: 12px;
   cursor: pointer;
   z-index: 100;
-  box-shadow: 0 2px 8px var(--forge-shadow-heavy);
+  box-shadow: 0 2px 8px var(--kodact-shadow-heavy);
 }
-.forge-plan-preview #comment-btn:hover { background: var(--vscode-button-hoverBackground); }
+.kodact-plan-preview #comment-btn:hover { background: var(--vscode-button-hoverBackground); }
 
-.forge-plan-preview #comment-input {
+.kodact-plan-preview #comment-input {
   position: absolute;
   background: var(--vscode-editorWidget-background);
   border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border));
@@ -315,9 +315,9 @@ onBeforeUnmount(() => {
   padding: 12px;
   z-index: 101;
   width: 320px;
-  box-shadow: 0 4px 16px var(--forge-shadow-heavy);
+  box-shadow: 0 4px 16px var(--kodact-shadow-heavy);
 }
-.forge-plan-preview #comment-input .selected-text-preview {
+.kodact-plan-preview #comment-input .selected-text-preview {
   font-size: 12px;
   color: var(--vscode-descriptionForeground);
   border-left: 2px solid var(--vscode-textBlockQuote-border);
@@ -328,7 +328,7 @@ onBeforeUnmount(() => {
   white-space: pre-wrap;
   word-break: break-word;
 }
-.forge-plan-preview #comment-input textarea {
+.kodact-plan-preview #comment-input textarea {
   width: 100%;
   min-height: 60px;
   background: var(--vscode-input-background);
@@ -336,37 +336,37 @@ onBeforeUnmount(() => {
   border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
   border-radius: 3px;
   padding: 6px 8px;
-  font-family: var(--forge-font-sans);
+  font-family: var(--kodact-font-sans);
   font-size: 13px;
   resize: vertical;
   box-sizing: border-box;
 }
-.forge-plan-preview #comment-input textarea:focus { outline: 1px solid var(--vscode-focusBorder); }
-.forge-plan-preview .comment-actions {
+.kodact-plan-preview #comment-input textarea:focus { outline: 1px solid var(--vscode-focusBorder); }
+.kodact-plan-preview .comment-actions {
   display: flex;
   gap: 6px;
   margin-top: 8px;
   justify-content: flex-end;
 }
-.forge-plan-preview .comment-actions button {
+.kodact-plan-preview .comment-actions button {
   padding: 4px 12px;
   border-radius: 3px;
   font-size: 12px;
   cursor: pointer;
   border: none;
 }
-.forge-plan-preview .comment-actions .submit-btn {
+.kodact-plan-preview .comment-actions .submit-btn {
   background: var(--vscode-button-background);
   color: var(--vscode-button-foreground);
 }
-.forge-plan-preview .comment-actions .submit-btn:hover { background: var(--vscode-button-hoverBackground); }
-.forge-plan-preview .comment-actions .cancel-btn {
+.kodact-plan-preview .comment-actions .submit-btn:hover { background: var(--vscode-button-hoverBackground); }
+.kodact-plan-preview .comment-actions .cancel-btn {
   background: var(--vscode-button-secondaryBackground);
   color: var(--vscode-button-secondaryForeground);
 }
-.forge-plan-preview .comment-actions .cancel-btn:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.kodact-plan-preview .comment-actions .cancel-btn:hover { background: var(--vscode-button-secondaryHoverBackground); }
 
-.forge-plan-preview #comment-banner {
+.kodact-plan-preview #comment-banner {
   background: var(--vscode-editorWidget-background);
   border: 1px solid var(--vscode-editorWidget-border);
   border-radius: 4px;
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   font-size: var(--vscode-font-size);
   color: var(--vscode-editor-foreground);
 }
-.forge-plan-preview #comment-banner .banner-hint {
+.kodact-plan-preview #comment-banner .banner-hint {
   opacity: 0.8;
   font-size: 0.85em;
 }

@@ -6,10 +6,10 @@ table with `.d.ts` lines) is in [`docs/sdk-upgrade.md`](../../sdk-upgrade.md). T
 ## What changed
 | File | Change |
 | --- | --- |
-| `package.json` | `@anthropic-ai/claude-agent-sdk ^0.3.274`, `@anthropic-ai/sdk ^0.126.0`, `@modelcontextprotocol/sdk ^1.30.0`, `zod ^4.6.5`; `forge.cliArgs` description matches the new gate |
+| `package.json` | `@anthropic-ai/claude-agent-sdk ^0.3.274`, `@anthropic-ai/sdk ^0.126.0`, `@modelcontextprotocol/sdk ^1.30.0`, `zod ^4.6.5`; `kodact.cliArgs` description matches the new gate |
 | `pnpm-lock.yaml`, `pnpm-workspace.yaml` | resolved 0.3.274 (plus `…-win32-x64@0.3.274`); pnpm's `minimumReleaseAgeExclude` for the nine 0.3.274 packages (see the supply-chain note in `docs/sdk-upgrade.md`) |
 | `src/services/claude/cliLaunch.ts` (new) | official `xh0` / `o1$` / `jh0` binary resolution, no cli.js fallback; the SDK's `AG` package order; the official `l3` env defaults |
-| `src/services/claude/ClaudeSdkService.ts` | uses `resolveClaudeExecutable`; applies `OFFICIAL_CLI_ENV_DEFAULTS`; builds `extraArgs` after the Options, so the gate sees what the SDK emits; `checkCliHealth` returns `{ok:false, error}` when no binary is bundled (the `forge.runDoctor` command awaits it, and the doctor must never throw) |
+| `src/services/claude/ClaudeSdkService.ts` | uses `resolveClaudeExecutable`; applies `OFFICIAL_CLI_ENV_DEFAULTS`; builds `extraArgs` after the Options, so the gate sees what the SDK emits; `checkCliHealth` returns `{ok:false, error}` when no binary is bundled (the `kodact.runDoctor` command awaits it, and the doctor must never throw) |
 | `src/services/claude/cliArgs.ts` | PROTOCOL + `permission-prompt-tool`; `SDK_DERIVED_FLAGS` (all 40 flags from the 0.3.274 builder, each keyed to its `Options` field); `SDK_INITIALIZE_FLAGS` (`system-prompt`, `append-system-prompt`); a flag is always applied, and warned only when really duplicated |
 | `src/services/configurationService.ts` | `defaultPermissionMode: PermissionMode` (the SDK dropped `'delegate'`) |
 | `esbuild.ts` | `copyNativeBinaryPlugin` copies the SDK's platform binary to `resources/native-binary/` (replaces the dead `copyClaudeCliPlugin`) |
@@ -19,8 +19,8 @@ table with `.d.ts` lines) is in [`docs/sdk-upgrade.md`](../../sdk-upgrade.md). T
 - The cli.js fallback was removed, and the binary copy step and the two official env defaults were added. These go
   beyond "update package.json", but without them the upgrade breaks launch: CLI 2.0.76 rejects `--thinking`, which
   0.3.x emits for `maxThinkingTokens: 0`.
-- The gate was widened from "flags Forge passes" to every flag the SDK can derive, as the user asked on 2026-09-17
-  ("maximize what Forge is capable of").
+- The gate was widened from "flags KodAct passes" to every flag the SDK can derive, as the user asked on 2026-09-17
+  ("maximize what KodAct is capable of").
 
 **Branch check (user request, 2026-09-17):** there was nothing to merge.
 - The newest chat-rendering UI is `claude/ui-parity-code-chat-91c368` @ `9f22c9c`, already in this branch via the
@@ -33,7 +33,7 @@ table with `.d.ts` lines) is in [`docs/sdk-upgrade.md`](../../sdk-upgrade.md). T
 | --- | --- | --- |
 | New CLI binary | `node_modules/…/claude-agent-sdk-win32-x64/claude.exe --version` → `2.1.274 (Claude Code)` | works |
 | Old fallback incompatible | `resources/claude-code/cli.js` is `Version: 2.0.76`: 0 occurrences of `"--thinking`, `_allowUnknownOption=!1` | confirmed (the reason for removal) |
-| Forge's own `--debug-to-stderr` still parsed by 2.1.274 | binary contains `toStderr=i.includes("--debug-to-stderr")` | works |
+| KodAct's own `--debug-to-stderr` still parsed by 2.1.274 | binary contains `toStderr=i.includes("--debug-to-stderr")` | works |
 | `CLAUDE_CODE_ENABLE_TASKS=0` read by the CLI | binary: `if(a.CLAUDE_CODE_ENABLE_TASKS===!1)return!1` | works |
 | Build copies the binary | delete `resources/native-binary/claude.exe`, then `pnpm run build:extension` → `[build] Copied …claude-agent-sdk-win32-x64\claude.exe -> resources\native-binary\claude.exe`; `cmp` identical; copy `--version` → `2.1.274`; second run: no copy (same size) | works |
 | Gate vs the installed SDK | `test/cliArgs.spec.ts` re-reads `sdk.mjs`: 0 unlisted flags, 0 stale entries | works |
@@ -41,7 +41,7 @@ table with `.d.ts` lines) is in [`docs/sdk-upgrade.md`](../../sdk-upgrade.md). T
 
 ## Harness rows
 Harness `--port 8735`, started after the build. Checks:
-- `Array.isArray(window.__forgeSent)` is true;
+- `Array.isArray(window.__kodactSent)` is true;
 - stylesheets `[1, 5, 9691]`;
 - served `/main.js` SHA-256 `782dafd9…` equals `dist/media/main.js` built 14:10. There is no new webview string to
   look for, because step 07 changed no webview source (`git diff --stat HEAD -- src/webview` is empty).
@@ -55,7 +55,7 @@ proves the webview's side of the new stream, not the CLI.
 | 03 T1–T6 with 0.3.x wrapper fields (`ttft_ms`, `user_message_uuid(s)` on `message_start`; `request_id`, ISO `timestamp` on the final message) | `stream_event` ×8, `assistant` | — | T1 0 rows; T2 `<p>Here is a code block:</p>`; T3 `pre` 0; T4 `pre` 1, table 0, "And a table:"; T5 `pre` 1, table 1, cells Name/Value/a/1/b/2, no dot class; T6 1 assistant row, 2 transcript rows | works |
 | New frame types mid-turn: 28 `system` subtypes + `tool_progress`, `auth_status`, `tool_use_summary`, `rate_limit_event`, `prompt_suggestion`, `conversation_reset` | 34 `io_message` | — | transcript rows 2 → 2; still busy; none of the frames' text appears | works |
 | 03 T7 thinking | `thinking_delta`, `signature_delta`, stop, final | — | "Thinking..." → "Thinking" → "Thinking", 2 rows | works |
-| 03 T8 tool_use, JSON split mid-string | `input_json_delta` ×2, stop, final, `tool_result` (with `tool_use_result`, `timestamp`) | — | hidden (2 rows) → "Read forge-tokens.css" `dotProgress` (3) → `dotProgress` (3) → `dotSuccess` (3) | works |
+| 03 T8 tool_use, JSON split mid-string | `input_json_delta` ×2, stop, final, `tool_result` (with `tool_use_result`, `timestamp`) | — | hidden (2 rows) → "Read kodact-tokens.css" `dotProgress` (3) → `dotProgress` (3) → `dotSuccess` (3) | works |
 | 03 T9 abandoned stream, final with `aborted: true` | `message_start` msg_B, then msg_C | — | "STUCK attempt" shown, then removed; "Retry text" once | works |
 | 03 T10 subagent (`parent_tool_use_id`, `subagent_type`) | `stream_event` ×5, final | — | 1 row while streaming and after | works |
 | `error: "model_not_found"` assistant with empty content | `assistant` | — | +0 rows | works |
@@ -71,7 +71,7 @@ proves the webview's side of the new stream, not the CLI.
 | Model window: click Opus | `set_model {model:{value:"opus"}}` | mock ack **without `success`** | menu closes; pill reverts to "Sonnet 5 · Medium" | partial: same mock-host gap as `set_permission_mode` (results/01-frontend issue 18); `Session.setModel` reverts unless `success` |
 | Mode window | none | — | header "Modes ⇧ + tab to switch"; Manual, Edit automatically, Plan, Bypass permissions | works |
 | Mode window: click Plan | `set_permission_mode {mode:"plan"}` | ack | menu closes | works (label revert is the known mock gap) |
-| Permission window (`__forgeSeedPermission`) | `tool_permission_request` Bash | — | "Do you want to proceed with Bash?", 1 Yes, 2 No, reject field, "Esc to cancel" | works |
+| Permission window (`__kodactSeedPermission`) | `tool_permission_request` Bash | — | "Do you want to proceed with Bash?", 1 Yes, 2 No, reject field, "Esc to cancel" | works |
 | Permission: 1 Yes | `response` `tool_permission_response {behavior:"allow", updatedInput:{command:"pnpm run build",…}}` | — | prompt closes | works |
 | Permission: 2 No | `response` `{behavior:"deny", message:"The user doesn't want to proceed…"}` | — | prompt closes | works |
 
@@ -92,9 +92,9 @@ proves the webview's side of the new stream, not the CLI.
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, exit 0.
 - `pnpm run build`: exit 0.
   ```
-  Forge brand guardrail: clean (283 files scanned)
-  Forge token check: clean (222 tokens used, 374 defined)
-  Forge command check: clean (20 commands, 13 references)
+  KodAct brand guardrail: clean (283 files scanned)
+  KodAct token check: clean (222 tokens used, 374 defined)
+  KodAct command check: clean (20 commands, 13 references)
   ✓ built in 4m 40s
   [watch] build finished
   ```
@@ -111,11 +111,11 @@ proves the webview's side of the new stream, not the CLI.
   - env defaults exact and frozen;
   - `checkCliHealth` through the real service registration with no binary → `ok: false` and the official message, no throw.
 - `test/cliArgs.spec.ts` (20, 9 new):
-  - SDK-derived flag accepted with its option named when Forge doesn't set it; warned only when it does;
+  - SDK-derived flag accepted with its option named when KodAct doesn't set it; warned only when it does;
   - `--thinking` / `--max-thinking-tokens` from `maxThinkingTokens` (including 0);
   - builder shapes (`allowedTools: []`, `skills`, `tools: []`, empty `mcpServers`, `persistSession`,
     `pluginDelivery`, `settingSources: []`, `thinking.display`, `verbose`);
-  - `append-system-prompt` overlap; replacing Forge's `--settings`;
+  - `append-system-prompt` overlap; replacing KodAct's `--settings`;
   - **rejection:** `permission-prompt-tool` (valued and valueless);
   - builder cross-check against the installed `sdk.mjs`.
 - `test/sdkMessageStream.spec.ts` (7):
@@ -144,7 +144,7 @@ proves the webview's side of the new stream, not the CLI.
 ## VS Code checklist for the user (unverified)
 1. `pnpm install`, then `pnpm run build`. **Expected:** `resources/native-binary/claude.exe` exists (233,691,808 bytes), and
    running it with `--version` prints `2.1.274 (Claude Code)`.
-2. Start the extension (F5 or the packaged build) and open the Forge output channel. **Expected:**
+2. Start the extension (F5 or the packaged build) and open the KodAct output channel. **Expected:**
    `CLI Path: …\resources\native-binary\claude.exe`; `claude doctor` reports version 2.1.274; no
    `Claude CLI not found` or `Unsupported platform` error.
 3. Send "Read package.json and summarise it". **Expected:** text streams, the Read tool row appears once its input is
@@ -154,10 +154,10 @@ proves the webview's side of the new stream, not the CLI.
    the case the old cli.js fallback would have crashed on (`--thinking disabled`).
 5. Ask Claude to make a short todo list for a 3-step task. **Expected:** a `TodoWrite` row, not `TaskCreate`
    (`CLAUDE_CODE_ENABLE_TASKS=0`). On Sonnet 5 / Opus 5 the model may not use a todo tool at all (0.3.233); that is
-   CLI behaviour, not a Forge error.
+   CLI behaviour, not a KodAct error.
 6. Resume an older conversation from the history dropdown. **Expected:** its messages load, and a new message
    continues the same session.
-7. Set `"forge.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
+7. Set `"kodact.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
    - the log shows `! --model opus -- the SDK also emits it from model on this launch…`;
    - `+ --effort high (passthrough (SDK option effort is not set))`;
    - `x --print REJECTED`;

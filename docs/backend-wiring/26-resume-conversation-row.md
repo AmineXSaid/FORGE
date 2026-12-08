@@ -16,7 +16,7 @@ registerAction({id:"resume-conversation",label:"Resume conversation",
   description:"Continue a previous conversation",filterOnly:!0},"Context",()=>{z(!0)})
 ```
 
-The brief also asked whether Forge's `clear-conversation` / `new-conversation`
+The brief also asked whether KodAct's `clear-conversation` / `new-conversation`
 copy had drifted, and to report rather than fix. **It had not** — both match the
 bundle verbatim, and a spec now pins them.
 

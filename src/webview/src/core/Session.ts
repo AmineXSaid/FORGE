@@ -21,8 +21,8 @@ import { Message as MessageModel } from '../models/Message';
 import type { Message } from '../models/Message';
 import { ContentBlockWrapper } from '../models/ContentBlockWrapper';
 import { StreamAssembler } from '../models/StreamAssembler';
-import { allModelRows, currentModelInfo, findModelRow, modelFamily, servedModelOf } from '../components/forge/modelCatalog';
-import { DEFAULT_EFFORT_LEVELS, NO_EFFORT, isUltracodeAvailable, type EffortState } from '../components/forge/effort';
+import { allModelRows, currentModelInfo, findModelRow, modelFamily, servedModelOf } from '../components/kodact/modelCatalog';
+import { DEFAULT_EFFORT_LEVELS, NO_EFFORT, isUltracodeAvailable, type EffortState } from '../components/kodact/effort';
 import { ModePersist } from './modePersist';
 import { ideContextBlock } from './ideContext';
 import { classifyAttachment, decodeBase64Text } from '../types/attachment';
@@ -168,9 +168,9 @@ export class Session {
    * The API retry the CLI is currently sitting in, if any.
    *
    * Fed by the SDK's `system`/`api_retry` (`sdk.d.ts` L3361), which carries
-   * `attempt`, `max_retries` and `error_status`. Forge-only: the official
+   * `attempt`, `max_retries` and `error_status`. KodAct-only: the official
    * webview ignores this subtype, which is a reasonable choice when the
-   * endpoint is `api.anthropic.com`. Forge exists to point the CLI at gateways
+   * endpoint is `api.anthropic.com`. KodAct exists to point the CLI at gateways
    * and self-hosted servers, and those fail far more often -- measured with the
    * wifi off, the CLI retried 13 times over several minutes while the UI showed
    * a whimsical verb and nothing else, then rendered the CLI's own "no visible
@@ -243,7 +243,7 @@ export class Session {
   /**
    * The official `effortLevel`: the level the effort controls show. It starts
    * unset and is seeded from what the CLI reports it applied, never from a
-   * Forge default. Separate from `thinkingLevel` -- choosing an effort must not
+   * KodAct default. Separate from `thinkingLevel` -- choosing an effort must not
    * touch thinking, and the other way round.
    */
   readonly effortLevel = signal<string | undefined>(undefined);
@@ -260,12 +260,12 @@ export class Session {
   private readonly subagentSpawnToolUseIds = new Map<string, string>();
   /** The official `backgroundTaskIds`: background `local_agent` and `local_workflow` tasks. */
   readonly backgroundTaskIds = signal<ReadonlySet<string>>(new Set());
-  /** Forge's tasks pane: workflows, background shells and MCP tasks (`backgroundTasks.ts`). */
+  /** KodAct's tasks pane: workflows, background shells and MCP tasks (`backgroundTasks.ts`). */
   readonly otherTasks = signal<OtherTasks>(EMPTY_TASKS);
 
   /**
-   * Forge-only: the mode menu's Expert row (production audit, Phase 6). The
-   * `forge:Expert` output style lives in the CLI's session-scoped flag layer,
+   * KodAct-only: the mode menu's Expert row (production audit, Phase 6). The
+   * `kodact:Expert` output style lives in the CLI's session-scoped flag layer,
    * which a relaunch starts empty, so it is re-applied after every launch and
    * a send waits for that (`expertApply`) before its message goes in.
    */
@@ -334,7 +334,7 @@ export class Session {
   readonly focusViewEnabled = computed(() => this.config()?.focusViewEnabled ?? false);
 
   /**
-   * Forge-only (48b): Alpha mode. Host state like Focus view, global, so the
+   * KodAct-only (48b): Alpha mode. Host state like Focus view, global, so the
    * same in every conversation; there is no per-session override.
    */
   readonly alphaModeEnabled = computed(() => this.config()?.alphaModeEnabled ?? false);
@@ -715,7 +715,7 @@ export class Session {
     if (state.visible) this.sideQuestions({ ...state, visible: false, focusRequested: false });
   }
 
-  /** Forge: fold the panel to its title bar, or unfold it. */
+  /** KodAct: fold the panel to its title bar, or unfold it. */
   toggleSideMinimized(): void {
     const state = this.sideQuestions();
     this.sideQuestions({ ...state, minimized: !state.minimized, focusRequested: state.minimized });
@@ -995,12 +995,12 @@ export class Session {
    *                                {uuid:globalThis.crypto.randomUUID()})}
    *
    * A transcript row the host never sent: one text block, a fresh uuid, and the
-   * `metaMessage metaMessageLines` renderer. Forge has no `replayInsertIndex`
+   * `metaMessage metaMessageLines` renderer. KodAct has no `replayInsertIndex`
    * (it does not replay user messages), so the append is the whole method.
    */
   /**
    * The official `showNotification` on the session (`J.showNotification($,"warning")`),
-   * which is how the rewind and fork flows report a failure. Forge already
+   * which is how the rewind and fork flows report a failure. KodAct already
    * routes it through `AppContext.showNotification`; this exposes the same
    * method on the session so the ported components call what the official calls.
    */
@@ -1106,7 +1106,7 @@ export class Session {
     }
     if (this.modePersist.mirror === undefined || mode === this.modePersist.mirror) return;
     if (this.permissionModeIsRestoreSeed && this.permissionMode() === this.modePersist.mirror) {
-      // Forge's mode is never unset: without a stored mode the session shows Manual.
+      // KodAct's mode is never unset: without a stored mode the session shows Manual.
       this.permissionMode(mode ?? 'default');
       this.permissionModeIsRestoreSeed = mode !== undefined;
     }
@@ -1151,7 +1151,7 @@ export class Session {
     this.modelSelectionWrites++;
     this.lastServedModel(undefined);
 
-    // Sent with or without a channel. In Forge a row is an endpoint and its
+    // Sent with or without a channel. In KodAct a row is an endpoint and its
     // model, and choosing one selects that endpoint on the host (which then
     // resumes this conversation on it from the next message). The official
     // skipped the request before a channel existed because it only switched a
@@ -1512,14 +1512,14 @@ export class Session {
 
     // 48b: a guard sent the model back. One tip row in place of the
     // model-facing text; unlike an error, the turn goes on, so busy stays.
-    if (event?.type === '__forge_guard_note__') {
+    if (event?.type === '__kodact_guard_note__') {
       if (!isGuardNoteKind(event.kind)) return;
       const currentMessages = [...this.messages()] as Message[];
       processAndAttachMessage(currentMessages, {
         type: 'user',
         message: {
           role: 'user',
-          content: [{ type: 'forge_note', kind: event.kind, text: guardNoteText(event.kind, event.detail) }],
+          content: [{ type: 'kodact_note', kind: event.kind, text: guardNoteText(event.kind, event.detail) }],
         },
       });
       this.messages(currentMessages);
@@ -1688,7 +1688,7 @@ export class Session {
     const content: any[] = [];
 
     // The official `dR1`: with a selection, `<ide_selection>` when something is
-    // highlighted and `<ide_opened_file>` when it is only a cursor. Forge had
+    // highlighted and `<ide_opened_file>` when it is only a cursor. KodAct had
     // the first arm and not the second, so an open file the user had not
     // highlighted reached the model as nothing at all.
     const ideContext = ideContextBlock(selection);

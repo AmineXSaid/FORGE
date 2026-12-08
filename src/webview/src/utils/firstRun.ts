@@ -3,10 +3,10 @@ import { ref } from 'vue';
 /**
  * First-run state, as the official webview keeps it: a localStorage flag set the
  * first time a message is sent. Until then the empty state shows its fixed
- * opening tip and the composer asks "Ask Forge to edit…"; afterwards the tips
+ * opening tip and the composer asks "Ask KodAct to edit…"; afterwards the tips
  * rotate and the composer names its focus shortcut instead.
  */
-export const FIRST_RUN_KEY = 'forge-vscode-first-run-bypassed';
+export const FIRST_RUN_KEY = 'kodact-vscode-first-run-bypassed';
 
 function read(): boolean {
   try {
@@ -32,7 +32,7 @@ export function markFirstRunBypassed(): void {
   }
 }
 
-// Another Forge view sending its first message flips this one too.
+// Another KodAct view sending its first message flips this one too.
 globalThis.addEventListener?.('storage', (event: StorageEvent) => {
   if (event.key === FIRST_RUN_KEY) firstRunBypassed.value = event.newValue === 'true';
 });

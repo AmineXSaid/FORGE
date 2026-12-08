@@ -1,6 +1,6 @@
 /**
  * The tasks pane's model: every background task the CLI reports in this
- * session, of every type. Forge-only, after the Claude desktop app's tasks
+ * session, of every type. KodAct-only, after the Claude desktop app's tasks
  * pane ("subagents, background shell commands, and dynamic workflows"; click
  * one to see its output, or stop it -- code.claude.com/docs/en/desktop).
  *
@@ -107,7 +107,7 @@ export function applyOtherTaskEvent(tasks: OtherTasks, event: unknown, now = Dat
     case 'task_started': {
       if (!id || event.task_type === 'local_agent') return tasks;
       // `ambient`: housekeeping the SDK says hosts should not count as
-      // activity. The desktop pane may list it; Forge leaves it out.
+      // activity. The desktop pane may list it; KodAct leaves it out.
       if (event.ambient === true) return tasks;
       const next = new Map(tasks);
       const prev = tasks.get(id);

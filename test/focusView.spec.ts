@@ -213,7 +213,7 @@ describe('focusViewRows (the official `DL1`)', () => {
         const fold = (rows[1] as Extract<FocusRow, { kind: 'fold' }>).fold;
         expect(fold.thinkingOnly).toBe(true);
         expect(fold.toolCallCount).toBe(0);
-        // Forge never receives a thinking duration, so the label stays "Thinking".
+        // KodAct never receives a thinking duration, so the label stays "Thinking".
         expect(fold.thinkingMillis).toBeNull();
         expect(foldLabel(fold)).toBe('Thinking');
     });
@@ -227,7 +227,7 @@ describe('focusViewRows (the official `DL1`)', () => {
         expect(foldRunningLabel(fold, false)).toBe('Running Bash…');
         expect(foldRunningLabel(fold, true)).toBe('Waiting for permission…');
         expect(foldDotState(fold, false)).toBe('progress');
-        // Forge: blocked on the user reads amber, as a CI job on a manual action.
+        // KodAct: blocked on the user reads amber, as a CI job on a manual action.
         expect(foldDotState(fold, true)).toBe('waiting');
     });
 

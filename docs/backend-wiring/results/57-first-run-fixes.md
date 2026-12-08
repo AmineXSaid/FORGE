@@ -62,16 +62,16 @@ server on :11434 stands in for Ollama.
 | "/" Thinking | `set_thinking_level` | `off -> {"type":"disabled"}` on the channel | toggle flips, menu stays open | works (real VS Code host log + harness) |
 | "/" Toggle fast mode (Opus) | `open_claude_in_terminal /fast @bottom` | answered | terminal | works (harness) |
 | "/" Output styles | `get_output_style` | styles | picker | works (harness) |
-| "/" MCP servers, Hooks, Manage plugins, Endpoints, Slash commands | `open_forge_settings(tab)` | panel opened / tab pushed | the named tab, every time | works (real VS Code) |
+| "/" MCP servers, Hooks, Manage plugins, Endpoints, Slash commands | `open_kodact_settings(tab)` | panel opened / tab pushed | the named tab, every time | works (real VS Code) |
 | "/" Permissions | `list_permission_rules` | rules | Permission rules dialog | works (harness) |
-| "/" Open Forge in Terminal | `open_claude_in_terminal @bottom` | terminal "Forge" | terminal | works (real VS Code) |
+| "/" Open KodAct in Terminal | `open_claude_in_terminal @bottom` | terminal "KodAct" | terminal | works (real VS Code) |
 | "/" Focus view | `set_focus_view` | persisted | toggle, menu stays open | works (harness) |
-| "/" General config… | `open_config` | settings editor filtered to `forge` | editor | works (real VS Code) |
+| "/" General config… | `open_config` | settings editor filtered to `kodact` | editor | works (real VS Code) |
 | "/" View help docs | `open_help` | URL opened | none | works (harness) |
 | "/" Slash command `/compact` | `io_message` | sent | menu closes | works (harness) |
-| Settings Skills: Create skill | `run_forge_action create-skill` | three prompts, `.claude/skills/release-notes/SKILL.md` written and opened | list refreshes with a Project row | works (real VS Code) |
-| Settings Agents: Create agent | `run_forge_action create-agent` | four prompts, `.claude/agents/code-reviewer.md` with `tools: Read, Grep, Glob` | list refreshes | works (real VS Code) |
-| Settings MCP: Add server | `run_forge_action add-mcp-server` | four prompts, `.mcp.json` gains `mcpServers.memory` (project scope; the private scopes go through `claude mcp add-json`, spec only) | status re-probed | works (real VS Code, project scope) |
+| Settings Skills: Create skill | `run_kodact_action create-skill` | three prompts, `.claude/skills/release-notes/SKILL.md` written and opened | list refreshes with a Project row | works (real VS Code) |
+| Settings Agents: Create agent | `run_kodact_action create-agent` | four prompts, `.claude/agents/code-reviewer.md` with `tools: Read, Grep, Glob` | list refreshes | works (real VS Code) |
+| Settings MCP: Add server | `run_kodact_action add-mcp-server` | four prompts, `.mcp.json` gains `mcpServers.memory` (project scope; the private scopes go through `claude mcp add-json`, spec only) | status re-probed | works (real VS Code, project scope) |
 
 Also verified in the isolated VS Code: Settings rows switch an already-open
 panel's tab every time; the sessions view's + opens a new conversation in the
@@ -90,12 +90,12 @@ switching (all out of scope in `CLAUDE.md`).
 
 Unverified by the agent unless marked. Install the VSIX from this commit.
 
-1. Fresh profile, no endpoint: open Forge. **Expect** the welcome page (verified in an isolated VS Code).
+1. Fresh profile, no endpoint: open KodAct. **Expect** the welcome page (verified in an isolated VS Code).
 2. Click **Set up an endpoint**. **Expect** the "Add endpoint" picker at once, "checking…" rows, the button reading "Setting up your endpoint…" (verified).
 3. Finish the flow and choose **Use it now**. **Expect** the chat page without a reload, and a first message answered by your endpoint (verified with a stub on :11434).
-4. In the Linux dev container: open Forge there. **Expect** the welcome page's button, the sessions list and a reopened panel all to answer even though the CLI cannot launch there; a message then shows the launch error instead of nothing (unverified: needs the container; the loop behaviour is covered by `hostMessageLoop.spec.ts`).
+4. In the Linux dev container: open KodAct there. **Expect** the welcome page's button, the sessions list and a reopened panel all to answer even though the CLI cannot launch there; a message then shows the launch error instead of nothing (unverified: needs the container; the loop behaviour is covered by `hostMessageLoop.spec.ts`).
 5. Settings → Skills → **Create skill**, name `release-notes`, one sentence, This project. **Expect** `.claude/skills/release-notes/SKILL.md` created and opened, and the row in the list (verified in an isolated VS Code).
 6. Settings → Agents → **Create agent**, Read-only, This project. **Expect** `.claude/agents/<name>.md` with a `tools: Read, Grep, Glob` line (verified in an isolated VS Code).
 7. Settings → MCP Servers → **Add server**, Local command, `npx -y @modelcontextprotocol/server-memory`, This project, shared. **Expect** `.mcp.json` with `mcpServers.memory` (verified in an isolated VS Code). Then repeat with **Just me** or **All my projects**. **Expect** the server in `claude mcp list` (unverified: that path runs the CLI's `mcp add-json`).
-8. Close the Forge panel and reopen it, then reload the window, with and without an endpoint. **Expect** welcome without, chat with (reload verified).
-9. Welcome page, click **$ forge** in the card. **Expect** a terminal named Forge running the CLI (verified in an isolated VS Code).
+8. Close the KodAct panel and reopen it, then reload the window, with and without an endpoint. **Expect** welcome without, chat with (reload verified).
+9. Welcome page, click **$ kodact** in the card. **Expect** a terminal named KodAct running the CLI (verified in an isolated VS Code).

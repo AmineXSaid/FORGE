@@ -24,7 +24,7 @@ import { handleOpenContent, handleOpenDiff } from '../src/services/claude/handle
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-editor-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-editor-'));
   review.calls = [];
   review.decision = 'accept';
 });
@@ -120,7 +120,7 @@ describe('open_diff', () => {
     // The left side is the real file; the title names it.
     const [left, , title] = review.calls[0];
     expect(left.fsPath).toBe(path.join(dir, 'a.ts'));
-    expect(title).toBe('a.ts (Forge)');
+    expect(title).toBe('a.ts (KodAct)');
   });
 
   it('Reject returns no edits, so the CLI applies nothing', async () => {

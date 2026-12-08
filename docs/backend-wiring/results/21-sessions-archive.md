@@ -143,7 +143,7 @@ All 13 failed the suite.
 | --- | --- | --- |
 | Auto-archive | `archiveInactiveSessions`, `qf$`, `Nf$`, `sweepInactiveSessions` | not in `CLAUDE.md`'s scope list — user decision, taken at the start of this step |
 | Session groups | `get_session_groups`, `update_session_groups`, `tY(…)` in `unarchiveSession` | not in the scope list; so unarchive has no group to prune the id out of |
-| `session_archive_changed` push | `broadcastSessionArchiveChanged` | it fans out **only to other webviews** (`if(!J.isChatSurface && J.comms!==$)`). Forge has one webview and no auto-archive sweep, so nothing would produce it. Shipping the receiver alone would be dead code (B4). |
+| `session_archive_changed` push | `broadcastSessionArchiveChanged` | it fans out **only to other webviews** (`if(!J.isChatSurface && J.comms!==$)`). KodAct has one webview and no auto-archive sweep, so nothing would produce it. Shipping the receiver alone would be dead code (B4). |
 | Multi-select archive | `archiveSelection` in the row context menu | the dropdown has no selection model and the context menu is not in scope |
 | Delete a session | SDK `deleteSession` | the official's archive row never deletes a transcript |
 | Worktree pill, `generate_session_title` | — | `out-of-scope.md` |
@@ -158,7 +158,7 @@ All 13 failed the suite.
   The official behaves identically when its host does not supply the state.
 - `SessionStore.replaceActiveSessionIfArchived` picks the first live row.
   The official's `v_1` additionally skips rows open in another tab and remote
-  copies; Forge has neither.
+  copies; KodAct has neither.
 - **Pre-existing, still open** (not touched): as listed in
   `results/20-sessions-rename.md`.
 - **Harness note:** the row action buttons were clicked programmatically, for
@@ -180,7 +180,7 @@ All 13 failed the suite.
    **Expected:** the row returns to the live list, the header disappears, and
    `globalState.sessionUnarchivedAt` has an entry for that id with the current time.
 4. Archive the conversation that is currently open.
-   **Expected:** Forge switches to another conversation (or opens a new one when
+   **Expected:** KodAct switches to another conversation (or opens a new one when
    there is no other live conversation).
 5. With a session archived, type part of its title into the search box.
    **Expected:** it is listed, the section shows as expanded, and clicking the

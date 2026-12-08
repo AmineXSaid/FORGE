@@ -3,7 +3,7 @@
  * Sync package.json's `contributes.commands` from the command registry.
  *
  * `scripts/check-commands.mjs` reports drift; this fixes it. The registry in
- * src/commands/forgeCommands.ts is the source of truth, so adding a command there
+ * src/commands/kodactCommands.ts is the source of truth, so adding a command there
  * and running this is the whole workflow.
  *
  * Usage: node scripts/sync-commands.mjs
@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = join(ROOT, 'package.json');
 
-const source = readFileSync(join(ROOT, 'src', 'commands', 'forgeCommands.ts'), 'utf8');
-const block = source.match(/export const FORGE_COMMANDS = \[([\s\S]*?)\] as const;/)?.[1];
+const source = readFileSync(join(ROOT, 'src', 'commands', 'kodactCommands.ts'), 'utf8');
+const block = source.match(/export const KODACT_COMMANDS = \[([\s\S]*?)\] as const;/)?.[1];
 if (!block) {
-  console.error('sync-commands: could not find FORGE_COMMANDS');
+  console.error('sync-commands: could not find KODACT_COMMANDS');
   process.exit(1);
 }
 

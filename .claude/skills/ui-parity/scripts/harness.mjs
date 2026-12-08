@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Boot Forge's real built webview with a stubbed extension host.
+ * Boot KodAct's real built webview with a stubbed extension host.
  *
  * This serves `dist/media` plus a stub that answers the init handshake, so what
  * gets measured is the shipping bundle -- Vue scoped styles and all. A
  * hand-written mock page cannot be trusted for parity work: scoped styles never
  * apply to it, so it reports a UI that does not exist.
  *
- * Usage: node harness.mjs [--port 8733] [--root <forge-root>]
+ * Usage: node harness.mjs [--port 8733] [--root <kodact-root>]
  */
 import { createServer } from 'node:http';
 import { readFile, cp, mkdir, writeFile, readdir } from 'node:fs/promises';
@@ -41,7 +41,7 @@ await cp(join(HERE, '..', 'harness'), SERVE, { recursive: true });
 await writeFile(join(SERVE, 'index.html'), await readFile(join(HERE, '..', 'harness', 'index.html')));
 
 // Oracle inputs for probe-oracle.js: the official stylesheet, the reference
-// class map, and Forge's module-name -> official-hash table (read out of the
+// class map, and KodAct's module-name -> official-hash table (read out of the
 // port script, which is the single source of truth for that mapping).
 await mkdir(join(SERVE, 'oracle'), { recursive: true });
 if (existsSync(OFFICIAL_CSS)) {
@@ -60,7 +60,7 @@ await writeFile(join(SERVE, 'oracle', 'modules.json'), JSON.stringify(moduleMap,
 // The plan preview (step 17) is not in index.css: the official host builds its
 // page from an inline template (`zd$`) in extension.js, next to the webview
 // folder. Serve that template so probe-planpreview.js can render it beside
-// Forge's page.
+// KodAct's page.
 const OFFICIAL_EXTENSION = join(dirname(dirname(OFFICIAL_CSS)), 'extension.js');
 if (existsSync(OFFICIAL_EXTENSION)) {
   const bundle = await readFile(OFFICIAL_EXTENSION, 'utf8');

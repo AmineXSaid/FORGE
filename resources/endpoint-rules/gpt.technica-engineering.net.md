@@ -1,6 +1,6 @@
 # Rules for models served by the Technica Engineering gateway
 
-Forge adds these rules to every session on gpt.technica-engineering.net. Follow them strictly. They override your own habits.
+KodAct adds these rules to every session on gpt.technica-engineering.net. Follow them strictly. They override your own habits.
 
 ## Answering
 

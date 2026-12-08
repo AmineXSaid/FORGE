@@ -200,9 +200,9 @@ describe('za$: the command line', () => {
   });
 });
 
-describe('Ja$: quoting Forge\'s own binary for the shell', () => {
-  const win = 'C:\\Users\\me\\.vscode\\extensions\\forge\\resources\\native-binary\\claude.exe';
-  const posix = '/home/me/.vscode/extensions/forge/resources/native-binary/claude';
+describe('Ja$: quoting KodAct\'s own binary for the shell', () => {
+  const win = 'C:\\Users\\me\\.vscode\\extensions\\kodact\\resources\\native-binary\\claude.exe';
+  const posix = '/home/me/.vscode/extensions/kodact/resources/native-binary/claude';
 
   it('uses POSIX quoting off Windows', () => {
     expect(quoteExecutable('darwin', posix, 'unknown')).toBe(posix);
@@ -390,7 +390,7 @@ describe('the terminal runs on the chat`s endpoint', () => {
     expect(terminalEnvironment(RELAY, {}, {})).not.toHaveProperty('CLAUDE_CODE_MAX_CONTEXT_TOKENS');
   });
 
-  // The welcome page's `$ forge` chip sends this request while there is, by
+  // The welcome page's `$ kodact` chip sends this request while there is, by
   // definition, no endpoint. It must lead to a working terminal, never to a CLI
   // that can only ask for a login.
   const written: { file: string; data: string }[] = [];
@@ -399,7 +399,7 @@ describe('the terminal runs on the chat`s endpoint', () => {
     const createTerminal = vi.fn(() => ({ dispose() {}, sendText() {}, show() {}, shellIntegration: undefined }));
     const context = {
       logService: { info: () => {}, warn: () => {}, error: () => {} },
-      sdkService: { resolveClaudeExecutablePath: () => 'C:/forge/claude.exe', asAbsolutePath: (p: string) => p },
+      sdkService: { resolveClaudeExecutablePath: () => 'C:/kodact/claude.exe', asAbsolutePath: (p: string) => p },
       terminalService: { createTerminal },
       endpointService: { getEnvironment: async () => env },
       configService: { getEnvironmentVariables: async () => ({}) },
@@ -409,16 +409,16 @@ describe('the terminal runs on the chat`s endpoint', () => {
     for (const event of ['onDidEndTerminalShellExecution', 'onDidChangeTerminalShellIntegration', 'onDidCloseTerminal']) {
       w[event] ??= () => ({ dispose() {} });
     }
-    // The terminal's --settings file is written beside forge.json; keep the
+    // The terminal's --settings file is written beside kodact.json; keep the
     // real home directory out of the tests.
     written.length = 0;
     vi.spyOn(fs.promises, 'mkdir').mockResolvedValue(undefined);
-    vi.spyOn(fs.promises, 'readFile').mockResolvedValue(JSON.stringify({ env: { FROM_FORGE_JSON: '1' } }) as never);
+    vi.spyOn(fs.promises, 'readFile').mockResolvedValue(JSON.stringify({ env: { FROM_KODACT_JSON: '1' } }) as never);
     vi.spyOn(fs.promises, 'writeFile').mockImplementation(async (file: any, data: any) => {
       written.push({ file: String(file), data: String(data) });
     });
     const ranSetup = vi.spyOn(vscode.commands, 'executeCommand').mockImplementation(async (command: string) => {
-      if (command === 'forge.addEndpoint') env = afterSetup;
+      if (command === 'kodact.addEndpoint') env = afterSetup;
       return undefined;
     });
     return { context, createTerminal, ranSetup };
@@ -431,7 +431,7 @@ describe('the terminal runs on the chat`s endpoint', () => {
       type: 'open_claude_in_terminal_response',
     });
     expect(offer).toHaveBeenCalledWith(TERMINAL_NEEDS_ENDPOINT, SET_UP_ENDPOINT_ACTION);
-    expect(ranSetup).not.toHaveBeenCalledWith('forge.addEndpoint');
+    expect(ranSetup).not.toHaveBeenCalledWith('kodact.addEndpoint');
     expect(createTerminal).not.toHaveBeenCalled();
     offer.mockRestore();
     ranSetup.mockRestore();
@@ -441,31 +441,31 @@ describe('the terminal runs on the chat`s endpoint', () => {
     const offer = vi.spyOn(vscode.window, 'showInformationMessage').mockResolvedValue(SET_UP_ENDPOINT_ACTION as never);
     const { context, createTerminal, ranSetup } = noEndpointContext(RELAY);
     await handleOpenClaudeInTerminal({ type: 'open_claude_in_terminal' } as any, context);
-    expect(ranSetup).toHaveBeenCalledWith('forge.addEndpoint');
+    expect(ranSetup).toHaveBeenCalledWith('kodact.addEndpoint');
     expect(createTerminal).toHaveBeenCalledTimes(1);
     expect((createTerminal.mock.calls[0] as any)[0].env).toMatchObject({ ...RELAY, ANTHROPIC_API_KEY: null });
     offer.mockRestore();
     ranSetup.mockRestore();
   });
 
-  it('opens the terminal branded as Forge: banner, settings file and status-line env', async () => {
+  it('opens the terminal branded as KodAct: banner, settings file and status-line env', async () => {
     const offer = vi.spyOn(vscode.window, 'showInformationMessage').mockResolvedValue(SET_UP_ENDPOINT_ACTION as never);
     const { context, createTerminal, ranSetup } = noEndpointContext(RELAY);
     await handleOpenClaudeInTerminal({ type: 'open_claude_in_terminal', args: ['--resume', SESSION] } as any, context);
     const options = (createTerminal.mock.calls[0] as any)[0];
 
     // The banner VS Code writes before the shell starts.
-    expect(options.message).toContain('Forge');
+    expect(options.message).toContain('KodAct');
     expect(options.message).toContain('qwen3-coder');
     // The status line reads these.
-    expect(options.env).toHaveProperty('FORGE_ENDPOINT');
-    expect(options.env).toHaveProperty('FORGE_AGENT');
+    expect(options.env).toHaveProperty('KODACT_ENDPOINT');
+    expect(options.env).toHaveProperty('KODACT_AGENT');
 
-    // The settings file: forge.json's content, with the branding on top.
-    const settings = written.find((w) => w.file.endsWith('forge-terminal.json'));
+    // The settings file: kodact.json's content, with the branding on top.
+    const settings = written.find((w) => w.file.endsWith('kodact-terminal.json'));
     expect(settings).toBeDefined();
     const json = JSON.parse(settings!.data);
-    expect(json.env).toEqual({ FROM_FORGE_JSON: '1' });
+    expect(json.env).toEqual({ FROM_KODACT_JSON: '1' });
     expect(json.spinnerVerbs.mode).toBe('replace');
     expect(json.statusLine.command).toContain('statusline.js');
     offer.mockRestore();
@@ -477,7 +477,7 @@ describe('the terminal runs on the chat`s endpoint', () => {
     const offer = vi.spyOn(vscode.window, 'showInformationMessage').mockResolvedValue(SET_UP_ENDPOINT_ACTION as never);
     const { context, createTerminal, ranSetup } = noEndpointContext({});
     await handleOpenClaudeInTerminal({ type: 'open_claude_in_terminal' } as any, context);
-    expect(ranSetup).toHaveBeenCalledWith('forge.addEndpoint');
+    expect(ranSetup).toHaveBeenCalledWith('kodact.addEndpoint');
     expect(createTerminal).not.toHaveBeenCalled();
     offer.mockRestore();
     ranSetup.mockRestore();
@@ -486,12 +486,12 @@ describe('the terminal runs on the chat`s endpoint', () => {
 
 describe('launchCommand: the CLI and its settings file, by variable', () => {
   it('reads both paths from the environment, in each shell\'s syntax', () => {
-    expect(launchCommand('linux', 'unknown')).toBe('command "$FORGE_CLAUDE" --settings "$FORGE_SETTINGS"');
-    expect(launchCommand('darwin', 'unknown')).toBe('command "$FORGE_CLAUDE" --settings "$FORGE_SETTINGS"');
-    expect(launchCommand('win32', 'bash')).toBe('command "$FORGE_CLAUDE" --settings "$FORGE_SETTINGS"');
-    expect(launchCommand('win32', 'powershell')).toBe('& $env:FORGE_CLAUDE --settings $env:FORGE_SETTINGS');
-    expect(launchCommand('win32', 'cmd')).toBe('"%FORGE_CLAUDE%" --settings "%FORGE_SETTINGS%"');
-    expect(launchCommand('win32', 'unknown')).toBe('"%FORGE_CLAUDE%" --settings "%FORGE_SETTINGS%"');
+    expect(launchCommand('linux', 'unknown')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('darwin', 'unknown')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('win32', 'bash')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('win32', 'powershell')).toBe('& $env:KODACT_CLAUDE --settings $env:KODACT_SETTINGS');
+    expect(launchCommand('win32', 'cmd')).toBe('"%KODACT_CLAUDE%" --settings "%KODACT_SETTINGS%"');
+    expect(launchCommand('win32', 'unknown')).toBe('"%KODACT_CLAUDE%" --settings "%KODACT_SETTINGS%"');
   });
 
   it('is one short line whatever the paths are, and closes the terminal after a clean exit', () => {
@@ -504,11 +504,11 @@ describe('launchCommand: the CLI and its settings file, by variable', () => {
 });
 
 describe('quoteArgument: a host-side path for the shell that reads it', () => {
-  const PATH = 'C:\\Users\\Ada Lovelace\\.claude\\forge-terminal.json';
+  const PATH = 'C:\\Users\\Ada Lovelace\\.claude\\kodact-terminal.json';
 
   it('uses POSIX quoting off Windows and in Git Bash', () => {
-    expect(quoteArgument('linux', '/home/ada lovelace/.claude/forge-terminal.json', 'unknown')).toBe(
-      "'/home/ada lovelace/.claude/forge-terminal.json'",
+    expect(quoteArgument('linux', '/home/ada lovelace/.claude/kodact-terminal.json', 'unknown')).toBe(
+      "'/home/ada lovelace/.claude/kodact-terminal.json'",
     );
     expect(quoteArgument('win32', PATH, 'bash')).toBe(`'${PATH}'`);
   });
@@ -527,10 +527,10 @@ describe('quoteArgument: a host-side path for the shell that reads it', () => {
   });
 });
 
-// The small-model guards reach the terminal CLI as HTTP hooks (Forge SDK):
+// The small-model guards reach the terminal CLI as HTTP hooks (KodAct SDK):
 // a token in the environment and `--settings <file>` on the command line,
 // both added by the host. `off` adds neither.
-describe('Open Forge in Terminal: the small-model guards', () => {
+describe('Open KodAct in Terminal: the small-model guards', () => {
   const RELAY = { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ANTHROPIC_API_KEY: 'relay-token' };
   async function launch(profile: Record<string, unknown>, alpha = false) {
     vi.useFakeTimers();
@@ -538,7 +538,7 @@ describe('Open Forge in Terminal: the small-model guards', () => {
     const createTerminal = vi.fn(() => ({ dispose() {}, sendText, show() {}, shellIntegration: undefined }));
     const context = {
       logService: { info: () => {}, warn: () => {}, error: () => {} },
-      sdkService: { resolveClaudeExecutablePath: () => '/opt/forge/claude', asAbsolutePath: (p: string) => p },
+      sdkService: { resolveClaudeExecutablePath: () => '/opt/kodact/claude', asAbsolutePath: (p: string) => p },
       terminalService: { createTerminal },
       endpointService: { getEnvironment: async () => RELAY, getStatus: () => ({ profile }) },
       configService: { getEnvironmentVariables: async () => ({}) },
@@ -548,7 +548,7 @@ describe('Open Forge in Terminal: the small-model guards', () => {
     for (const event of ['onDidEndTerminalShellExecution', 'onDidChangeTerminalShellIntegration', 'onDidCloseTerminal']) {
       w[event] ??= () => ({ dispose() {} });
     }
-    // The terminal's settings file is written beside forge.json: capture it
+    // The terminal's settings file is written beside kodact.json: capture it
     // rather than touch the real home directory. The guards' own hooks file
     // (in the OS temp dir) is written for real and read back through the spy.
     const written: Record<string, string> = {};
@@ -558,7 +558,7 @@ describe('Open Forge in Terminal: the small-model guards', () => {
       written[String(file)] = String(data);
     });
     vi.spyOn(fs.promises, 'readFile').mockImplementation((async (file: any, ...rest: any[]) => {
-      if (String(file).includes('forge-guards-')) return fs.readFileSync(file, ...(rest as [BufferEncoding]));
+      if (String(file).includes('kodact-guards-')) return fs.readFileSync(file, ...(rest as [BufferEncoding]));
       throw new Error('ENOENT');
     }) as any);
     try {
@@ -568,7 +568,7 @@ describe('Open Forge in Terminal: the small-model guards', () => {
       vi.useRealTimers();
       vi.restoreAllMocks();
     }
-    const settingsFile = Object.keys(written).find((f) => f.endsWith('forge-terminal.json'));
+    const settingsFile = Object.keys(written).find((f) => f.endsWith('kodact-terminal.json'));
     return {
       env: (createTerminal.mock.calls[0] as any)[0].env as Record<string, string>,
       command: String(sendText.mock.calls[0]?.[0]),
@@ -579,29 +579,29 @@ describe('Open Forge in Terminal: the small-model guards', () => {
 
   it('an OpenAI-wire profile (strict): a hook token, and the hooks in the one --settings file', async () => {
     const { env, command, settingsFile, settings } = await launch({ wire: 'openai' });
-    expect(env.FORGE_HOOK_TOKEN).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+    expect(env.KODACT_HOOK_TOKEN).toMatch(/^[A-Za-z0-9_-]{20,}$/);
     // One --settings flag, pointing at the terminal's settings file through
-    // FORGE_SETTINGS: the echoed command stays one short line.
+    // KODACT_SETTINGS: the echoed command stays one short line.
     expect(command.match(/--settings /g)).toHaveLength(1);
     expect(command).toBe(launchCommand(process.platform, 'unknown'));
-    expect(env.FORGE_SETTINGS).toBe(settingsFile);
-    expect(env.FORGE_CLAUDE).toBe('/opt/forge/claude');
-    expect(settings.hooks.PostToolUse[0].hooks[0]).toMatchObject({ type: 'http', allowedEnvVars: ['FORGE_HOOK_TOKEN'] });
+    expect(env.KODACT_SETTINGS).toBe(settingsFile);
+    expect(env.KODACT_CLAUDE).toBe('/opt/kodact/claude');
+    expect(settings.hooks.PostToolUse[0].hooks[0]).toMatchObject({ type: 'http', allowedEnvVars: ['KODACT_HOOK_TOKEN'] });
     // The branding travels in the same file.
     expect(settings.spinnerVerbs.mode).toBe('replace');
-    expect(JSON.stringify(settings)).not.toContain(env.FORGE_HOOK_TOKEN);
+    expect(JSON.stringify(settings)).not.toContain(env.KODACT_HOOK_TOKEN);
     expect(env).toMatchObject(RELAY);
   });
 
   it('48b: guards off but Alpha mode on starts the hook server', async () => {
     const { env, settings } = await launch({ wire: 'openai', guards: 'off' }, true);
-    expect(env.FORGE_HOOK_TOKEN).toBeTruthy();
+    expect(env.KODACT_HOOK_TOKEN).toBeTruthy();
     expect(settings.hooks.PostToolUse[0].hooks[0]).toMatchObject({ type: 'http' });
   });
 
   it('guards off: no hook token and no hooks, only the branding settings', async () => {
     const { env, settings } = await launch({ wire: 'openai', guards: 'off' });
-    expect(env.FORGE_HOOK_TOKEN).toBeUndefined();
+    expect(env.KODACT_HOOK_TOKEN).toBeUndefined();
     expect(settings.hooks).toBeUndefined();
     expect(settings.statusLine.type).toBe('command');
   });

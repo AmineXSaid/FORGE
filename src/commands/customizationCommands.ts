@@ -73,7 +73,7 @@ async function openFile(file: string): Promise<void> {
     await vscode.window.showTextDocument(doc, { preview: false });
 }
 
-/** "Forge: Create Skill": name, what it is for, where -- then SKILL.md opens. */
+/** "KodAct: Create Skill": name, what it is for, where -- then SKILL.md opens. */
 export async function createSkill(): Promise<void> {
     const taken = new Set(listItems('skills', workspaceRoot()).map((i) => i.name));
     const name = await vscode.window.showInputBox({
@@ -102,11 +102,11 @@ export async function createSkill(): Promise<void> {
     const file = writeItem('skills', dir, name.trim(), skillMarkdown(name.trim(), description));
     await openFile(file);
     void vscode.window.showInformationMessage(
-        `Forge: skill "${name.trim()}" created. Write its instructions, and Forge picks it up in the next conversation.`,
+        `KodAct: skill "${name.trim()}" created. Write its instructions, and KodAct picks it up in the next conversation.`,
     );
 }
 
-/** "Forge: Add Skill from Folder": pick a folder with a SKILL.md, copy it in. */
+/** "KodAct: Add Skill from Folder": pick a folder with a SKILL.md, copy it in. */
 export async function addSkillFromFolder(): Promise<void> {
     const picked = await vscode.window.showOpenDialog({
         title: 'Add a skill: choose its folder (the one holding SKILL.md)',
@@ -125,10 +125,10 @@ export async function addSkillFromFolder(): Promise<void> {
 
     const file = importSkillFolder(source, dir);
     await openFile(file);
-    void vscode.window.showInformationMessage(`Forge: skill added from ${path.basename(source)}.`);
+    void vscode.window.showInformationMessage(`KodAct: skill added from ${path.basename(source)}.`);
 }
 
-/** The two kinds of agent "Forge: Create Agent" offers. */
+/** The two kinds of agent "KodAct: Create Agent" offers. */
 export type AgentKind = 'claude' | 'hermes';
 
 /**
@@ -146,8 +146,8 @@ export const AGENT_KINDS: ReadonlyArray<vscode.QuickPickItem & { agentKind: Agen
     {
         agentKind: 'hermes',
         label: '$(person) Hermes agent',
-        description: '.forge/agents',
-        detail: 'Who Forge runs as for a whole conversation: its own persona, model, memory and tools. You switch to it with Forge: Select Agent.',
+        description: '.kodact/agents',
+        detail: 'Who KodAct runs as for a whole conversation: its own persona, model, memory and tools. You switch to it with KodAct: Select Agent.',
     },
 ];
 
@@ -167,7 +167,7 @@ export interface HermesAgentDeps {
     existingNames(): string[];
     /** Write the agent and return its file (`IAgentService.create`). */
     create(agent: { name: string; description: string; tools: readonly string[] }): Promise<string>;
-    /** Make it the agent Forge runs as (what "Forge: Select Agent" does). */
+    /** Make it the agent KodAct runs as (what "KodAct: Select Agent" does). */
     use(name: string): Promise<void>;
 }
 
@@ -175,14 +175,14 @@ export interface HermesAgentDeps {
 export const USE_HERMES_AGENT = 'Use it now';
 
 /**
- * "Forge: Create Agent": which kind first, then that kind's questions. Every
+ * "KodAct: Create Agent": which kind first, then that kind's questions. Every
  * way in -- the palette, Settings › Agents, the Guide, Select Agent's "Create an
  * agent…" -- lands here, so the choice is always offered.
  */
 export async function createAgent(hermes: HermesAgentDeps): Promise<void> {
     const picked = await vscode.window.showQuickPick(AGENT_KINDS, {
         title: 'Create agent: which kind?',
-        placeHolder: 'A Claude Code agent takes on tasks for you; a Hermes agent is who Forge is',
+        placeHolder: 'A Claude Code agent takes on tasks for you; a Hermes agent is who KodAct is',
     });
     if (!picked) return;
     if (picked.agentKind === 'claude') await createClaudeAgent();
@@ -224,7 +224,7 @@ export async function createClaudeAgent(): Promise<void> {
     const file = writeItem('agents', dir, name.trim(), agentMarkdown(name.trim(), description, toolset.tools));
     await openFile(file);
     void vscode.window.showInformationMessage(
-        `Forge: Claude Code agent "${name.trim()}" created. Write its instructions; the next conversation can hand work to it.`,
+        `KodAct: Claude Code agent "${name.trim()}" created. Write its instructions; the next conversation can hand work to it.`,
     );
 }
 
@@ -232,19 +232,19 @@ export async function createClaudeAgent(): Promise<void> {
  * A Hermes agent (who the conversation runs as): name, what it is for, what it
  * may use -- then its file opens on the persona, with every other key written
  * out as a commented example, and it can be switched to at once. It lives in
- * the workspace (`.forge/agents`), so there is no "where" to ask.
+ * the workspace (`.kodact/agents`), so there is no "where" to ask.
  */
 export async function createHermesAgent(deps: HermesAgentDeps): Promise<void> {
     if (!deps.agentsDir()) {
         void vscode.window.showWarningMessage(
-            'Forge: open a folder first. A Hermes agent lives in the workspace, in .forge/agents.',
+            'KodAct: open a folder first. A Hermes agent lives in the workspace, in .kodact/agents.',
         );
         return;
     }
     const taken = new Set(deps.existingNames());
     const name = await vscode.window.showInputBox({
         title: 'Create Hermes agent (1/3): name',
-        prompt: 'Lowercase letters, digits and hyphens. It is how you pick it in Forge: Select Agent.',
+        prompt: 'Lowercase letters, digits and hyphens. It is how you pick it in KodAct: Select Agent.',
         placeHolder: 'reviewer',
         ignoreFocusOut: true,
         validateInput: (v) => validateItemName(v, taken),
@@ -269,14 +269,14 @@ export async function createHermesAgent(deps: HermesAgentDeps): Promise<void> {
     const file = await deps.create({ name: name.trim(), description: description.trim(), tools: toolset.tools });
     await openFile(file);
     const choice = await vscode.window.showInformationMessage(
-        `Forge: Hermes agent "${name.trim()}" created. Write its persona, then run the conversation as it.`,
+        `KodAct: Hermes agent "${name.trim()}" created. Write its persona, then run the conversation as it.`,
         USE_HERMES_AGENT,
     );
     if (choice === USE_HERMES_AGENT) await deps.use(name.trim());
 }
 
 /**
- * "Forge: Create Slash Command": name, what it does, what it takes, where --
+ * "KodAct: Create Slash Command": name, what it does, what it takes, where --
  * then the .md opens on its prompt. Typing `/name` in the chat sends that
  * prompt, with what follows the command in place of `$ARGUMENTS`.
  */
@@ -318,7 +318,7 @@ export async function createSlashCommand(): Promise<void> {
     const file = writeItem('commands', dir, commandName, commandMarkdown(commandName, description, argumentHint));
     await openFile(file);
     void vscode.window.showInformationMessage(
-        `Forge: /${commandName} created. Write its prompt; it is in the / menu of the next conversation.`,
+        `KodAct: /${commandName} created. Write its prompt; it is in the / menu of the next conversation.`,
     );
 }
 
@@ -340,7 +340,7 @@ function cliAddJson(binary: string, scope: McpScope, name: string, server: McpSe
 }
 
 /**
- * "Forge: Add MCP Server": how it runs, its name, the command or URL, an
+ * "KodAct: Add MCP Server": how it runs, its name, the command or URL, an
  * optional variable or header, and who gets it. Project scope is written to
  * `.mcp.json` directly -- a plain file a team commits. The two private scopes
  * live inside the CLI's own config, so the CLI writes them (`mcp add-json`).
@@ -348,7 +348,7 @@ function cliAddJson(binary: string, scope: McpScope, name: string, server: McpSe
 export async function addMcpServer(deps: CustomizationDeps): Promise<boolean> {
     const transport = await vscode.window.showQuickPick(
         [
-            { label: '$(terminal) Local command', detail: 'A program Forge starts, e.g. npx -y @modelcontextprotocol/server-memory', value: 'stdio' as McpTransport },
+            { label: '$(terminal) Local command', detail: 'A program KodAct starts, e.g. npx -y @modelcontextprotocol/server-memory', value: 'stdio' as McpTransport },
             { label: '$(globe) Remote server (HTTP)', detail: 'A streamable HTTP endpoint, e.g. https://mcp.example.com/mcp', value: 'http' as McpTransport },
             { label: '$(broadcast) Remote server (SSE)', detail: 'An older server-sent-events endpoint.', value: 'sse' as McpTransport },
         ],
@@ -427,7 +427,7 @@ export async function addMcpServer(deps: CustomizationDeps): Promise<boolean> {
     }
     deps.log(`[mcp] added "${name.trim()}" (${transport.value}) at ${scope.value} scope`);
     void vscode.window.showInformationMessage(
-        `Forge: MCP server "${name.trim()}" added. New conversations start with it.`,
+        `KodAct: MCP server "${name.trim()}" added. New conversations start with it.`,
     );
     return true;
 }

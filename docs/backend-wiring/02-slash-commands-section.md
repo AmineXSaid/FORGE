@@ -24,22 +24,22 @@ to `slashCommands`.
 - **Handlers for `context` / `usage`:** open the context view and run `account-usage`.
   Both are out of scope, so these rows are left out.
 
-## Done in Forge
+## Done in KodAct
 - Host `loadConfig` returns `commands` (was `slashCommands`), typed `ClaudeConfig` in `messages.ts`.
-- `components/forge/slashCommands.ts` ports `Y55`, `qz0` and `KZ`.
+- `components/kodact/slashCommands.ts` ports `Y55`, `qz0` and `KZ`.
 - The data flows `ChatPage` → `ChatInputBox` → `ButtonArea` → `CommandMenu`.
   `useRuntime` registers the same rows for the composer's `/` completion.
 - `CommandMenu`: Tab/Enter handling, and the `/` prefix reveals the section.
 - `ButtonArea` → `ChatInputBox`: `setInput` (Tab) and `sendCommand` (click/Enter).
-- Mock host sends CLI-shaped `commands`, and logs every outgoing message to `window.__forgeSent`.
+- Mock host sends CLI-shaped `commands`, and logs every outgoing message to `window.__kodactSent`.
 - `test/slashCommands.spec.ts` (11 cases).
 
 ## Known gaps, not in this step
 - A send while a turn is running is dropped: `ChatPage` returns when busy and
   doesn't handle `queueMessage`. The official sends immediately. This affects
   every submit, not just slash rows.
-- Shift+Tab in the menu filter cycles the permission mode, through Forge's
+- Shift+Tab in the menu filter cycles the permission mode, through KodAct's
   capture-phase keybinding (`ChatPage.vue` ~L569). This was already the case before this step.
-- Filter ranking is Forge's own; the official uses Fuse (`o65`).
-- The composer's inline `/` completion is a separate Forge dropdown; the official
+- Filter ranking is KodAct's own; the official uses Fuse (`o65`).
+- The composer's inline `/` completion is a separate KodAct dropdown; the official
   uses the same `TV0` menu with `hasSlashQuery`.

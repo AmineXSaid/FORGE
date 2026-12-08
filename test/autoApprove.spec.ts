@@ -1,9 +1,9 @@
 /**
- * Edit automatically, extended to commands Forge finds harmless (opt-in).
+ * Edit automatically, extended to commands KodAct finds harmless (opt-in).
  *
  * Asked for on 2026-09-25: with a DeepSeek endpoint in a Dev Container, every
  * `grep`, `git log` and `cd … && …` chain stopped for a Yes, even in Edit
- * automatically. With `forge.autoApproveSafeCommands` on, a command the risk
+ * automatically. With `kodact.autoApproveSafeCommands` on, a command the risk
  * classifier finds nothing destructive in runs without asking; anything risky
  * still asks, and nothing changes while the setting is off (the default).
  */
@@ -132,7 +132,7 @@ describe('only where it was asked for', () => {
 
 describe('Edit automatically makes the CLI ask before a deletion it would run unasked', () => {
     // Measured (e2e 26): in acceptEdits the CLI ran `rm <project file>` with
-    // no permission request reaching Forge. The PreToolUse hook answers `ask`.
+    // no permission request reaching KodAct. The PreToolUse hook answers `ask`.
     const asks = (command: string, permission_mode = 'acceptEdits', tool_name = 'Bash') =>
         editModeAsks({ tool_name, tool_input: { command }, permission_mode, cwd: CWD }, HOME);
 
@@ -175,7 +175,7 @@ describe('Edit automatically makes the CLI ask before a deletion it would run un
         expect(editModeAsks({ tool_name: 'Bash', tool_input: {}, permission_mode: 'acceptEdits', cwd: CWD }, HOME)).toBeUndefined();
     });
 
-    it('does not depend on forge.autoApproveSafeCommands: it only adds prompts', () => {
+    it('does not depend on kodact.autoApproveSafeCommands: it only adds prompts', () => {
         expect(editModeAsks.length).toBe(2);
     });
 

@@ -378,7 +378,7 @@ export function buildAgentTree(agents: AgentMap): AgentTreeNode[] {
   return roots;
 }
 
-/** The structural bits of a transcript row the helpers read (Forge's `Message`). */
+/** The structural bits of a transcript row the helpers read (KodAct's `Message`). */
 export interface TranscriptRow {
   type: string;
   timestamp: number;

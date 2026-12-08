@@ -1,7 +1,7 @@
 # Handover: the welcome page that never appears, the picker stuck on "Loading
 # models…", and the hand-off nobody has seen work
 
-You are picking up Forge (VS Code extension cloning the real Claude Code
+You are picking up KodAct (VS Code extension cloning the real Claude Code
 extension's UI). Read `CLAUDE.md` first — its rules are not optional, in
 particular **rule 1** (if the code exists, read it, never guess), **rule 5**
 (a repeated correction means stop and change approach) and **B8** (definition
@@ -9,11 +9,11 @@ of done).
 
 Repo state you are inheriting:
 
-- worktree `C:\Users\med-a\Music\Forge\.claude\worktrees\backend-wiring-06-08-34ffbb`
-- branch `claude/forge-menu-endpoints-bugs-4b9011`, HEAD `6f5a05b`
+- worktree `C:\Users\med-a\Music\KodAct\.claude\worktrees\backend-wiring-06-08-34ffbb`
+- branch `claude/kodact-menu-endpoints-bugs-4b9011`, HEAD `6f5a05b`
   ("Step 50: the welcome gate follows the model list, and the history hands off")
-- `pnpm test` 1404 passing, `typecheck:all` and `lint:forge` clean
-- `forge-0.1.0.vsix` built at 11:16 from `6f5a05b`
+- `pnpm test` 1404 passing, `typecheck:all` and `lint:kodact` clean
+- `kodact-0.1.0.vsix` built at 11:16 from `6f5a05b`
 
 **Do this before anything else.** The three bug reports below came from
 screenshots taken at 09:54, from a VSIX built *before* `6f5a05b`. Reinstall the
@@ -33,8 +33,8 @@ Reported separately, but they cannot occur independently:
 > "the model selection appears loading when a mounted model already exists"
 
 Screenshot evidence: the composer is up, the model picker reads
-"Loading models…", and a Forge notification says
-`"auto/coding:free" answered in 2741ms. Set it as "model" in forge.endpoints.omni-routing.`
+"Loading models…", and a KodAct notification says
+`"auto/coding:free" answered in 2741ms. Set it as "model" in kodact.endpoints.omni-routing.`
 So a reachable endpoint exists and answers in under 3 seconds, and the UI still
 shows neither models nor the welcome gate.
 
@@ -76,13 +76,13 @@ completes its initialize against this gateway, that promise never settles,
 `state` never reaches `"connected"`. That matches the screenshot exactly.
 
 The notification text is the tell: it asks the user to *set* `model` in
-`forge.endpoints.omni-routing`, which suggests the profile is incomplete and
+`kodact.endpoints.omni-routing`, which suggests the profile is incomplete and
 may not be counted as active by `getStatus()` at the moment the handler runs.
 
 **Confirm which of these is true before fixing** — instrument, do not guess:
 
 1. Does `get_claude_state` ever return? Log entry/exit around
-   `handleGetClaudeState` with timestamps, in the Forge output channel.
+   `handleGetClaudeState` with timestamps, in the KodAct output channel.
 2. Is `getStatus().profile` truthy at that moment? Log it.
 3. If a profile *is* active: does `servedModels()` resolve, and how long does
    `loadConfigBounded` actually take? The 8s ceiling should cap it — verify it
@@ -123,11 +123,11 @@ What exists: the sessions view is its own activity-bar container, so
 "New conversation" reveals the chat in the secondary side bar and the host then
 closes the primary one. `handleRevealChat`
 (`src/services/claude/handlers/handlers.ts:1232`) runs
-`forge.newConversation`, waits `SIDEBAR_HANDOFF_MS` (110ms, less whatever the reveal already took), then
+`kodact.newConversation`, waits `SIDEBAR_HANDOFF_MS` (110ms, less whatever the reveal already took), then
 `workbench.action.closeSidebar` — guarded by `chatLivesInSecondarySideBar()` so
 it never closes the panel the chat is in. The leaving panel animates itself via
-`.app-wrapper.forge-handoff` in
-`src/webview/src/styles/forge-design.css`: opacity linear to 0, transform
+`.app-wrapper.kodact-handoff` in
+`src/webview/src/styles/kodact-design.css`: opacity linear to 0, transform
 `translate3d(10px,0,0) scale(0.994)` on `cubic-bezier(0.32,0.72,0,1)`, with a
 `prefers-reduced-motion` opt-out. Measured in a browser harness:
 
@@ -138,7 +138,7 @@ it never closes the panel the chat is in. The leaving panel animates itself via
 190ms  opacity=0     x=10.0px   ← panel closes here
 ```
 
-Rationale is in `docs/forge-design.md` under "2026-09-21: the side-bar
+Rationale is in `docs/kodact-design.md` under "2026-09-21: the side-bar
 hand-off"; specs are in `test/openConfigHelp.spec.ts`.
 
 ### What you must check
@@ -149,8 +149,8 @@ hand-off"; specs are in `test/openConfigHelp.spec.ts`.
    `SessionsPage.vue:28` (`+`, `createNewSession`) and the "Start a new one"
    link (`startNewChat`) → `App.vue` `handleSwitchToChat` → `isSessionsView` →
    `transport.revealChat()`. One screenshot shows a tooltip for the
-   **`Forge: New Conversation` (Ctrl+N)** command. If the user triggers
-   `forge.newConversation` from the palette, a title-bar button or the
+   **`KodAct: New Conversation` (Ctrl+N)** command. If the user triggers
+   `kodact.newConversation` from the palette, a title-bar button or the
    keybinding, `handleRevealChat` is never involved — no animation, no close.
    **Establish which one they actually pressed before changing anything.** If
    it is the command, the hand-off needs to move to where both paths meet.
@@ -170,9 +170,9 @@ hand-off"; specs are in `test/openConfigHelp.spec.ts`.
   — with counts, and say plainly which steps you could not verify against real
   VS Code. The agent cannot observe VS Code; hand the user a numbered checklist
   with exact expected results instead of claiming behaviour you have not seen.
-- Colour goes through `src/webview/src/styles/forge-tokens.css` only; creative
-  divergences from the official UI go in `forge-design.css` and get an entry in
-  `docs/forge-design.md`.
+- Colour goes through `src/webview/src/styles/kodact-tokens.css` only; creative
+  divergences from the official UI go in `kodact-design.css` and get an entry in
+  `docs/kodact-design.md`.
 
 ## Definition of done for this handover
 

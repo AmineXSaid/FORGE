@@ -94,7 +94,7 @@ export function tesseractEngine(command = 'tesseract', timeoutMs = 30_000): OcrE
   let missing = false;
   return async (data, mediaType) => {
     if (missing) return undefined;
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'forge-ocr-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kodact-ocr-'));
     const file = path.join(dir, `${crypto.randomUUID()}${EXTENSIONS[mediaType] ?? '.png'}`);
     try {
       await fs.writeFile(file, Buffer.from(data, 'base64'));

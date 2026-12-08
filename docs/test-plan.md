@@ -1,6 +1,6 @@
-# Forge test plan: every button, every feature
+# KodAct test plan: every button, every feature
 
-A plan to test everything Forge ships: each VS Code contribution, each control
+A plan to test everything KodAct ships: each VS Code contribution, each control
 in the chat, the session manager and the Settings page, each request the
 webview can send, and each host feature behind them. Every item has an ID, the
 evidence that proves it, what covers it today, and what is still missing.
@@ -37,10 +37,10 @@ run reports every ID once, with a verdict and its evidence.
   the session `.jsonl`, a file the model edited);
 - a request seen at the gateway (the stub's `/__log`: model id,
   `reasoning_effort`, system prompt);
-- a request or response on the webview↔host channel (`__forgeSent`,
-  `__forgeFallbacks` in the harness);
+- a request or response on the webview↔host channel (`__kodactSent`,
+  `__kodactFallbacks` in the harness);
 - a DOM state measured over CDP (text, `getBoundingClientRect`, computed style);
-- a line in the Forge output channel (`Forge.log`).
+- a line in the KodAct output channel (`KodAct.log`).
 
 A screenshot alone is supporting evidence, never the only evidence.
 
@@ -51,7 +51,7 @@ A screenshot alone is supporting evidence, never the only evidence.
 | **U** | unit / host spec | `pnpm test` (vitest, node environment, `test/mocks/vscode.ts`) |
 | **H** | harness: the real built webview against the stub host, real mouse and keys over CDP | `harness.mjs` + `drive-all.mjs` / `drive-health.mjs` |
 | **E** | end to end: the VSIX in VS Code / code-server, the real bundled CLI, the stub gateway | `e2e/launch.mjs` (the number is the scenario) |
-| **L** | live endpoint: a real gateway or a real CLI turn | the env-gated specs (`FORGE_CLI_E2E=1`, `BASE_URL` + `API_KEY`) |
+| **L** | live endpoint: a real gateway or a real CLI turn | the env-gated specs (`KODACT_CLI_E2E=1`, `BASE_URL` + `API_KEY`) |
 | **M** | manual: Windows VS Code with the user's gateway | Section 12 |
 
 `—` means nothing covers it today. **Add** says what to build; every Add is
@@ -73,7 +73,7 @@ collected with a priority in Section 11.
 What the baseline shows:
 
 1. **The skipped specs.** Four files need a real CLI or a real endpoint and
-   skip without them: `cliGuardsE2E`, `hermesAgentE2E` (`FORGE_CLI_E2E=1`),
+   skip without them: `cliGuardsE2E`, `hermesAgentE2E` (`KODACT_CLI_E2E=1`),
    `endpointE2E`, `hookRewriteProbe` (`BASE_URL` + `API_KEY`). The other
    skipped tests need the official bundle (`OFFICIAL_DIR`), which is not in
    this container (`../Real_Claude_Code_VSCODE_extension_files/` is missing).
@@ -83,17 +83,17 @@ What the baseline shows:
    click runs. Only the "/" menu section list, the message-actions list and the
    16 Settings tabs (which only open each tab) pass. Clicking rows must not
    depend on a proprietary stylesheet (**P0-1**).
-3. **The terminal is back on (fixed the same day).** At baseline "Open Forge in
-   Terminal" was paused (`a846d08`): the "/" rows "Open Forge in Terminal" and
+3. **The terminal is back on (fixed the same day).** At baseline "Open KodAct in
+   Terminal" was paused (`a846d08`): the "/" rows "Open KodAct in Terminal" and
    "Toggle fast mode" were greyed with "(soon)" and sent nothing, the welcome
    button was disabled, and the empty chat's terminal card and tip were hidden.
    `drive-all.mjs` expected the working rows, so "Toggle fast mode" failed. On
    the user's decision the pause was reverted: every entry point opens the
    terminal again and no "(soon)" is left. After the revert, measured in the
-   harness (fresh build, served `main.js` byte-equal): "Open Forge in Terminal"
+   harness (fresh build, served `main.js` byte-equal): "Open KodAct in Terminal"
    → `open_claude_in_terminal {location:'bottom'}`; "Toggle fast mode"
    (claude-opus-5) → `{prompt:'/fast', args:[], location:'bottom'}`; the empty
-   chat's "Open Forge in Terminal." link → `open_claude_in_terminal`; all at
+   chat's "Open KodAct in Terminal." link → `open_claude_in_terminal`; all at
    opacity 1, no `aria-disabled`. `drive-health.mjs`: 34/34 (the oracle at its
    end is not run, for the reason in item 2). Guarded by
    `test/terminalAvailable.spec.ts`.
@@ -110,12 +110,12 @@ What the baseline shows:
 
 | Layer | What it proves | How to run | Evidence it leaves |
 | --- | --- | --- | --- |
-| **L0 static** | brand (no raw colour, no system font), tokens, command manifest, types, lint, the dist bundle | `pnpm run lint:forge`, `pnpm run typecheck:all`, `pnpm run lint`, `pnpm run lint:dist` | exit codes |
+| **L0 static** | brand (no raw colour, no system font), tokens, command manifest, types, lint, the dist bundle | `pnpm run lint:kodact`, `pnpm run typecheck:all`, `pnpm run lint`, `pnpm run lint:dist` | exit codes |
 | **L1 unit / host** | each handler, validator, parser, store and translator in isolation; rejection cases | `pnpm test` | vitest report |
-| **L2 protocol contract** | every request exists in all six places (B2) and the stub answers every one for real | `test/protocolDrift.spec.ts`, `test/stubsWired.spec.ts`, `test/untrustedInput.spec.ts`, `__forgeFallbacks` in the harness | spec report, fallback list |
+| **L2 protocol contract** | every request exists in all six places (B2) and the stub answers every one for real | `test/protocolDrift.spec.ts`, `test/stubsWired.spec.ts`, `test/untrustedInput.spec.ts`, `__kodactFallbacks` in the harness | spec report, fallback list |
 | **L3 harness** | every row of every window: what it sends, what it shows, whether it stays open; structural parity with the official CSS | `node .claude/skills/ui-parity/scripts/harness.mjs --port <p>` then `drive-all.mjs --port <p> --out <md>` and `harness/drive-health.mjs` | the B9 table, oracle rows vs `baselines/oracle.json` |
-| **L4 end to end** | the packaged VSIX in a real workbench with the real CLI: disk, gateway and DOM effects | `node .claude/skills/ui-parity/e2e/launch.mjs --code-server ~/cs/node_modules/.bin/code-server --vsix forge.vsix --stub` | `<root>/report/report.md`, `results.json`, screenshots |
-| **L5 live** | real model behaviour on a real gateway / real CLI | `FORGE_CLI_E2E=1 pnpm test`, `BASE_URL=… API_KEY=… pnpm test`, `e2e/launch.mjs --gateway … --model …` | spec report, gateway log |
+| **L4 end to end** | the packaged VSIX in a real workbench with the real CLI: disk, gateway and DOM effects | `node .claude/skills/ui-parity/e2e/launch.mjs --code-server ~/cs/node_modules/.bin/code-server --vsix kodact.vsix --stub` | `<root>/report/report.md`, `results.json`, screenshots |
+| **L5 live** | real model behaviour on a real gateway / real CLI | `KODACT_CLI_E2E=1 pnpm test`, `BASE_URL=… API_KEY=… pnpm test`, `e2e/launch.mjs --gateway … --model …` | spec report, gateway log |
 | **L6 manual** | what no automation here can reach: Windows desktop VS Code, the user's gateway, Claude in Chrome | Section 12 | the user's filled-in checklist |
 
 Rules for every layer:
@@ -131,13 +131,13 @@ Rules for every layer:
 
 ---
 
-## 3. Exit criteria: when Forge counts as fully tested
+## 3. Exit criteria: when KodAct counts as fully tested
 
 1. L0, L1 and L2 green, with every skip explained.
 2. Every ID in Sections 4–10 has a verdict with evidence. Zero FAIL.
 3. PARTIAL and UNVERIFIED appear only with a named reason and a step in Section 12.
 4. L3: 0 FAIL, no fallback answers, and 0 structural oracle rows beyond the
-   divergences recorded in `docs/forge-design.md` (only where the official
+   divergences recorded in `docs/kodact-design.md` (only where the official
    bundle is available; otherwise the oracle part is reported as not run).
 5. L4: a full run of every scenario with 0 FAIL on Linux, and the Windows run in
    Section 12 filled in.
@@ -148,7 +148,7 @@ Rules for every layer:
 
 ## 4. VS Code contributions
 
-### 4.1 Commands (31, `src/commands/forgeCommands.ts`)
+### 4.1 Commands (31, `src/commands/kodactCommands.ts`)
 
 Test recipe for every command: run it from the palette (E) **and** call its
 implementation against the `vscode` mock (U). Assert the effect, then assert that
@@ -157,37 +157,37 @@ message, never an exception).
 
 | ID | Command | Expected effect (evidence) | Covered today | Add |
 | --- | --- | --- | --- | --- |
-| CMD-01 | `forge.sidebar.open` | the chat view focuses in the preferred side bar (`forge.chatViewSecondary`, else `forge.chatView`); falls back when a container is absent | U `openConfigHelp`, `contextKeysAndSettings`; E 27, 13 | U: both fallback orders |
-| CMD-02 | `forge.editor.open` | a **new** editor tab each call (`chat-<n>` instance ids) | U `commandArguments`; E 13 (Ctrl+Shift+Esc) | U: two calls → two panels |
-| CMD-03 | `forge.editor.openLast` | `panel`: the chat tab used last, or a new one; otherwise the side bar | U `chatInTab`; E 27 | — |
-| CMD-04 | `forge.sessions.open` | the "Forge Sessions" editor page opens | E 27 (partly) | U; E: palette sweep (P1-3) |
-| CMD-05 | `forge.welcome` | side bar revealed, `show_welcome` sent to the webview, the welcome page shows even with endpoints set | — | U + E |
-| CMD-06 | `forge.newConversation` | side bar revealed, `new_conversation`: an empty composer, the previous session still in history | U `openConfigHelp` | E |
-| CMD-07 | `forge.focus` | side bar revealed, composer has keyboard focus | E 13 | U |
-| CMD-08 | `forge.blur` | `workbench.action.focusFirstEditorGroup`; the editor has focus | U `openConfigHelp`; E 13 | — |
-| CMD-09 | `forge.focusLastMessage` | the last message has focus | — | U + E |
-| CMD-10 | `forge.insertAtMention` | with an editor: `@path` or `@path#L<a>-<b>` for a selection is inserted in the composer; with none: the "open a file" message | E 13 (Alt+K) | U: both texts, 1-based lines, no editor |
-| CMD-11 | `forge.acceptProposedDiff` | with a proposed diff open: accepted, file written; with none: no-op | — | U `proposedDiff` + E |
-| CMD-12 | `forge.rejectProposedDiff` | with a proposed diff open: rejected, file unchanged | — | U + E |
-| CMD-13 | `forge.createWorktree` | a git worktree is created (path and branch as prompted); outside a git repo: a clear message | — | U (git mocked) + E in a temp repo |
-| CMD-14 | `forge.openSettings` | Settings opens on the tab passed (`isForgeSettingsTab`), anything else → General; an open failure shows an error, never silence | U `openForgeSettings`, `commandArguments`; E 12, 34 | — |
-| CMD-15 | `forge.showLogs` | the Forge output channel is shown | U `chatErrors` | — |
-| CMD-16 | `forge.runDoctor` | output shown; `checkCliHealth` runs; a failure shows the warning toast | U `hostRobustness` (partly) | U: ok and failing health |
-| CMD-17 | `forge.openWalkthrough` | `workbench.action.openWalkthrough` with `<ext id>#forge-walkthrough` | — | U |
-| CMD-18 | `forge.selectAgent` | a pick list: "No agent" + each Hermes agent (model, tools, mcp detail); a pick writes `forge.activeAgent` and starts a new session; no agents → "Create an agent..." runs `forge.createAgent`; load warnings toast | U `agentKinds` | E: pick, then the gateway's system prompt has `## Agent: <name>` (extends 28) |
-| CMD-19 | `forge.createAgent` | asks the kind; Claude Code → `.claude/agents/<name>.md`; Hermes → `.forge/agents/<name>.md`; "Use it now" sets `forge.activeAgent` | U `agentKinds`, `customizations`; E 28 | — |
-| CMD-20 | `forge.selectEndpoint` | a pick list of pairs (model, name · current) + "Add an endpoint…"; a pick writes `forge.endpointProfile` where it takes effect (never Workspace with no folder), resets the relay, shows "now using" | U `endpointProfile` (partly) | U: no-folder write target; E: switch mid-conversation (next turn's model id at the gateway) |
-| CMD-21 | `forge.addEndpoint` | the setup flow (4.1a) writes `forge.endpoints.<name>` in **User** settings, the key in the keychain, and selects it | U `endpointSetupFlow`, `addEndpoint`, `endpointSetupCard`; E 24 (partly) | E: every branch of 4.1a |
-| CMD-22 | `forge.editEndpoints` | opens settings.json at `forge.endpoints` | — | U |
-| CMD-23 | `forge.endpointStatus` | the output channel lists `forge.endpointProfile`, every profile and every parse error | — | U; **check the copy**: it prints "(unset -- using Anthropic directly)", while `forge.selectEndpoint` says there is no Anthropic default |
-| CMD-24 | `forge.runEndpointDiagnostics` | pick a profile; the diagnostic ladder runs, can be cancelled, and each rung is logged with its fix | U `endpointDiagnostics` (ladder) | U (command) + E against the stub, both up and down |
-| CMD-25 | `forge.detectCapabilities` | the probes run, the result is written to **the scope that owns the profile** | U `endpointDiagnostics` (probes) | E: the written capabilities |
-| CMD-26 | `forge.listEndpointModels` | a pick list of the models; an error shows a warning and leaves the model field as free text | U `endpointModelList` | E |
-| CMD-27 | `forge.createSkill` | name + description → `SKILL.md` written and opened | U `customizations` (partly) | E: file on disk, listed in Settings › Skills |
-| CMD-28 | `forge.addSkill` | a folder with a `SKILL.md` is added; a folder without one is refused | U `customizations` (partly) | E |
-| CMD-29 | `forge.addMcpServer` | the server is added through `claude mcp add` (the resolved CLI) at the chosen scope | U `customizations` (partly) | E: `.mcp.json` / user config written, server listed in Settings › MCP |
-| CMD-30 | `forge.createSubagent` | hidden from the palette (`when: false`); a keybinding still creates a Claude Code agent | U `agentKinds`; E 28 (absent from palette) | — |
-| CMD-31 | `forge.createSlashCommand` | `.claude/commands/<name>.md` written and opened; it appears in the "/" menu after a reload | — | U + E |
+| CMD-01 | `kodact.sidebar.open` | the chat view focuses in the preferred side bar (`kodact.chatViewSecondary`, else `kodact.chatView`); falls back when a container is absent | U `openConfigHelp`, `contextKeysAndSettings`; E 27, 13 | U: both fallback orders |
+| CMD-02 | `kodact.editor.open` | a **new** editor tab each call (`chat-<n>` instance ids) | U `commandArguments`; E 13 (Ctrl+Shift+Esc) | U: two calls → two panels |
+| CMD-03 | `kodact.editor.openLast` | `panel`: the chat tab used last, or a new one; otherwise the side bar | U `chatInTab`; E 27 | — |
+| CMD-04 | `kodact.sessions.open` | the "KodAct Sessions" editor page opens | E 27 (partly) | U; E: palette sweep (P1-3) |
+| CMD-05 | `kodact.welcome` | side bar revealed, `show_welcome` sent to the webview, the welcome page shows even with endpoints set | — | U + E |
+| CMD-06 | `kodact.newConversation` | side bar revealed, `new_conversation`: an empty composer, the previous session still in history | U `openConfigHelp` | E |
+| CMD-07 | `kodact.focus` | side bar revealed, composer has keyboard focus | E 13 | U |
+| CMD-08 | `kodact.blur` | `workbench.action.focusFirstEditorGroup`; the editor has focus | U `openConfigHelp`; E 13 | — |
+| CMD-09 | `kodact.focusLastMessage` | the last message has focus | — | U + E |
+| CMD-10 | `kodact.insertAtMention` | with an editor: `@path` or `@path#L<a>-<b>` for a selection is inserted in the composer; with none: the "open a file" message | E 13 (Alt+K) | U: both texts, 1-based lines, no editor |
+| CMD-11 | `kodact.acceptProposedDiff` | with a proposed diff open: accepted, file written; with none: no-op | — | U `proposedDiff` + E |
+| CMD-12 | `kodact.rejectProposedDiff` | with a proposed diff open: rejected, file unchanged | — | U + E |
+| CMD-13 | `kodact.createWorktree` | a git worktree is created (path and branch as prompted); outside a git repo: a clear message | — | U (git mocked) + E in a temp repo |
+| CMD-14 | `kodact.openSettings` | Settings opens on the tab passed (`isKodActSettingsTab`), anything else → General; an open failure shows an error, never silence | U `openKodActSettings`, `commandArguments`; E 12, 34 | — |
+| CMD-15 | `kodact.showLogs` | the KodAct output channel is shown | U `chatErrors` | — |
+| CMD-16 | `kodact.runDoctor` | output shown; `checkCliHealth` runs; a failure shows the warning toast | U `hostRobustness` (partly) | U: ok and failing health |
+| CMD-17 | `kodact.openWalkthrough` | `workbench.action.openWalkthrough` with `<ext id>#kodact-walkthrough` | — | U |
+| CMD-18 | `kodact.selectAgent` | a pick list: "No agent" + each Hermes agent (model, tools, mcp detail); a pick writes `kodact.activeAgent` and starts a new session; no agents → "Create an agent..." runs `kodact.createAgent`; load warnings toast | U `agentKinds` | E: pick, then the gateway's system prompt has `## Agent: <name>` (extends 28) |
+| CMD-19 | `kodact.createAgent` | asks the kind; Claude Code → `.claude/agents/<name>.md`; Hermes → `.kodact/agents/<name>.md`; "Use it now" sets `kodact.activeAgent` | U `agentKinds`, `customizations`; E 28 | — |
+| CMD-20 | `kodact.selectEndpoint` | a pick list of pairs (model, name · current) + "Add an endpoint…"; a pick writes `kodact.endpointProfile` where it takes effect (never Workspace with no folder), resets the relay, shows "now using" | U `endpointProfile` (partly) | U: no-folder write target; E: switch mid-conversation (next turn's model id at the gateway) |
+| CMD-21 | `kodact.addEndpoint` | the setup flow (4.1a) writes `kodact.endpoints.<name>` in **User** settings, the key in the keychain, and selects it | U `endpointSetupFlow`, `addEndpoint`, `endpointSetupCard`; E 24 (partly) | E: every branch of 4.1a |
+| CMD-22 | `kodact.editEndpoints` | opens settings.json at `kodact.endpoints` | — | U |
+| CMD-23 | `kodact.endpointStatus` | the output channel lists `kodact.endpointProfile`, every profile and every parse error | — | U; **check the copy**: it prints "(unset -- using Anthropic directly)", while `kodact.selectEndpoint` says there is no Anthropic default |
+| CMD-24 | `kodact.runEndpointDiagnostics` | pick a profile; the diagnostic ladder runs, can be cancelled, and each rung is logged with its fix | U `endpointDiagnostics` (ladder) | U (command) + E against the stub, both up and down |
+| CMD-25 | `kodact.detectCapabilities` | the probes run, the result is written to **the scope that owns the profile** | U `endpointDiagnostics` (probes) | E: the written capabilities |
+| CMD-26 | `kodact.listEndpointModels` | a pick list of the models; an error shows a warning and leaves the model field as free text | U `endpointModelList` | E |
+| CMD-27 | `kodact.createSkill` | name + description → `SKILL.md` written and opened | U `customizations` (partly) | E: file on disk, listed in Settings › Skills |
+| CMD-28 | `kodact.addSkill` | a folder with a `SKILL.md` is added; a folder without one is refused | U `customizations` (partly) | E |
+| CMD-29 | `kodact.addMcpServer` | the server is added through `claude mcp add` (the resolved CLI) at the chosen scope | U `customizations` (partly) | E: `.mcp.json` / user config written, server listed in Settings › MCP |
+| CMD-30 | `kodact.createSubagent` | hidden from the palette (`when: false`); a keybinding still creates a Claude Code agent | U `agentKinds`; E 28 (absent from palette) | — |
+| CMD-31 | `kodact.createSlashCommand` | `.claude/commands/<name>.md` written and opened; it appears in the "/" menu after a reload | — | U + E |
 
 **4.1a: the endpoint setup flow** (`src/services/endpoints/setupFlow.ts`,
 `startPicker.ts`). Every branch, U (`endpointSetupFlow`, `endpointSetupCard`,
@@ -204,9 +204,9 @@ message, never an exception).
 | EPS-07 | name validation | an existing name (a failed-to-parse entry included) is refused |
 | EPS-08 | "Another model from" | reuses an existing endpoint and its stored key |
 | EPS-09 | Escape at any step | nothing written, no key stored |
-| EPS-10 | the result | `forge.endpoints.<name>` in User settings (application scope); `forge.endpointProfile` set with no toast click |
+| EPS-10 | the result | `kodact.endpoints.<name>` in User settings (application scope); `kodact.endpointProfile` set with no toast click |
 
-### 4.2 Settings (17 `forge.*` keys)
+### 4.2 Settings (17 `kodact.*` keys)
 
 Recipe: set in User settings (and in Workspace, to prove the scope rules), then
 observe the effect. `scope: machine` / `application` keys must be **ignored**
@@ -214,63 +214,63 @@ when a workspace sets them. That is a security row (X-SEC-05).
 
 | ID | Key | Default | Expected effect | Covered today | Add |
 | --- | --- | --- | --- | --- | --- |
-| CFG-01 | `forge.selectedModel` | `default` | the model the next session launches with | — | U + E |
-| CFG-02 | `forge.environmentVariables` (machine) | `[]` | each `{name,value}` reaches the CLI's environment; values never logged | U `loggingHygiene`, `cliLaunch` | E: the CLI's env via a `run :: env` turn |
-| CFG-03 | `forge.allowDangerouslySkipPermissions` (machine) | false | gates the Bypass row; written by the Bypass confirmation | U `bypassGate`, `bypassPermissions`; E 20 | — |
-| CFG-04 | `forge.autoApproveSafeCommands` (machine) | false | in Edit automatically, harmless commands run unasked; risky ones ask | U `autoApprove`, `commandRisk`; E 26 | — |
-| CFG-05 | `forge.followEdits` | true | edited files open without focus, lines highlighted; off → editors untouched | U `followEdits`; E 25, 29 | E: off |
-| CFG-06 | `forge.cliArgs` (machine) | `{}` | FREE flags pass, PROTOCOL flags rejected, MANAGED flags logged as duplicates, bypass flags rejected | U `cliArgs` | E: an unknown flag → the CLI's own reason in the chat (report 65) |
-| CFG-07 | `forge.runDoctorOnStartup` | true | `claude doctor` runs at activation, version in the log; off → not run | — | U + E |
-| CFG-08 | `forge.enableNewConversationShortcut` | false | Ctrl/Cmd+N starts a new conversation only when on and Forge has focus | — | E (keybinding) |
-| CFG-09 | `forge.preferredLocation` | `panel` | panel / secondary / primary placement; the view `when` clauses | U `sidebarLocation`, `chatInTab`; E 27 | E: `primary`, `secondary` |
-| CFG-10 | `forge.showSessionsSidebar` | per manifest | the sessions activity-bar container shows or hides | U `sidebarLocation` | E |
-| CFG-11 | `forge.endpointProfile` | `""` | the active pair; a missing name → a clear error, no silent fallback | U `endpointProfile`, `configResolver` | E (launch-gate Phase 1 item 7) |
-| CFG-12 | `forge.activeAgent` | `""` | the Hermes agent the session runs as | U `agentKinds`; E 28 | — |
-| CFG-13 | `forge.agentsDir` | | where Hermes agents load from (relative → workspace) | U `contextKeysAndSettings` | U: `resolveAgentsDir` edge cases |
-| CFG-14 | `forge.agentEndpoints` | `{}` | an agent's endpoint override | U `contextKeysAndSettings` | U + E |
-| CFG-15 | `forge.endpointProfilesDir` | | profiles loaded from a directory | U `endpointProfile` | — |
-| CFG-16 | `forge.endpointHealth.syncIntervalMinutes` | | the periodic health check; 0 = off | U `modelPickerHealth` | — |
-| CFG-17 | `forge.endpoints` (application) | `{}` | the profiles; survives a colour-theme switch | U many; E 24, 30 | — |
+| CFG-01 | `kodact.selectedModel` | `default` | the model the next session launches with | — | U + E |
+| CFG-02 | `kodact.environmentVariables` (machine) | `[]` | each `{name,value}` reaches the CLI's environment; values never logged | U `loggingHygiene`, `cliLaunch` | E: the CLI's env via a `run :: env` turn |
+| CFG-03 | `kodact.allowDangerouslySkipPermissions` (machine) | false | gates the Bypass row; written by the Bypass confirmation | U `bypassGate`, `bypassPermissions`; E 20 | — |
+| CFG-04 | `kodact.autoApproveSafeCommands` (machine) | false | in Edit automatically, harmless commands run unasked; risky ones ask | U `autoApprove`, `commandRisk`; E 26 | — |
+| CFG-05 | `kodact.followEdits` | true | edited files open without focus, lines highlighted; off → editors untouched | U `followEdits`; E 25, 29 | E: off |
+| CFG-06 | `kodact.cliArgs` (machine) | `{}` | FREE flags pass, PROTOCOL flags rejected, MANAGED flags logged as duplicates, bypass flags rejected | U `cliArgs` | E: an unknown flag → the CLI's own reason in the chat (report 65) |
+| CFG-07 | `kodact.runDoctorOnStartup` | true | `claude doctor` runs at activation, version in the log; off → not run | — | U + E |
+| CFG-08 | `kodact.enableNewConversationShortcut` | false | Ctrl/Cmd+N starts a new conversation only when on and KodAct has focus | — | E (keybinding) |
+| CFG-09 | `kodact.preferredLocation` | `panel` | panel / secondary / primary placement; the view `when` clauses | U `sidebarLocation`, `chatInTab`; E 27 | E: `primary`, `secondary` |
+| CFG-10 | `kodact.showSessionsSidebar` | per manifest | the sessions activity-bar container shows or hides | U `sidebarLocation` | E |
+| CFG-11 | `kodact.endpointProfile` | `""` | the active pair; a missing name → a clear error, no silent fallback | U `endpointProfile`, `configResolver` | E (launch-gate Phase 1 item 7) |
+| CFG-12 | `kodact.activeAgent` | `""` | the Hermes agent the session runs as | U `agentKinds`; E 28 | — |
+| CFG-13 | `kodact.agentsDir` | | where Hermes agents load from (relative → workspace) | U `contextKeysAndSettings` | U: `resolveAgentsDir` edge cases |
+| CFG-14 | `kodact.agentEndpoints` | `{}` | an agent's endpoint override | U `contextKeysAndSettings` | U + E |
+| CFG-15 | `kodact.endpointProfilesDir` | | profiles loaded from a directory | U `endpointProfile` | — |
+| CFG-16 | `kodact.endpointHealth.syncIntervalMinutes` | | the periodic health check; 0 = off | U `modelPickerHealth` | — |
+| CFG-17 | `kodact.endpoints` (application) | `{}` | the profiles; survives a colour-theme switch | U many; E 24, 30 | — |
 
 ### 4.3 Keybindings (5)
 
 | ID | Keys | When | Expected | Covered | Add |
 | --- | --- | --- | --- | --- | --- |
-| KEY-01 | Alt+K | `editorTextFocus` | `forge.insertAtMention` | E 13 | — |
-| KEY-02 | Ctrl/Cmd+Esc | `editorTextFocus` | `forge.focus` | E 13 | — |
-| KEY-03 | Ctrl/Cmd+Esc | `!editorTextFocus` | `forge.blur` | E 13 | — |
-| KEY-04 | Ctrl/Cmd+Shift+Esc | always | `forge.editor.open` | E 13 | — |
-| KEY-05 | Ctrl/Cmd+N | setting on, `forge.sideBarActive`, no editor/panel focus | `forge.newConversation` | — | E: on/off, focus conditions |
+| KEY-01 | Alt+K | `editorTextFocus` | `kodact.insertAtMention` | E 13 | — |
+| KEY-02 | Ctrl/Cmd+Esc | `editorTextFocus` | `kodact.focus` | E 13 | — |
+| KEY-03 | Ctrl/Cmd+Esc | `!editorTextFocus` | `kodact.blur` | E 13 | — |
+| KEY-04 | Ctrl/Cmd+Shift+Esc | always | `kodact.editor.open` | E 13 | — |
+| KEY-05 | Ctrl/Cmd+N | setting on, `kodact.sideBarActive`, no editor/panel focus | `kodact.newConversation` | — | E: on/off, focus conditions |
 
 ### 4.4 Views, menus, context keys
 
 | ID | Item | Expected | Covered | Add |
 | --- | --- | --- | --- | --- |
-| VIEW-01 | `forge.chatViewSecondary` | in the secondary side bar unless `primary` or unsupported | U `sidebarLocation`; E 27 | — |
-| VIEW-02 | `forge.chatView` | in the activity bar when `primary` or `forge:doesNotSupportSecondarySidebar` | U `sidebarLocation` | E on `primary` |
-| VIEW-03 | `forge.sessionsView` | the session manager when `forge:sessionsListEnabled && showSessionsSidebar` | E 22 | — |
-| VIEW-04 | editor/title Accept / Reject | shown only while `forge.viewingProposedDiff` | — | E with a proposed diff |
-| VIEW-05 | editor/title "Forge: Open" (brand icon) | on every editor title; opens the chat | — | E |
+| VIEW-01 | `kodact.chatViewSecondary` | in the secondary side bar unless `primary` or unsupported | U `sidebarLocation`; E 27 | — |
+| VIEW-02 | `kodact.chatView` | in the activity bar when `primary` or `kodact:doesNotSupportSecondarySidebar` | U `sidebarLocation` | E on `primary` |
+| VIEW-03 | `kodact.sessionsView` | the session manager when `kodact:sessionsListEnabled && showSessionsSidebar` | E 22 | — |
+| VIEW-04 | editor/title Accept / Reject | shown only while `kodact.viewingProposedDiff` | — | E with a proposed diff |
+| VIEW-05 | editor/title "KodAct: Open" (brand icon) | on every editor title; opens the chat | — | E |
 | VIEW-06 | command palette hiding | `createSubagent` hidden; accept/reject only while a diff is open | E 28 (createSubagent) | E for accept/reject |
-| VIEW-07 | context keys | `forge.viewingProposedDiff`, `forge:sessionsListEnabled`, `forge:doesNotSupportSecondarySidebar`, `forge.sideBarActive` set and cleared | U `contextKeysAndSettings` | — |
-| VIEW-08 | `jsonValidation` | `forge.endpoints` / profile JSON validates in the editor | — | U: the schema accepts every documented profile and rejects a bad one |
+| VIEW-07 | context keys | `kodact.viewingProposedDiff`, `kodact:sessionsListEnabled`, `kodact:doesNotSupportSecondarySidebar`, `kodact.sideBarActive` set and cleared | U `contextKeysAndSettings` | — |
+| VIEW-08 | `jsonValidation` | `kodact.endpoints` / profile JSON validates in the editor | — | U: the schema accepts every documented profile and rejects a bad one |
 
-### 4.5 Walkthrough ("Get started with Forge")
+### 4.5 Walkthrough ("Get started with KodAct")
 
 | ID | Step | Expected | Covered | Add |
 | --- | --- | --- | --- | --- |
 | WT-01 | welcome | `resources/walkthrough/step1.md` renders | — | E |
-| WT-02 | open-forge | completes on `forge.sidebar.open` / `forge.editor.open` | — | E |
+| WT-02 | open-kodact | completes on `kodact.sidebar.open` / `kodact.editor.open` | — | E |
 | WT-03 | chat | step3.md renders | — | E |
-| WT-04 | sessions | completes on `forge.sessions.open` | — | E |
+| WT-04 | sessions | completes on `kodact.sessions.open` | — | E |
 
 ### 4.6 Activation, trust, packaging surface
 
 | ID | Item | Expected | Covered |
 | --- | --- | --- | --- |
-| ACT-01 | Restricted Mode | no Forge until the folder is trusted, then Forge | E 15, U `workspaceTrust` |
+| ACT-01 | Restricted Mode | no KodAct until the folder is trusted, then KodAct | E 15, U `workspaceTrust` |
 | ACT-02 | install and activation | never write `~/.claude/settings.json` | E 1 |
-| ACT-03 | `onStartupFinished` | activates with no error in `Forge.log`; unhandled rejections are logged, not thrown | U `unhandledRejections` (via `hostRobustness`) |
+| ACT-03 | `onStartupFinished` | activates with no error in `KodAct.log`; unhandled rejections are logged, not thrown | U `unhandledRejections` (via `hostRobustness`) |
 | ACT-04 | virtual workspaces | not supported (declared) | manifest |
 
 ---
@@ -316,7 +316,7 @@ whether the window stays open. Then it is checked in L4 for the real effect.
 | CMP-17 | the draft survives | switching tabs / reloading the webview keeps the typed text | — | H |
 | CMP-18 | the footer at 300 px | the mode button does not overlap send/Stop (a known narrow-bar defect, e2e README) | — | H at 300 px (X-UI-03) |
 
-### 5.3 "+" menu (`forge/AddMenu.vue`)
+### 5.3 "+" menu (`kodact/AddMenu.vue`)
 
 | ID | Row | Expected | Covered |
 | --- | --- | --- | --- |
@@ -326,7 +326,7 @@ whether the window stays open. Then it is checked in L4 for the real effect.
 | ADD-04 | without browser support | exactly two rows | H (`?noBrowser`) |
 | ADD-05 | window parity | 0 structural oracle rows | H (needs the official bundle) |
 
-### 5.4 "/" menu (`forge/CommandMenu.vue`, rows in `ButtonArea.vue` `menuCommands`)
+### 5.4 "/" menu (`kodact/CommandMenu.vue`, rows in `ButtonArea.vue` `menuCommands`)
 
 The list comes from the official `registerAction` registry. Test that every row
 is present in its section and order, carries its label and description, shows
@@ -345,15 +345,15 @@ its trailing control, and **stays open or closes as the official does**.
 | SL-09 | Thinking, trailing: toggle | `set_thinking_level`; the thinking budget changes at the gateway | yes | U `thinkingLevel`; H; E 7 | — |
 | SL-10 | Toggle fast mode (fast-capable models only) | `open_claude_in_terminal {prompt:'/fast', args:[], location:'bottom'}`; a terminal runs `claude /fast` | no | U `fastModeRow`, `terminalAvailable`; H | E: the terminal runs `/fast` |
 | SL-11 | Output styles (Customize) | the picker (`get_output_style`); choose → `apply_settings {outputStyle}` (localSettings); "create" → the wizard → `create_output_style` | no | U `outputStyles`; H; E 11 | H: the wizard |
-| SL-12 | MCP servers | Settings on MCP Servers (`open_forge_settings {tab:'mcp-servers'}`) | no | U `openForgeSettings`; H | E: the tab that opens |
+| SL-12 | MCP servers | Settings on MCP Servers (`open_kodact_settings {tab:'mcp-servers'}`) | no | U `openKodActSettings`; H | E: the tab that opens |
 | SL-13 | Hooks | Settings on Hooks | no | H | same |
 | SL-14 | Permissions | the permission rules dialog (`list_permission_rules`) | no | H | — |
 | SL-15 | Endpoints | Settings on Endpoints | no | H | — |
 | SL-16 | Slash commands | Settings on Slash Commands | no | H | — |
 | SL-17 | Manage plugins | Settings on Plugins | no | H | — |
-| SL-18 | Open Forge in Terminal | `open_claude_in_terminal {location:'bottom'}`; a terminal named Forge runs the bundled CLI on the endpoint (TERM-*) | no | U `openClaudeInTerminal`, `terminalAvailable`; H; E 16 | — |
+| SL-18 | Open KodAct in Terminal | `open_claude_in_terminal {location:'bottom'}`; a terminal named KodAct runs the bundled CLI on the endpoint (TERM-*) | no | U `openClaudeInTerminal`, `terminalAvailable`; H; E 16 | — |
 | SL-19 | Focus view (Settings), trailing: toggle | `set_focus_view`; the transcript shows only prompts and final answers, with fold rows | yes | U `focusView`; H | — |
-| SL-20 | General config… | `open_config`: VS Code settings filtered to Forge | no | U `openConfigHelp`; H | — |
+| SL-20 | General config… | `open_config`: VS Code settings filtered to KodAct | no | U `openConfigHelp`; H | — |
 | SL-21 | View help docs (Support) | `open_help`: Settings on the Guide tab | no | U `openConfigHelp`, `guideTopics`; H | — |
 | SL-22 | version row | `v<version>`, hidden while filtering; no "Report a problem" | — | U (step 33) | H: text equals `package.json` version |
 | SL-23 | CLI slash-command rows | every command from the CLI's `initialize`; `context` and `usage` left out; aliases (`review`) per the official `Y55` rule; Enter sends, Tab inserts | — | U `slashCommands`, `commandMenuContextRows`; H `/compact`; E 4 | H: every row the stub lists |
@@ -379,7 +379,7 @@ its trailing control, and **stays open or closes as the official does**.
 
 | ID | Row | Expected | Covered | Add |
 | --- | --- | --- | --- | --- |
-| MODE-01 | Expert | `set_expert_mode {enabled:true}`; `# Output Style: forge:Expert` in the next system prompt; survives a CLI kill; off → the CLI's reset notice | U `expertMode`; H; E 21 | — |
+| MODE-01 | Expert | `set_expert_mode {enabled:true}`; `# Output Style: kodact:Expert` in the next system prompt; survives a CLI kill; off → the CLI's reset notice | U `expertMode`; H; E 21 | — |
 | MODE-02 | Manual | `set_permission_mode {default}`; every tool asks | H; E 26 | — |
 | MODE-03 | Edit automatically | `acceptEdits`; edits run unasked, Bash still asks (unless CFG-04) | H; E 26 | — |
 | MODE-04 | Plan | `plan`; the plan arrives as `ExitPlanMode`; nothing is written | H; E 6 | — |
@@ -419,7 +419,7 @@ WebFetch, an MCP tool, ExitPlanMode (the plan body) and a Hermes-scoped refusal.
 | RUL-04 | a managed rule | shown read-only, cannot be removed | — | U + H |
 | RUL-05 | invalid rule text | refused with the reason | U | H |
 
-### 5.9 Sessions dropdown (`forge/SessionsDropdown.vue`, the official `QW0`)
+### 5.9 Sessions dropdown (`kodact/SessionsDropdown.vue`, the official `QW0`)
 
 | ID | Control | Expected | Covered | Add |
 | --- | --- | --- | --- | --- |
@@ -450,7 +450,7 @@ WebFetch, an MCP tool, ExitPlanMode (the plan body) and a Hermes-scoped refusal.
 
 | ID | Control | Expected | Covered | Add |
 | --- | --- | --- | --- | --- |
-| OS-01 | the picker | built-ins, `forge:Expert`, project and user styles (`get_output_style_locations`) | U; H | — |
+| OS-01 | the picker | built-ins, `kodact:Expert`, project and user styles (`get_output_style_locations`) | U; H | — |
 | OS-02 | pick | `outputStyle` in `.claude/settings.local.json`; the style in the next system prompt | U; E 11 | — |
 | OS-03 | the wizard: create | `create_output_style`: the file written at the chosen location, selectable at once | U | H + E |
 | OS-04 | the wizard: invalid name / existing name | refused | U | H |
@@ -502,7 +502,7 @@ phases (`start`, `executing`, `complete`, `error`), plus a rejected call:
 | TL-13 | TodoWrite | the checklist |
 | TL-14 | Agent | the subagent header |
 | TL-15 | AgentOutputTool / TaskOutput | the subagent's output |
-| TL-16 | ExitPlanMode | the plan header ("Forge's plan") |
+| TL-16 | ExitPlanMode | the plan header ("KodAct's plan") |
 | TL-17 | Skill | the skill name |
 | TL-18 | AskUserQuestion | the question and the options |
 | TL-19 | ToolSearch | the query |
@@ -521,7 +521,7 @@ functions in node), and one harness fixture per renderer with the oracle (P1-2).
 
 | ID | Item | Expected | Covered |
 | --- | --- | --- | --- |
-| BAN-01 | the CLI exits | "Forge stopped unexpectedly (exit code N): <the CLI's own reason>" | U `chatErrors`; E 17, 20 |
+| BAN-01 | the CLI exits | "KodAct stopped unexpectedly (exit code N): <the CLI's own reason>" | U `chatErrors`; E 17, 20 |
 | BAN-02 | View output logs | `open_output_panel` | H |
 | BAN-03 | dismiss | the banner goes | H |
 | BAN-04 | the CLI binary missing | the banner names it | E 17 |
@@ -617,7 +617,7 @@ to end. Re-run them all.
 | ID | Control | Expected |
 | --- | --- | --- |
 | ST-00-01 | the tab list | 16 tabs in order: General, Models, Profiles │ Plugins, Environments, Memory and Rules │ Permissions, Sandbox, Network │ Hooks, Skills, Agents, MCP Servers, Slash Commands │ Endpoints │ Guide (footer) |
-| ST-00-02 | open on a tab | `forge.openSettings <tab>` and every "/" row land on their tab (SL-12…17, SL-21) |
+| ST-00-02 | open on a tab | `kodact.openSettings <tab>` and every "/" row land on their tab (SL-12…17, SL-21) |
 | ST-00-03 | scope tabs "Where changes are saved" | User / Project (shared) / Local; the title tooltip names the file |
 | ST-00-04 | no workspace folder | the scope note shows; Project and Local are disabled; nothing is written to a workspace |
 | ST-00-05 | profile selector | Default Profile / each profile / "Manage Profiles..." (→ Profiles tab); switching reloads the values |
@@ -644,7 +644,7 @@ to end. Re-run them all.
 | ST-GEN-14 | Updates Channel | dropdown | `autoUpdatesChannel` | — |
 | ST-GEN-15 | ~~Login Method~~ | removed 2026-09-29 | `forceLoginMethod` | absent from the page and refused by the host (OOS-11) |
 | ST-GEN-16 | ~~API Key Helper~~ | removed 2026-09-29 | `apiKeyHelper` | absent from the page and refused by the host (OOS-11) |
-| ST-GEN-17 | extension config rows | `get_extension_config` / `update_extension_config` | the VS Code `forge.*` setting | — |
+| ST-GEN-17 | extension config rows | `get_extension_config` / `update_extension_config` | the VS Code `kodact.*` setting | — |
 
 The exact key of every row is read from the component's `SettingsItem` binding
 during the run and recorded in the report; the table's keys are the expected
@@ -661,14 +661,14 @@ ones from the Claude Code settings schema (`docs/CCSettings.md`).
 | ST-MOD-05 | Effort Level | dropdown; `effortLevel` in **User** settings; `reasoning_effort` at the gateway |
 | ST-MOD-06 | Max thinking tokens | number; the thinking budget |
 | ST-MOD-07 | Max output tokens | number; `max_tokens` at the gateway |
-| ST-MOD-08 | precedence | a value in `~/.claude/forge.json` (flag settings) against the same key in user settings (B6, `docs/backend-wiring/settings-precedence.md`) |
+| ST-MOD-08 | precedence | a value in `~/.claude/kodact.json` (flag settings) against the same key in user settings (B6, `docs/backend-wiring/settings-precedence.md`) |
 
 ### 7.3 Profiles (`SettingsTabProfiles.vue`)
 
 | ID | Control | Expected |
 | --- | --- | --- |
 | ST-PRO-01 | the list | each profile; "In use" on the active one |
-| ST-PRO-02 | switch | `switch_profile`; the CLI hot-reloads `forge.json` |
+| ST-PRO-02 | switch | `switch_profile`; the CLI hot-reloads `kodact.json` |
 | ST-PRO-03 | New profile (name + submit) | `create_profile`; empty / duplicate / invalid names refused |
 | ST-PRO-04 | Delete `<name>` | `delete_profile`; the active profile cannot be deleted, or falls back safely |
 
@@ -705,7 +705,7 @@ ones from the Claude Code settings schema (`docs/CCSettings.md`).
 | ST-MEM-01 | User Memory → open | `~/.claude/CLAUDE.md` opens (created if missing) |
 | ST-MEM-02 | Project Memory → open | `CLAUDE.md` in the workspace |
 | ST-MEM-03 | Local Project Memory → open | `CLAUDE.local.md` |
-| ST-MEM-04 | Agents → the Agents tab | `open_forge_settings {agents}` |
+| ST-MEM-04 | Agents → the Agents tab | `open_kodact_settings {agents}` |
 | ST-MEM-05 | Company Announcements (list) | `companyAnnouncements`; shown in the chat's tips |
 
 ### 7.7 Permissions (`SettingsTabPermissions.vue`)
@@ -749,7 +749,7 @@ ones from the Claude Code settings schema (`docs/CCSettings.md`).
 | ST-HK-06 | Remove | gone from the file |
 | ST-HK-07 | "From Other Settings Files" | read-only list of hooks from other scopes |
 
-### 7.11 Skills · 7.12 Agents · 7.14 Slash Commands (`ForgeItemsList.vue`)
+### 7.11 Skills · 7.12 Agents · 7.14 Slash Commands (`KodActItemsList.vue`)
 
 | ID | Control | Expected |
 | --- | --- | --- |
@@ -770,7 +770,7 @@ ones from the Claude Code settings schema (`docs/CCSettings.md`).
 | --- | --- | --- |
 | ST-MCP-01 | Server Status | `get_mcp_servers`: each server with its status; "Probing…" then the result; the empty state |
 | ST-MCP-02 | Refresh | re-probes |
-| ST-MCP-03 | Add server | CMD-29 (`run_forge_action`) |
+| ST-MCP-03 | Add server | CMD-29 (`run_kodact_action`) |
 | ST-MCP-04 | Open project config / Open global config | `open_config_file`: `.mcp.json` / the user config |
 | ST-MCP-05 | Auto-Approve All Project Servers | `enableAllProjectMcpServers` |
 | ST-MCP-06 | Approved / Rejected servers (list editors) | `enabledMcpjsonServers` / `disabledMcpjsonServers` |
@@ -798,7 +798,7 @@ ones from the Claude Code settings schema (`docs/CCSettings.md`).
 | ST-GD-01 | the overview | the five topics: conversation, skill, mcp, agent, use |
 | ST-GD-02 | each topic | opens; its diagram renders |
 | ST-GD-03 | copy buttons | the code block copied; "Copied" feedback |
-| ST-GD-04 | action buttons | `run_forge_action` with a known id only; the action runs (CMD-19/27/29…) |
+| ST-GD-04 | action buttons | `run_kodact_action` with a known id only; the action runs (CMD-19/27/29…) |
 | ST-GD-05 | showcase | E 34 |
 
 ---
@@ -850,14 +850,14 @@ column):
 | REQ-25 | `list_permission_rules` | `permissionRules` | yes | — |
 | REQ-26 | `add_permission_rules` | `permissionRules` | yes | — |
 | REQ-27 | `remove_permission_rule` | `permissionRules` | — | H (RUL-03) |
-| REQ-28 | `open_config_file` | `openConfigHelp`, `openForgeSettings` | — | H (ST-MCP-04) |
-| REQ-29 | `open_forge_settings` | `openForgeSettings` | yes | — |
+| REQ-28 | `open_config_file` | `openConfigHelp`, `openKodActSettings` | — | H (ST-MCP-04) |
+| REQ-29 | `open_kodact_settings` | `openKodActSettings` | yes | — |
 | REQ-30 | `open_config` | `openConfigHelp` | yes | — |
 | REQ-31 | `open_help` | `openConfigHelp`, `guideTopics` | yes | — |
 | REQ-32 | `open_output_panel` | `chatErrors` | yes | — |
 | REQ-33 | `run_endpoint_action` | `openConfigHelp` | yes | spec: every action id + an unknown one |
-| REQ-34 | `run_forge_action` | `customizations` | — | spec: every action id + an unknown one |
-| REQ-35 | `list_forge_items` | `customizations`, `agentKinds` | yes | — |
+| REQ-34 | `run_kodact_action` | `customizations` | — | spec: every action id + an unknown one |
+| REQ-35 | `list_kodact_items` | `customizations`, `agentKinds` | yes | — |
 | REQ-36 | `enable_bypass_permissions` | `bypassGate`, `bypassPermissions` | yes | — |
 | REQ-37…45 | `list_plugins`, `list_marketplaces`, `install_plugin`, `uninstall_plugin`, `update_plugin`, `set_plugin_enabled`, `add_marketplace`, `remove_marketplace`, `refresh_marketplace` | `pluginManager`, `pluginHandlers` | list only | H: every button (ST-PLG) |
 | REQ-46 | `get_endpoint_health` | `endpointHealth` | yes | — |
@@ -867,7 +867,7 @@ column):
 | REQ-50 | `update_setting` | **none dedicated** | — | spec: every scope, a key outside the schema, a wrong type, no workspace |
 | REQ-51 | `reset_setting` | **none dedicated** | — | spec: removes only the key, only at that scope |
 | REQ-52…54 | `switch_profile`, `create_profile`, `delete_profile` | `settingsHandlers` | — | H (ST-PRO) |
-| REQ-55, 56 | `get_extension_config`, `update_extension_config` | `settingsHandlers` | yes | spec: a key outside `forge.*`; machine-scoped keys |
+| REQ-55, 56 | `get_extension_config`, `update_extension_config` | `settingsHandlers` | yes | spec: a key outside `kodact.*`; machine-scoped keys |
 | REQ-57 | `list_sessions_request` | `archiveSession`, `renameSession` | yes | — |
 | REQ-58 | `rename_session` | `renameSession` | yes | — |
 | REQ-59 | `archive_session` | `archiveSession` | yes | — |
@@ -898,7 +898,7 @@ The dispatcher cases that stay commented out (`get_auth_status`, `login`,
 | ID | Check | Expected | Covered |
 | --- | --- | --- | --- |
 | LAY-01 | the write whitelist (`settingsWhitelist.ts`, the official `tu$`) | each key to its layer with its type; unknown keys refused | U `applySettings`, `settingsSafety` |
-| LAY-02 | `forge.json` (flag settings) against user settings | a profile does not silently override the user's `effortLevel` (B6) | U `settingsFile`; doc `settings-precedence.md` |
+| LAY-02 | `kodact.json` (flag settings) against user settings | a profile does not silently override the user's `effortLevel` (B6) | U `settingsFile`; doc `settings-precedence.md` |
 | LAY-03 | the session flag layer | Ultracode and Expert are session-scoped, gone after the session | U `effort`, `expertMode` |
 | LAY-04 | managed policy | managed keys win and show "Managed" | U (partly) → add E |
 | LAY-05 | concurrent writes | two windows writing the same file: no lost update, valid JSON | — (add U) |
@@ -966,14 +966,14 @@ listed with an error, not dropped.
 | EDT-06 | a proposed diff: accept / reject from the title bar (CMD-11/12, VIEW-04) | — (add U `proposedDiff` + E) |
 | EDT-07 | edit diagnostics: new errors reported to the model | U `editDiagnostics` |
 
-### 8.9 Terminal ("Open Forge in Terminal")
+### 8.9 Terminal ("Open KodAct in Terminal")
 
 | ID | Check | Covered |
 | --- | --- | --- |
 | TERM-01 | every way in opens it and none is greyed or "(soon)": the "/" rows (SL-10, SL-18), the welcome's "Use the terminal" (WEL-07), the empty chat's card and its tip | U `terminalAvailable`; H (measured 2026-09-29, Section 1 item 3) |
 | TERM-02 | the host validates `open_claude_in_terminal` like `JI0` (a bare slash command or `--resume <id>`, a `location`) and refuses anything else | U `openClaudeInTerminal` |
-| TERM-03 | a terminal named Forge runs the bundled CLI; its `ANTHROPIC_BASE_URL` is the local relay | E 16 |
-| TERM-04 | Claude Code's first-run screens only: no "custom API key" question, no unknown-model notice; the Forge banner and status line | E 16 (filmed in `report/terminal/`) |
+| TERM-03 | a terminal named KodAct runs the bundled CLI; its `ANTHROPIC_BASE_URL` is the local relay | E 16 |
+| TERM-04 | Claude Code's first-run screens only: no "custom API key" question, no unknown-model notice; the KodAct banner and status line | E 16 (filmed in `report/terminal/`) |
 | TERM-05 | a turn in the terminal is answered by the endpoint (the gateway log) | E 16 |
 | TERM-06 | with no endpoint, it refuses with a message instead of starting a CLI; never "Please run /login" | launch-gate Phase 1 item 8 → add E |
 | TERM-07 | a session started in the terminal shows up in the history (`sessionStoreWatcher`) | — (add E) |
@@ -1004,7 +1004,7 @@ the permission prompt (U).
 | --- | --- | --- | --- |
 | EP-01 | discovery of local servers | U `discoverEndpoints` | — |
 | EP-02 | the setup flow | U `endpointSetupFlow`, `addEndpoint` | E (4.1a) |
-| EP-03 | auth: bearer, custom header, `exec` helpers, the keychain (`secretStore`) | U `secretStore`, `endpointProfile` | E: no token in `settings.json` or `Forge.log` |
+| EP-03 | auth: bearer, custom header, `exec` helpers, the keychain (`secretStore`) | U `secretStore`, `endpointProfile` | E: no token in `settings.json` or `KodAct.log` |
 | EP-04 | profiles and pairs | U `endpointProfile`, `endpointPair` | — |
 | EP-05 | URL normalisation | U `endpointUrls` | — |
 | EP-06 | health checks, the store, the periodic sync | U `endpointHealth`, `modelPickerHealth`, `fastHealthCheck` | — |
@@ -1032,7 +1032,7 @@ the permission prompt (U).
 | WIRE-09 | upstream errors → Anthropic errors with hints (401, 404, 429, 500, transport) | U (add `errors`/`errorHints` status table) |
 | WIRE-10 | `count_tokens` | U |
 
-### 8.15 Small-model guards (`src/forge-sdk/*`)
+### 8.15 Small-model guards (`src/kodact-sdk/*`)
 
 | ID | Guard | Covered |
 | --- | --- | --- |
@@ -1045,7 +1045,7 @@ the permission prompt (U).
 | GRD-07 | the hook server and the CLI settings it writes | U `guardHookServer`, `guardHooks` |
 | GRD-08 | levels per profile | U |
 | GRD-09 | the whole chain against the real CLI | L `cliGuardsE2E`, `hookRewriteProbe` |
-| GRD-10 | the layer rule: no `vscode`, no `src/services` imports | U `forgeSdkLayer` |
+| GRD-10 | the layer rule: no `vscode`, no `src/services` imports | U `kodactSdkLayer` |
 
 ### 8.16 Session lifecycle and robustness
 
@@ -1118,7 +1118,7 @@ filtering the "/" menu with each name (P1-6).
 | X-SEC-04 | paths: every file request stays inside the workspace or the Claude config dirs |
 | X-SEC-05 | a repository's `.vscode/settings.json` cannot set machine / application keys (`cliArgs`, `environmentVariables`, `endpoints`, bypass, auto-approve) |
 | X-SEC-06 | markdown: `<script>`, `onerror=`, `javascript:` links in a model reply are inert (CSP + sanitising) |
-| X-SEC-07 | secrets: no token in `settings.json`, `Forge.log` or a report |
+| X-SEC-07 | secrets: no token in `settings.json`, `KodAct.log` or a report |
 | X-SEC-08 | an untrusted folder: nothing from its `.claude` runs (ACT-01) |
 
 ### 10.2 Failure injection
@@ -1159,7 +1159,7 @@ reloads and reads each back.
 | X-UI-04 | `prefers-reduced-motion`: no animation; nothing stuck mid-transition |
 | X-UI-05 | keyboard only: every control in every window reachable and operable; focus visible; Esc closes the top popup only |
 | X-UI-06 | screen reader names: every icon button has an `aria-label` (a lint over the templates) |
-| X-UI-07 | fonts: every computed `font-family` is a bundled Forge face (lint:brand + the oracle) |
+| X-UI-07 | fonts: every computed `font-family` is a bundled KodAct face (lint:brand + the oracle) |
 | X-UI-08 | zoom 80%–200% (`window.zoomLevel`) |
 
 ### 10.5 Performance and soak
@@ -1221,7 +1221,7 @@ reloads and reads each back.
 | P2-4 | A keyboard-only pass over every window (X-UI-05), and an `aria-label` lint (X-UI-06) |
 | P2-5 | The "reload everything" scenario (10.3) |
 | P2-6 | Performance probes (X-PERF-01…03) with thresholds that fail the run |
-| P2-7 | The copy check on `forge.endpointStatus` (CMD-23) (OOS-11 is decided and done) |
+| P2-7 | The copy check on `kodact.endpointStatus` (CMD-23) (OOS-11 is decided and done) |
 | P2-8 | Raise the eslint headroom (389 of 390) before adding test helpers, or keep new helpers warning-free |
 
 ---
@@ -1236,18 +1236,18 @@ Every step is **unverified** until you tick it.
 | # | Step | Expected result |
 | --- | --- | --- |
 | 1 | Run the whole kit (all scenarios) | the report shows 0 FAIL; 16 and 20 PASS rather than partial (Windows has no root check) |
-| 2 | Mode menu → Bypass permissions → Allow; send `run :: echo hi > bypass.txt` (with `--stub`) | `forge.allowDangerouslySkipPermissions: true` in `User/settings.json`; `bypass.txt` exists; no prompt appeared |
+| 2 | Mode menu → Bypass permissions → Allow; send `run :: echo hi > bypass.txt` (with `--stub`) | `kodact.allowDangerouslySkipPermissions: true` in `User/settings.json`; `bypass.txt` exists; no prompt appeared |
 | 3 | With the Claude in Chrome extension running: "+" → Browse the web → New tab → send | the turn carries a browser tab; the model can read the page (BRW-04) |
 | 4 | Permission prompt option 2 → each destination in turn | the rule in `.claude/settings.local.json`, `.claude/settings.json`, `~/.claude/settings.json` respectively |
-| 5 | Settings › Endpoints → Add → a gateway with a bearer key | the key is in Windows Credential Manager; `settings.json` holds only `${secret:…}`; no key in the Forge output |
+| 5 | Settings › Endpoints → Add → a gateway with a bearer key | the key is in Windows Credential Manager; `settings.json` holds only `${secret:…}`; no key in the KodAct output |
 | 6 | Restart VS Code; send a message | answered with the stored key (EP-13) |
 | 7 | Drag a session onto a group in the session manager with the mouse | the group holds it after a reload (SM-14, a native drag) |
 | 8 | Open a workspace whose path has a space and a non-ASCII character; send `write <path> :: x` | the file is written there |
 | 9 | Set the default terminal to PowerShell, then cmd, then Git Bash; send `run :: echo %CD%` / `pwd` | each runs and the output is shown |
-| 10 | Two windows, two workspaces, one with a workspace-scoped `forge.endpointProfile` | each window uses its own pair (the gateway log's model ids) |
+| 10 | Two windows, two workspaces, one with a workspace-scoped `kodact.endpointProfile` | each window uses its own pair (the gateway log's model ids) |
 | 11 | High Contrast theme; side bar dragged to ~300 px | every window legible; the footer controls do not overlap |
 | 12 | `pnpm run release:check` on a clean checkout | eight passes; the smoke install goes through desktop VS Code |
-| 13 | "/" → Open Forge in Terminal; then the welcome page's "Use the terminal"; then the empty chat's "Open Forge in Terminal." link | each opens a terminal named Forge in the bottom panel; Claude Code's first-run screens only (no "custom API key" question); the Forge banner; a message typed there is answered through the endpoint; never "Please run /login" |
+| 13 | "/" → Open KodAct in Terminal; then the welcome page's "Use the terminal"; then the empty chat's "Open KodAct in Terminal." link | each opens a terminal named KodAct in the bottom panel; Claude Code's first-run screens only (no "custom API key" question); the KodAct banner; a message typed there is answered through the endpoint; never "Please run /login" |
 | 14 | Pick the fast-capable pair → "/" → Toggle fast mode | a terminal runs `claude /fast` |
 
 ---

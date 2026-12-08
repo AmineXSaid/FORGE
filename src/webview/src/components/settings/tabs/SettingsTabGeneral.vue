@@ -44,7 +44,7 @@
         <SettingsItem
           setting-key="language"
           label="Language"
-          description="Preferred language for Forge responses"
+          description="Preferred language for KodAct responses"
         >
           <template #default="{ displayValue, update }">
             <TextInput
@@ -58,7 +58,7 @@
         <SettingsItem
           setting-key="outputStyle"
           label="Output Style"
-          description="Adjust Forge's response style"
+          description="Adjust KodAct's response style"
           :divider="true"
         >
           <template #default="{ displayValue, update }">
@@ -191,13 +191,13 @@
         <SettingsItem
           setting-key="attribution"
           label="Commit Message"
-          description="Text appended to git commit messages made by Forge"
+          description="Text appended to git commit messages made by KodAct"
         >
           <template #default="{ displayValue, effectiveValue, update }">
             <TextInput
               :model-value="(displayValue as any)?.commit ?? ''"
               @change="(val: string) => update({ ...(displayValue || effectiveValue || {}), commit: val || undefined })"
-              placeholder="Generated with Forge"
+              placeholder="Generated with KodAct"
               class="general-input"
             />
           </template>
@@ -205,14 +205,14 @@
         <SettingsItem
           setting-key="attribution"
           label="PR Description"
-          description="Text appended to pull request descriptions made by Forge"
+          description="Text appended to pull request descriptions made by KodAct"
           :divider="true"
         >
           <template #default="{ displayValue, effectiveValue, update }">
             <TextInput
               :model-value="(displayValue as any)?.pr ?? ''"
               @change="(val: string) => update({ ...(displayValue || effectiveValue || {}), pr: val || undefined })"
-              placeholder="Generated with Forge"
+              placeholder="Generated with KodAct"
               class="general-input"
             />
           </template>
@@ -265,7 +265,7 @@
         <!--
           No "Login Method" (forceLoginMethod) and no "API Key Helper"
           (apiKeyHelper): both are account authentication, which is out of scope
-          (CLAUDE.md). Forge authenticates to its endpoints itself, with the key
+          (CLAUDE.md). KodAct authenticates to its endpoints itself, with the key
           in the OS keychain.
         -->
       </SettingsSubSection>
@@ -295,7 +295,7 @@ const updateCleanupPeriod = (value: number) => {
   updateSetting('cleanupPeriodDays', value, 'global');
 };
 
-// ── Extension Config (Pipeline B — ~/.forge.json) ──
+// ── Extension Config (Pipeline B — ~/.kodact.json) ──
 const defaultPermissionMode = ref('default');
 const defaultThinkingLevel = ref('default_on');
 

@@ -1,5 +1,5 @@
 /**
- * Edit automatically, extended to shell commands Forge finds harmless.
+ * Edit automatically, extended to shell commands KodAct finds harmless.
  *
  * Asked for on 2026-09-25 ("I don't want it to ask me for each bash command"),
  * with a model that runs `grep`, `git log` and `cd … && …` chains all day. In
@@ -9,11 +9,11 @@
  * is not available on a private endpoint.
  *
  * So, in Edit automatically only, a Bash command runs without asking when:
- * - Forge's command-risk classifier (`commandRisk`) finds nothing destructive
+ * - KodAct's command-risk classifier (`commandRisk`) finds nothing destructive
  *   in it (`RiskLevel.Safe`): no rm/dd/shred-style verb, no `find -delete`,
  *   no `git clean`, no download piped into a shell -- or the only thing it
  *   finds is an output redirect into a file inside the project (or a temp
- *   directory). "Edit automatically gives Forge a green pass to edit files,
+ *   directory). "Edit automatically gives KodAct a green pass to edit files,
  *   not to delete them" (2026-09-25): writing a project file is an edit, as
  *   the Write tool's is; and
  * - it contains none of the operations below, which the classifier does not
@@ -23,7 +23,7 @@
  * Everything else still asks: `editModeAsks` (below) makes sure of it for
  * the deletions the CLI would otherwise run unasked in this mode. Manual
  * still asks for everything and Plan is left to the CLI. It is opt-in:
- * `forge.autoApproveSafeCommands` is off by default, so a fresh install asks
+ * `kodact.autoApproveSafeCommands` is off by default, so a fresh install asks
  * for every command, as Claude Code does.
  */
 import * as path from 'node:path';
@@ -109,7 +109,7 @@ export interface AutoApproveInput {
     permissionMode: string | undefined;
     workingDirectory: string;
     homeDirectory: string;
-    /** `forge.autoApproveSafeCommands`. */
+    /** `kodact.autoApproveSafeCommands`. */
     enabled: boolean;
 }
 
@@ -117,7 +117,7 @@ export interface AutoApproveInput {
 const READ_ONLY_MODES = new Set(['default', 'plan']);
 
 /**
- * Whether Forge answers this permission request itself, with allow.
+ * Whether KodAct answers this permission request itself, with allow.
  *
  * Every mode (Manual, Expert, Plan, Edit automatically): a command the risk
  * check finds read-only runs unasked. Edit automatically also runs commands
@@ -164,7 +164,7 @@ export interface EditModeHookInput {
  * Measured against the real CLI (e2e scenario 26, 2026-09-25): in Edit
  * automatically, Claude Code runs `rm <project file>` without asking -- it
  * auto-accepts file commands inside the project, deletions included -- so no
- * permission request ever reached Forge, whatever Forge's own settings said.
+ * permission request ever reached KodAct, whatever KodAct's own settings said.
  * The CLI's PreToolUse hook runs before that decision, and `ask` (sdk.d.ts
  * `HookPermissionDecision`) makes it prompt instead. So, in Edit automatically
  * only, a Bash command that deletes or moves a file, or that `alwaysAsks`

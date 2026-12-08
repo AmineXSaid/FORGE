@@ -1,11 +1,11 @@
 /**
- * Unhandled promise rejections that come from Forge, in Forge's output channel.
+ * Unhandled promise rejections that come from KodAct, in KodAct's output channel.
  *
  * The extension host is one Node process shared by every extension, and it
  * already reports unhandled rejections in its own log, where nobody debugging
- * Forge looks. This listener adds nothing to that behaviour except a line in
- * the Forge channel, and only for a rejection whose stack runs through Forge's
- * own files: another extension's rejections are not Forge's to report
+ * KodAct looks. This listener adds nothing to that behaviour except a line in
+ * the KodAct channel, and only for a rejection whose stack runs through KodAct's
+ * own files: another extension's rejections are not KodAct's to report
  * (production audit, 2026-09-24).
  */
 

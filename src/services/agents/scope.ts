@@ -52,7 +52,7 @@ const COMPANIONS: Record<string, readonly string[]> = {
 };
 
 /**
- * Hermes's tool names (hermes-agent `tools/`, plus the Genesis names Forge's
+ * Hermes's tool names (hermes-agent `tools/`, plus the Genesis names KodAct's
  * own template used), mapped to the Claude Code tools that do the same job.
  */
 export const HERMES_TOOL_ALIASES: Readonly<Record<string, readonly string[]>> = {

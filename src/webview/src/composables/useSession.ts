@@ -24,8 +24,8 @@ import type { PlanComment } from '../../../shared/messages';
 import type { PermissionRequest } from '../core/PermissionRequest';
 import type { BaseTransport } from '../transport/BaseTransport';
 import type { ModelOption } from '../../../shared/messages';
-import type { ModelRow } from '../components/forge/modelCatalog';
-import type { EffortState } from '../components/forge/effort';
+import type { ModelRow } from '../components/kodact/modelCatalog';
+import type { EffortState } from '../components/kodact/effort';
 import type { AgentMap, SubagentTask } from '../core/agentMap';
 import type { OtherTasks } from '../core/backgroundTasks';
 
@@ -69,7 +69,7 @@ export interface UseSessionReturn {
   subagentTasks: Ref<ReadonlyMap<string, SubagentTask>>;
   agentMapAgents: Ref<AgentMap>;
   backgroundTaskIds: Ref<ReadonlySet<string>>;
-  /** Forge's tasks pane: workflows, shells and MCP tasks. */
+  /** KodAct's tasks pane: workflows, shells and MCP tasks. */
   otherTasks: Ref<OtherTasks>;
   /** The official `status` ('compacting' | 'requesting'). */
   status: Ref<string | undefined>;
@@ -80,7 +80,7 @@ export interface UseSessionReturn {
   /** The official `effortLevel` / `ultracodeEnabled`, separate from thinking. */
   effortLevel: Ref<string | undefined>;
   ultracodeEnabled: Ref<boolean>;
-  /** Forge-only: the mode menu's Expert row. */
+  /** KodAct-only: the mode menu's Expert row. */
   expertMode: Ref<boolean>;
   todos: Ref<any[]>;
   worktree: Ref<{ name: string; path: string } | undefined>;
@@ -107,7 +107,7 @@ export interface UseSessionReturn {
   browserIntegrationSupported: ComputedRef<boolean>;
   /** The official `focusViewEnabled` on the same config (step 30). */
   focusViewEnabled: ComputedRef<boolean>;
-  /** Forge-only (48b): Alpha mode on the same config. */
+  /** KodAct-only (48b): Alpha mode on the same config. */
   alphaModeEnabled: ComputedRef<boolean>;
   currentModelSupportsAutoMode: ComputedRef<boolean | undefined>;
   currentModelSupportsAdaptiveThinking: ComputedRef<boolean>;

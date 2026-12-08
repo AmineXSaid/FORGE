@@ -4,7 +4,7 @@
  * The defect this covers, stated once: `/v1/models` is a listing, not a
  * promise. Of 101 ids one NVIDIA account listed, 28 answered, 60 returned 404,
  * 10 accepted the request and never replied, and 3 errored -- and every one of
- * those 101 used to appear in Forge's model picker, so two picks in three
+ * those 101 used to appear in KodAct's model picker, so two picks in three
  * landed in a chat where nothing came back.
  *
  * `keepServable` in `check.ts` has always been able to tell the difference.
@@ -36,7 +36,7 @@ import {
     skipStillApplies,
 } from '../src/webview/src/utils/endpointWelcome';
 
-// The sweep's two network calls are stubbed: this suite is about what Forge
+// The sweep's two network calls are stubbed: this suite is about what KodAct
 // does with the answers, and `endpointE2E.spec.ts` is where real sockets live.
 vi.mock('../src/services/endpoints/check', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../src/services/endpoints/check')>();
@@ -144,7 +144,7 @@ describe('the health store', () => {
 
     it('survives junk in globalState rather than throwing on read', async () => {
         const m = memento();
-        m.raw.set('forge.endpointHealth', [null, 'nonsense', { profileName: 5 }, entry()]);
+        m.raw.set('kodact.endpointHealth', [null, 'nonsense', { profileName: 5 }, entry()]);
         expect(new EndpointHealthStore(m).all().map((e) => e.profileName)).toEqual([GATEWAY.name]);
     });
 
@@ -773,7 +773,7 @@ describe('the model picker, end to end', () => {
      */
     function context(options: { profiles: EndpointProfile[]; health?: StoredEndpointHealth[] }) {
         const m = memento();
-        if (options.health) m.raw.set('forge.endpointHealth', options.health);
+        if (options.health) m.raw.set('kodact.endpointHealth', options.health);
         const logService = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any;
         const endpointService = {
             listProfiles: () => ({ profiles: options.profiles, errors: [] }),

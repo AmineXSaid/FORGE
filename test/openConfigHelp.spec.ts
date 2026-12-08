@@ -6,7 +6,7 @@
  * step there is **no** path from the webview to a VS Code command of its
  * choosing. `open_config` runs one fixed pair of commands with a checked search
  * string, `open_help` runs none, `run_endpoint_action` maps a closed set of
- * actions to `forge.` commands, and `open_config_file` no longer has a
+ * actions to `kodact.` commands, and `open_config_file` no longer has a
  * `command:` branch at all.
  *
  * Merged from the two lines that each implemented step 32: the endpoints line
@@ -24,9 +24,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
 import {
     CONFIG_SEARCH_MAX_LENGTH,
-    FORGE_CONFIG_SEARCH,
-    FORGE_HELP_TAB,
-    isForgeSettingsTab,
+    KODACT_CONFIG_SEARCH,
+    KODACT_HELP_TAB,
+    isKodActSettingsTab,
 } from '../src/shared/messages';
 import {
     ENDPOINT_ACTION_COMMANDS,
@@ -63,24 +63,24 @@ beforeEach(() => {
 });
 
 describe('open_config', () => {
-    it('focuses the editor group and opens settings on Forge`s own prefix', async () => {
+    it('focuses the editor group and opens settings on KodAct`s own prefix', async () => {
         expect(await handleOpenConfig({ type: 'open_config' } as any, context)).toEqual({
             type: 'open_config_response',
         });
         expect(executeCommand.mock.calls).toEqual([
             ['workbench.action.focusFirstEditorGroup'],
-            ['workbench.action.openSettings', FORGE_CONFIG_SEARCH],
+            ['workbench.action.openSettings', KODACT_CONFIG_SEARCH],
         ]);
     });
 
     it('passes a search string through', async () => {
-        await handleOpenConfig({ type: 'open_config', searchString: 'forge.cliArgs' } as any, context);
-        expect(executeCommand).toHaveBeenLastCalledWith('workbench.action.openSettings', 'forge.cliArgs');
+        await handleOpenConfig({ type: 'open_config', searchString: 'kodact.cliArgs' } as any, context);
+        expect(executeCommand).toHaveBeenLastCalledWith('workbench.action.openSettings', 'kodact.cliArgs');
     });
 
     it('falls back to the default for an empty string, as the official `$||…` does', async () => {
         await handleOpenConfig({ type: 'open_config', searchString: '' } as any, context);
-        expect(executeCommand).toHaveBeenLastCalledWith('workbench.action.openSettings', FORGE_CONFIG_SEARCH);
+        expect(executeCommand).toHaveBeenLastCalledWith('workbench.action.openSettings', KODACT_CONFIG_SEARCH);
     });
 
     it('refuses a non-string search, before running anything', async () => {
@@ -124,27 +124,27 @@ describe('open_config', () => {
 });
 
 describe('open_help', () => {
-    // Forge's help is local: the official opens a documentation website here,
-    // Forge opens its own Guide in Settings.
-    it('opens Forge Settings on the Guide tab, and nothing outside', async () => {
+    // KodAct's help is local: the official opens a documentation website here,
+    // KodAct opens its own Guide in Settings.
+    it('opens KodAct Settings on the Guide tab, and nothing outside', async () => {
         expect(await handleOpenHelp({ type: 'open_help' } as any, context)).toEqual({
             type: 'open_help_response',
         });
         expect(openEditorPage).toHaveBeenCalledTimes(1);
-        expect(openEditorPage).toHaveBeenCalledWith('settings', 'Forge Settings', undefined, { tab: 'guide' });
+        expect(openEditorPage).toHaveBeenCalledWith('settings', 'KodAct Settings', undefined, { tab: 'guide' });
         expect(openExternal).not.toHaveBeenCalled();
         expect(executeCommand).not.toHaveBeenCalled();
     });
 
     it('takes no payload, so there is nothing to point elsewhere', async () => {
         await handleOpenHelp({ type: 'open_help', url: 'https://evil.example', tab: 'general' } as any, context);
-        expect(openEditorPage).toHaveBeenCalledWith('settings', 'Forge Settings', undefined, { tab: 'guide' });
+        expect(openEditorPage).toHaveBeenCalledWith('settings', 'KodAct Settings', undefined, { tab: 'guide' });
         expect(openExternal).not.toHaveBeenCalled();
     });
 
     it('is a real Settings tab, so the host and the page agree on it', () => {
-        expect(FORGE_HELP_TAB).toBe('guide');
-        expect(isForgeSettingsTab(FORGE_HELP_TAB)).toBe(true);
+        expect(KODACT_HELP_TAB).toBe('guide');
+        expect(isKodActSettingsTab(KODACT_HELP_TAB)).toBe(true);
     });
 });
 
@@ -161,14 +161,14 @@ describe('run_endpoint_action', () => {
         ]);
     });
 
-    it('only ever runs a forge command', () => {
+    it('only ever runs a kodact command', () => {
         for (const command of Object.values(ENDPOINT_ACTION_COMMANDS)) {
-            expect(command.startsWith('forge.')).toBe(true);
+            expect(command.startsWith('kodact.')).toBe(true);
         }
     });
 
     it.each([
-        'forge.runDoctor',
+        'kodact.runDoctor',
         'workbench.action.quit',
         '__proto__',
         'constructor',
@@ -192,9 +192,9 @@ describe('run_endpoint_action', () => {
 describe('open_config_file no longer runs commands', () => {
     it.each([
         'command:workbench.action.quit',
-        'command:forge.openSettings',
-        'command:forge.selectEndpoint',
-        'command:forge.showLogs',
+        'command:kodact.openSettings',
+        'command:kodact.selectEndpoint',
+        'command:kodact.showLogs',
         'command:',
     ])('rejects %j', async (configType) => {
         executeCommand.mockClear();
@@ -208,7 +208,7 @@ describe('open_config_file no longer runs commands', () => {
 
     it('says the branch is gone, not that the id was merely unknown', async () => {
         await expect(
-            handleOpenConfigFile({ type: 'open_config_file', configType: 'command:forge.openSettings' } as any, context),
+            handleOpenConfigFile({ type: 'open_config_file', configType: 'command:kodact.openSettings' } as any, context),
         ).rejects.toThrow(/no longer runs commands/);
     });
 
@@ -244,12 +244,12 @@ describe('open_config_file no longer runs commands', () => {
 
     it('still opens the VS Code settings for `vscode`', async () => {
         await handleOpenConfigFile({ type: 'open_config_file', configType: 'vscode' } as any, context);
-        expect(executeCommand).toHaveBeenCalledWith('workbench.action.openSettings', FORGE_CONFIG_SEARCH);
+        expect(executeCommand).toHaveBeenCalledWith('workbench.action.openSettings', KODACT_CONFIG_SEARCH);
     });
 });
 
 describe('reveal_chat', () => {
-    // The side-bar path: `forge.preferredLocation: "secondary"`. The default,
+    // The side-bar path: `kodact.preferredLocation: "secondary"`. The default,
     // an editor tab, is `chatInTab.spec.ts`.
     let sidebarSpy: ReturnType<typeof vi.spyOn> | undefined;
     beforeEach(() => {
@@ -267,12 +267,12 @@ describe('reveal_chat', () => {
         const response = await handleRevealChat({ type: 'reveal_chat' }, context);
 
         expect(response).toEqual({ type: 'reveal_chat_response' });
-        expect(executeCommand).toHaveBeenCalledWith('forge.sidebar.open');
+        expect(executeCommand).toHaveBeenCalledWith('kodact.sidebar.open');
     });
 
     it('starts a new conversation when asked', async () => {
         await handleRevealChat({ type: 'reveal_chat', newConversation: true }, context);
-        expect(executeCommand).toHaveBeenCalledWith('forge.newConversation');
+        expect(executeCommand).toHaveBeenCalledWith('kodact.newConversation');
     });
 
     it('opens the conversation a history row names', async () => {
@@ -283,7 +283,7 @@ describe('reveal_chat', () => {
         await handleRevealChat({ type: 'reveal_chat', sessionId: id }, withAgent);
 
         // Revealed as it is, not a new conversation, and then told which one.
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['forge.sidebar.open']);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.sidebar.open']);
         expect(notifyClient).toHaveBeenCalledWith({ type: 'ui_command', command: 'open_session', sessionId: id });
     });
 
@@ -299,17 +299,17 @@ describe('reveal_chat', () => {
         expect(notifyClient).not.toHaveBeenCalled();
     });
 
-    it('names a forge command, never a workbench one', () => {
+    it('names a kodact command, never a workbench one', () => {
         // Both commands already know the primary/secondary fallback; the webview
         // names an intent and the host maps it (B3).
-        for (const id of ['forge.sidebar.open', 'forge.newConversation']) {
-            expect(id.startsWith('forge.')).toBe(true);
+        for (const id of ['kodact.sidebar.open', 'kodact.newConversation']) {
+            expect(id.startsWith('kodact.')).toBe(true);
         }
     });
 });
 
 describe('the hand-off: the history closes behind the chat', () => {
-    // Clicking "New conversation" in the sessions view left two Forge panels
+    // Clicking "New conversation" in the sessions view left two KodAct panels
     // open, one either side of the editor. The history has done its job once the
     // chat is up, so it closes -- but only when the chat went somewhere else.
     let configSpy: ReturnType<typeof vi.spyOn> | undefined;
@@ -336,7 +336,7 @@ describe('the hand-off: the history closes behind the chat', () => {
 
         await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: true }, context);
 
-        expect(order).toEqual(['notify:arrive', 'run:forge.newConversation', 'run:workbench.action.closeSidebar']);
+        expect(order).toEqual(['notify:arrive', 'run:kodact.newConversation', 'run:workbench.action.closeSidebar']);
         notifyClient.mockReset();
         executeCommand.mockResolvedValue(undefined as never);
     });
@@ -347,13 +347,13 @@ describe('the hand-off: the history closes behind the chat', () => {
         await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: true }, context);
 
         expect(executeCommand.mock.calls.map((c) => c[0])).toEqual([
-            'forge.newConversation',
+            'kodact.newConversation',
             'workbench.action.closeSidebar',
         ]);
     });
 
     it('waits for the exit before taking the panel away', async () => {
-        // The webview fades the history out over --forge-handoff-duration. Closing
+        // The webview fades the history out over --kodact-handoff-duration. Closing
         // the panel sooner cuts the fade off mid-way, which is the snap this whole
         // change exists to remove.
         configReturning('secondary');
@@ -368,14 +368,14 @@ describe('the hand-off: the history closes behind the chat', () => {
     });
 
     it('never closes a side bar for the history opened as an editor tab', async () => {
-        // "Forge: Past Conversations" opens the same page in an editor tab. It is
+        // "KodAct: Past Conversations" opens the same page in an editor tab. It is
         // not in a side bar, so closing one took away Explorer instead.
         configReturning('secondary');
 
         await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: false }, context);
         await handleRevealChat({ type: 'reveal_chat', newConversation: true }, context);
 
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['forge.newConversation', 'forge.newConversation']);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.newConversation', 'kodact.newConversation']);
     });
 
     it('closes the side bar while a slow reveal is still running, not after it', async () => {
@@ -387,7 +387,7 @@ describe('the hand-off: the history closes behind the chat', () => {
         let revealedAt = 0;
         const started = Date.now();
         executeCommand.mockImplementation(async (id: string) => {
-            if (id === 'forge.sidebar.open') {
+            if (id === 'kodact.sidebar.open') {
                 await new Promise((r) => setTimeout(r, 200));
                 revealedAt = Date.now() - started;
             }
@@ -399,7 +399,7 @@ describe('the hand-off: the history closes behind the chat', () => {
 
         expect(closedAt).toBeGreaterThanOrEqual(SIDEBAR_HANDOFF_MS - 20);
         expect(closedAt).toBeLessThan(revealedAt);
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['forge.sidebar.open', 'workbench.action.closeSidebar']);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.sidebar.open', 'workbench.action.closeSidebar']);
         executeCommand.mockResolvedValue(undefined as never);
     });
 
@@ -410,10 +410,10 @@ describe('the hand-off: the history closes behind the chat', () => {
         // is cut off mid-way, close late and the empty panel sits there. Either
         // half can now be retuned as long as both are.
         const css = readFileSync(
-            join(dirname(fileURLToPath(import.meta.url)), '..', 'src/webview/src/styles/forge-design.css'),
+            join(dirname(fileURLToPath(import.meta.url)), '..', 'src/webview/src/styles/kodact-design.css'),
             'utf8',
         );
-        const declared = /--forge-handoff-duration:\s*(\d+)ms/.exec(css)?.[1];
+        const declared = /--kodact-handoff-duration:\s*(\d+)ms/.exec(css)?.[1];
 
         expect(declared).toBeTruthy();
         expect(Number(declared)).toBe(SIDEBAR_HANDOFF_MS);
@@ -426,7 +426,7 @@ describe('the hand-off: the history closes behind the chat', () => {
 
         await handleRevealChat({ type: 'reveal_chat', newConversation: true }, context);
 
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['forge.newConversation']);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.newConversation']);
     });
 
     it('leaves it alone on a VS Code with no secondary side bar', async () => {
@@ -437,7 +437,7 @@ describe('the hand-off: the history closes behind the chat', () => {
 
         await handleRevealChat({ type: 'reveal_chat' }, context);
 
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['forge.sidebar.open']);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.sidebar.open']);
     });
 
     it('still answers the webview either way', async () => {

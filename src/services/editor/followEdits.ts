@@ -2,13 +2,13 @@
  * Following edits: the file Claude has just changed comes to the front, beside
  * the chat, with the changed lines scrolled into view and briefly highlighted.
  *
- * Asked for on 2026-09-25: "when the LLM or Forge is editing files I want to
- * see it in real time, values change and files open in real time". Forge-only.
+ * Asked for on 2026-09-25: "when the LLM or KodAct is editing files I want to
+ * see it in real time, values change and files open in real time". KodAct-only.
  * The official extension opens a diff for an edit it asks about (Manual mode,
- * `open_diff`, which Forge ports in `diff/proposedDiff.ts`), but it applies an
+ * `open_diff`, which KodAct ports in `diff/proposedDiff.ts`), but it applies an
  * auto-accepted edit silently: only a file already on screen shows the change.
  * Here every applied edit opens or reveals its file, in any mode, without
- * taking focus from the chat. `forge.followEdits` turns it off.
+ * taking focus from the chat. `kodact.followEdits` turns it off.
  *
  * Driven by the CLI's PostToolUse hook, so it follows exactly the edits that
  * were applied: a refused or failed one never opens anything. Where the change
@@ -38,7 +38,7 @@ export const HIGHLIGHT_MS = 8000;
 export const TRAIL_MS = 6000;
 
 /**
- * Forge's own theme colours for followed edits (`contributes.colors`).
+ * KodAct's own theme colours for followed edits (`contributes.colors`).
  *
  * The highlight used the diff editor's `diffEditor.insertedLineBackground`,
  * which dark themes keep faint on purpose -- a diff is mostly green -- so a
@@ -47,9 +47,9 @@ export const TRAIL_MS = 6000;
  * and a user can retune them in `workbench.colorCustomizations`.
  */
 export const EDIT_COLORS = {
-    addedBackground: 'forge.followEdits.addedBackground',
-    addedBorder: 'forge.followEdits.addedBorder',
-    removedBorder: 'forge.followEdits.removedBorder',
+    addedBackground: 'kodact.followEdits.addedBackground',
+    addedBorder: 'kodact.followEdits.addedBorder',
+    removedBorder: 'kodact.followEdits.removedBorder',
 } as const;
 
 /** An editor the user clicked or typed in this recently is theirs: never cover it. */
@@ -179,8 +179,8 @@ export function patchLines(toolName: string, response: unknown): PatchLines | un
 /** An editor group, as far as choosing one needs to know. */
 export interface GroupView {
     viewColumn: number;
-    /** The group's active tab shows Forge (its chat or a Forge page). */
-    showsForge: boolean;
+    /** The group's active tab shows KodAct (its chat or a KodAct page). */
+    showsKodAct: boolean;
     /** The group shows a text editor. */
     showsText: boolean;
 }
@@ -192,20 +192,20 @@ export interface GroupView {
  * The group of the text editor in use, if it is not the chat's or the user's;
  * else any other group showing text; else, when the user is busy, any other
  * group that is not the chat's, or a new column after the last; else the
- * column beside a Forge tab; else the first.
+ * column beside a KodAct tab; else the first.
  */
 export function followColumn(
     groups: readonly GroupView[],
     activeTextColumn: number | undefined,
     busyColumn?: number,
 ): number {
-    const usable = groups.filter((g) => !g.showsForge && g.viewColumn !== busyColumn);
+    const usable = groups.filter((g) => !g.showsKodAct && g.viewColumn !== busyColumn);
     if (activeTextColumn !== undefined && usable.some((g) => g.viewColumn === activeTextColumn)) return activeTextColumn;
     const withText = usable.find((g) => g.showsText);
     if (withText) return withText.viewColumn;
     if (busyColumn !== undefined) return usable[0]?.viewColumn ?? Math.max(busyColumn, ...groups.map((g) => g.viewColumn)) + 1;
-    const forge = groups.find((g) => g.showsForge);
-    if (forge) return forge.viewColumn + 1;
+    const kodact = groups.find((g) => g.showsKodAct);
+    if (kodact) return kodact.viewColumn + 1;
     return usable[0]?.viewColumn ?? 1;
 }
 
@@ -214,8 +214,8 @@ function samePath(a: string, b: string): boolean {
     return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
-function isForgeTab(input: unknown): boolean {
-    return input instanceof vscode.TabInputWebview && /forge/i.test(input.viewType);
+function isKodActTab(input: unknown): boolean {
+    return input instanceof vscode.TabInputWebview && /kodact/i.test(input.viewType);
 }
 
 /** The decorations a followed edit uses, all in theme colours. */
@@ -273,12 +273,12 @@ export class EditFollower {
 
     constructor(
         private readonly enabled: () => boolean = () =>
-            vscode.workspace.getConfiguration('forge').get<boolean>('followEdits', true) !== false,
+            vscode.workspace.getConfiguration('kodact').get<boolean>('followEdits', true) !== false,
         private log: (line: string) => void = () => {},
         private readonly now: () => number = () => Date.now(),
     ) {}
 
-    /** Where a file that could not be shown is reported (Forge's output channel). */
+    /** Where a file that could not be shown is reported (KodAct's output channel). */
     setLog(log: (line: string) => void): void {
         this.log = log;
     }
@@ -390,7 +390,7 @@ export class EditFollower {
     private column(file: string): number {
         const groups: GroupView[] = vscode.window.tabGroups.all.map((g) => ({
             viewColumn: g.viewColumn,
-            showsForge: isForgeTab(g.activeTab?.input),
+            showsKodAct: isKodActTab(g.activeTab?.input),
             showsText: g.activeTab?.input instanceof vscode.TabInputText,
         }));
         // Busy: the user clicked or typed there lately, and it is still on screen.

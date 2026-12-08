@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module 07S1Yg).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-chat__<local>.
  */
 .fg-chat__sessionLayout {
@@ -242,15 +242,15 @@
 }
 
 .fg-chat__timelineMessage.fg-chat__dotSuccess:before {
-  background-color:var(--forge-success);
+  background-color:var(--kodact-success);
 }
 
 .fg-chat__timelineMessage.fg-chat__dotFailure:before {
-  background-color:var(--forge-danger);
+  background-color:var(--kodact-danger);
 }
 
 .fg-chat__timelineMessage.fg-chat__dotWarning:before {
-  background-color:var(--forge-warning);
+  background-color:var(--kodact-warning);
 }
 
 .fg-chat__timelineMessage.fg-chat__dotProgress:before {
@@ -384,8 +384,8 @@
 
 .fg-chat__dropInfoOverlay {
   position:absolute;
-  background:color-mix(in srgb,var(--forge-brand),transparent 85%);
-  border:2px dashed var(--forge-brand);
+  background:color-mix(in srgb,var(--kodact-brand),transparent 85%);
+  border:2px dashed var(--kodact-brand);
   display:flex;
   z-index:100;
   pointer-events:none;
@@ -400,7 +400,7 @@
   border-radius:var(--corner-radius-medium);
   padding:8px 16px;
   font-weight:500;
-  box-shadow:0 2px 8px var(--forge-shadow-medium);
+  box-shadow:0 2px 8px var(--kodact-shadow-medium);
 }
 
 .fg-chat__metaMessage {

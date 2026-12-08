@@ -13,8 +13,8 @@ export const EXIT_PLAN_MODE = 'ExitPlanMode';
 /** [`fJ`] */
 export const ASK_USER_QUESTION = 'AskUserQuestion';
 
-/** [`PW0`] "Claude’s Plan", in Forge's voice as its plan header already is. */
-export const DEFAULT_PLAN_TITLE = 'Forge’s Plan';
+/** [`PW0`] "Claude’s Plan", in KodAct's voice as its plan header already is. */
+export const DEFAULT_PLAN_TITLE = 'KodAct’s Plan';
 
 /**
  * [`jW0`] The preview's title: the plan's opening `# Heading`, if the first

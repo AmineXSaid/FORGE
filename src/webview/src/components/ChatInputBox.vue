@@ -30,7 +30,7 @@
 
         <div class="fg-composer__inputContainerBackground" />
 
-        <!-- Forge: content nested at the top of the frame (the background-tasks card). -->
+        <!-- KodAct: content nested at the top of the frame (the background-tasks card). -->
         <slot name="top" />
 
         <div
@@ -168,7 +168,7 @@
       The caret stays in the input, which is why the picker publishes its active
       row back for `aria-activedescendant`.
     -->
-    <Transition name="forge-pop">
+    <Transition name="kodact-pop">
       <OutputStylePicker
         v-if="outputStylePickerOpen"
         :available-styles="outputStyles"
@@ -264,14 +264,14 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, inject, onMounted, onUnmounted, watch } from 'vue'
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
-import type { CliSlashCommand } from './forge/slashCommands'
-import type { ModelRow } from './forge/modelCatalog'
-import type { EffortState } from './forge/effort'
+import type { CliSlashCommand } from './kodact/slashCommands'
+import type { ModelRow } from './kodact/modelCatalog'
+import type { EffortState } from './kodact/effort'
 import FileIcon from './FileIcon.vue'
-import GlobeIcon from './forge/icons/GlobeIcon.vue'
+import GlobeIcon from './kodact/icons/GlobeIcon.vue'
 import ButtonArea from './ButtonArea.vue'
-import type { ModeId } from './forge/modeId'
-import OutputStylePicker from './forge/OutputStylePicker.vue'
+import type { ModeId } from './kodact/modeId'
+import OutputStylePicker from './kodact/OutputStylePicker.vue'
 import type { AttachmentItem } from '../types/attachment'
 import { attachmentPercent, formatFileSize } from '../types/attachment'
 
@@ -293,7 +293,7 @@ import { RuntimeKey } from '../composables/runtimeContext'
 import { useCompletionDropdown } from '../composables/useCompletionDropdown'
 import { getSlashCommands, commandToDropdownItem } from '../providers/slashCommandProvider'
 import { firstRunBypassed, isMacPlatform } from '../utils/firstRun'
-import { forgePlaceholder, pickIdleLine } from './forge/composerVoice'
+import { kodactPlaceholder, pickIdleLine } from './kodact/composerVoice'
 import { getFileReferences, fileToDropdownItem } from '../providers/fileReferenceProvider'
 import { capPrompt } from '../utils/composerSubmit'
 import { leadingCommand, normalizePastedText } from '../utils/composerText'
@@ -313,7 +313,7 @@ interface Props {
   permissionMode?: PermissionMode
   /** A managed policy disables bypass permissions: its row is left out. */
   bypassHidden?: boolean
-  /** Forge-only: the session is in Expert (the mode menu's first row). */
+  /** KodAct-only: the session is in Expert (the mode menu's first row). */
   expertMode?: boolean
   /** The CLI's init `commands`, for the command menu's Slash Commands section. */
   slashCommands?: CliSlashCommand[]
@@ -333,7 +333,7 @@ interface Props {
   browserIntegrationSupported?: boolean
   /** The official `focusViewEnabled` (step 30): the Focus view row's toggle. */
   focusViewEnabled?: boolean
-  /** Forge-only (48b): the Alpha mode row's toggle. */
+  /** KodAct-only (48b): the Alpha mode row's toggle. */
   alphaModeEnabled?: boolean
   /** Step 29: the output-style picker's state, owned by the page. */
   outputStylePickerOpen?: boolean
@@ -401,15 +401,15 @@ const OUTPUT_STYLE_LIST_ID = 'output-style-list'
 const outputStyleActiveOption = ref<string | undefined>(undefined)
 
 /**
- * The official placeholder's three states, in Forge's voice (the user's
- * request, forge/composerVoice.ts): a first-run invitation, then a line plus the
+ * The official placeholder's three states, in KodAct's voice (the user's
+ * request, kodact/composerVoice.ts): a first-run invitation, then a line plus the
  * focus shortcut, and a queue hint while a turn runs. An explicit prop wins.
  * One line per composer, so the placeholder does not change while you look at it.
  */
 const idleLine = pickIdleLine()
 const placeholderText = computed(() => {
   if (props.placeholder) return props.placeholder
-  return forgePlaceholder({
+  return kodactPlaceholder({
     working: props.conversationWorking,
     firstRun: !firstRunBypassed.value,
     mac: isMacPlatform(runtime?.appContext.platform),
@@ -451,7 +451,7 @@ const MENTION_RE = /@[^\s@]+/g;
 
 /**
  * Every name a leading `/` can invoke: the CLI's commands and skills (and
- * their aliases) plus Forge's own rows in the registry's Slash Commands section.
+ * their aliases) plus KodAct's own rows in the registry's Slash Commands section.
  */
 const knownCommandNames = computed(() => {
   const names = new Set<string>()
@@ -524,8 +524,8 @@ const argumentHint = computed(() => {
  * is also what removes aria-autocomplete.
  */
 const completionListId = computed(() => {
-  if (slashCompletion.isOpen.value) return 'forge-slash-completion'
-  if (fileCompletion.isOpen.value) return 'forge-file-completion'
+  if (slashCompletion.isOpen.value) return 'kodact-slash-completion'
+  if (fileCompletion.isOpen.value) return 'kodact-file-completion'
   return undefined
 })
 
@@ -1282,11 +1282,11 @@ defineExpose({
 </script>
 
 <style scoped>
-/* Forge: a leading /command or skill that exists, coloured like the command
+/* KodAct: a leading /command or skill that exists, coloured like the command
    word in a terminal (asked for 2026-10-03). Colour only: weight or padding
    would move every glyph after it away from the caret. */
 .fg-composer__inputCommand {
-  color: var(--forge-terminal-command);
+  color: var(--kodact-terminal-command);
 }
 
 /*
@@ -1352,7 +1352,7 @@ defineExpose({
 
 .fg-attachment__spinner {
   font-size: 14px;
-  color: var(--forge-brand);
+  color: var(--kodact-brand);
   animation: fg-attachment-spin 900ms linear infinite;
 }
 
@@ -1368,13 +1368,13 @@ defineExpose({
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--forge-brand-subtle);
+  background: var(--kodact-brand-subtle);
 }
 
 .fg-attachment__progressFill {
   display: block;
   height: 100%;
-  background: var(--forge-brand);
+  background: var(--kodact-brand);
   transition: width 120ms linear;
 }
 

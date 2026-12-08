@@ -16,7 +16,7 @@ import {
 } from '../src/services/claude/rewindCode';
 import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
 import { convertMessage } from '../src/services/claude/ClaudeSessionService';
-import { buildExtraArgs, forgeBaseCliArgs } from '../src/services/claude/cliArgs';
+import { buildExtraArgs, kodactBaseCliArgs } from '../src/services/claude/cliArgs';
 import {
   SKIPPED_LINKS_REASON,
   relativeTime,
@@ -575,16 +575,16 @@ describe('convertMessage carries the transcript uuid', () => {
 });
 
 describe('--replay-user-messages survives the cliArgs gate', () => {
-  const base = forgeBaseCliArgs('/home/u/.claude/forge.json');
+  const base = kodactBaseCliArgs('/home/u/.claude/kodact.json');
 
-  it('is in the base map Forge actually launches with', () => {
+  it('is in the base map KodAct actually launches with', () => {
     // Asserted against the exported map ClaudeSdkService.query() passes, not a
     // copy, so deleting the flag there fails here.
     expect(base).toEqual({
       'debug': null,
       'debug-to-stderr': null,
       'replay-user-messages': null,
-      'settings': '/home/u/.claude/forge.json',
+      'settings': '/home/u/.claude/kodact.json',
     });
   });
 

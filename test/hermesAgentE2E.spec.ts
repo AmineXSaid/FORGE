@@ -1,9 +1,9 @@
 /**
  * A Hermes agent's scope, against the real Claude Code CLI.
  *
- * Opt-in, because it spawns the CLI binary: set FORGE_CLI_E2E=1 (the binary as
- * in cliGuardsE2E: FORGE_CLI_PATH, else resources/native-binary/claude). Each
- * scenario puts a scripted OpenAI-compatible gateway behind Forge's relay and
+ * Opt-in, because it spawns the CLI binary: set KODACT_CLI_E2E=1 (the binary as
+ * in cliGuardsE2E: KODACT_CLI_PATH, else resources/native-binary/claude). Each
+ * scenario puts a scripted OpenAI-compatible gateway behind KodAct's relay and
  * runs the CLI through the Agent SDK with the options `AgentService` produces
  * and the PreToolUse hook `ClaudeSdkService` adds. What this proves that the
  * unit specs cannot: that the CLI really withholds a tool the scope leaves out,
@@ -20,9 +20,9 @@ import { parseProfile } from '../src/services/endpoints/profile';
 import { AgentService } from '../src/services/agents/agentService';
 import type { Agent } from '../src/services/agents/loader';
 
-const CLI = [process.env.FORGE_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
+const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
   .find((p): p is string => !!p && fs.existsSync(p));
-const suite = process.env.FORGE_CLI_E2E === '1' && CLI ? describe : describe.skip;
+const suite = process.env.KODACT_CLI_E2E === '1' && CLI ? describe : describe.skip;
 
 type Call = { name: string; args: unknown };
 
@@ -47,7 +47,7 @@ suite('Hermes agent scope against the real CLI', () => {
    * PreToolUse hook stands between the model and the call.
    */
   async function run(a: Agent, call: (dir: string) => Call, advertise = true) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-hermes-e2e-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-hermes-e2e-'));
     cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
     const requests: any[] = [];
     const server = http.createServer((req, res) => {

@@ -117,7 +117,7 @@ export const folderNameMap: Record<string, FolderIconConfig> = {
   github: { type: 'mdi', icon: 'folder-github' },
   gitea: { type: 'mdi', icon: 'folder-gitea' },
   gitlab: { type: 'mdi', icon: 'folder-gitlab' },
-  forgejo: { type: 'mdi', icon: 'folder-forgejo' },
+  kodactjo: { type: 'mdi', icon: 'folder-kodactjo' },
   vscode: { type: 'mdi', icon: 'folder-vscode' },
   'vscode-test': { type: 'mdi', icon: 'folder-vscode' },
   vue: { type: 'mdi', icon: 'folder-vue' },

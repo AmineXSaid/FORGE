@@ -60,14 +60,14 @@ for (const file of files) {
 const missing = [...used].filter(([token]) => !defined.has(token));
 
 if (missing.length) {
-  console.error(`\nForge token check: ${missing.length} undefined token(s)\n`);
+  console.error(`\nKodAct token check: ${missing.length} undefined token(s)\n`);
   for (const [token, where] of missing) {
     console.error(`  ${token}`);
     console.error(`    first used at ${where}`);
   }
   console.error('\nAn undefined custom property is dropped silently, so the rule using it');
-  console.error('just does nothing. Define it in src/webview/src/styles/forge-tokens.css.\n');
+  console.error('just does nothing. Define it in src/webview/src/styles/kodact-tokens.css.\n');
   process.exit(1);
 }
 
-console.log(`Forge token check: clean (${used.size} tokens used, ${defined.size} defined)`);
+console.log(`KodAct token check: clean (${used.size} tokens used, ${defined.size} defined)`);

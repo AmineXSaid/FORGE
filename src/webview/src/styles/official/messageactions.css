@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module v2CdxQ).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-messageactions__<local>.
  */
 .fg-messageactions__container {
@@ -53,7 +53,7 @@
 
 .fg-messageactions__popup {
   position:absolute;
-  background:var(--app-primary-background,var(--forge-on-brand));
+  background:var(--app-primary-background,var(--kodact-on-brand));
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
   border:1px solid var(--app-primary-border-color);
@@ -65,7 +65,7 @@
   margin-top:4px;
   top:100%;
   right:0;
-  box-shadow:0 4px 12px var(--forge-shadow-medium),0 2px 4px var(--forge-shadow-soft);
+  box-shadow:0 4px 12px var(--kodact-shadow-medium),0 2px 4px var(--kodact-shadow-soft);
 }
 
 .fg-messageactions__popupVisible {

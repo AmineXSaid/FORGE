@@ -15,9 +15,9 @@ is a hard stop on guessing, so this one was traced instead of re-fixed.
 The chain is five links long:
 
 ```
-"/" row → open_settings {section} → handleOpenSettings → executeCommand("forge.openSettings", section)
-        → impls['forge.openSettings'](section) → openEditorPage(page, title, id, section)
-        → FORGE_BOOTSTRAP.section  /  postMessage show_section → SettingsPage.activeTab
+"/" row → open_settings {section} → handleOpenSettings → executeCommand("kodact.openSettings", section)
+        → impls['kodact.openSettings'](section) → openEditorPage(page, title, id, section)
+        → KODACT_BOOTSTRAP.section  /  postMessage show_section → SettingsPage.activeTab
 ```
 
 Steps 42 and 45 fixed and measured **the first three**. The harness stubs
@@ -28,30 +28,30 @@ The break was in link four:
 
 ```ts
 vscode.commands.registerCommand(command, async (...args: unknown[]) => {
-  await impls[command as ForgeCommandId]();   // called with nothing
+  await impls[command as KodActCommandId]();   // called with nothing
   ...
   void args;                                   // and the arguments discarded
 });
 ```
 
-Every Forge command ran with **no arguments at all**. `forge.openSettings`
+Every KodAct command ran with **no arguments at all**. `kodact.openSettings`
 therefore always saw `section === undefined` and always opened General — and
 the same was true of any other command that ever takes one.
 
 The typechecker could not see it either, because the map was declared
-`Record<ForgeCommandId, () => unknown>`: a handler written `(section?: unknown)`
+`Record<KodActCommandId, () => unknown>`: a handler written `(section?: unknown)`
 is assignable to a zero-argument signature, so nothing complained.
 
 ### The fix, and the test that had to exist
 
 ```ts
-const impls: Record<ForgeCommandId, (...args: unknown[]) => unknown> = { … };
-await impls[command as ForgeCommandId](...args);
+const impls: Record<KodActCommandId, (...args: unknown[]) => unknown> = { … };
+await impls[command as KodActCommandId](...args);
 ```
 
 `test/commandArguments.spec.ts` drives the layer the harness cannot reach: it
 registers the **real** commands against the vscode mock, executes
-`forge.openSettings` with each section, and asserts the value arrives at
+`kodact.openSettings` with each section, and asserts the value arrives at
 `openEditorPage`'s fourth argument. It then follows the last link too — the
 bootstrap of a panel being created, the `show_section` push to one already
 open, and that revealing an open panel does not drag it into the code group.
@@ -119,7 +119,7 @@ this never reaches off the machine.
 | Add endpoint, nothing running | 5 questions | presets, then 5 questions | **works** (spec) |
 | Endpoint setup card | notice, 11/12 clean | **12/12, 0 structural diffs** | **works** (probe-oracle) |
 
-**Counts:** 1378 tests (52 files, up from 1342), `typecheck:all`, `lint:forge`,
+**Counts:** 1378 tests (52 files, up from 1342), `typecheck:all`, `lint:kodact`,
 `build` clean.
 
 `scripts/check-commands.mjs` was matching the impls map on its exact old
@@ -135,7 +135,7 @@ Unverified — the agent cannot observe real VS Code.
 2. Without closing it, "/" ▸ **Hooks**. *Expect:* the same panel switches to
    **Hooks**, and does **not** jump into your code editor group.
 3. Repeat for **Manage plugins** and **Endpoints**.
-4. **Forge: Open Settings** from the palette. *Expect:* General — the no-argument
+4. **KodAct: Open Settings** from the palette. *Expect:* General — the no-argument
    case still works.
 5. With Ollama (or LM Studio) running, Settings ▸ Endpoints ▸ **Add…**.
    *Expect:* a picker headed "Found 1 model server running here", with that

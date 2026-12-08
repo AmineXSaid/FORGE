@@ -1,6 +1,6 @@
 <template>
   <!--
-    Forge Desktop's window, in its design (forge-desktop docs/DESIGN.md):
+    KodAct Desktop's window, in its design (kodact-desktop docs/DESIGN.md):
     the title bar with the nav pill; below it the sessions sidebar, the chat
     (or Settings) on the reading canvas, and the Changes pane. A session that
     waits for you elsewhere shows as Monad's black announcement bar.
@@ -71,19 +71,19 @@ import { RuntimeKey } from '../composables/runtimeContext';
 import { changeTotals, desktopHost, type DesktopInfo, type GitStatus } from './desktopHost';
 import { sessionTitle, watchAttention } from './attention';
 import type { Session } from '../core/Session';
-import '../styles/forge-desktop-theme.css';
+import '../styles/kodact-desktop-theme.css';
 
 const runtime = inject(RuntimeKey);
 if (!runtime) throw new Error('[DesktopShell] runtime not provided');
 const sessions = runtime.sessionStore;
 
-// The design system is scoped to this class (forge-desktop-theme.css). The
+// The design system is scoped to this class (kodact-desktop-theme.css). The
 // page's HTML sets it already; this keeps it right if it did not.
-document.body.classList.add('forge-desktop');
+document.body.classList.add('kodact-desktop');
 
 /* ------------------------------------------------------------- layout */
 
-const LAYOUT_KEY = 'forge.desktop.layout';
+const LAYOUT_KEY = 'kodact.desktop.layout';
 const DEFAULT_LAYOUT = { sidebar: true, changes: false, sidebarWidth: 264, changesWidth: 480 };
 
 function readLayout(): typeof DEFAULT_LAYOUT {

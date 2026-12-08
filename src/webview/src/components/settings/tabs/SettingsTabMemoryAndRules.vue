@@ -119,13 +119,13 @@ function openMemory(configType: 'user-claude-md' | 'project-claude-md' | 'local-
 }
 
 function openAgentsTab(): void {
-  runHostAction('open the Agents tab', () => transport.openForgeSettings('agents'));
+  runHostAction('open the Agents tab', () => transport.openKodActSettings('agents'));
 }
 </script>
 
 <style scoped>
 .memory__path {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-family: var(--app-monospace-font-family);
   font-size: 11px;
 }

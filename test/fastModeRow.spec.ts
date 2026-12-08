@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { signal } from 'alien-signals';
-import { FAST_MODE_LAUNCH, FAST_MODE_ROW, fastModeRows } from '../src/webview/src/components/forge/fastMode';
+import { FAST_MODE_LAUNCH, FAST_MODE_ROW, fastModeRows } from '../src/webview/src/components/kodact/fastMode';
 import {
   isTerminalLocation,
   isValidOpenClaudeInTerminalRequest,

@@ -1,7 +1,7 @@
 <template>
   <!--
-    Forge's terminal for the Bash and PowerShell tool calls, on the shared
-    terminal surface (styles/forge-terminal.css):
+    KodAct's terminal for the Bash and PowerShell tool calls, on the shared
+    terminal surface (styles/kodact-terminal.css):
 
       div.toolBody.fterm
         div.fterm-section.fterm-input    $ / PS> prompt, coloured command, copy on hover

@@ -361,15 +361,15 @@ export function agentPrompt(agent: Agent, memoryBody: string | undefined): strin
 }
 
 /**
- * Where Hermes agents live: `forge.agentsDir` when set (a relative path is
- * against the workspace), else `.forge/agents` in the workspace. Undefined when
+ * Where Hermes agents live: `kodact.agentsDir` when set (a relative path is
+ * against the workspace), else `.kodact/agents` in the workspace. Undefined when
  * the path is relative and there is no workspace to put it in.
  */
 export function resolveAgentsDir(configured: string, workspaceRoot: string | undefined): string | undefined {
   const dir = configured.trim();
   if (dir && path.isAbsolute(dir)) return dir;
   if (!workspaceRoot) return undefined;
-  return dir ? path.join(workspaceRoot, dir) : path.join(workspaceRoot, ".forge", "agents");
+  return dir ? path.join(workspaceRoot, dir) : path.join(workspaceRoot, ".kodact", "agents");
 }
 
 /** A frontmatter scalar, quoted only when YAML would otherwise misread it. */

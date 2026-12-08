@@ -17,7 +17,7 @@ window on the branch tip, and merges the VS Code checklists.
 | 15 | "Toggle fast mode" row | `785f977` | 4 / 0 / 0 / 0 | [15-fast-mode-row.md](15-fast-mode-row.md) |
 | 16 | Permission option 2, save destination, "Permission rules" dialog | `78985a3` | 18 / 0 / 0 / 0 | [16-permission-destination.md](16-permission-destination.md) |
 | 17 | Plan-mode labels, plan answers, plan preview | `de951fd` | 17 / 0 / 0 / 2 | [17-plan-mode-labels.md](17-plan-mode-labels.md) |
-| — | The user's design requests (send arrow, model menu, placeholder, header order) | `0637636` | — | [../../forge-design.md](../../forge-design.md) |
+| — | The user's design requests (send arrow, model menu, placeholder, header order) | `0637636` | — | [../../kodact-design.md](../../kodact-design.md) |
 | 18 | `persist_session_permission_mode` | `5e5a562` | 11 / 0 / 0 / 2 | [18-persist-session-permission-mode.md](18-persist-session-permission-mode.md) |
 
 **Counts, steps 11–18:** works 110 · partial 0 · broken 0 · left out 9 (listed below).
@@ -70,7 +70,7 @@ pointer click runs. The same buttons were pointer-clicked in step 17.
 | reject wrong type | `{effortLevel:42}` | works |
 | reject wrong layer | `effortLevel` with `flagsOnly` / `scope:"localSettings"` | works |
 | reject contradictory | `flagsOnly` + `localSettings` | works |
-| B6: the forge.json profile no longer pins `effortLevel` | spec | works |
+| B6: the kodact.json profile no longer pins `effortLevel` | spec | works |
 
 ### Step 12: model metadata (12 works)
 | Row | Request | Verdict |
@@ -130,7 +130,7 @@ pointer click runs. The same buttons were pointer-clicked in step 17.
 | label variants (rules, directories, modes, none) | — | works |
 | `suppressAlwaysAllowRule`, `defaultToNo`, keys | — | works |
 | "/" → Permissions | `list_permission_rules`; closes; dialog | works |
-| forge.json rule read-only (B6) | `flagSettings`, `readonly` | works |
+| kodact.json rule read-only (B6) | `flagSettings`, `readonly` | works |
 | Add rule…, CLI warning / pending, duplicate | `add_permission_rules` | works |
 | Remove → confirm | `remove_permission_rule` | works |
 | 12 malformed add/remove | in-band `invalid request` | works |
@@ -175,7 +175,7 @@ can reach a viewport-relative limit was re-measured under an emulated 800×900.
 | `.fg-commandmenu__menuPopup`, "/" menu, Sonnet | **0**, 79/79 | = baseline |
 | `.fg-commandmenu__menuPopup`, "/" menu, Opus (fast-mode row) | **0**, 85/85 | = baseline |
 | `.fg-commandmenu__menuPopup`, "/" menu, Haiku (no Effort, no fast row) | **0**, 68/68 | new state measured |
-| `.fg-commandmenu__menuPopup`, model menu, Sonnet | 53/73 | **by design** (`0637636`): the only diffs are Forge's capability chips (no official twin) and the current model's name at weight 600. With the chips hidden it's also 53/73, and every official element is clean: popup, list, rows, divider, effort label and glyph |
+| `.fg-commandmenu__menuPopup`, model menu, Sonnet | 53/73 | **by design** (`0637636`): the only diffs are KodAct's capability chips (no official twin) and the current model's name at weight 600. With the chips hidden it's also 53/73, and every official element is clean: popup, list, rows, divider, effort label and glyph |
 | same, Opus | 56/76 | by design, as above |
 | same, Haiku | 37/57 | by design, as above |
 | `.fg-menu__menuPopup`, Modes menu | **0**, 41/41 | = baseline (a first read mid-entrance showed the popup at `opacity: 0`; re-read clean) |
@@ -185,13 +185,13 @@ can reach a viewport-relative limit was re-measured under an emulated 800×900.
 | same, plan with 2 comments | **0**, 28/28 at 800×900 | the same 3 artifacts at 298px |
 | "Permission rules" dialog `.fg-dialog__overlay` | **0**, 68/68 at 800×900 | at 674px: `.fg-dialog__dialog` 61/61, overlay 61/62 (its own width 658.4 vs 659.2, a fixed full-viewport box at a fractional width; as in step 17) |
 | plan preview page (`probe-planpreview.js`) | **0**, 29/29 · with the comment UI **0**, 36/36 | = step 17 |
-| `.fg-composer__inputWrapper` (idle) | 30/33 (Sonnet), 28/31 (Haiku) | = design baseline: the three sparks' opacity (`docs/forge-design.md`) |
+| `.fg-composer__inputWrapper` (idle) | 30/33 (Sonnet), 28/31 (Haiku) | = design baseline: the three sparks' opacity (`docs/kodact-design.md`) |
 | `.fg-shell__header` | **0**, 15/15 | = baseline |
 | `.fg-markdown__root` (one-code-block message) | **1**, 8/9 | the known `codeBlockWrapper pre` font-family artifact |
 
 **Structural diffs on official elements:** 0 in every window except three.
 The model menu's current-model name is at weight 600, and the composer's sparks are at
-opacity 0.35 (both Forge design decisions, recorded in `docs/forge-design.md`). The
+opacity 0.35 (both KodAct design decisions, recorded in `docs/kodact-design.md`). The
 markdown `pre` font artifact is known. Colour differs by design everywhere (purple).
 
 ## Gates at the tip
@@ -204,15 +204,15 @@ markdown `pre` font artifact is known. Colour differs by design everywhere (purp
 
 | Row / feature | Step | Reason |
 | --- | --- | --- |
-| `switchModelsOnFlag` ("Switch models when a message is flagged") | 11 | gated by Anthropic experiment flags Forge never receives (`CLAUDE.md`) |
+| `switchModelsOnFlag` ("Switch models when a message is flagged") | 11 | gated by Anthropic experiment flags KodAct never receives (`CLAUDE.md`) |
 | `remoteControlAtStartup` | 11 | out of scope: account and cloud |
 | `outputStyle` | 11 | in scope, step 29 |
 | The Modes menu's effort row | 13 | the user decided to keep it out (effort lives in the model menu) |
-| AskUserQuestion's branch of the prompt (`q`: "Submit answers") | 17 | Forge has no question form; switching labels would make the prompt unanswerable |
+| AskUserQuestion's branch of the prompt (`q`: "Submit answers") | 17 | KodAct has no question form; switching labels would make the prompt unanswerable |
 | `MW0`'s notification and Edit/Write diff branches | 17 | separate features (notifications, diff panel) |
 | Auto mode (row, kept mode, initial mode) | 17, 18 | the user decided to keep Auto out |
-| `persistDefaultPermissionMode` | 18 | unreachable: Forge's "Default Permission Mode" is always set, and the official never reads the remembered pick while its setting is set |
-| Heuristic session-id adoption | 18 | Forge has no panel-tab restore across reloads |
+| `persistDefaultPermissionMode` | 18 | unreachable: KodAct's "Default Permission Mode" is always set, and the official never reads the remembered pick while its setting is set |
+| Heuristic session-id adoption | 18 | KodAct has no panel-tab restore across reloads |
 
 Out of scope for the whole project (unchanged, `out-of-scope.md`):
 
@@ -233,14 +233,14 @@ Out of scope for the whole project (unchanged, `out-of-scope.md`):
 1. `CLAUDE.md`'s scope list still says the "/" Permissions row "must open the matching
    Settings tab". Since step 16 (user decision) it opens the official "Permission
    rules" dialog. Step 31 must not revert that.
-2. `~/.forge.json` gains every default key on the first settings write, so "unset
+2. `~/.kodact.json` gains every default key on the first settings write, so "unset
    (let the CLI decide)" can't exist for Default Permission Mode (step 18). That's a
    Settings-page change, for step 31.
 3. From group 3: `handleGetAssetUris` derives `extensionPath` from `process.cwd()`;
    the mock host acks unknown requests without `success`.
-4. Forge's AskUserQuestion prompt is still the generic "Yes / No" (step 17).
+4. KodAct's AskUserQuestion prompt is still the generic "Yes / No" (step 17).
 5. Nothing from steps 12–18 is in the user's installed VS Code build
-   (`~/.vscode/extensions/msaid.forge-0.1.0`, built 2026-09-18 17:24). None of the
+   (`~/.vscode/extensions/msaid.kodact-0.1.0`, built 2026-09-18 17:24). None of the
    checklist below has been run.
 
 ## VS Code checklist for the user (**unverified**: nothing here was observed in real VS Code or against the real CLI)
@@ -253,7 +253,7 @@ and reload the window).
    `"effortLevel"` is written, two-space indented with a trailing newline. Every
    other key is untouched.
 2. Create a profile with `"effortLevel": "low"` in `~/.claude/settings.<profile>.json`
-   and switch to it. **Expected:** `~/.claude/forge.json` has **no** `effortLevel`,
+   and switch to it. **Expected:** `~/.claude/kodact.json` has **no** `effortLevel`,
    and the profile's other keys (e.g. `model`) are there.
 3. With that profile active, pick High and restart VS Code. **Expected:** effort is
    still High. The profile doesn't win.
@@ -298,7 +298,7 @@ and reload the window).
 **Fast mode (step 15)**
 20. Opus on an account with fast mode, "/". **Expected:** "Toggle fast mode" after
     Thinking. Clicking it closes the menu and runs `claude /fast` in a bottom-panel
-    terminal (Forge's bundled binary). Sonnet or Haiku: no row.
+    terminal (KodAct's bundled binary). Sonnet or Haiku: no row.
 
 **Permission prompt and rules (step 16)**
 21. Ask Claude to run `npm test`. Set the destination link to "this project
@@ -334,7 +334,7 @@ and reload the window).
 32. Session A: Edit automatically, send a message. Session B: Plan. Reload the window
     and reopen each. **Expected:** A opens in Edit automatically and its edits aren't
     prompted. B opens in Manual (Plan is never kept).
-33. **Expected on disk:** Forge's globalState holds
+33. **Expected on disk:** KodAct's globalState holds
     `sessionPermissionMode:<A's id>` = `{"mode":"acceptEdits", …}` and nothing for B.
 34. Settings › General › Default Permission Mode → Accept Edits, then New
     conversation. **Expected:** it shows Edit automatically.

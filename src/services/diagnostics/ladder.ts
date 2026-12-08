@@ -352,7 +352,7 @@ export async function runLadder(options: LadderOptions): Promise<Rung[]> {
           : status === 404
             ? `The route was not found. Check baseUrl and chatPath. This request went to ${profile.baseUrl}.`
             : status === 400
-              ? `The endpoint rejected the request. Often the model id: "${profile.model}" may not be servable here. Run Forge: List Endpoint Models.`
+              ? `The endpoint rejected the request. Often the model id: "${profile.model}" may not be servable here. Run KodAct: List Endpoint Models.`
               : 'Check the model id and the endpoint logs.',
         ms,
       });
@@ -393,7 +393,7 @@ export async function runLadder(options: LadderOptions): Promise<Rung[]> {
         name: 'Streaming',
         status: 'fail',
         detail: String(err?.message ?? err),
-        fix: 'The endpoint completes but will not stream. Set capabilities.streaming to false to stop Forge asking.',
+        fix: 'The endpoint completes but will not stream. Set capabilities.streaming to false to stop KodAct asking.',
         ms,
       });
     } else if ((out?.chunks ?? 0) > 1) {

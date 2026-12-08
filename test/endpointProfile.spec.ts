@@ -1,7 +1,7 @@
 /**
  * Phase 1: the endpoint configuration surface.
  *
- * Two sources now describe a profile -- `forge.endpoints` in settings.json and
+ * Two sources now describe a profile -- `kodact.endpoints` in settings.json and
  * the YAML directory -- and the whole point of the refactor is that they go
  * through one validator. So the tests that matter are the ones proving the two
  * cannot drift: same required fields, same defaults, same rejections, and a
@@ -48,11 +48,11 @@ describe('parseProfile: one validator for both sources', () => {
   });
 
   it('names the source in the error, so a typo is traceable', () => {
-    expect(() => parseProfile({}, 'settings: forge.endpoints.oops')).toThrow(ProfileError);
+    expect(() => parseProfile({}, 'settings: kodact.endpoints.oops')).toThrow(ProfileError);
     try {
-      parseProfile({}, 'settings: forge.endpoints.oops');
+      parseProfile({}, 'settings: kodact.endpoints.oops');
     } catch (e) {
-      expect((e as ProfileError).file).toBe('settings: forge.endpoints.oops');
+      expect((e as ProfileError).file).toBe('settings: kodact.endpoints.oops');
     }
   });
 
@@ -105,7 +105,7 @@ describe('parseProfile: one validator for both sources', () => {
   });
 });
 
-describe('parseProfileMap: the forge.endpoints settings map', () => {
+describe('parseProfileMap: the kodact.endpoints settings map', () => {
   it('takes the profile name from the map key', () => {
     const { profiles, errors } = parseProfileMap({
       'company-llama': { wire: 'openai', baseUrl: 'https://x/v1', model: 'm' },
@@ -129,7 +129,7 @@ describe('parseProfileMap: the forge.endpoints settings map', () => {
     });
     expect(profiles.map((p) => p.name)).toEqual(['good']);
     expect(errors).toHaveLength(1);
-    expect(errors[0].file).toBe('settings: forge.endpoints.bad');
+    expect(errors[0].file).toBe('settings: kodact.endpoints.bad');
     expect(errors[0].message).toMatch(/model/);
   });
 
@@ -140,12 +140,12 @@ describe('parseProfileMap: the forge.endpoints settings map', () => {
 
 describe('package.json schema: the contract settings.json is validated against', () => {
   const props = (pkg as any).contributes.configuration.properties;
-  const profileSchema = props['forge.endpoints'].additionalProperties;
+  const profileSchema = props['kodact.endpoints'].additionalProperties;
 
   it('declares all three endpoint settings, which were previously invisible', () => {
-    expect(props['forge.endpoints']).toBeDefined();
-    expect(props['forge.endpointProfile']).toBeDefined();
-    expect(props['forge.endpointProfilesDir']).toBeDefined();
+    expect(props['kodact.endpoints']).toBeDefined();
+    expect(props['kodact.endpointProfile']).toBeDefined();
+    expect(props['kodact.endpointProfilesDir']).toBeDefined();
   });
 
   it('requires exactly the fields parseProfile requires, minus the map key', () => {
@@ -191,7 +191,7 @@ describe('EndpointService.listProfiles: two sources, one winner', () => {
   let service: EndpointService;
   const originalGetConfiguration = vscode.workspace.getConfiguration;
 
-  /** Point the service at a temp YAML dir and a given forge.endpoints map. */
+  /** Point the service at a temp YAML dir and a given kodact.endpoints map. */
   function configure(endpoints: Record<string, unknown>): void {
     (vscode.workspace as any).getConfiguration = () => ({
       get: (key: string, fallback?: unknown) =>
@@ -207,7 +207,7 @@ describe('EndpointService.listProfiles: two sources, one winner', () => {
   }
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-endpoints-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-endpoints-'));
     warnings = [];
     // `undefined` context: DI passes static args before injected services
     // (`SyncDescriptor(EndpointService, [context])`), and these tests never
@@ -240,7 +240,7 @@ describe('EndpointService.listProfiles: two sources, one winner', () => {
     expect(profiles).toHaveLength(1);
     expect(profiles[0].model).toBe('settings-model');
     expect(profiles[0].origin).toBe('settings');
-    expect(warnings.join('\n')).toMatch(/defined both in forge.endpoints and in/);
+    expect(warnings.join('\n')).toMatch(/defined both in kodact.endpoints and in/);
   });
 
   it('surfaces parse errors from both sources together', () => {
@@ -263,7 +263,7 @@ describe('EndpointService.listProfiles: two sources, one winner', () => {
 
 describe('loadProfile: the YAML wrapper keeps its own metadata', () => {
   it('records the file it came from and marks the origin', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-endpoints-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-endpoints-'));
     const file = path.join(dir, 'p.yaml');
     fs.writeFileSync(file, 'name: p\nwire: openai\nbaseUrl: https://x/v1\nmodel: m\n', 'utf8');
     try {
@@ -276,7 +276,7 @@ describe('loadProfile: the YAML wrapper keeps its own metadata', () => {
   });
 
   it('reports a YAML syntax error against the file', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-endpoints-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-endpoints-'));
     const file = path.join(dir, 'bad.yaml');
     fs.writeFileSync(file, 'name: [unclosed\n', 'utf8');
     try {

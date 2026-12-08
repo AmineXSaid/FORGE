@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Forge end to end: package, install into an isolated VS Code, drive it over
+ * KodAct end to end: package, install into an isolated VS Code, drive it over
  * CDP, run the scenarios, write a report, close.
  *
  *   node .claude/skills/ui-parity/e2e/launch.mjs [options]
@@ -11,13 +11,13 @@
  *
  * Package:
  *   --vsix <file>               install this VSIX (default: package one with
- *                               `pnpm run package`: forge.vsix, Windows and Linux)
+ *                               `pnpm run package`: kodact.vsix, Windows and Linux)
  *
  * Gateway (pick one):
  *   --stub                      start stub-gateway.mjs and route to it
  *   --gateway <url> --model <id> [--auth-env <VAR>]
  *                               a real OpenAI-compatible gateway; the key, if
- *                               any, is read by Forge from the environment
+ *                               any, is read by KodAct from the environment
  *                               variable named here (`${env:VAR}`), never
  *                               written to disk or to a log
  *   --capabilities <json>       the profile's `capabilities` (default with
@@ -40,7 +40,7 @@
  * HOME/USERPROFILE of its own, so `~/.claude` is a fresh folder the run can
  * inspect. Its environment is rebuilt from nothing but PATH, locale and
  * system variables, so no credential of the machine running this script
- * reaches the CLI. The window is titled `forge-e2e-<run id>`; on Windows it is
+ * reaches the CLI. The window is titled `kodact-e2e-<run id>`; on Windows it is
  * closed by that exact title and nothing else.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -60,7 +60,7 @@ const flag = (name) => args.includes(name);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 
 const RUN_ID = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
-const TITLE = `forge-e2e-${RUN_ID}`;
+const TITLE = `kodact-e2e-${RUN_ID}`;
 const IS_WIN = process.platform === 'win32';
 
 // ---------------------------------------------------------------------------
@@ -124,7 +124,7 @@ export function userSettings({ gateway, model, authEnv, capabilities, theme }) {
     // typed JSON must land as typed, with no closing bracket or indent added.
     '[json]': { 'editor.autoClosingBrackets': 'never', 'editor.autoClosingQuotes': 'never', 'editor.autoIndent': 'none', 'editor.formatOnType': false },
     '[jsonc]': { 'editor.autoClosingBrackets': 'never', 'editor.autoClosingQuotes': 'never', 'editor.autoIndent': 'none', 'editor.formatOnType': false },
-    'forge.endpoints': {
+    'kodact.endpoints': {
       e2e: {
         wire: 'openai',
         baseUrl: gateway,
@@ -133,12 +133,12 @@ export function userSettings({ gateway, model, authEnv, capabilities, theme }) {
         ...(capabilities && { capabilities }),
       },
     },
-    'forge.endpointProfile': 'e2e',
-    'forge.endpointHealth.syncIntervalMinutes': 0,
+    'kodact.endpointProfile': 'e2e',
+    'kodact.endpointHealth.syncIntervalMinutes': 0,
     // The scenarios drive the side-bar chat, which is what they were written
     // against. The default location, an editor tab, is scenario 27's: it
     // switches to it in the workspace settings and puts this back.
-    'forge.preferredLocation': 'secondary',
+    'kodact.preferredLocation': 'secondary',
   };
 }
 
@@ -148,11 +148,11 @@ function writeJson(file, value) {
 }
 
 function seedWorkspace(dir) {
-  fs.writeFileSync(path.join(dir, 'readme.txt'), 'Forge e2e workspace.\nline two\nline three\n');
+  fs.writeFileSync(path.join(dir, 'readme.txt'), 'KodAct e2e workspace.\nline two\nline three\n');
   if (!fs.existsSync(path.join(dir, '.git'))) {
     spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
-    spawnSync('git', ['-c', 'user.email=e2e@forge.invalid', '-c', 'user.name=forge-e2e', 'add', '.'], { cwd: dir });
-    spawnSync('git', ['-c', 'user.email=e2e@forge.invalid', '-c', 'user.name=forge-e2e', 'commit', '-q', '-m', 'seed'], { cwd: dir });
+    spawnSync('git', ['-c', 'user.email=e2e@kodact.invalid', '-c', 'user.name=kodact-e2e', 'add', '.'], { cwd: dir });
+    spawnSync('git', ['-c', 'user.email=e2e@kodact.invalid', '-c', 'user.name=kodact-e2e', 'commit', '-q', '-m', 'seed'], { cwd: dir });
   }
 }
 
@@ -160,7 +160,7 @@ function seedWorkspace(dir) {
 // Hosts
 
 function findChrome() {
-  if (process.env.FORGE_CHROME) return process.env.FORGE_CHROME;
+  if (process.env.KODACT_CHROME) return process.env.KODACT_CHROME;
   const candidates = [];
   if (IS_WIN) {
     for (const base of [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA]) {
@@ -177,7 +177,7 @@ function findChrome() {
     candidates.push('/usr/bin/chromium', '/usr/bin/google-chrome');
   }
   const found = candidates.find((c) => fs.existsSync(c));
-  if (!found) throw new Error('no Chrome/Chromium found; set FORGE_CHROME');
+  if (!found) throw new Error('no Chrome/Chromium found; set KODACT_CHROME');
   return found;
 }
 
@@ -206,7 +206,7 @@ export async function startCodeServer({ bin, dirs, env, vsix, cdpPort, log }) {
     stdio: ['ignore', fs.openSync(path.join(dirs.root, 'code-server.log'), 'w'), fs.openSync(path.join(dirs.root, 'code-server.log'), 'a')],
   });
   await waitHttp(`http://127.0.0.1:${port}/healthz`);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-e2e-chrome-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-e2e-chrome-'));
   const chrome = spawn(
     findChrome(),
     [
@@ -299,7 +299,7 @@ export async function startDesktop({ bin, dirs, env, vsix, cdpPort, log }) {
 let ctxVsix = '(attached)';
 
 async function main() {
-  const root = path.resolve(opt('--root', fs.mkdtempSync(path.join(os.tmpdir(), 'forge-e2e-'))));
+  const root = path.resolve(opt('--root', fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-e2e-'))));
   const dirs = isolatedRoot(root);
   const out = path.resolve(opt('--out', path.join(root, 'report')));
   fs.mkdirSync(out, { recursive: true });
@@ -321,8 +321,8 @@ async function main() {
     const cdp = await connect(cdpPort);
     const page = await cdp.page((t) => t.url.startsWith('http://127.0.0.1:') || t.url.includes('workbench'));
     const settings = JSON.parse(fs.readFileSync(path.join(dirs.userData, 'User', 'settings.json'), 'utf8'));
-    gateway = settings['forge.endpoints'].e2e.baseUrl;
-    model = settings['forge.endpoints'].e2e.model;
+    gateway = settings['kodact.endpoints'].e2e.baseUrl;
+    model = settings['kodact.endpoints'].e2e.model;
     if (flag('--stub')) stub = { kill() {} };
     host = {
       kind: opt('--attach', 'code-server') === 'desktop' ? 'desktop' : 'code-server',
@@ -341,7 +341,7 @@ async function main() {
       log('packaging: pnpm run package');
       const built = spawnSync('pnpm', ['run', 'package'], { cwd: REPO, stdio: 'inherit', shell: IS_WIN });
       if (built.status !== 0) throw new Error('pnpm run package failed');
-      vsix = path.join(REPO, 'forge.vsix');
+      vsix = path.join(REPO, 'kodact.vsix');
     }
     vsix = path.resolve(vsix);
     ctxVsix = vsix;
@@ -456,7 +456,7 @@ function renderReport({ results, host, gateway, model, vsix, root }) {
   const count = (v) => results.filter((r) => r.verdict === v).length;
   const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
   return [
-    `# Forge end to end: ${new Date().toISOString()}`,
+    `# KodAct end to end: ${new Date().toISOString()}`,
     '',
     `- Host: ${host} (${process.platform}-${process.arch})`,
     `- Gateway: ${gateway}, model \`${model}\``,

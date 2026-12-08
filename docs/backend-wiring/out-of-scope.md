@@ -13,7 +13,7 @@ Copy this list into every group report and into the final report.
 | Remote Control | `toggle_remote_control`, `remoteControlAtStartup`, `/remote-control` | the `remote-control-at-startup` row and the `/remote-control` row | out of scope: account and cloud |
 | Feedback | `submit_feedback`, `/feedback`, `/bug`, "Report a problem" | those rows; the live "Report a problem" button is **removed** in step 33, and the version text stays | out of scope: account and cloud |
 | Thumbs rating | `message_rated` (`WU0`) | the thumbs | out of scope |
-| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags Forge never receives |
+| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags KodAct never receives |
 | Side question | `/btw`, `side_question` | the `/btw` row | out of scope |
 
 ## Moved into scope

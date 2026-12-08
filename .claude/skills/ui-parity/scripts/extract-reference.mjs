@@ -4,7 +4,7 @@
  *
  * Groups the official CSS-module classes by their hash suffix (which identifies
  * the source component) and records each class's declarations, so a measurement
- * taken from Forge can be checked against what the official rule actually says
+ * taken from KodAct can be checked against what the official rule actually says
  * rather than against a memory of it.
  *
  * Usage: node extract-reference.mjs [--ref <path/to/webview/index.css>] [--out reference.json]

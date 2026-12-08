@@ -137,9 +137,9 @@ describe('the check schedule', () => {
     it('defaults to five minutes, in the code and in the setting the user sees', () => {
         expect(DEFAULT_SYNC_INTERVAL_MINUTES).toBe(5);
         const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-        const setting = manifest.contributes.configuration.properties?.['forge.endpointHealth.syncIntervalMinutes']
+        const setting = manifest.contributes.configuration.properties?.['kodact.endpointHealth.syncIntervalMinutes']
             ?? [].concat(manifest.contributes.configuration)
-                .map((c: any) => c.properties?.['forge.endpointHealth.syncIntervalMinutes'])
+                .map((c: any) => c.properties?.['kodact.endpointHealth.syncIntervalMinutes'])
                 .find(Boolean);
         expect(setting.default).toBe(DEFAULT_SYNC_INTERVAL_MINUTES);
         expect(setting.markdownDescription).toContain('5 minutes');

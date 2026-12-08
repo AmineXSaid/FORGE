@@ -37,20 +37,20 @@
 
 ## VS Code checklist for the user
 1. Install the build, send a message that uses a tool, and approve the permission.
-   **Expected:** streaming, tool output and the result all render, with no errors in the Forge log.
+   **Expected:** streaming, tool output and the result all render, with no errors in the KodAct log.
 2. Resume an old session. **Expected:** the history loads.
 
 ## Corrections found while doing it (the SDK and the installed files disagree with this file)
 - **The upgrade is not "package.json plus types".** Since SDK 0.2.113 the CLI is a native binary in a per-platform
   optional dependency, and 0.3.x passes flags only its own CLI knows (`--thinking disabled` for `maxThinkingTokens: 0`).
-  Forge's fallback `resources/claude-code/cli.js` is CLI 2.0.76 and rejects that flag. Binary resolution (the official
+  KodAct's fallback `resources/claude-code/cli.js` is CLI 2.0.76 and rejects that flag. Binary resolution (the official
   `xh0`) and a build step that copies the SDK's binary are part of this step.
 - **Consumers the list above missed:** `src/services/configurationService.ts` (typed `'delegate'`, which the SDK removed),
-  `src/webview/src/components/forge/slashCommands.ts` (`SlashCommand`), `esbuild.ts` (CLI copy), and the webview
+  `src/webview/src/components/kodact/slashCommands.ts` (`SlashCommand`), `esbuild.ts` (CLI copy), and the webview
   stream consumers `models/StreamAssembler.ts` and `utils/messageUtils.ts`.
 - **`setMaxThinkingTokens(budget, display)`** is spelled `setMaxThinkingTokens(maxThinkingTokens: number | null,
   thinkingDisplay?: 'summarized' | 'omitted' | null)` and is **deprecated** in favour of the `thinking` option.
 - **Settings APIs** are `applyFlagSettings` (flag layer), `updateSettings('localSettings', …)` (allowlist:
   `outputStyle` only) and the `resolveSettings()` function. There is no generic user-settings writer.
-- **The flag gate** now lists every flag the SDK derives (40), not only the ones Forge sets. The user asked on
-  2026-09-17 to maximise what Forge can reach.
+- **The flag gate** now lists every flag the SDK derives (40), not only the ones KodAct sets. The user asked on
+  2026-09-17 to maximise what KodAct can reach.

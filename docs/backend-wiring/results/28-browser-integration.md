@@ -30,13 +30,13 @@ that was built in an earlier step but permanently hidden.
 1. **"Compute `browserIntegrationSupported` the way the official does"** (step file).
    Misleading twice over. It is **not** computed in the webview at all — it is a
    field on the host's init state (`connection.config.value?.browserIntegrationSupported`),
-   which Forge's `InitResponse.state` did not have. And the official's own test
-   is `authStatus.authMethod === "claudeai"`, which Forge cannot evaluate because
+   which KodAct's `InitResponse.state` did not have. And the official's own test
+   is `authStatus.authMethod === "claudeai"`, which KodAct cannot evaluate because
    login is out of scope (`get_auth_status` stays commented out). See the scope
-   table below for what Forge gates on instead.
+   table below for what KodAct gates on instead.
 2. **"The row's gate is a `registerAction` condition."** It is not a registry row
    at all; the "+" menu builds its own array and the gate is a plain `if`.
-   Forge's `AddMenu.vue` already had this shape, so only the prop had to be fed.
+   KodAct's `AddMenu.vue` already had this shape, so only the prop had to be fed.
 3. **"A bare `@browser:` is the mention."** It is not: the official regex
    deliberately does not match `@browser:` on its own. The "+" row inserts that
    prefix so the composer's `@` dropdown can list the open tabs and complete it
@@ -53,12 +53,12 @@ that was built in an earlier step but permanently hidden.
 
 | Decision | Why |
 | --- | --- |
-| `browserIntegrationSupported` = "the Claude binary resolves" | The official reads an auth method Forge has no access to (login is out of scope, `get_auth_status` is commented out and stays that way). What the feature actually needs is the binary: the browser MCP server *is* `claude --claude-in-chrome-mcp`. So Forge gates on something it can observe and that the feature genuinely depends on. A build with no bundled CLI leaves the row out entirely (B4) rather than showing one that cannot connect. |
+| `browserIntegrationSupported` = "the Claude binary resolves" | The official reads an auth method KodAct has no access to (login is out of scope, `get_auth_status` is commented out and stays that way). What the feature actually needs is the binary: the browser MCP server *is* `claude --claude-in-chrome-mcp`. So KodAct gates on something it can observe and that the feature genuinely depends on. A build with no bundled CLI leaves the row out entirely (B4) rather than showing one that cannot connect. |
 | The install prompt is ported, and does **not** gate the row | The official shows the row regardless of whether the Chrome extension is installed, and prompts to install it on the first connect. Gating the row on extension presence would hide the feature from every user who has not installed it yet — worse product, and not what the official does. |
-| `chromeMcpState` is kept host-side, not pushed | The official keeps it on the channel *and* pushes it to the webview through `update_state`, where a browser status pill reads it. Forge has no `update_state` push and no pill (out of scope), but the state is still needed host-side: `wasDisabled` / `wasEnabled` are transitions, and the disconnect notice must only fire when it really was connected. |
-| The MCP client identifies as `forge-vscode-chrome-mcp-client` | The official sends `claude-vscode-chrome-mcp-client` / `2.1.270`. This is `clientInfo` on the MCP `initialize`; claiming to be the official extension would be untrue. If the Chrome MCP server ever gates on that name this is the line to change. **Unverified against a real Chrome MCP server** — see the checklist. |
-| `getBrowserTabs` is ported even though no Forge surface lists tabs | Standing direction: within an in-scope feature, expose what the API exposes. The same connection serves it, and `findFiles`'s browser branch needs it. |
-| `@terminal:` mentions are **not** added | The official's `findFiles` has a parallel `terminal:` branch behind `process.env.AT_MENTION_TERMINAL==="true"`. Forge has no `@terminal` mentions and step 28 does not name them. Out of scope; flagged here, not built. |
+| `chromeMcpState` is kept host-side, not pushed | The official keeps it on the channel *and* pushes it to the webview through `update_state`, where a browser status pill reads it. KodAct has no `update_state` push and no pill (out of scope), but the state is still needed host-side: `wasDisabled` / `wasEnabled` are transitions, and the disconnect notice must only fire when it really was connected. |
+| The MCP client identifies as `kodact-vscode-chrome-mcp-client` | The official sends `claude-vscode-chrome-mcp-client` / `2.1.270`. This is `clientInfo` on the MCP `initialize`; claiming to be the official extension would be untrue. If the Chrome MCP server ever gates on that name this is the line to change. **Unverified against a real Chrome MCP server** — see the checklist. |
+| `getBrowserTabs` is ported even though no KodAct surface lists tabs | Standing direction: within an in-scope feature, expose what the API exposes. The same connection serves it, and `findFiles`'s browser branch needs it. |
+| `@terminal:` mentions are **not** added | The official's `findFiles` has a parallel `terminal:` branch behind `process.env.AT_MENTION_TERMINAL==="true"`. KodAct has no `@terminal` mentions and step 28 does not name them. Out of scope; flagged here, not built. |
 
 ## Results
 
@@ -79,7 +79,7 @@ that was built in an earlier step but permanently hidden.
 | Sending `@browser:new_tab` while already connected | `ensure_chrome_mcp_enabled` → `{wasDisabled:false}`, then `create_new_browser_tab` | `tabs_context_mcp {createIfEmpty:true}` | content is `<browser tabGroupId="group-1" tabId="100"></browser>` then the prompt — **no second instruction block** | works |
 | Sending a prompt with no mention | none | — | content is the prompt alone; nothing browser-related sent | works |
 | A typed `@browser:new_tab` while unsupported | none | — | the mention is left as plain text; no `ensure_chrome_mcp_enabled`, no tab | works |
-| `disable_chrome_mcp`, from connected | `{type:"disable_chrome_mcp"}` | only `claude-in-chrome` removed from `mcpServers`; `{wasEnabled:true}`; the synthetic `[Browser disconnected: …]` user message enqueued once | no Forge row (the official's is on the browser status pill, out of scope) | spec-verified |
+| `disable_chrome_mcp`, from connected | `{type:"disable_chrome_mcp"}` | only `claude-in-chrome` removed from `mcpServers`; `{wasEnabled:true}`; the synthetic `[Browser disconnected: …]` user message enqueued once | no KodAct row (the official's is on the browser status pill, out of scope) | spec-verified |
 | `disable_chrome_mcp`, from disconnected | `{type:"disable_chrome_mcp"}` | `{wasEnabled:false}`; **nothing enqueued** | — | spec-verified |
 | `ensure_chrome_mcp_enabled` with no channelId | `{type:"ensure_chrome_mcp_enabled"}` | `Error: channelId is required for ensure_chrome_mcp_enabled`, before `setMcpServers` | rejected promise | spec-verified (real dispatcher) |
 | `disable_chrome_mcp` with no channelId | `{type:"disable_chrome_mcp"}` | `Error: channelId is required for disable_chrome_mcp` | rejected promise | spec-verified (real dispatcher) |
@@ -151,7 +151,7 @@ Left out by this step specifically:
 
 Still open from earlier steps: `handleGetAssetUris` uses `process.cwd()`; the
 mock host acks unknown requests without success; the Settings page lists models
-through an `sdk_probe` spawn; `~/.forge.json` gets every default key on the first
+through an `sdk_probe` spawn; `~/.kodact.json` gets every default key on the first
 settings write; the `AskUserQuestion` prompt is a generic "Yes / No"; CLAUDE.md's
 Permissions scope line is outdated; step 21 never wired `session_archive_changed`
 into the webview; `handleNewConversationTab` is a stub and `openNewInTab` is
@@ -170,7 +170,7 @@ The harness proves the webview↔host contract. Everything below needs a real
 Chrome, the Claude in Chrome extension and the real CLI, none of which this agent
 can observe.
 
-1. Open Forge in a workspace. **Expected:** "+" shows three rows, the third
+1. Open KodAct in a workspace. **Expected:** "+" shows three rows, the third
    "Browse the web" with a globe icon.
 2. Click it with **no** Claude in Chrome extension installed. **Expected:** a VS
    Code notification, *"Claude in Chrome: Install the browser extension to
@@ -185,10 +185,10 @@ can observe.
    the `mcp__claude-in-chrome__*` tools, and Claude reads that tab.
 6. Send `@browser:new_tab open example.com`. **Expected:** a **new Chrome tab**
    opens and Claude navigates it.
-7. Check the Forge output channel for `Chrome MCP: Connecting to server with
+7. Check the KodAct output channel for `Chrome MCP: Connecting to server with
    command: <claude binary> --claude-in-chrome-mcp` and
    `Chrome MCP: Successfully connected to server`. **Expected:** both lines, and
-   the binary path is the one Forge launches sessions with.
+   the binary path is the one KodAct launches sessions with.
 8. Confirm the MCP client name is accepted: if step 5 or 6 fails with a
-   handshake error, the `forge-vscode-chrome-mcp-client` `clientInfo` is the
+   handshake error, the `kodact-vscode-chrome-mcp-client` `clientInfo` is the
    thing to change back to the official's (see the scope table).

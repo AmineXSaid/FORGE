@@ -7,7 +7,7 @@
  * (`createPanel` → `findUnusedColumn`), and locks that column. VS Code gives a
  * new column half of the editor area, which is the size the chat opens at.
  *
- * Forge's setting had only the two side bars (`secondary`, `primary`), and
+ * KodAct's setting had only the two side bars (`secondary`, `primary`), and
  * defaulted to the secondary one, which VS Code keeps narrow. `panel` is now
  * the default, as the official's is (the user, 2026-09-26: "Open as editor tab
  * a panel with the right size"); the side-bar values keep their meaning, so a

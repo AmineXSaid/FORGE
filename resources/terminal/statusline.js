@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Forge's status line for "Open Forge in Terminal".
+ * KodAct's status line for "Open KodAct in Terminal".
  *
  * Claude Code runs this after each turn with its status as JSON on stdin and
  * shows the first line printed:
  *
- *   ▛◆ Forge │ qwen3-coder @ company-llama │ agent release │ ▰▰▰▱▱▱▱▱ 34% of 128k │ ⎇ main
+ *   ▛◆ KodAct │ qwen3-coder @ company-llama │ agent release │ ▰▰▰▱▱▱▱▱ 34% of 128k │ ⎇ main
  *
  * The model and the context window (`context_window.used_percentage`,
  * `context_window_size`) come from the CLI's status; the endpoint and agent
- * from FORGE_ENDPOINT / FORGE_AGENT, which Forge puts in the terminal's
+ * from KODACT_ENDPOINT / KODACT_AGENT, which KodAct puts in the terminal's
  * environment; the branch from the workspace's `.git/HEAD`. Every part is
  * optional, and a status line must never fail the prompt, so nothing here
  * throws. Runs on VS Code's own runtime (ELECTRON_RUN_AS_NODE), so it may use
  * nothing but Node built-ins.
  *
- * Colours are the Forge mark's (the F, the cube's top face) and the Pajamas
+ * Colours are the KodAct mark's (the F, the cube's top face) and the Pajamas
  * warning and danger stops for a filling context window. NO_COLOR is plain.
  */
 'use strict';
@@ -99,14 +99,14 @@ function line(status, env, options = {}) {
   const e = env || {};
   const s = status || {};
   const model = s.model && (s.model.display_name || s.model.id);
-  const endpoint = e.FORGE_ENDPOINT || 'Anthropic API';
+  const endpoint = e.KODACT_ENDPOINT || 'Anthropic API';
   const dir = (s.workspace && s.workspace.current_dir) || s.cwd;
   const branch = 'branch' in options ? options.branch : dir ? branchOf(dir) : undefined;
 
   const parts = [
-    { keep: 0, text: `${paint.f('▛')}${paint.cube('◆')} ${paint.f('Forge')}` },
+    { keep: 0, text: `${paint.f('▛')}${paint.cube('◆')} ${paint.f('KodAct')}` },
     { keep: 0, text: model ? `${paint.bold(model)}${paint.dim(' @ ')}${endpoint}` : endpoint },
-    e.FORGE_AGENT && { keep: 2, text: `${paint.dim('agent ')}${e.FORGE_AGENT}` },
+    e.KODACT_AGENT && { keep: 2, text: `${paint.dim('agent ')}${e.KODACT_AGENT}` },
     { keep: 1, text: meter(s.context_window, paint) },
     branch && { keep: 3, text: `${paint.dim('⎇')} ${branch}` },
   ].filter((p) => p && p.text);
@@ -138,7 +138,7 @@ if (require.main === module) {
     try {
       out = line(status, process.env);
     } catch {
-      out = 'Forge';
+      out = 'KodAct';
     }
     process.stdout.write(out + '\n');
   });

@@ -144,7 +144,7 @@ import type {
     SetFocusViewResponse,
     SetAlphaModeRequest,
     SetAlphaModeResponse,
-    OpenForgeSettingsRequest,
+    OpenKodActSettingsRequest,
     OpenConfigRequest,
     OpenHelpRequest,
     GetEndpointHealthRequest,
@@ -171,10 +171,10 @@ export const STATE_UPDATE_PUSH_MS = 150;
  * sdk.d.ts:1894) that a live session cannot gain.
  */
 const ENDPOINT_SETTINGS = [
-    'forge.endpoints',
-    'forge.endpointProfile',
-    'forge.endpointProfilesDir',
-    'forge.allowDangerouslySkipPermissions',
+    'kodact.endpoints',
+    'kodact.endpointProfile',
+    'kodact.endpointProfilesDir',
+    'kodact.allowDangerouslySkipPermissions',
 ];
 
 // SDK 类型导入
@@ -193,12 +193,12 @@ import type {
 
 // Handlers 导入
 import { countTurn, resetTurns, type TurnCount } from './turnCounter';
-import { stepCapMessage } from '../../forge-sdk/guards/guardHooks';
+import { stepCapMessage } from '../../kodact-sdk/guards/guardHooks';
 import { noteInputSent, noteOutput } from './pendingInputs';
 import {
     handleInit,
-    handleRunForgeAction,
-    handleListForgeItems,
+    handleRunKodActAction,
+    handleListKodActItems,
     handleListPlugins,
     handleEnableBypassPermissions,
     handleListMarketplaces,
@@ -246,7 +246,7 @@ import {
     handleOpenContent,
     handleOpenURL,
     handleOpenConfigFile,
-    handleOpenForgeSettings,
+    handleOpenKodActSettings,
     handleOpenConfig,
     handleOpenHelp,
     handleRunEndpointAction,
@@ -325,10 +325,10 @@ export interface Channel {
      */
     mcpServers?: Record<string, McpServerConfig>;
     /**
-     * The official channel's `chromeMcpState`. Forge keeps it because the two
+     * The official channel's `chromeMcpState`. KodAct keeps it because the two
      * responses report a transition (`wasDisabled` / `wasEnabled`) and the
      * disconnect notice is only enqueued when it really was connected. The
-     * official also pushes it to the webview via `update_state`; Forge has no
+     * official also pushes it to the webview via `update_state`; KodAct has no
      * such push and no UI reads it, so it stays host-side (step 28).
      */
     chromeMcpState?: ChromeMcpState;
@@ -367,7 +367,7 @@ interface RequestHandler {
 /** A request whose webview went away before it answered (`settleRequestsOf`). */
 export class WebviewGoneError extends Error {
     constructor() {
-        super('The Forge panel that was asked closed before it answered.');
+        super('The KodAct panel that was asked closed before it answered.');
         this.name = 'WebviewGoneError';
     }
 }
@@ -464,7 +464,7 @@ export interface IClaudeAgentService {
      */
     setPermissionMode(channelId: string, mode: PermissionMode): Promise<void>;
 
-    /** Forge-only: the Expert output style on (or off) for one running session. */
+    /** KodAct-only: the Expert output style on (or off) for one running session. */
     setExpertMode(channelId: string, enabled: boolean): Promise<void>;
 
     /**
@@ -645,7 +645,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * 启动消息循环
      */
     start(): void {
-        // Alpha mode's cached value, read once from `~/.forge.json`; the
+        // Alpha mode's cached value, read once from `~/.kodact.json`; the
         // guard hooks need it synchronously on every call.
         void this.loadAlphaMode();
 
@@ -749,7 +749,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
     /**
      * The official `pushStateUpdate()`: the whole init state and the model
      * config, to every page. Coalesced, because saving one profile from the
-     * add flow writes `forge.endpoints` and then `forge.endpointProfile`.
+     * add flow writes `kodact.endpoints` and then `kodact.endpointProfile`.
      */
     schedulePushStateUpdate(): void {
         if (this.stateUpdatePush) return;
@@ -1024,7 +1024,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                     this.logService.info(`🔧 Tool permission request: ${toolName}`);
                     const currentMode = this.channels.get(channelId)?.permissionMode ?? permissionMode;
 
-                    // Edit automatically, extended to commands Forge finds
+                    // Edit automatically, extended to commands KodAct finds
                     // harmless (`autoApprove.ts`): no prompt for a read-only chain.
                     if (autoApprovesCommand({
                         toolName,
@@ -1033,7 +1033,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                         workingDirectory: cwd,
                         homeDirectory: os.homedir(),
                         // Opt-in: nothing runs unasked until the user turns it on.
-                        enabled: vscode.workspace.getConfiguration('forge').get<boolean>('autoApproveSafeCommands', true) !== false,
+                        enabled: vscode.workspace.getConfiguration('kodact').get<boolean>('autoApproveSafeCommands', true) !== false,
                     })) {
                         this.logService.info(`[AutoApprove] ${toolName} ran without asking (Edit automatically, nothing risky found)`);
                         return { behavior: 'allow' as const, updatedInput: input };
@@ -1099,14 +1099,14 @@ export class ClaudeAgentService implements IClaudeAgentService {
                         channelId,
                         error: message,
                         statusCode: "",
-                        errorType: "forge_guard_stop",
+                        errorType: "kodact_guard_stop",
                     });
                 },
                 {
                     alphaMode: () => this.isAlphaMode(),
                     // A guard sent the model back: one muted line in the chat (48b).
                     onGuardNote: (kind, detail) => {
-                        this.sendToClient({ type: "forge_guard_note", channelId, kind, ...(detail !== undefined ? { detail } : {}) });
+                        this.sendToClient({ type: "kodact_guard_note", channelId, kind, ...(detail !== undefined ? { detail } : {}) });
                     },
                     turnsUsed: () => turnCount.turns,
                     onLaunched: ({ maxTurns, alphaRules }) => {
@@ -1182,7 +1182,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                                 channelId,
                                 error: stepCapMessage(message.num_turns, launchedAlpha || this.isAlphaMode()),
                                 statusCode: "",
-                                errorType: "forge_turn_cap",
+                                errorType: "kodact_turn_cap",
                             });
                         }
 
@@ -1196,7 +1196,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                                 channelId,
                                 error: stepCapMessage(turnCount.turns, true),
                                 statusCode: "",
-                                errorType: "forge_turn_cap",
+                                errorType: "kodact_turn_cap",
                             });
                             void query.interrupt().catch((error: unknown) =>
                                 this.logService.warn(`[StepCap] interrupt failed on ${channelId}: ${error}`));
@@ -1236,10 +1236,10 @@ export class ClaudeAgentService implements IClaudeAgentService {
                         this.logService.error(`     Stack: ${error.stack}`);
                     }
                     // The chat's error banner is for a CLI that failed, not one
-                    // Forge stopped itself (a new conversation, an endpoint
+                    // KodAct stopped itself (a new conversation, an endpoint
                     // switch): closing the query can end the loop with an abort.
-                    const stoppedByForge = this.channels.get(channelId)?.query !== query || isAbortError(error);
-                    this.closeChannel(channelId, true, stoppedByForge ? undefined : describeLaunchError(error));
+                    const stoppedByKodAct = this.channels.get(channelId)?.query !== query || isAbortError(error);
+                    this.closeChannel(channelId, true, stoppedByKodAct ? undefined : describeLaunchError(error));
                 }
             })().catch((error) => {
                 // Only a failure inside the handlers above can land here (a
@@ -1332,7 +1332,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
     }
 
     /**
-     * The Expert row: the plugin's `forge:Expert` output style through the
+     * The Expert row: the plugin's `kodact:Expert` output style through the
      * session-scoped flag layer (`applyFlagSettings`, `sdk.d.ts` L2749), so it
      * applies to this conversation only and writes no settings file. `null`
      * takes the flag off, and the style falls back to the settings files'.
@@ -1579,7 +1579,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 return this.setPermissionModeRequest(channelId, permReq.mode, permReq.userInitiated);
             }
 
-            // Forge-only: the mode menu's Expert row (production audit, Phase 6).
+            // KodAct-only: the mode menu's Expert row (production audit, Phase 6).
             case "set_expert_mode":
                 return handleSetExpertMode(request as SetExpertModeRequest, this.handlerContext);
 
@@ -1690,9 +1690,9 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 return handleOpenConfigFile(request, this.handlerContext);
 
             // Step 31: the typed replacement for
-            // `open_config_file {configType:"command:forge.openSettings"}`.
-            case "open_forge_settings":
-                return handleOpenForgeSettings(request as OpenForgeSettingsRequest, this.handlerContext);
+            // `open_config_file {configType:"command:kodact.openSettings"}`.
+            case "open_kodact_settings":
+                return handleOpenKodActSettings(request as OpenKodActSettingsRequest, this.handlerContext);
 
             // Step 32: the typed replacements for the `command:` allow-list.
             case "open_config":
@@ -1708,11 +1708,11 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 return handleRunEndpointAction(request, this.handlerContext);
 
             // The Settings page's Skills, Agents and MCP Servers buttons.
-            case "run_forge_action":
-                return handleRunForgeAction(request, this.handlerContext);
+            case "run_kodact_action":
+                return handleRunKodActAction(request, this.handlerContext);
 
-            case "list_forge_items":
-                return handleListForgeItems(request, this.handlerContext);
+            case "list_kodact_items":
+                return handleListKodActItems(request, this.handlerContext);
 
             // The official plugin manager's requests (Settings > Plugins).
             // `reload_plugins` is not here: it reloads a live session's
@@ -1740,7 +1740,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 return handleRefreshMarketplace(request, this.handlerContext);
 
             // Endpoint health: what the gateway's models did when asked to
-            // serve. Forge-only -- the official host has no endpoint concept.
+            // serve. KodAct-only -- the official host has no endpoint concept.
             case "get_endpoint_health":
                 return handleGetEndpointHealth(request as GetEndpointHealthRequest, this.handlerContext);
 
@@ -1770,7 +1770,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
             case "delete_profile":
                 return handleDeleteProfile(request, this.handlerContext);
 
-            // 扩展配置 (~/.forge.json)
+            // 扩展配置 (~/.kodact.json)
             case "get_extension_config":
                 return handleGetExtensionConfig(request, this.handlerContext);
 
@@ -1828,7 +1828,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
 
             // The official `case"side_question":return await this.askSideQuestion(
             // $.channelId,$.request.question,$.request.history,Q)` (Q: the request's
-            // own abort signal), behind Forge's validation of the untrusted input.
+            // own abort signal), behind KodAct's validation of the untrusted input.
             case "side_question":
                 return handleSideQuestion(request, channelId, this.handlerContext, signal);
 
@@ -1875,7 +1875,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
             case "set_focus_view":
                 return this.setFocusView((request as SetFocusViewRequest).enabled);
 
-            // 48b, Forge-only. Window-wide like Focus view.
+            // 48b, KodAct-only. Window-wide like Focus view.
             case "set_alpha_mode":
                 return this.setAlphaMode((request as SetAlphaModeRequest).enabled);
 
@@ -1928,9 +1928,9 @@ export class ClaudeAgentService implements IClaudeAgentService {
     /**
      * A webview went away. The official shuts that webview's host down
      * (`onDidDispose(()=>{K.shutdown(), …})`), and `shutdown()` runs
-     * `closeAllChannels()`: its CLI processes end with it. Forge has one host
+     * `closeAllChannels()`: its CLI processes end with it. KodAct has one host
      * for every webview, so it closes the channels that webview opened
-     * (`channelOwners`). Without this, every closed Forge tab left its CLI
+     * (`channelOwners`). Without this, every closed KodAct tab left its CLI
      * running (found by the end-to-end soak, 2026-09-24: 6 tabs opened and
      * closed, 6 CLI processes left).
      */
@@ -2112,8 +2112,8 @@ export class ClaudeAgentService implements IClaudeAgentService {
     /**
      * The official `getShowThinkingSummariesSetting`: the merged
      * `showThinkingSummaries` setting when it is a boolean, else undefined.
-     * Forge's configuration service merges the same settings files the CLI
-     * reads (user, project, local, forge.json, managed).
+     * KodAct's configuration service merges the same settings files the CLI
+     * reads (user, project, local, kodact.json, managed).
      */
     private async getShowThinkingSummaries(): Promise<boolean | undefined> {
         try {
@@ -2136,11 +2136,11 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * session-scoped (`sdk.d.ts` L2749).
      *
      * That pairing is also the answer to B6. Flag settings outrank user settings,
-     * and Forge launches with `--settings ~/.claude/forge.json`. Writing the
+     * and KodAct launches with `--settings ~/.claude/kodact.json`. Writing the
      * user's choice to `~/.claude/settings.json` alone would be beaten by that
      * file; pushing it through `applyFlagSettings` makes it win for the live
      * session, and `stripFlagReservedKeys` keeps profile sync from ever pinning
-     * it in forge.json, so it still wins on the next launch.
+     * it in kodact.json, so it still wins on the next launch.
      */
     async applySettings(
         channelId: string | undefined,
@@ -2228,7 +2228,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * mode, or bypassPermissions while it isn't allowed, is refused in-band
      * (`success: false`); a missing channel throws (`withChannel`); a CLI failure
      * is `success: false`. The official `userInitiated` branch also remembers the
-     * mode as the default for new sessions (`persistDefaultPermissionMode`); Forge
+     * mode as the default for new sessions (`persistDefaultPermissionMode`); KodAct
      * does not port it, because its "Default Permission Mode" setting is always
      * set and the official never reads the remembered default while the setting
      * is set (see `initialPermissionModeFrom`).
@@ -2353,7 +2353,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * `~/.claude/settings.json`, then `applyFlagSettings` switches the running
      * session. Default clears the key instead of writing "default".
      *
-     * B6: forge.json is the flag layer and outranks user settings, but that does
+     * B6: kodact.json is the flag layer and outranks user settings, but that does
      * not bite here. `applyFlagSettings` overrides it for the live session, and
      * the next launch passes the model explicitly (`Options.model`), which beats
      * every settings layer. A profile that sets `model` still decides what
@@ -2407,13 +2407,13 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * Three things carried over exactly:
      * - `withChannel` → `requireChannel`, so a request for a channel that is not
      *   open throws rather than answering a shaped failure;
-     * - `z.error` **throws**. Forge's `handleRequest` turns a thrown handler
+     * - `z.error` **throws**. KodAct's `handleRequest` turns a thrown handler
      *   error into `{type:"error",error}` and `BaseTransport`'s `case "response"`
      *   rejects the promise with it, which is what the official webview sees;
      * - the five forwarded fields, no more (`error` is thrown, not forwarded).
      *
      * `rewindFiles` needs `enableFileCheckpointing` on the query that launched
-     * the session; Forge sets it in `ClaudeSdkService.query()`'s `Options`
+     * the session; KodAct sets it in `ClaudeSdkService.query()`'s `Options`
      * (the SDK-native option, sdk.d.ts:1605), so it is on for every session.
      */
     async rewindCode(channelId: string | undefined, request: unknown): Promise<RewindCodeResponse> {
@@ -2553,7 +2553,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
         // The official awaits the install prompt here, so a message with an
         // @browser mention waits on a notification that folds into the
         // notification centre after a few seconds -- in the end-to-end run it
-        // sat for two minutes with nothing in the chat. Forge offers the same
+        // sat for two minutes with nothing in the chat. KodAct offers the same
         // prompt without waiting on it: the attach goes on, and if it fails the
         // chat says why (production audit, Phase 6, item 4).
         void this.promptForChromeExtensionIfMissing();
@@ -2652,7 +2652,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * uses so a keystroke never waits on Chrome. A `browser:` query fetches live.
      * A failure falls back to whatever the cache has, never throws.
      *
-     * Forge adds one guard the official does not need: with no Claude binary
+     * KodAct adds one guard the official does not need: with no Claude binary
      * there is no `--claude-in-chrome-mcp` server to talk to, so the lookup is
      * skipped rather than spawning something that cannot exist (B4).
      */
@@ -2765,7 +2765,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * `user_output_styles_dir` only when it is absolute, already normalised and
      * named `output-styles`; otherwise this host's own folder. The official also
      * races the initialize response against a 10s timeout and warns on the way
-     * out; Forge does the same with a plain `catch`, because a folder is about
+     * out; KodAct does the same with a plain `catch`, because a folder is about
      * to be written into and a guess is not acceptable.
      */
     private async userOutputStylesDir(channel: Channel): Promise<string> {
@@ -2887,7 +2887,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      *
      * Three things, in that order: persist, push the `viewMode` flag to every
      * running session, and tell the webview the config changed. The official
-     * persists to the VS Code setting `claudeCode.focusView`; Forge's own
+     * persists to the VS Code setting `claudeCode.focusView`; KodAct's own
      * preferences live in its extension config file, so that is where this goes.
      *
      * B3: the webview sends one boolean and nothing else is read off the
@@ -2897,7 +2897,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
         if (typeof enabled !== 'boolean') throw new Error('set_focus_view: enabled must be a boolean');
         await this.configService.updateExtensionConfig('focusView', enabled);
         this.syncFocusViewToChannels(enabled);
-        // The official `pushStateUpdate()`. Forge's equivalent broadcast is the
+        // The official `pushStateUpdate()`. KodAct's equivalent broadcast is the
         // `extension_config_changed` push the webview already handles.
         this.webViewService.postMessage({
             type: 'request',
@@ -2949,7 +2949,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
         try {
             this.alphaMode = (await this.configService.getExtensionConfig()).alphaMode === true;
         } catch (error) {
-            this.logService.warn(`[alphaMode] could not read ~/.forge.json: ${error}`);
+            this.logService.warn(`[alphaMode] could not read ~/.kodact.json: ${error}`);
         }
     }
 
@@ -3136,10 +3136,10 @@ export class ClaudeAgentService implements IClaudeAgentService {
      *     activeSessionId:Q, openSessionIds:X, unreadSessionKeys:J,
      *     liveElsewhereSessions:Y}}) }
      *
-     * Forge fills `openSessionIds` from the channels it is running (the
+     * KodAct fills `openSessionIds` from the channels it is running (the
      * single-window equivalent of the official's `sessionPanels`) and
      * `unreadSessionKeys` from the host store. `sessions` and
-     * `liveElsewhereSessions` are multi-surface features Forge has no second
+     * `liveElsewhereSessions` are multi-surface features KodAct has no second
      * surface for. Step 22.
      */
     sendSessionStates(): void {
@@ -3237,7 +3237,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      *   this.settings.setSessionGroups(tY(Q,X)??Q).then(()=>{ for(let J of this.allComms)
      *     J.sendSessionGroupsChanged() })
      *
-     * The official keys the pending group by the editor tab it opened; Forge's
+     * The official keys the pending group by the editor tab it opened; KodAct's
      * new conversation opens in the one chat, so the first fresh session (not a
      * resume) to be named after the request is the one that joins.
      */

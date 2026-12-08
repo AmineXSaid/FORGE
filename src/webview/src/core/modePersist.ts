@@ -15,7 +15,7 @@ import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
 
 /**
  * `aF0` / `Z01`: the modes the host keeps. The official list also has `auto`;
- * Forge keeps Auto out, and the host neither stores nor restores it.
+ * KodAct keeps Auto out, and the host neither stores nor restores it.
  */
 export const STORED_SESSION_MODES: readonly PermissionMode[] = ['default', 'acceptEdits', 'bypassPermissions'];
 

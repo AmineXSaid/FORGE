@@ -8,8 +8,8 @@
  *
  *   surface | row | request(s) sent | host answer | UI effect | verdict
  *
- * A row passes when it sent what it should (read from `__forgeSent`), the stub
- * answered it with a real handler (never the empty fallback, `__forgeFallbacks`)
+ * A row passes when it sent what it should (read from `__kodactSent`), the stub
+ * answered it with a real handler (never the empty fallback, `__kodactFallbacks`)
  * and the page did what the row says. Each window is also measured with
  * `probe-oracle.js`; its structural rows are compared with the stored baseline
  * (`../baselines/oracle.json`, written with `--write-baseline`), so a new
@@ -90,16 +90,16 @@ async function boot(query, settleMs = 3000) {
     return true`);
 }
 
-const mark = () => page.eval(`return { sent: window.__forgeSent.length, fallbacks: window.__forgeFallbacks.length }`);
+const mark = () => page.eval(`return { sent: window.__kodactSent.length, fallbacks: window.__kodactFallbacks.length }`);
 
 /** What was sent since the mark: request types, and top-level messages by type. */
 async function since(m) {
   return page.eval(`
-    const sent = window.__forgeSent.slice(${m.sent});
+    const sent = window.__kodactSent.slice(${m.sent});
     return {
       requests: sent.filter(x => x.type === 'request').map(x => x.request),
       messages: sent.filter(x => x.type !== 'request').map(x => x.type === 'response' ? 'response:' + (x.response?.type ?? '') : x.type),
-      fallbacks: window.__forgeFallbacks.slice(${m.fallbacks}),
+      fallbacks: window.__kodactFallbacks.slice(${m.fallbacks}),
       errors: window.__driveErrors.slice(),
     }`);
 }
@@ -162,7 +162,7 @@ const SLASH_ROWS = [
   { label: 'Thinking', request: 'set_thinking_level', keepOpen: true },
   // The two rows that launch a terminal: paused, they are greyed and send nothing; live, they launch.
   { label: 'Toggle fast mode', optional: true, terminal: 'bottom' },
-  // 48b, Forge-only (divergence #58): the last Model row. Sends set_alpha_mode
+  // 48b, KodAct-only (divergence #58): the last Model row. Sends set_alpha_mode
   // with the flipped value, keeps the menu open, and the toggle shows on.
   {
     label: 'Alpha mode',
@@ -171,18 +171,18 @@ const SLASH_ROWS = [
     keepOpen: true,
     check: async () => {
       const on = await page.eval(`return [...document.querySelectorAll('.fg-commandmenu__commandItem')].find(r => r.textContent.includes('Alpha mode'))?.querySelector('.fg-toggle__trackOn') != null`);
-      const persisted = await page.eval(`return window.__forgeAlphaMode.enabled`);
+      const persisted = await page.eval(`return window.__kodactAlphaMode.enabled`);
       return { ok: on && persisted === true, effect: `toggle ${on ? 'on' : 'off'}; host state ${persisted}` };
     },
   },
   { label: 'Output styles', request: 'get_output_style', check: async () => ({ ok: await exists('[class*="fg-stylewizard__"], [class*="fg-outputstyle__"]'), effect: 'output style picker open' }), after: escape },
-  { label: 'MCP servers', request: 'open_forge_settings', field: ['tab', 'mcp-servers'] },
-  { label: 'Hooks', request: 'open_forge_settings', field: ['tab', 'hooks'] },
+  { label: 'MCP servers', request: 'open_kodact_settings', field: ['tab', 'mcp-servers'] },
+  { label: 'Hooks', request: 'open_kodact_settings', field: ['tab', 'hooks'] },
   { label: 'Permissions', request: 'list_permission_rules', check: async () => ({ ok: await exists('[class*="fg-permissionrules__"]'), effect: 'permission rules dialog open' }), after: escape },
-  { label: 'Endpoints', request: 'open_forge_settings', field: ['tab', 'endpoints'] },
-  { label: 'Slash commands', request: 'open_forge_settings', field: ['tab', 'slash-commands'] },
-  { label: 'Manage plugins', request: 'open_forge_settings', field: ['tab', 'plugins'] },
-  { label: 'Open Forge in Terminal', terminal: 'bottom' },
+  { label: 'Endpoints', request: 'open_kodact_settings', field: ['tab', 'endpoints'] },
+  { label: 'Slash commands', request: 'open_kodact_settings', field: ['tab', 'slash-commands'] },
+  { label: 'Manage plugins', request: 'open_kodact_settings', field: ['tab', 'plugins'] },
+  { label: 'Open KodAct in Terminal', terminal: 'bottom' },
   { label: 'Focus view', request: 'set_focus_view', keepOpen: true },
   { label: 'General config…', request: 'open_config' },
   { label: 'View help docs', request: 'open_help' },
@@ -195,8 +195,8 @@ async function openSlashMenu() {
 
 async function driveSlashMenu() {
   await boot(CHAT);
-  const channel = await page.eval(`return window.__forgeChannelId()`);
-  await page.eval(`window.__forgeSeedTranscript(${JSON.stringify(channel)}); return true`);
+  const channel = await page.eval(`return window.__kodactChannelId()`);
+  await page.eval(`window.__kodactSeedTranscript(${JSON.stringify(channel)}); return true`);
   await sleep(500);
   await openSlashMenu();
   const shown = await page.eval(`return [...document.querySelectorAll('.fg-commandmenu__commandItem .fg-commandmenu__commandLabel')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())`);
@@ -211,7 +211,7 @@ async function driveSlashMenu() {
 
   for (const spec of SLASH_ROWS) {
     if (spec.label === 'Clear conversation') {
-      await page.eval(`window.__forgeSeedTranscript(window.__forgeChannelId()); return true`);
+      await page.eval(`window.__kodactSeedTranscript(window.__kodactChannelId()); return true`);
       await sleep(300);
     }
     await openSlashMenu();
@@ -255,7 +255,7 @@ async function driveSlashMenu() {
       notes.push(menuOpen ? 'menu stays open' : 'menu closes');
     }
     if (spec.noNewTab) {
-      const tabs = await page.eval(`return window.__forgeNewTabs.length`);
+      const tabs = await page.eval(`return window.__kodactNewTabs.length`);
       ok &&= tabs === 0;
     }
     ok &&= s.fallbacks.length === 0;
@@ -273,10 +273,10 @@ async function driveSlashMenu() {
 
   // Filter-only rows: offered only while typing.
   for (const [label, filter, check] of [
-    ['New conversation', 'new con', async () => ({ ok: (await exists('.fg-chat__emptyState')) && (await page.eval(`return window.__forgeNewTabs.length`)) === 0, effect: 'side bar: starts over in place, no new tab' })],
+    ['New conversation', 'new con', async () => ({ ok: (await exists('.fg-chat__emptyState')) && (await page.eval(`return window.__kodactNewTabs.length`)) === 0, effect: 'side bar: starts over in place, no new tab' })],
     ['Resume conversation', 'resume', async () => ({ ok: await exists('.fg-sessionsdropdown__dropdown'), effect: 'past conversations dropdown open' })],
   ]) {
-    await page.eval(`window.__forgeSeedTranscript(window.__forgeChannelId()); return true`);
+    await page.eval(`window.__kodactSeedTranscript(window.__kodactChannelId()); return true`);
     await sleep(300);
     await openSlashMenu();
     const unfiltered = await centre('.fg-commandmenu__commandItem', label);
@@ -391,19 +391,19 @@ async function driveAddMenu() {
   for (const failing of [false, true]) {
     await boot(CHAT);
     const WORDS = 'Browser extension is not connected. Please ensure the Claude browser extension is installed and running (https://claude.ai/chrome).';
-    if (failing) await page.eval(`window.__forgeBrowserTabError = ${JSON.stringify(WORDS)}; return true`);
+    if (failing) await page.eval(`window.__kodactBrowserTabError = ${JSON.stringify(WORDS)}; return true`);
     await clickOn('.fg-composer__messageInput');
     await page.type('@browser:new_tab look at example.com');
     const m = await mark();
     await page.key('Enter', 'Enter', 13);
     await sleep(900);
     const s = await since(m);
-    const log = await page.eval(`return window.__forgeBrowserLog.map(e => e.type + (e.error ? ' (refused)' : ''))`);
+    const log = await page.eval(`return window.__kodactBrowserLog.map(e => e.type + (e.error ? ' (refused)' : ''))`);
     const banner = await page.eval(`return document.querySelector('.fg-chat__errorBanner .fg-chat__errorMessage')?.textContent.trim() ?? ''`);
     const composer = await page.eval(`return document.querySelector('.fg-composer__messageInput')?.textContent ?? ''`);
     const turned = s.messages.includes('io_message') || s.requests.some((r) => r.type === 'io_message');
     if (!failing) {
-      const withBlock = await page.eval(`return window.__forgeSent.some(x => x.type === 'io_message' && JSON.stringify(x.message ?? x).includes('<browser tabGroupId='))`);
+      const withBlock = await page.eval(`return window.__kodactSent.some(x => x.type === 'io_message' && JSON.stringify(x.message ?? x).includes('<browser tabGroupId='))`);
       record('"+" menu', '@browser:new_tab attaches a tab', { sent: [...log, describeSent(s)].join(', '), effect: withBlock ? 'the turn carries <browser tabGroupId=… tabId=…>' : 'no browser block sent', verdict: withBlock && !banner ? 'PASS' : 'FAIL' });
     } else {
       if (banner) await oracle('browser attach error', '.fg-chat__errorBanner');
@@ -447,7 +447,7 @@ async function driveModeMenu() {
     const s = await since(m);
     const set = s.requests.find((r) => r.type === 'set_permission_mode' || r.type === 'enable_bypass_permissions' || r.type === 'set_expert_mode');
     const shown = await page.eval(`return document.querySelector(${JSON.stringify(trigger)})?.textContent.trim()`);
-    // Expert (Forge-only, Phase 6): the plugin's style on through the flag layer.
+    // Expert (KodAct-only, Phase 6): the plugin's style on through the flag layer.
     const expertOk = label !== 'Expert' || s.requests.some((r) => r.type === 'set_expert_mode' && r.enabled === true);
     record('mode menu', label, {
       sent: describeSent(s),
@@ -477,12 +477,12 @@ async function driveModeMenu() {
 }
 
 /**
- * Forge's own additions to the model menu (capability and ping chips, the
+ * KodAct's own additions to the model menu (capability and ping chips, the
  * refresh), taken out of the DOM while the oracle measures the official
  * markup and put back after. Out, not hidden: a hidden element still reports
- * its margins, which are Forge's by design and would read as a port defect.
+ * its margins, which are KodAct's by design and would read as a port defect.
  */
-const SET_ASIDE_MODEL_EXTRAS = `window.__driveAside = [...document.querySelectorAll('.forge-model-chips, .forge-modelmenu__refresh')].map(e => [e, e.parentNode, e.nextSibling]); window.__driveAside.forEach(([e]) => e.remove());`;
+const SET_ASIDE_MODEL_EXTRAS = `window.__driveAside = [...document.querySelectorAll('.kodact-model-chips, .kodact-modelmenu__refresh')].map(e => [e, e.parentNode, e.nextSibling]); window.__driveAside.forEach(([e]) => e.remove());`;
 const RESTORE_MODEL_EXTRAS = `(window.__driveAside || []).reverse().forEach(([e, p, n]) => p.insertBefore(e, n)); window.__driveAside = [];`;
 
 async function driveModelMenu() {
@@ -491,7 +491,7 @@ async function driveModelMenu() {
   await sleep(300);
   const labels = await page.eval(`return [...document.querySelectorAll('.fg-modelmenu__listbox [role="option"] .fg-modelmenu__modelLabel, .fg-modelmenu__listbox .fg-modelmenu__modelLabel')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())`);
   const unique = [...new Set(labels)];
-  // The ping chips and the refresh are Forge's own (the official model menu
+  // The ping chips and the refresh are KodAct's own (the official model menu
   // has neither), so they are set aside and the official markup around them
   // must still measure identical; the refresh is measured on its own below.
   oracleRuns.push({
@@ -507,10 +507,10 @@ async function driveModelMenu() {
   });
 
   const pings = await page.eval(`return [...document.querySelectorAll('.fg-modelmenu__modelItem')].map(r => {
-    const c = r.querySelector('.forge-model-chip--ping');
+    const c = r.querySelector('.kodact-model-chip--ping');
     if (!c) return null;
     const s = getComputedStyle(c);
-    return { text: c.textContent.trim(), tone: [...c.classList].find(k => /--ping-(fast|fair|slow)$/.test(k))?.replace('forge-model-chip--ping-', ''), fg: s.color, bg: s.backgroundColor, border: s.borderTopColor, nums: s.fontVariantNumeric, title: c.title };
+    return { text: c.textContent.trim(), tone: [...c.classList].find(k => /--ping-(fast|fair|slow)$/.test(k))?.replace('kodact-model-chip--ping-', ''), fg: s.color, bg: s.backgroundColor, border: s.borderTopColor, nums: s.fontVariantNumeric, title: c.title };
   })`);
   const tones = new Set(pings.filter(Boolean).map((p) => p.tone));
   record('model menu', 'ping on each row (Pajamas badge tones)', {
@@ -521,7 +521,7 @@ async function driveModelMenu() {
   });
 
   const geo = await page.eval(`
-    const b = document.querySelector('.forge-modelmenu__refresh');
+    const b = document.querySelector('.kodact-modelmenu__refresh');
     const h = document.querySelector('.fg-commandmenu__sectionHeader');
     const l = document.querySelector('.fg-modelmenu__listbox');
     if (!b || !h || !l) return null;
@@ -538,14 +538,14 @@ async function driveModelMenu() {
 
   {
     const m = await mark();
-    await clickOn('.forge-modelmenu__refresh');
+    await clickOn('.kodact-modelmenu__refresh');
     await sleep(120);
-    const busy = await page.eval(`return document.querySelector('.forge-modelmenu__refresh')?.getAttribute('aria-busy')`);
+    const busy = await page.eval(`return document.querySelector('.kodact-modelmenu__refresh')?.getAttribute('aria-busy')`);
     await sleep(900);
     const s = await since(m);
     const after = await page.eval(`return [...document.querySelectorAll('.fg-modelmenu__modelItem')].map(r => r.querySelector('.fg-modelmenu__modelLabel').textContent.replace(/\\s+/g, ' ').trim())`);
     const open = await exists('.fg-modelmenu__listbox');
-    const idle = await page.eval(`return document.querySelector('.forge-modelmenu__refresh')?.getAttribute('aria-busy')`);
+    const idle = await page.eval(`return document.querySelector('.kodact-modelmenu__refresh')?.getAttribute('aria-busy')`);
     const sync = s.requests.find((r) => r.type === 'sync_endpoint_health');
     record('model menu', 'refresh: check every endpoint now', {
       sent: describeSent(s),
@@ -620,12 +620,12 @@ async function driveModelInUseNotAnswering() {
 
   {
     const m = await mark();
-    await page.eval(`document.querySelector('.forge-modelmenu__refresh').focus(); return true`);
+    await page.eval(`document.querySelector('.kodact-modelmenu__refresh').focus(); return true`);
     await page.key('Enter', 'Enter', 13, 0, '\r');
     await sleep(900);
     const s = await since(m);
     const after = await page.eval(`return { greyed: document.querySelectorAll('.fg-modelmenu__unavailableModelItem').length,
-      llama: [...document.querySelectorAll('.fg-modelmenu__modelItem')].find(r => r.textContent.includes('llama-3.3-70b'))?.querySelector('.forge-model-chip--ping')?.textContent.trim(),
+      llama: [...document.querySelectorAll('.fg-modelmenu__modelItem')].find(r => r.textContent.includes('llama-3.3-70b'))?.querySelector('.kodact-model-chip--ping')?.textContent.trim(),
       open: !!document.querySelector('.fg-modelmenu__listbox') }`);
     record('model menu', 'Enter on the focused refresh: checks again, picks nothing', {
       sent: describeSent(s),
@@ -688,13 +688,13 @@ const coverageRuns = [];
 
 async function driveCoverage() {
   await boot(CHAT);
-  await page.eval(`window.__forgeSeedTranscript(window.__forgeChannelId()); window.__forgeSeedToolTranscript?.(window.__forgeChannelId()); return true`);
+  await page.eval(`window.__kodactSeedTranscript(window.__kodactChannelId()); window.__kodactSeedToolTranscript?.(window.__kodactChannelId()); return true`);
   await sleep(800);
   await coverage('chat with a transcript');
   await openSlashMenu();
   await coverage('"/" menu open');
   await escape();
-  await page.eval(`window.__forgeSeedPermission({}); return true`);
+  await page.eval(`window.__kodactSeedPermission({}); return true`);
   await sleep(500);
   await coverage('permission prompt up');
 }
@@ -796,7 +796,7 @@ async function driveSessionsDropdown() {
 async function driveMessageActions() {
   const seed = async () => {
     await boot(CHAT);
-    await page.eval(`window.__forgeSeedTranscript(window.__forgeChannelId()); return true`);
+    await page.eval(`window.__kodactSeedTranscript(window.__kodactChannelId()); return true`);
     await sleep(600);
   };
   /** Open the actions of the `which`-th user message (0 = first, -1 = last). */
@@ -888,7 +888,7 @@ async function driveMessageActions() {
 async function drivePermissionPrompt() {
   await boot(CHAT);
   for (const [index, label, expectBehavior] of [[0, 'option 1 (Yes)', 'allow'], [1, 'option 2 (Yes, and don’t ask again…)', 'allow'], [2, 'option 3 (No)', 'deny']]) {
-    await page.eval(`window.__forgeSeedPermission({ suggestions: [{ type: 'addRules', rules: [{ toolName: 'Bash', ruleContent: 'pnpm run build' }], behavior: 'allow', destination: 'localSettings' }] }); return true`);
+    await page.eval(`window.__kodactSeedPermission({ suggestions: [{ type: 'addRules', rules: [{ toolName: 'Bash', ruleContent: 'pnpm run build' }], behavior: 'allow', destination: 'localSettings' }] }); return true`);
     await sleep(600);
     if (index === 0) {
       // With the input shown: inside a closed <details> the <pre> measures 0px
@@ -902,12 +902,12 @@ async function drivePermissionPrompt() {
     // The number, not the middle: option 2's middle is its destination link,
     // which changes where the rule is saved instead of answering.
     const at = await page.eval(`const b = document.querySelectorAll('.fg-permission__button')[${index}]; if (!b) return null; const n = b.querySelector('.fg-permission__shortcutNum') ?? b; const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }`);
-    const answersBefore = await page.eval(`return window.__forgeAnswers.length`);
+    const answersBefore = await page.eval(`return window.__kodactAnswers.length`);
     const m = await mark();
     if (at) await page.click(at.x, at.y);
     await sleep(500);
     const s = await since(m);
-    const answer = await page.eval(`return window.__forgeAnswers[${answersBefore}] ?? null`);
+    const answer = await page.eval(`return window.__kodactAnswers[${answersBefore}] ?? null`);
     record('permission prompt', label, {
       sent: describeSent(s),
       answer: answer ? `${answer.behavior}${answer.updatedPermissions?.length ? ` + ${answer.updatedPermissions.length} rule(s)` : ''}` : '(none)',
@@ -919,7 +919,7 @@ async function drivePermissionPrompt() {
 
 async function driveErrorBanner() {
   await boot(CHAT);
-  await page.eval(`window.__forgeCloseChannel('Claude Code stopped unexpectedly (exit code 1). The Forge output channel has the details.'); return true`);
+  await page.eval(`window.__kodactCloseChannel('Claude Code stopped unexpectedly (exit code 1). The KodAct output channel has the details.'); return true`);
   await sleep(500);
   const banner = await exists('.fg-chat__errorBanner');
   await oracle('error banner', '.fg-chat__errorBanner');
@@ -944,7 +944,7 @@ async function driveChatSurfaces() {
   await oracle('header', '.fg-shell__header');
   await page.eval(`document.querySelector('.fg-composer__messageInput')?.blur(); return true`);
   await oracle('composer (idle)', '.fg-composer__inputWrapper');
-  await page.eval(`window.__forgeSeedTranscript(window.__forgeChannelId()); return true`);
+  await page.eval(`window.__kodactSeedTranscript(window.__kodactChannelId()); return true`);
   await sleep(800);
   // The seeded turns end with results, so the window is measured idle (the
   // spinner's height is divergence #46, not this window).
@@ -953,12 +953,12 @@ async function driveChatSurfaces() {
   // 48b (divergence #59): a guard note between the last tool result and the
   // next streamed assistant message renders once, as a tip row, and the turn
   // goes on.
-  const before = await page.eval(`return document.querySelectorAll('.forge-note-block').length`);
-  await page.eval(`window.__forgeGuardNote('edit-errors', '1'); return true`);
+  const before = await page.eval(`return document.querySelectorAll('.kodact-note-block').length`);
+  await page.eval(`window.__kodactGuardNote('edit-errors', '1'); return true`);
   await sleep(400);
-  const notes = await page.eval(`return [...document.querySelectorAll('.forge-note-block')].map(e => e.textContent.trim())`);
+  const notes = await page.eval(`return [...document.querySelectorAll('.kodact-note-block')].map(e => e.textContent.trim())`);
   await oracle('transcript (with a guard note)', '.fg-chat__messagesContainer');
-  record('chat', 'guard note (forge_guard_note)', {
+  record('chat', 'guard note (kodact_guard_note)', {
     sent: '—',
     effect: `${notes.length - before} note row(s): "${notes.at(-1) ?? ''}"`,
     verdict: notes.length - before === 1 && notes.at(-1) === 'The last edit introduced 1 error(s); sent back to fix them…' ? 'PASS' : 'FAIL',
@@ -982,7 +982,7 @@ async function driveWelcome() {
   ]) {
     await boot(query);
     const shown = await exists('.fg-welcome__container');
-    const buttons = await page.eval(`return [...document.querySelectorAll('.forge-welcome__primary, .forge-welcome__secondary')].map(b => b.textContent.trim())`);
+    const buttons = await page.eval(`return [...document.querySelectorAll('.kodact-welcome__primary, .kodact-welcome__secondary')].map(b => b.textContent.trim())`);
     if (shown) await oracle(`welcome: ${state}`, '.fg-welcome__container');
     record('welcome', state, {
       sent: '—',
@@ -1004,7 +1004,7 @@ async function driveSessionsPage() {
   await oracle('session manager', '.fg-sessionmanager__root');
   record(S, 'list', { sent: 'list_sessions_request, get_session_groups, get_collapsed_panel_sections', effect: `${names.length} rows`, verdict: names.length >= 2 ? 'PASS' : 'FAIL' });
 
-  const groups = () => page.eval(`return window.__forgeGroups()`);
+  const groups = () => page.eval(`return window.__kodactGroups()`);
   const menuRows = () => page.eval(`return [...document.querySelectorAll('.fg-contextmenu__contextMenu .fg-contextmenu__menuItem')].map(e => e.textContent.replace('›', '').trim())`);
   const rowAt = (text) => centre('.fg-sessions__sessionItem', text);
   async function rightClick(at, modifiers = 0) {
@@ -1223,8 +1223,8 @@ async function driveSessionsPage() {
     const r = sentOf(s, 'reveal_chat')[0];
     // The default location, an editor tab: the host opens the conversation's
     // own tab, and the history stays (no hand-off fade).
-    const tab = await page.eval(`return (window.__forgeEditorTabs ?? []).slice(-1)[0] ?? null`);
-    const fading = await page.eval(`return !!document.querySelector('.forge-handoff')`);
+    const tab = await page.eval(`return (window.__kodactEditorTabs ?? []).slice(-1)[0] ?? null`);
+    const fading = await page.eval(`return !!document.querySelector('.kodact-handoff')`);
     return {
       ok: !!r?.sessionId && tab?.sessionId === r.sessionId && !fading,
       effect: r ? `reveal_chat {sessionId:${r.sessionId?.slice(0, 8)}…, fromView:${r.fromView}}; tab ${tab?.key?.slice(0, 16) ?? 'none'}; history ${fading ? 'fading' : 'stays'}` : '',
@@ -1259,12 +1259,12 @@ async function driveSessionsPage() {
   // A read that fails ends in the list's own states, as the official's does
   // (it has no error state): here, "No sessions yet", not a spinner forever.
   await boot('page=sessions&endpoints=1');
-  await page.eval(`window.__forgeListFails = true;
-    window.__forgeHostPush({ type: 'visibility_changed', isVisible: false });
-    window.__forgeHostPush({ type: 'visibility_changed', isVisible: true }); return true`);
+  await page.eval(`window.__kodactListFails = true;
+    window.__kodactHostPush({ type: 'visibility_changed', isVisible: false });
+    window.__kodactHostPush({ type: 'visibility_changed', isVisible: true }); return true`);
   await sleep(800);
   const settled = await page.eval(`return document.querySelector('.fg-sessions__nullStateText')?.textContent.trim() ?? (document.querySelector('.fg-sessions__disconnectedText') ? 'spinner' : '')`);
-  await page.eval(`window.__forgeListFails = false; return true`);
+  await page.eval(`window.__kodactListFails = false; return true`);
   record(S, 'list error', { sent: 'list_sessions_request', effect: settled || '(nothing)', verdict: settled === 'No sessions yet' ? 'PASS' : 'FAIL' });
 }
 
@@ -1282,8 +1282,8 @@ async function driveSettings() {
         active: active?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40) ?? '',
         heading: heading?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60) ?? '',
         text: document.querySelector('.cursor-settings-pane-content')?.innerText.length ?? 0,
-        requests: [...new Set(window.__forgeSent.filter(m => m.type === 'request').map(m => m.request.type))],
-        fallbacks: window.__forgeFallbacks.slice(),
+        requests: [...new Set(window.__kodactSent.filter(m => m.type === 'request').map(m => m.request.type))],
+        fallbacks: window.__kodactFallbacks.slice(),
         errors: window.__driveErrors.slice(),
       }`);
     const ok = state.text > 0 && state.fallbacks.length === 0 && state.errors.length === 0;
@@ -1300,21 +1300,21 @@ async function driveSettings() {
 
 async function drivePlanPreview() {
   await boot('page=plan-preview', 3500);
-  const shown = await exists('.forge-plan-preview');
+  const shown = await exists('.kodact-plan-preview');
   let probe = null;
   if (shown) {
     probe = await page.eval(`const r = await eval(await (await fetch('/probes/probe-planpreview.js')).text()); return { checked: r.checked, clean: r.clean, structural: (r.structural ?? r.structuralRows ?? []).length ?? r.structural }`);
   }
   record('plan preview', 'page', {
     sent: '—',
-    effect: shown ? `probe-planpreview: ${JSON.stringify(probe)}` : 'no .forge-plan-preview',
+    effect: shown ? `probe-planpreview: ${JSON.stringify(probe)}` : 'no .kodact-plan-preview',
     verdict: shown ? 'PASS' : 'FAIL',
   });
 }
 
 // --------------------------------------------- agents pill and Agent map ---
 // agents-and-workflows phases 2-3: the mock host scripts the CLI's task
-// events (`__forgeSeedAgentTasks`) and answers stop_subagent /
+// events (`__kodactSeedAgentTasks`) and answers stop_subagent /
 // get_subagent_transcript with the official validation.
 async function driveAgentMap() {
   await boot(CHAT);
@@ -1323,7 +1323,7 @@ async function driveAgentMap() {
   const texts = (sel) => page.eval(`return [...document.querySelectorAll(${JSON.stringify(sel)})].map(e => e.textContent.replace(/\\s+/g, ' ').trim())`);
 
   const none = await pill();
-  await page.eval(`window.__forgeSeedAgentTasks(window.__forgeChannelId(), 'start'); window.__forgeSeedAgentTasks(window.__forgeChannelId(), 'progress'); return true`);
+  await page.eval(`window.__kodactSeedAgentTasks(window.__kodactChannelId(), 'start'); window.__kodactSeedAgentTasks(window.__kodactChannelId(), 'progress'); return true`);
   await sleep(500);
   const running = await pill();
   record('agents pill', 'running', {
@@ -1355,7 +1355,7 @@ async function driveAgentMap() {
   await sleep(300);
   oracleRuns.push({ window: 'agent map: agent card', root: `${CARD} .fg-dialog__dialog`, ...(await page.eval(ORACLE(`${CARD} .fg-dialog__dialog`))) });
 
-  await page.eval(`window.__forgeStopSubagentFails = true; return true`);
+  await page.eval(`window.__kodactStopSubagentFails = true; return true`);
   let m = await mark();
   await clickOn('.fg-task__dangerButton');
   await sleep(400);
@@ -1365,7 +1365,7 @@ async function driveAgentMap() {
     sent: describeSent(s), answer: 'error', effect: failure.join(' | '),
     verdict: s.requests.some((r) => r.type === 'stop_subagent') && failure.includes('The agent could not be stopped. It may have finished already.') ? 'PASS' : 'FAIL',
   });
-  await page.eval(`window.__forgeStopSubagentFails = false; return true`);
+  await page.eval(`window.__kodactStopSubagentFails = false; return true`);
   m = await mark();
   await clickOn('.fg-task__dangerButton');
   await sleep(500);
@@ -1394,7 +1394,7 @@ async function driveAgentMap() {
 
   // The rejected id: the official answers "Not a session and agent id".
   await boot(CHAT);
-  await page.eval(`window.__forgeAgentTaskIds = ['bad id!', 'a2', 'a3']; window.__forgeSeedAgentTasks(window.__forgeChannelId(), 'start'); return true`);
+  await page.eval(`window.__kodactAgentTaskIds = ['bad id!', 'a2', 'a3']; window.__kodactSeedAgentTasks(window.__kodactChannelId(), 'start'); return true`);
   await sleep(400);
   await clickOn('.fg-agentspill__agentsPill'); await sleep(300);
   await clickOn('[data-agent-status]'); await sleep(300);
@@ -1404,7 +1404,7 @@ async function driveAgentMap() {
     sent: 'get_subagent_transcript', answer: 'Not a session and agent id', effect: notice.join(' | '),
     verdict: notice.includes("The agent's earlier messages could not be read; showing what has arrived in this window.") ? 'PASS' : 'FAIL',
   });
-  await page.eval(`window.__forgeAgentTaskIds = ['a1b2c3d4e5f60001', 'a1b2c3d4e5f60002', 'a1b2c3d4e5f60003']; return true`);
+  await page.eval(`window.__kodactAgentTaskIds = ['a1b2c3d4e5f60001', 'a1b2c3d4e5f60002', 'a1b2c3d4e5f60003']; return true`);
 }
 
 // --------------------------------------------------------------- run ---

@@ -44,8 +44,8 @@ Harness on `127.0.0.1:8791`, stylesheets parsed (`[1, 5, 9869]`).
 - CSS modules added to `scripts/port-official-css.mjs`: `outputstyle` (`GCcFcA`,
   11 rules), `stylewizard` (`6c6QYQ`, 8 rules) and `dialoginput` (`-FIyPw`, 3
   rules — the text input the wizard's fields use).
-- Webview: `forge/OutputStylePicker.vue` (the official `DH0`),
-  `forge/OutputStyleWizard.vue` (`jU0`), `forge/outputStyle.ts` (the copy `f6`,
+- Webview: `kodact/OutputStylePicker.vue` (the official `DH0`),
+  `kodact/OutputStyleWizard.vue` (`jU0`), `kodact/outputStyle.ts` (the copy `f6`,
   the steps `lo`, the label formatter `$85` and the three checks `FU0`/`AU0`/`DU0`).
 - `core/Session.ts`: `outputStyle`, `outputStyleList` and the official
   write-sequence bookkeeping, plus `refreshOutputStyleForPicker`,

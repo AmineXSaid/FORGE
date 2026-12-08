@@ -17,12 +17,12 @@ import type {
     InitRequest,
     InitResponse,
     UpdateStateRequest,
-    ForgeAction,
-    RunForgeActionRequest,
-    RunForgeActionResponse,
-    ListForgeItemsRequest,
-    ListForgeItemsResponse,
-    ForgeItemEntry,
+    KodActAction,
+    RunKodActActionRequest,
+    RunKodActActionResponse,
+    ListKodActItemsRequest,
+    ListKodActItemsResponse,
+    KodActItemEntry,
     ListPluginsRequest,
     ListPluginsResponse,
     EnableBypassPermissionsRequest,
@@ -110,9 +110,9 @@ import type {
     // SubmitOAuthCodeRequest,
     // SubmitOAuthCodeResponse,
     OpenConfigFileRequest,
-    OpenForgeSettingsRequest,
-    OpenForgeSettingsResponse,
-    ForgeSettingsTab,
+    OpenKodActSettingsRequest,
+    OpenKodActSettingsResponse,
+    KodActSettingsTab,
     OpenConfigRequest,
     OpenConfigResponse,
     OpenHelpRequest,
@@ -149,10 +149,10 @@ import type {
     SdkProbeResponse
 } from '../../../shared/messages';
 import {
-    isForgeSettingsTab,
+    isKodActSettingsTab,
     CONFIG_SEARCH_MAX_LENGTH,
-    FORGE_CONFIG_SEARCH,
-    FORGE_HELP_TAB,
+    KODACT_CONFIG_SEARCH,
+    KODACT_HELP_TAB,
 } from '../../../shared/messages';
 import type { OpenOutputPanelRequest, OpenOutputPanelResponse, SideQuestionResponse } from '../../../shared/messages';
 import { parseSideQuestion } from '../sideQuestion';
@@ -181,17 +181,17 @@ import {
     TERMINAL_NEEDS_ENDPOINT,
     type WindowsShellKind
 } from '../terminalLaunch';
-import { brandEnvironment, forgeBanner, statusLineCommand, terminalSettings, withHooks } from '../terminalBrand';
+import { brandEnvironment, kodactBanner, statusLineCommand, terminalSettings, withHooks } from '../terminalBrand';
 import { readClaudeSettings, toClaudeSettingsSnapshot } from '../claudeSettings';
 import { terminalGuards } from '../terminalGuards';
-import { resolveGuardLevel, type CliGuardLaunch } from '../../../forge-sdk';
+import { resolveGuardLevel, type CliGuardLaunch } from '../../../kodact-sdk';
 import { attachSessionPermissionModes, initialPermissionModeFrom, validSessionId } from '../sessionPermissionModes';
 import { isFilesystemSafeSessionId, plannedRename } from '../sessionIdentity';
 import * as crypto from 'node:crypto';
 import { pairRow, statedContextWindow } from '../../endpoints/models';
 import { checkedProfileCount } from '../../endpoints/healthStore';
 import { answeringModelCount, isOffered } from '../../../shared/pairHealth';
-import { supportsSecondarySidebar } from '../../../commands/forgeCommands';
+import { supportsSecondarySidebar } from '../../../commands/kodactCommands';
 import { planForkConversation } from '../forkConversation';
 import {
     applyPanelSectionToggle,
@@ -201,7 +201,7 @@ import {
     sectionCollapsePatch,
     withoutSessions,
 } from '../../../shared/sessionGroups';
-import { listItems as listForgeItems } from '../../customizations/customizations';
+import { listItems as listKodActItems } from '../../customizations/customizations';
 import { loadAgents, resolveAgentsDir } from '../../agents/loader';
 import { PluginManager } from '../pluginManager';
 /**
@@ -250,7 +250,7 @@ export async function buildInitState(context: HandlerContext): Promise<InitRespo
     // push leaves the webview's own value alone.
     const openNewInTab = false;
 
-    // Forge-only: the history opens conversations in editor tabs (the official
+    // KodAct-only: the history opens conversations in editor tabs (the official
     // default), so it stays on screen rather than handing off to a side bar.
     const chatOpensInTab = readChatLocation() === 'panel';
 
@@ -270,7 +270,7 @@ export async function buildInitState(context: HandlerContext): Promise<InitRespo
     // menu's "Browse the web" row and the `@browser:` send path (step 28).
     const browserIntegrationSupported = context.sdkService.isBrowserIntegrationSupported();
 
-    // Forge-only: how many endpoint profiles parse. The empty state offers to
+    // KodAct-only: how many endpoint profiles parse. The empty state offers to
     // set one up when this is 0. Profiles that failed to parse are not counted
     // -- one is "configured" only if it can actually be selected.
     const endpointProfileCount = context.endpointService.listProfiles().profiles.length;
@@ -291,7 +291,7 @@ export async function buildInitState(context: HandlerContext): Promise<InitRespo
         thinkingLevel,
         ...(initialPermissionMode !== undefined && { initialPermissionMode }),
         allowDangerouslySkipPermissions,
-        // Forge-only: set where the CLI would refuse bypass, which hides the row (B4).
+        // KodAct-only: set where the CLI would refuse bypass, which hides the row (B4).
         ...(context.sdkService.getBypassUnavailableReason?.() && {
             bypassUnavailable: context.sdkService.getBypassUnavailableReason?.(),
         }),
@@ -302,7 +302,7 @@ export async function buildInitState(context: HandlerContext): Promise<InitRespo
         // The official `focusViewEnabled` on the init state: the persisted
         // preference, so a reload comes back in focus view (step 30).
         focusViewEnabled: focusView === true,
-        // 48b: Forge-only, read the way focusView is.
+        // 48b: KodAct-only, read the way focusView is.
         alphaModeEnabled: alphaMode === true
     };
 }
@@ -313,7 +313,7 @@ export async function buildInitState(context: HandlerContext): Promise<InitRespo
  *   let Q={type:"request",channelId:"",requestId:l8(),
  *          request:{type:"update_state",state:this.getCurrentState(),config:$}}
  *
- * Forge sends it when the endpoint settings change, so a page holding the
+ * KodAct sends it when the endpoint settings change, so a page holding the
  * welcome gate learns about an endpoint the moment it is saved, without a
  * reload. `config` is the same bounded read `get_claude_state` answers with,
  * because a new or newly selected profile changes the model list the gate
@@ -344,7 +344,7 @@ export async function buildStateOnlyUpdate(context: HandlerContext): Promise<Upd
  *
  * One function, used by both `get_claude_state` and `sdk_probe`, so the chat's
  * picker and Settings can never disagree. The CLI's own model table is never
- * served: it lists Anthropic tiers, and Forge talks only to the endpoints the
+ * served: it lists Anthropic tiers, and KodAct talks only to the endpoints the
  * user set up. Nothing here touches the network -- the rows come from settings
  * and the stored health -- so the handshake no longer waits on a gateway's
  * `/models`, and no longer falls back to the Anthropic table when one is slow.
@@ -572,7 +572,7 @@ export function resetConfigProbe(): void {
  *   return this.config=Q,Q.then((X)=>{if(this.config===Q)this.settledConfig=X},()=>{}),Q
  *
  * There is no give-up budget: the config is settled by the first chat launch
- * (`claimConfigResolver`) or, when none comes within 500ms, by a probe. Forge
+ * (`claimConfigResolver`) or, when none comes within 500ms, by a probe. KodAct
  * adds the push on settle, because its handshake may have answered first.
  */
 export function loadSharedConfig(context: HandlerContext): Promise<ClaudeConfig> {
@@ -665,7 +665,7 @@ function startFallbackProbe(context: HandlerContext, resolver: ConfigResolver): 
  *
  * `M()` is the re-claim: a config asked for while this launch was spawning is
  * settled by it too. A later launch refreshes the cache instead: the official
- * patches its model lists there, and Forge's model rows come from settings,
+ * patches its model lists there, and KodAct's model rows come from settings,
  * so what it refreshes is the command list, which a new plugin or skill
  * changes. A launch that fails before answering hands the config back to the
  * fallback probe rather than rejecting it, so the handshake's provisional
@@ -723,7 +723,7 @@ export async function handleSdkProbe(
         timeoutMs: clampProbeTimeout(request.timeoutMs)
     });
 
-    // The CLI's model table describes Anthropic tiers; Forge offers only the
+    // The CLI's model table describes Anthropic tiers; KodAct offers only the
     // endpoint and model pairs the user set up (none, before any exists).
     // The row shape is the SDK's `ModelInfo` exactly, so `Session.ts` and
     // Settings gate on it without knowing anything changed.
@@ -1023,7 +1023,7 @@ export const MAX_NOTIFICATION_BUTTONS = 5;
 
 /**
  * The official `show_notification`, minus `onlyIfNotVisible` and the reveal on
- * a button: Forge's webview sends neither (every caller passes a message and a
+ * a button: KodAct's webview sends neither (every caller passes a message and a
  * severity), so both branches would be unreachable.
  *
  * B3: the message is a string, the buttons strings. The official spreads
@@ -1086,15 +1086,15 @@ export function isEditorTabChat(webviewId: string | undefined): boolean {
  *            {type:"new_conversation_tab_response"}}
  *
  * The webview sends it only when `openNewInTab` (a chat in a tab), from the
- * header's New session button and "/" → New conversation. Forge's request
+ * header's New session button and "/" → New conversation. KodAct's request
  * carries no `sessionId` (the fork-into-a-tab branch is not ported), and
- * `forge.editor.open` takes no arguments, so a new, empty tab opens.
+ * `kodact.editor.open` takes no arguments, so a new, empty tab opens.
  */
 export async function handleNewConversationTab(
     _request: NewConversationTabRequest,
     _context: HandlerContext
 ): Promise<NewConversationTabResponse> {
-    await vscode.commands.executeCommand("forge.editor.open");
+    await vscode.commands.executeCommand("kodact.editor.open");
     return { type: "new_conversation_tab_response" };
 }
 
@@ -1169,7 +1169,7 @@ export async function handleOpenDiff(
     const leftUri = vscode.Uri.file(leftPath);
     const rightUri = vscode.Uri.file(rightPath);
 
-    const diffTitle = `${path.basename(request.originalFilePath || request.newFilePath || rightPath)} (Forge)`;
+    const diffTitle = `${path.basename(request.originalFilePath || request.newFilePath || rightPath)} (KodAct)`;
 
     // Wait for the user to accept or reject from the editor title bar. The
     // response is how the decision reaches the CLI: the edits we return are the
@@ -1240,7 +1240,7 @@ export async function handleListSessions(
  *                               if(!z) this.onSessionRenamed?.($,J), this.renameSessionOnCli($,J);
  *                               return {type:"rename_session_response",skipped:z} }
  *
- * Forge appends the same `custom-title` line through the SDK's `renameSession`
+ * KodAct appends the same `custom-title` line through the SDK's `renameSession`
  * (sdk.d.ts:3029) and, when it lands, pushes `session_renamed` the way
  * `onSessionRenamed` does. `renameSessionOnCli` has no counterpart: the
  * installed SDK's `Query` has no `renameSession` (see `docs/sdk-upgrade.md`),
@@ -1319,7 +1319,7 @@ export async function handleGetSubagentTranscript(
  *            sessionId:await(await U6.load(this.cwd,this.logger))
  *              .forkSession($.request.forkedFromSession,$.request.resumeSessionAt)}
  *
- * Forge validates first (B3 — the webview is untrusted) and then forks through
+ * KodAct validates first (B3 — the webview is untrusted) and then forks through
  * the SDK. A bad id **throws**, exactly as the official's store does
  * (`invalid session id` / `Session … not found` / `Message … not found in
  * session …`), so the webview's `.catch` shows "Failed to fork conversation: …"
@@ -1355,11 +1355,11 @@ export async function handleForkConversation(
  * either way -- the official never errors here.
  */
 /**
- * Forge-only: the mode menu's Expert row (production audit, Phase 6, item 2).
+ * KodAct-only: the mode menu's Expert row (production audit, Phase 6, item 2).
  *
  * The webview is untrusted input (B3): `enabled` must be a boolean and the
- * channel one Forge is running; the output style is the fixed
- * `forge:Expert` (or none), never a value from the request.
+ * channel one KodAct is running; the output style is the fixed
+ * `kodact:Expert` (or none), never a value from the request.
  */
 export async function handleSetExpertMode(
     request: SetExpertModeRequest,
@@ -1400,7 +1400,7 @@ export async function handleArchiveSession(
  *                              if(Y) await this.settings.setSessionGroups(Y); … }
  *
  * The id comes back ungrouped: it is pruned out of every session group
- * (production audit, Phase 6). Forge has no teleported sessions, so there is
+ * (production audit, Phase 6). KodAct has no teleported sessions, so there is
  * no `remote:` origin to prune with it.
  */
 export async function handleUnarchiveSession(
@@ -1428,7 +1428,7 @@ export async function handleUnarchiveSession(
  * webview-provider subclass forwards it
  * (`this.onSetSessionUnread?.($.request.sessionKey, $.request.unread)`) to the
  * window manager's `setSessionUnread`, which writes `globalState` and then
- * `broadcastSessionStates()`. Forge does both here.
+ * `broadcastSessionStates()`. KodAct does both here.
  *
  * `sessionKey` is validated as the official validates it — a 1..200 character
  * string (`bJ()`), not a UUID — because a remote key is `remote:<id>`.
@@ -1593,7 +1593,7 @@ export async function handleListFiles(
     const cwd = workspaceService.getDefaultWorkspaceFolder()?.uri.fsPath || process.cwd();
 
     // Step 28: the official `findFiles($)` (extension.js @3306700), minus the
-    // `@terminal:` branch Forge has no mentions for:
+    // `@terminal:` branch KodAct has no mentions for:
     //
     //   let Q=$?.toLowerCase()??"";
     //   if(Q.startsWith("browser:"))return this.getMatchingBrowserTabs($,!1);
@@ -1674,7 +1674,7 @@ export async function handleStatPath(
 }
 
 /**
- * Forge-only: export a conversation as JSON (`chatExport.ts`). The session id
+ * KodAct-only: export a conversation as JSON (`chatExport.ts`). The session id
  * is checked before it touches the filesystem (B3); the user picks the target.
  */
 export async function handleExportConversation(
@@ -1694,17 +1694,17 @@ export async function handleExportConversation(
         title: 'Export conversation',
         saveLabel: 'Export',
         defaultUri: vscode.Uri.file(path.join(cwd, exportFileName(exported.title, sessionId))),
-        filters: { 'Forge chat (JSON)': ['json'] },
+        filters: { 'KodAct chat (JSON)': ['json'] },
     });
     if (!target) return { type: "export_conversation_response", saved: false };
     await fs.promises.writeFile(target.fsPath, JSON.stringify(exported, null, 2), 'utf8');
     context.logService.info(`[export] session ${sessionId} -> ${target.fsPath} (${rows.length} rows)`);
-    void vscode.window.showInformationMessage(`Forge: conversation exported to ${path.basename(target.fsPath)}.`);
+    void vscode.window.showInformationMessage(`KodAct: conversation exported to ${path.basename(target.fsPath)}.`);
     return { type: "export_conversation_response", saved: true, path: target.fsPath };
 }
 
 /**
- * Forge-only: import a conversation exported as JSON. It is written as a new
+ * KodAct-only: import a conversation exported as JSON. It is written as a new
  * transcript of this workspace (new session id, new row uuids, this cwd), so
  * the CLI resumes it like any conversation and the model carries on from it.
  */
@@ -1718,7 +1718,7 @@ export async function handleImportConversation(
         title: 'Import conversation',
         openLabel: 'Import',
         canSelectMany: false,
-        filters: { 'Forge chat (JSON)': ['json'] },
+        filters: { 'KodAct chat (JSON)': ['json'] },
     });
     const source = picked?.[0];
     if (!source) return { type: "import_conversation_response" };
@@ -1736,8 +1736,8 @@ export async function handleImportConversation(
 }
 
 /**
- * Forge-only: save an attachment the message cannot carry under
- * `.forge/attachments/` in the workspace (`attachmentStaging.ts`), and say what
+ * KodAct-only: save an attachment the message cannot carry under
+ * `.kodact/attachments/` in the workspace (`attachmentStaging.ts`), and say what
  * the model should be told about it. The name is reduced to a base name and
  * the size bounded there; this only picks the workspace.
  */
@@ -1893,13 +1893,13 @@ export async function handleOpenURL(
  * confirming first -- `add` asks five questions and then a save destination.
  */
 export const ENDPOINT_ACTION_COMMANDS: Record<EndpointAction, string> = {
-    select: "forge.selectEndpoint",
-    add: "forge.addEndpoint",
-    edit: "forge.editEndpoints",
-    status: "forge.endpointStatus",
-    diagnostics: "forge.runEndpointDiagnostics",
-    capabilities: "forge.detectCapabilities",
-    models: "forge.listEndpointModels",
+    select: "kodact.selectEndpoint",
+    add: "kodact.addEndpoint",
+    edit: "kodact.editEndpoints",
+    status: "kodact.endpointStatus",
+    diagnostics: "kodact.runEndpointDiagnostics",
+    capabilities: "kodact.detectCapabilities",
+    models: "kodact.listEndpointModels",
 };
 
 export async function handleRunEndpointAction(
@@ -1926,28 +1926,28 @@ export async function handleRunEndpointAction(
  * actions (B3): only these five strings resolve, each to a command that asks
  * its own questions and confirms before writing anything.
  */
-export const FORGE_ACTION_COMMANDS: Record<ForgeAction, string> = {
-    "create-skill": "forge.createSkill",
-    "add-skill": "forge.addSkill",
+export const KODACT_ACTION_COMMANDS: Record<KodActAction, string> = {
+    "create-skill": "kodact.createSkill",
+    "add-skill": "kodact.addSkill",
     // Asks which kind first: a Claude Code agent or a Hermes agent.
-    "create-agent": "forge.createAgent",
-    "create-command": "forge.createSlashCommand",
-    "add-mcp-server": "forge.addMcpServer",
+    "create-agent": "kodact.createAgent",
+    "create-command": "kodact.createSlashCommand",
+    "add-mcp-server": "kodact.addMcpServer",
 };
 
-export async function handleRunForgeAction(
-    request: RunForgeActionRequest,
+export async function handleRunKodActAction(
+    request: RunKodActActionRequest,
     context: HandlerContext
-): Promise<RunForgeActionResponse> {
-    const command = Object.prototype.hasOwnProperty.call(FORGE_ACTION_COMMANDS, request.action)
-        ? FORGE_ACTION_COMMANDS[request.action]
+): Promise<RunKodActActionResponse> {
+    const command = Object.prototype.hasOwnProperty.call(KODACT_ACTION_COMMANDS, request.action)
+        ? KODACT_ACTION_COMMANDS[request.action]
         : undefined;
     if (!command) {
-        throw new Error(`Unknown Forge action: ${String(request.action)}`);
+        throw new Error(`Unknown KodAct action: ${String(request.action)}`);
     }
-    context.logService.info(`[run_forge_action] ${request.action} -> ${command}`);
+    context.logService.info(`[run_kodact_action] ${request.action} -> ${command}`);
     await vscode.commands.executeCommand(command);
-    return { type: "run_forge_action_response" };
+    return { type: "run_kodact_action_response" };
 }
 
 /**
@@ -1956,30 +1956,30 @@ export async function handleRunForgeAction(
  * install has neither, and "none yet" is the answer the tab should give.
  *
  * Agents are both kinds: Claude Code agents (`.claude/agents`, the CLI's
- * subagents) and Hermes agents (`forge.agentsDir`, `.forge/agents` by default),
+ * subagents) and Hermes agents (`kodact.agentsDir`, `.kodact/agents` by default),
  * each marked with its type, and the Hermes agent in use marked active.
  */
-export async function handleListForgeItems(
-    request: ListForgeItemsRequest,
+export async function handleListKodActItems(
+    request: ListKodActItemsRequest,
     context: HandlerContext
-): Promise<ListForgeItemsResponse> {
+): Promise<ListKodActItemsResponse> {
     if (request.kind !== "skills" && request.kind !== "agents" && request.kind !== "commands") {
-        throw new Error(`list_forge_items: unknown kind ${String(request.kind)}`);
+        throw new Error(`list_kodact_items: unknown kind ${String(request.kind)}`);
     }
     const root = context.workspaceService.getDefaultWorkspaceFolder()?.uri.fsPath;
-    const items: ForgeItemEntry[] = listForgeItems(request.kind, root);
+    const items: KodActItemEntry[] = listKodActItems(request.kind, root);
     if (request.kind !== "agents") {
-        return { type: "list_forge_items_response", items };
+        return { type: "list_kodact_items_response", items };
     }
-    const forge = vscode.workspace.getConfiguration("forge");
-    const dir = resolveAgentsDir(forge.get<string>("agentsDir", "") ?? "", root);
-    const active = forge.get<string>("activeAgent", "")?.trim() ?? "";
-    const hermes: ForgeItemEntry[] = dir
+    const kodact = vscode.workspace.getConfiguration("kodact");
+    const dir = resolveAgentsDir(kodact.get<string>("agentsDir", "") ?? "", root);
+    const active = kodact.get<string>("activeAgent", "")?.trim() ?? "";
+    const hermes: KodActItemEntry[] = dir
         ? loadAgents(dir).agents.map((agent) => ({
             kind: "agents" as const,
             name: agent.name,
             description: agent.description,
-            // A Hermes agent belongs to the workspace, unless forge.agentsDir
+            // A Hermes agent belongs to the workspace, unless kodact.agentsDir
             // points somewhere of its own.
             scope: root && !path.relative(root, agent.file).startsWith("..") ? "project" as const : "user" as const,
             path: agent.file,
@@ -1988,7 +1988,7 @@ export async function handleListForgeItems(
         }))
         : [];
     return {
-        type: "list_forge_items_response",
+        type: "list_kodact_items_response",
         items: [...items.map((item) => ({ ...item, agentType: "claude-code" as const })), ...hermes],
     };
 }
@@ -2018,12 +2018,12 @@ export async function handleEnableBypassPermissions(
     // session from launching (`bypassGate.ts`), so it is not offered.
     const unavailable = context.sdkService.getBypassUnavailableReason?.();
     if (unavailable) {
-        void vscode.window.showWarningMessage(`Forge: ${unavailable}`);
+        void vscode.window.showWarningMessage(`KodAct: ${unavailable}`);
         return { type: "enable_bypass_permissions_response", enabled: false };
     }
     const policy = context.agentService.getCachedClaudeSettings?.()?.effective?.permissions;
     if (policy?.disableBypassPermissionsMode === 'disable') {
-        void vscode.window.showWarningMessage('Forge: bypass permissions is disabled by your organization\'s managed settings.');
+        void vscode.window.showWarningMessage('KodAct: bypass permissions is disabled by your organization\'s managed settings.');
         return { type: "enable_bypass_permissions_response", enabled: false };
     }
     const answer = await vscode.window.showWarningMessage(
@@ -2031,9 +2031,9 @@ export async function handleEnableBypassPermissions(
         {
             modal: true,
             detail:
-                'Forge will run tools and commands, including ones that change or delete files, without asking first. ' +
+                'KodAct will run tools and commands, including ones that change or delete files, without asking first. ' +
                 'Recommended only for sandboxes with no internet access. You can turn it off again in Settings ' +
-                '(forge.allowDangerouslySkipPermissions).',
+                '(kodact.allowDangerouslySkipPermissions).',
         },
         ALLOW_BYPASS_ACTION
     );
@@ -2041,9 +2041,9 @@ export async function handleEnableBypassPermissions(
         return { type: "enable_bypass_permissions_response", enabled: false };
     }
     await vscode.workspace
-        .getConfiguration('forge')
+        .getConfiguration('kodact')
         .update('allowDangerouslySkipPermissions', true, vscode.ConfigurationTarget.Global);
-    context.logService.info('[bypass] forge.allowDangerouslySkipPermissions turned on by the user');
+    context.logService.info('[bypass] kodact.allowDangerouslySkipPermissions turned on by the user');
     return { type: "enable_bypass_permissions_response", enabled: true };
 }
 
@@ -2216,8 +2216,8 @@ function isPresent<T>(value: T | undefined): value is T {
 /**
  * Bring the chat view forward, wherever it is configured to live.
  *
- * The host runs its own commands here: `forge.sidebar.open` knows the
- * primary/secondary fallback, and `forge.newConversation` reveals and then
+ * The host runs its own commands here: `kodact.sidebar.open` knows the
+ * primary/secondary fallback, and `kodact.newConversation` reveals and then
  * sends the UI command. The webview names an intent, never a command (B3).
  */
 export async function handleRevealChat(
@@ -2269,7 +2269,7 @@ export async function handleRevealChat(
         context.agentService.notifyClient({ type: 'ui_command', command: 'arrive' });
     }
     const reveal = vscode.commands.executeCommand(
-        request.newConversation && !sessionId ? 'forge.newConversation' : 'forge.sidebar.open'
+        request.newConversation && !sessionId ? 'kodact.newConversation' : 'kodact.sidebar.open'
     );
 
     // The request came from the sessions view in the primary side bar. With
@@ -2278,7 +2278,7 @@ export async function handleRevealChat(
     //
     // Only then. With the chat in the primary side bar this would close what
     // is being revealed; and the history opened as an editor tab
-    // ("Forge: Past Conversations") is not in a side bar at all, so closing one
+    // ("KodAct: Past Conversations") is not in a side bar at all, so closing one
     // would take away Explorer or whatever else is there.
     //
     // "Very very fast" (2026-09-24): it no longer waits for the reveal. The
@@ -2313,7 +2313,7 @@ export async function handleRevealChat(
 /**
  * How long the host waits before closing the side bar it handed off from.
  *
- * Paired with `--forge-handoff-duration` in `forge-design.css`: the webview
+ * Paired with `--kodact-handoff-duration` in `kodact-design.css`: the webview
  * fades the history out over that long, and the panel must not be taken away
  * mid-fade. Keep this the longer of the two if they ever drift. Two frames
  * since 2026-09-24 ("very very fast"), down from 70ms.
@@ -2342,7 +2342,7 @@ function chatLivesInSecondarySideBar(): boolean {
  * File types only. The `command:<id>` escape hatch this used to carry is gone
  * (step 32): the webview naming a VS Code command is what B3 forbids, and every
  * row that needed one now has a typed request whose vocabulary the host owns --
- * `open_forge_settings`, `open_config`, `open_help`, `run_endpoint_action`.
+ * `open_kodact_settings`, `open_config`, `open_help`, `run_endpoint_action`.
  */
 export async function handleOpenConfigFile(
     request: OpenConfigFileRequest,
@@ -2353,7 +2353,7 @@ export async function handleOpenConfigFile(
     try {
         // Step 32 deleted the `command:` branch. The webview used to be able to
         // name a VS Code command here, from an allow-list; it now names a
-        // Settings tab (`open_forge_settings`), a settings search
+        // Settings tab (`open_kodact_settings`), a settings search
         // (`open_config`) or the docs (`open_help`), and nothing on this path
         // executes a command the webview chose. A leftover `command:` value is
         // treated as what it now is: not a config file.
@@ -2364,7 +2364,7 @@ export async function handleOpenConfigFile(
         }
         // VS Code 设置
         else if (configType === "vscode") {
-            await vscode.commands.executeCommand('workbench.action.openSettings', FORGE_CONFIG_SEARCH);
+            await vscode.commands.executeCommand('workbench.action.openSettings', KODACT_CONFIG_SEARCH);
         }
         // 用户配置文件
         else {
@@ -2396,7 +2396,7 @@ export async function handleOpenConfigFile(
  *   await commands.executeCommand("workbench.action.openSettings", $ || "claudeCode");
  *
  * Both official callers pass nothing, so the default is what actually ships;
- * Forge's is `forge`, its settings prefix. B3: `searchString` must be a string
+ * KodAct's is `kodact`, its settings prefix. B3: `searchString` must be a string
  * and is length-capped, because it is the one thing the webview controls here,
  * and it is a search box query -- not a path, a command or an id.
  */
@@ -2412,11 +2412,11 @@ export async function handleOpenConfig(
         throw new Error(`open_config: searchString is longer than ${CONFIG_SEARCH_MAX_LENGTH} characters`);
     }
     await vscode.commands.executeCommand('workbench.action.focusFirstEditorGroup');
-    await vscode.commands.executeCommand('workbench.action.openSettings', searchString || FORGE_CONFIG_SEARCH);
+    await vscode.commands.executeCommand('workbench.action.openSettings', searchString || KODACT_CONFIG_SEARCH);
     return { type: "open_config_response" };
 }
 
-/** The official `openOutputPanel(){this.output.show()}`: the Forge output channel. */
+/** The official `openOutputPanel(){this.output.show()}`: the KodAct output channel. */
 export async function handleOpenOutputPanel(
     _request: OpenOutputPanelRequest,
     context: HandlerContext
@@ -2430,8 +2430,8 @@ export async function handleOpenOutputPanel(
  *
  *   let $=Uri.parse(<the Claude Code docs website>);await env.openExternal($)
  *
- * Forge's help is its own Guide, so this opens Forge Settings on the Guide tab
- * instead, the same way `open_forge_settings` does -- including the push that
+ * KodAct's help is its own Guide, so this opens KodAct Settings on the Guide tab
+ * instead, the same way `open_kodact_settings` does -- including the push that
  * selects the tab when Settings is already open. Nothing leaves the machine,
  * and the webview sends no payload, so there is nothing it can redirect.
  */
@@ -2439,40 +2439,40 @@ export async function handleOpenHelp(
     _request: OpenHelpRequest,
     context: HandlerContext
 ): Promise<OpenHelpResponse> {
-    context.webViewService.openEditorPage('settings', 'Forge Settings', undefined, { tab: FORGE_HELP_TAB });
+    context.webViewService.openEditorPage('settings', 'KodAct Settings', undefined, { tab: KODACT_HELP_TAB });
     return { type: "open_help_response" };
 }
 
 /**
- * Step 31: open Forge's Settings page on a named tab.
+ * Step 31: open KodAct's Settings page on a named tab.
  *
- * This replaces `open_config_file {configType:"command:forge.openSettings"}`.
+ * This replaces `open_config_file {configType:"command:kodact.openSettings"}`.
  * The difference is B3: the webview no longer names a VS Code command, it names
  * a tab, and the only values it can name are the real tab ids. Anything else
  * falls back to General **and runs nothing else** -- there is no path here that
  * executes a command the webview chose.
  */
-export async function handleOpenForgeSettings(
-    request: OpenForgeSettingsRequest,
+export async function handleOpenKodActSettings(
+    request: OpenKodActSettingsRequest,
     context: HandlerContext
-): Promise<OpenForgeSettingsResponse> {
-    const tab: ForgeSettingsTab = isForgeSettingsTab(request.tab) ? request.tab : 'general';
+): Promise<OpenKodActSettingsResponse> {
+    const tab: KodActSettingsTab = isKodActSettingsTab(request.tab) ? request.tab : 'general';
     if (request.tab !== undefined && tab !== request.tab) {
-        context.logService.warn(`[openForgeSettings] unknown tab ${JSON.stringify(request.tab)}; opening General`);
+        context.logService.warn(`[openKodActSettings] unknown tab ${JSON.stringify(request.tab)}; opening General`);
     }
     // The settings page is a singleton, so it takes no instanceId.
-    context.webViewService.openEditorPage('settings', 'Forge Settings', undefined, { tab });
-    return { type: "open_forge_settings_response", tab };
+    context.webViewService.openEditorPage('settings', 'KodAct Settings', undefined, { tab });
+    return { type: "open_kodact_settings_response", tab };
 }
 
-/** Forge's version, from the extension's own manifest. */
-function forgeVersion(): string {
-    return vscode.extensions?.getExtension("msaid.forge")?.packageJSON?.version ?? "";
+/** KodAct's version, from the extension's own manifest. */
+function kodactVersion(): string {
+    return vscode.extensions?.getExtension("msaid.kodact")?.packageJSON?.version ?? "";
 }
 
 /**
- * Write the terminal's `--settings` file next to forge.json: the chat's flag
- * settings, so the terminal runs on the same profile, with Forge's branding on
+ * Write the terminal's `--settings` file next to kodact.json: the chat's flag
+ * settings, so the terminal runs on the same profile, with KodAct's branding on
  * top. Rewritten at every launch, so it always reflects the current endpoint.
  */
 async function writeTerminalSettings(
@@ -2483,10 +2483,10 @@ async function writeTerminalSettings(
     const dir = path.join(os.homedir(), ".claude");
     let base: Record<string, unknown> = {};
     try {
-        const parsed = JSON.parse(await fs.promises.readFile(path.join(dir, "forge.json"), "utf8"));
+        const parsed = JSON.parse(await fs.promises.readFile(path.join(dir, "kodact.json"), "utf8"));
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) base = parsed;
     } catch {
-        // No forge.json yet, or unreadable: the terminal gets the branding alone.
+        // No kodact.json yet, or unreadable: the terminal gets the branding alone.
     }
     // The user's own renderer choice, which the terminal must not override.
     let userTui: unknown;
@@ -2498,7 +2498,7 @@ async function writeTerminalSettings(
     // The guards' hook layer, when guards run for this launch.
     let guardSettings: Record<string, unknown> = {};
     if (guardSettingsFile) guardSettings = JSON.parse(await fs.promises.readFile(guardSettingsFile, "utf8"));
-    const file = path.join(dir, "forge-terminal.json");
+    const file = path.join(dir, "kodact-terminal.json");
     await fs.promises.mkdir(dir, { recursive: true });
     await fs.promises.writeFile(file, JSON.stringify(withHooks(terminalSettings(base, brand, statusLine, userTui), guardSettings), null, 2) + "\n", "utf8");
     return file;
@@ -2508,7 +2508,7 @@ async function writeTerminalSettings(
  * 在终端打开 Claude
  *
  * The official `case"open_claude_in_terminal"`: validate with `JI0`, then run
- * `claude-vscode.terminal.open`, whose body is `Qd0`. Ported here, with Forge's
+ * `claude-vscode.terminal.open`, whose body is `Qd0`. Ported here, with KodAct's
  * bundled binary in place of the official's PATH lookup -- see
  * `terminalLaunch.ts` for why, and for the pure half of this.
  */
@@ -2538,7 +2538,7 @@ export async function handleOpenClaudeInTerminal(
     // without them can only answer "Not logged in · Please run /login".
     let endpointEnv = await context.endpointService.getEnvironment();
     if (!Object.keys(endpointEnv).length) {
-        // The welcome page's `$ forge` lands here every time: it is shown only
+        // The welcome page's `$ kodact` lands here every time: it is shown only
         // while there is no endpoint. So offer the setup and open the terminal
         // on what it saves, rather than refusing. Dismissed, or a setup that
         // saves nothing: no terminal, and nothing to report.
@@ -2546,7 +2546,7 @@ export async function handleOpenClaudeInTerminal(
         if (choice !== SET_UP_ENDPOINT_ACTION) {
             return { type: "open_claude_in_terminal_response" };
         }
-        await vscode.commands.executeCommand("forge.addEndpoint");
+        await vscode.commands.executeCommand("kodact.addEndpoint");
         endpointEnv = await context.endpointService.getEnvironment();
         if (!Object.keys(endpointEnv).length) {
             logService.info("Terminal not opened: the endpoint setup saved nothing");
@@ -2554,7 +2554,7 @@ export async function handleOpenClaudeInTerminal(
         }
     }
     // The small-model guards the chat runs as SDK callbacks, reached by the
-    // CLI as HTTP hooks (Forge SDK `prepareCliGuards`). A guard that cannot
+    // CLI as HTTP hooks (KodAct SDK `prepareCliGuards`). A guard that cannot
     // start costs the guards, never the terminal.
     let guards: CliGuardLaunch = { env: {}, dispose: () => {} };
     try {
@@ -2567,14 +2567,14 @@ export async function handleOpenClaudeInTerminal(
     } catch (error) {
         logService.warn(`[GuardHooks] terminal opened without guards: ${error instanceof Error ? error.message : String(error)}`);
     }
-    // Forge's branding: a banner VS Code writes before the shell starts, and a
-    // --settings file with Forge's spinner, tips, announcement and status line.
+    // KodAct's branding: a banner VS Code writes before the shell starts, and a
+    // --settings file with KodAct's spinner, tips, announcement and status line.
     // The CLI itself is Anthropic's and runs unmodified (see terminalBrand.ts).
     const activeProfile = context.endpointService.resolveActiveProfile?.();
     const brand = {
         endpoint: activeProfile?.name,
         model: endpointEnv.ANTHROPIC_MODEL,
-        agent: vscode.workspace.getConfiguration("forge").get<string>("activeAgent", "")?.trim() || undefined
+        agent: vscode.workspace.getConfiguration("kodact").get<string>("activeAgent", "")?.trim() || undefined
     };
     // One `--settings` file carries both: the guards' hooks are folded into it.
     const settingsPath = await writeTerminalSettings(
@@ -2582,7 +2582,7 @@ export async function handleOpenClaudeInTerminal(
         statusLineCommand(process.execPath, sdkService.asAbsolutePath(path.join("resources", "terminal", "statusline.js"))),
         guards.settingsFile
     );
-    // `--settings` is Forge's own argument, added here on the host: `JI0` above
+    // `--settings` is KodAct's own argument, added here on the host: `JI0` above
     // still decides everything the webview asked for.
     // Both paths reach the shell as variables (`launchCommand`); quoting them
     // still says, up front, when Command Prompt could not take one.
@@ -2604,10 +2604,10 @@ export async function handleOpenClaudeInTerminal(
     const placement = terminalPlacement(location);
     const terminal = terminalService.createTerminal({
         // The official reads the CLI's own title variable first.
-        name: process.env.CLAUDE_CODE_TERMINAL_TITLE || "Forge",
+        name: process.env.CLAUDE_CODE_TERMINAL_TITLE || "KodAct",
         // The brand cut: a terminal tab draws a file icon as an image, where the
         // masked cut's currentColor resolves to black and vanishes on a dark theme.
-        iconPath: vscode.Uri.file(sdkService.asAbsolutePath(path.join("resources", "forge-logo-brand.svg"))),
+        iconPath: vscode.Uri.file(sdkService.asAbsolutePath(path.join("resources", "kodact-logo-brand.svg"))),
         location:
             placement === "beside"
                 ? { viewColumn: vscode.ViewColumn.Beside }
@@ -2616,9 +2616,9 @@ export async function handleOpenClaudeInTerminal(
                   : undefined,
         isTransient: true,
         env,
-        message: forgeBanner({
+        message: kodactBanner({
             ...brand,
-            version: forgeVersion(),
+            version: kodactVersion(),
             cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
             color: !process.env.NO_COLOR
         })
@@ -2776,7 +2776,7 @@ export async function configFromQuery(
         // In the CLI's order, every field as sent.
         models: init.models ?? [],
         // `@internal` in the CLI's schema, so absent from the typings; the CLI
-        // omits the key when there is nothing to grey out, and so does Forge.
+        // omits the key when there is nothing to grey out, and so does KodAct.
         ...(Array.isArray(unavailable) && unavailable.length > 0
             ? { unavailable_models: unavailable as ClaudeConfig['models'] }
             : {}),
@@ -2847,12 +2847,12 @@ function getAssetUris(context: HandlerContext): Record<string, { light: string; 
         return {};
     }
 
-    // The Forge mark, with the brand fill baked in: these URIs are consumed as
+    // The KodAct mark, with the brand fill baked in: these URIs are consumed as
     // <img src>, where currentColor has nothing to inherit and renders black.
     const assets = {
-        forge: {
-            light: path.join("resources", "forge-logo-brand.svg"),
-            dark: path.join("resources", "forge-logo-brand.svg")
+        kodact: {
+            light: path.join("resources", "kodact-logo-brand.svg"),
+            dark: path.join("resources", "kodact-logo-brand.svg")
         }
     } as const;
 

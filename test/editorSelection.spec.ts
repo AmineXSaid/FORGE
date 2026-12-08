@@ -8,11 +8,11 @@
  *
  * - focus moving to something that is not a text editor (the chat opened as an
  *   editor tab, a terminal) **keeps** the selection while a text editor is
- *   still visible. Forge cleared it, so clicking into the chat to type wiped
+ *   still visible. KodAct cleared it, so clicking into the chat to type wiped
  *   the file and the lines just selected;
  * - an ignored editor (output, comments, a diff pane) getting focus changes
- *   nothing. Forge cleared the selection;
- * - closing the tracked file clears it. Forge kept a stale one;
+ *   nothing. KodAct cleared the selection;
+ * - closing the tracked file clears it. KodAct kept a stale one;
  * - `get_current_selection` answers with the tracked selection, not with
  *   `window.activeTextEditor`, which is `undefined` while a chat tab has focus.
  */
@@ -130,8 +130,8 @@ describe('the official xd0', () => {
     h.focus(file);
     const before = h.fired.length;
 
-    h.focus(editor('Forge', { scheme: 'output' }));
-    h.focus(editor('proposed.ts', { scheme: 'forge-diff-right' }));
+    h.focus(editor('KodAct', { scheme: 'output' }));
+    h.focus(editor('proposed.ts', { scheme: 'kodact-diff-right' }));
 
     expect(h.fired.length).toBe(before);
     expect(getTrackedSelection()?.filePath).toBe('src/app.ts');

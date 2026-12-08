@@ -1,4 +1,4 @@
-# Prompt: wire Forge's backend to the new official-clone frontend
+# Prompt: wire KodAct's backend to the new official-clone frontend
 
 > **Scope and order are set in `CLAUDE.md` ("Current task"), which wins over this file.**
 > Out of scope there: the microphone, and everything under Account & cloud (login / Switch account,
@@ -11,7 +11,7 @@ most of all: every button's window must work like the official one, row for row.
 
 ## 0. Context you need before touching anything
 
-**What Forge is.** A VS Code extension (`C:\Users\med-a\Music\Claudix`). The
+**What KodAct is.** A VS Code extension (`C:\Users\med-a\Music\Claudix`). The
 webview is Vue 3 (`src/webview/src`). The extension host is TypeScript
 (`src/services`, `src/extension.ts`). It runs the Claude Code CLI through
 `@anthropic-ai/claude-agent-sdk` **0.1.77** (package.json says `^0.1.76`).
@@ -28,21 +28,21 @@ is the real Claude Code extension, v2.1.270:
 The composer, its menus, the permission prompt, the sessions dropdown and the
 transcript now use the official DOM, classes and copy:
 
-| Surface | Forge file | Official source |
+| Surface | KodAct file | Official source |
 | --- | --- | --- |
-| `+` menu | `components/forge/AddMenu.vue` | `pV0` (module Lu5mZA) |
-| `/` command menu | `components/forge/CommandMenu.vue`, rows built in `components/ButtonArea.vue` (`menuCommands`, `runCommand`) | `TV0` + `registerAction(...)` registry |
+| `+` menu | `components/kodact/AddMenu.vue` | `pV0` (module Lu5mZA) |
+| `/` command menu | `components/kodact/CommandMenu.vue`, rows built in `components/ButtonArea.vue` (`menuCommands`, `runCommand`) | `TV0` + `registerAction(...)` registry |
 | Model picker + pill | `components/ModelSelect.vue` | `HF1` pill, `aV0` popup, `H75` rows, `QF1` effort row |
-| Mode button/menu | `components/ModeSelect.vue`, `components/forge/ModeIcon.vue` | `$H0` |
-| Effort slider / toggle | `components/forge/EffortSlider.vue`, `ToggleSwitch.vue` | `ko` (P1HaRA), `Xj` (0c4GDA) |
+| Mode button/menu | `components/ModeSelect.vue`, `components/kodact/ModeIcon.vue` | `$H0` |
+| Effort slider / toggle | `components/kodact/EffortSlider.vue`, `ToggleSwitch.vue` | `ko` (P1HaRA), `Xj` (0c4GDA) |
 | Permission prompt | `components/PermissionRequestModal.vue` | `y5` (qlaBag), `gT` contenteditable |
-| Past conversations | `components/forge/SessionsDropdown.vue` (opened from the header clock in `pages/ChatPage.vue`) | `QW0` + `At` + `V95` |
-| User message | `components/Messages/UserMessage.vue`, `components/forge/ExpandableText.vue` | `g85`, `xq0` |
+| Past conversations | `components/kodact/SessionsDropdown.vue` (opened from the header clock in `pages/ChatPage.vue`) | `QW0` + `At` + `V95` |
+| User message | `components/Messages/UserMessage.vue`, `components/kodact/ExpandableText.vue` | `g85`, `xq0` |
 | Assistant message | `components/Messages/AssistantMessage.vue` | `u85`, status `p85` |
 | Markdown | `components/Messages/blocks/TextBlock.vue` | `r$` (-a7MRw), copy button `US` (CEmTFw) |
 
-The official only registers a row when its host can do the job. Forge follows
-the same rule, so **rows with no Forge backend were left out.** Your job is to
+The official only registers a row when its host can do the job. KodAct follows
+the same rule, so **rows with no KodAct backend were left out.** Your job is to
 build those backends and then add the rows back, exactly as the official has them.
 
 ---
@@ -50,11 +50,11 @@ build those backends and then add the rows back, exactly as the official has the
 ## Part A: frontend defects to fix first (small, measured, not yet fixed)
 
 1. **The app doesn't fill the webview.** The official has
-   `#root{display:flex;flex:1;min-width:0;max-width:100%}`, but Forge mounts on
+   `#root{display:flex;flex:1;min-width:0;max-width:100%}`, but KodAct mounts on
    `#app` and has no such rule. Measured in the harness: body 460px, `#app` 412px.
    That's why the sessions dropdown clips off the left edge (it uses the
    official right-anchor formula). Add the rule for `#app` in
-   `styles/forge-fonts.css`, next to the other official globals.
+   `styles/kodact-fonts.css`, next to the other official globals.
 2. **The Slash Commands section is always empty.** `ButtonArea.vue` accepts a
    `slashCommands` prop, but `ChatInputBox.vue` never passes it. The official
    source is `claudeConfig.value.commands` (`qz0(J.commandRegistry, commands, ...)`;
@@ -83,10 +83,10 @@ build those backends and then add the rows back, exactly as the official has the
 ## Part B: backend work, surface by surface
 
 The format for each item: the UI row, then the official request (webview→host),
-then the official host implementation (`extension.js`), then what Forge has
+then the official host implementation (`extension.js`), then what KodAct has
 today, then what to build.
 
-Forge's request dispatcher is the `switch` in
+KodAct's request dispatcher is the `switch` in
 `src/services/claude/ClaudeAgentService.ts` (around lines 660–810). Request and
 response types live in `src/shared/messages.ts`. Webview transport methods live
 in `src/webview/src/transport/BaseTransport.ts`. Handlers live in
@@ -106,7 +106,7 @@ in `src/webview/src/transport/BaseTransport.ts`. Handlers live in
   `submit_oauth_code {code}`.
 
 ### B2. Effort (the effort row in "/", the effort row in the model picker, the pill label)
-- **Today Forge records effort but it changes nothing.** `ChatPage.handleEffortSelect`
+- **Today KodAct records effort but it changes nothing.** `ChatPage.handleEffortSelect`
   calls `session.setThinkingLevel(level)`. The host's
   `ClaudeAgentService.getMaxThinkingTokens` returns `0` for `off` and `31999`
   for everything else.
@@ -130,7 +130,7 @@ in `src/webview/src/transport/BaseTransport.ts`. Handlers live in
   - Keep "Ultracode" (`xhigh` plus the flag) out unless the CLI supports it.
   - Then make the webview's effort state separate from `thinkingLevel`.
 - Levels shown today are `low | medium | high | xhigh | max`
-  (`components/forge/effort.ts`). **Check `max` against the settings enum**,
+  (`components/kodact/effort.ts`). **Check `max` against the settings enum**,
   which lists only low/medium/high/xhigh. The official takes the levels from
   `model.supportedEffortLevels`, and when the model doesn't support effort it
   unregisters the row (`effort-level`). Do the same: hide the slider when the
@@ -143,11 +143,11 @@ in `src/webview/src/transport/BaseTransport.ts`. Handlers live in
   settings (`getShowThinkingSummariesSetting`) and calls
   `query.setMaxThinkingTokens(budget, display)`, or `0`. It also persists the
   level.
-- Forge only calls `setMaxThinkingTokens(0 | 31999)`. Add persistence and the
+- KodAct only calls `setMaxThinkingTokens(0 | 31999)`. Add persistence and the
   summaries display once effort is separate (B2).
 
 ### B4. Model picker data
-- Forge's `sdk_probe` with `capabilities:["supportedModels"]` returns
+- KodAct's `sdk_probe` with `capabilities:["supportedModels"]` returns
   `{type:"sdk_probe_response", data:{supportedModels:[...]}}`.
   `ModelSelect.vue` reads `data.supportedModels[].{value, displayName, description}`.
 - Those entries must look like the official's: `displayName` e.g.
@@ -173,7 +173,7 @@ its backend works:
 | `account-usage` | Account & usage… | Model | | `{type:"open_account_usage"}` / `{type:"get_usage"}` → host `query.usage_EXPERIMENTAL...` |
 | `fast` | Toggle fast mode | Model | | only when `currentModelSupportsFastMode`; runs `openClaudeInTerminal("/fast", [], "bottom")` |
 | `output-style` | Output styles | Customize | | `get_output_style` → `{outputStyle, availableStyles}`; `create_output_style`, `get_output_style_locations` |
-| `mcp-config` / `hooks-config` / `permission-rules` / `plugins` | MCP servers / Hooks / Permissions / Manage plugins | Customize | | **today:** all open the Forge Settings page on General via `open_config_file` `command:forge.openSettings`. **Build:** open the matching Settings tab (add a tab argument to `forge.openSettings` and to `webViewService.openEditorPage`) |
+| `mcp-config` / `hooks-config` / `permission-rules` / `plugins` | MCP servers / Hooks / Permissions / Manage plugins | Customize | | **today:** all open the KodAct Settings page on General via `open_config_file` `command:kodact.openSettings`. **Build:** open the matching Settings tab (add a tab argument to `kodact.openSettings` and to `webViewService.openEditorPage`) |
 | `login` | Switch account | Settings | | B1 |
 | `remote-control-at-startup` | Enable Remote Control for all sessions | Settings | toggle, keepMenuOpen | `apply_settings {remoteControlAtStartup}` + `{type:"toggle_remote_control", enable}` |
 | `toggle-focus-view` | Focus view | Settings | toggle, keepMenuOpen | `{type:"set_focus_view", enabled}`; the transcript then shows only prompts and responses |
@@ -181,31 +181,31 @@ its backend works:
 
 Rows already live, and what to finish on each:
 - `config` "General config…": the official is `{type:"open_config", searchString}`,
-  which runs `workbench.action.openSettings` with the search. Forge uses
+  which runs `workbench.action.openSettings` with the search. KodAct uses
   `open_config_file "vscode"`. Add `open_config`.
 - `help` "View help docs": the official is `{type:"open_help"}`, which opens
-  `https://code.claude.com/docs/en/vs-code`. Forge uses `open_url` with the
+  `https://code.claude.com/docs/en/vs-code`. KodAct uses `open_url` with the
   same URL. Fine, or add `open_help`.
 - "Report a problem" in the version row: the official opens a feedback dialog
-  and sends `{type:"submit_feedback", channelId, description}`. Forge opens
-  logs (`command:forge.showLogs`). Build the dialog and the request.
-- The version text shows the `package.json` version (Forge 0.1.0).
+  and sends `{type:"submit_feedback", channelId, description}`. KodAct opens
+  logs (`command:kodact.showLogs`). Build the dialog and the request.
+- The version text shows the `package.json` version (KodAct 0.1.0).
 - **Security:** `handleOpenConfigFile` now accepts `configType:"command:<id>"`
-  for an allow-list (`forge.openSettings`, `forge.showLogs`,
-  `forge.newConversation`). Replace it with typed requests. Never let the
+  for an allow-list (`kodact.openSettings`, `kodact.showLogs`,
+  `kodact.newConversation`). Replace it with typed requests. Never let the
   webview run arbitrary commands.
 
 ### B6. "+" menu
 - "Upload from computer" works (file input, then `addAttachment`).
   "Add context" inserts `@`.
-- "Browse the web" is hidden because Forge has no browser integration. The
+- "Browse the web" is hidden because KodAct has no browser integration. The
   official shows it when `browserIntegrationSupported` and inserts
   `@browser:`. Its backend is `ensure_chrome_mcp_enabled`,
   `create_new_browser_tab` and `disable_chrome_mcp`. Only add it if you build
   that; then pass `browser-integration-supported` to `AddMenu`.
 
 ### B7. Permission prompt
-- **Option 2 isn't the official one.** Forge shows the static text
+- **Option 2 isn't the official one.** KodAct shows the static text
   "Yes, and don't ask again". The official shows `L45` there: the suggestion
   plus a **destination link** (`destinationLink`, dotted underline) that picks
   where the rule is saved.
@@ -214,7 +214,7 @@ Rows already live, and what to finish on each:
   - Persist with `{type:"add_permission_rules", rules, behavior, destination}`.
     The related requests are `list_permission_rules` and
     `remove_permission_rule`.
-- **Verify the plan-mode labels.** Forge relabels to "Yes, and auto-accept" /
+- **Verify the plan-mode labels.** KodAct relabels to "Yes, and auto-accept" /
   "No, keep planning" whenever the session is in plan mode. In the official,
   that flag (`G`) belongs to the ExitPlanMode request, and option 2 then reads
   "Yes, and manually approve edits". When the user types feedback (`U`), the
@@ -261,7 +261,7 @@ Rows already live, and what to finish on each:
   The button is omitted until this works.
 - **Assistant feedback thumbs** (`WU0`): `{type:"message_rated", channelId,
   ...}`. The official hides them unless analytics is enabled and
-  `experimentGates.tengu_vellum_siding`. Forge should leave them out; state
+  `experimentGates.tengu_vellum_siding`. KodAct should leave them out; state
   that as a decision.
 - The status dot needs the tool_use→tool_result link and `busy` (Part A.4).
 
@@ -290,7 +290,7 @@ Checked in `entrypoints/sdk/runtimeTypes.d.ts` of the installed 0.1.77:
   effort option.
 
 Decide between upgrading the SDK (check the changelog for breaking changes to
-the message stream Forge parses) and implementing the missing pieces through CLI
+the message stream KodAct parses) and implementing the missing pieces through CLI
 flags, env and settings files. Write the decision down in `docs/`.
 
 ---
@@ -305,7 +305,7 @@ flags, env and settings files. Write the decision down in `docs/`.
 3. For every new request, extend
    `.claude/skills/ui-parity/harness/mock-host.js` so the harness answers it
    the way the real host does (it already answers `sdk_probe`, and has
-   `__forgeSeedPermission()` and `__forgeChannelId()`).
+   `__kodactSeedPermission()` and `__kodactChannelId()`).
 4. **Click every row of every window** (`+`, `/`, model picker, mode menu,
    permission prompt, sessions dropdown, message actions). For each one, record
    the request sent, the state change, and whether the menu stays open or
@@ -321,13 +321,13 @@ flags, env and settings files. Write the decision down in `docs/`.
 
 ## Part E: don't break these
 
-- **Colour:** every colour goes through `styles/forge-tokens.css`. Forge is
+- **Colour:** every colour goes through `styles/kodact-tokens.css`. KodAct is
   Pajamas purple where Claude Code is orange; nothing else differs.
 - **Fonts:** Anthropic Sans (text) and GitLab Mono (code) are bundled. No
-  system font, ever. The global `button{font-family:var(--forge-font-sans)}`
+  system font, ever. The global `button{font-family:var(--kodact-font-sans)}`
   rule exists because buttons fell back to Arial.
 - **No Tailwind preflight on the document.** Only the Settings page keeps a
-  scoped copy (`styles/forge-settings-preflight.css`, generated by
+  scoped copy (`styles/kodact-settings-preflight.css`, generated by
   `scripts/gen-settings-preflight.mjs`).
 - **Don't add scoped `<style>` overrides to ported official classes.** Ported
   CSS is regenerated by `node scripts/port-official-css.mjs`; add new modules

@@ -143,9 +143,9 @@ const handleDelete = async (name: string) => {
 </script>
 
 <style scoped>
-/* A badge is weighted text, not a box (forge-style). */
+/* A badge is weighted text, not a box (kodact-style). */
 .profiles__inUse {
-  color: var(--forge-success);
+  color: var(--kodact-success);
   font-size: 11px;
   font-weight: 600;
   margin-left: 8px;
@@ -162,7 +162,7 @@ const handleDelete = async (name: string) => {
   background: transparent;
   border: none;
   border-radius: var(--corner-radius-small);
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   cursor: pointer;
   display: inline-flex;
   height: 26px;
@@ -173,12 +173,12 @@ const handleDelete = async (name: string) => {
 }
 
 .profiles__delete:hover {
-  background: var(--forge-surface-hover);
-  color: var(--forge-danger);
+  background: var(--kodact-surface-hover);
+  color: var(--kodact-danger);
 }
 
 .profiles__delete:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
@@ -193,7 +193,7 @@ const handleDelete = async (name: string) => {
 }
 
 .profiles__error {
-  color: var(--forge-field-invalid);
+  color: var(--kodact-field-invalid);
   font-size: 11px;
   margin: 6px 0 0;
 }

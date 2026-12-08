@@ -7,8 +7,8 @@ Reported from the install of the step-42 VSIX:
 > the left side button must be when clicked opens the history like the claude
 > code vs code not twice the window
 
-The screenshot shows it exactly: a Forge chat in the primary side bar on the
-left, and another Forge chat in an editor group on the right. Clicking the
+The screenshot shows it exactly: a KodAct chat in the primary side bar on the
+left, and another KodAct chat in an editor group on the right. Clicking the
 activity-bar cube gave a second copy of the thing already on screen.
 
 ## What the official does
@@ -42,13 +42,13 @@ Both activity-bar containers are titled `"Claude Code"`, and the sessions view
 has `name: ""` so the workbench draws the container title alone instead of
 stacking a second header under it.
 
-## What Forge did
+## What KodAct did
 
-| | Forge before | Official |
+| | KodAct before | Official |
 | --- | --- | --- |
-| Chat container gate | `config.forge.preferredLocation == 'primary'`, **default `primary`** | a version check |
-| Sessions container gate | `config.forge.showSessionsSidebar`, **default `false`** | always on |
-| Sessions container title | `"Forge Sessions"` | same as the chat's |
+| Chat container gate | `config.kodact.preferredLocation == 'primary'`, **default `primary`** | a version check |
+| Sessions container gate | `config.kodact.showSessionsSidebar`, **default `false`** | always on |
+| Sessions container title | `"KodAct Sessions"` | same as the chat's |
 | Sessions view name | `"Past Conversations"` | `""` |
 
 Two settings standing in for one version check, both defaulted the wrong way
@@ -59,23 +59,23 @@ that could therefore never apply.
 
 ## What changed
 
-`applySidebarContextKeys()` in `forgeCommands.ts`, called first thing in
+`applySidebarContextKeys()` in `kodactCommands.ts`, called first thing in
 `activate()` because container `when` clauses are static and are resolved before
 anything else runs:
 
-- `forge:doesNotSupportSecondarySidebar` — set **only** when
+- `kodact:doesNotSupportSecondarySidebar` — set **only** when
   `supportsSecondarySidebar(vscode.version)` is false, like the official. An
   absent key is falsy, so the negated clause is true on a modern build without
   setting anything.
-- `forge:sessionsListEnabled` — always set.
+- `kodact:sessionsListEnabled` — always set.
 
 The manifest now reads:
 
 | Container | `when` |
 | --- | --- |
-| `forge-sidebar` (chat, activity bar) | `forge:doesNotSupportSecondarySidebar \|\| config.forge.preferredLocation == 'primary'` |
-| `forge-sidebar-secondary` (chat, secondary) | `!forge:doesNotSupportSecondarySidebar && config.forge.preferredLocation != 'primary'` |
-| `forge-sessions-sidebar` (history) | `forge:sessionsListEnabled && config.forge.showSessionsSidebar` |
+| `kodact-sidebar` (chat, activity bar) | `kodact:doesNotSupportSecondarySidebar \|\| config.kodact.preferredLocation == 'primary'` |
+| `kodact-sidebar-secondary` (chat, secondary) | `!kodact:doesNotSupportSecondarySidebar && config.kodact.preferredLocation != 'primary'` |
+| `kodact-sessions-sidebar` (history) | `kodact:sessionsListEnabled && config.kodact.showSessionsSidebar` |
 
 with `preferredLocation` defaulting to `secondary` and `showSessionsSidebar` to
 `true`. The setting is kept rather than deleted — it is the only way to ask for
@@ -87,7 +87,7 @@ user to do by hand.
 `revealSidebar` takes the same two inputs in the same order, so it tries the
 view that actually exists rather than leaning on its fallback loop.
 
-The sessions container is titled `Forge` and its view name is `""`, matching
+The sessions container is titled `KodAct` and its view name is `""`, matching
 the official.
 
 ## Found while checking the view: the row timestamps were in Chinese
@@ -135,24 +135,24 @@ with six boundaries deserves a spec.
 | Session row age | `刚刚` / `5分钟前` / `zh-CN` date | `now` / `5m` / `2d` / `1y` | **works** (spec, 23 cases); harness shows the page rendering |
 
 **Counts:** 1314 unit tests (46 files, up from 1267), `typecheck:all`,
-`lint:forge` and `build` clean.
+`lint:kodact` and `build` clean.
 
 ## VS Code checklist for the user
 
 Unverified — the agent cannot observe real VS Code.
 
 1. Install the VSIX and reload.
-   *Expect:* the activity bar shows **one** Forge cube. Clicking it opens
+   *Expect:* the activity bar shows **one** KodAct cube. Clicking it opens
    **Past Conversations**, not a chat.
 2. Look at the right-hand panel.
-   *Expect:* the Forge chat is there. If the secondary side bar is closed,
-   `Ctrl+Alt+B` (`Cmd+Alt+B`) opens it — or run **Forge: Open in Side Bar**.
+   *Expect:* the KodAct chat is there. If the secondary side bar is closed,
+   `Ctrl+Alt+B` (`Cmd+Alt+B`) opens it — or run **KodAct: Open in Side Bar**.
 3. Confirm there is no second chat.
-   *Expect:* the activity bar has no separate "Forge" chat entry; the only
+   *Expect:* the activity bar has no separate "KodAct" chat entry; the only
    chats are the secondary side bar and any editor tab you opened yourself.
-4. Set `"forge.preferredLocation": "primary"` and reload.
+4. Set `"kodact.preferredLocation": "primary"` and reload.
    *Expect:* the chat moves back to the activity bar, the secondary side bar
-   entry disappears, and the history container stays. Two Forge entries in the
+   entry disappears, and the history container stays. Two KodAct entries in the
    activity bar is correct here — chat and history — and this is the only
    configuration where that happens.
 5. Set it back to `"secondary"` (or delete the key) and reload.
@@ -160,7 +160,7 @@ Unverified — the agent cannot observe real VS Code.
 6. In Past Conversations, look at the right-hand column of any row.
    *Expect:* `now`, `12m`, `3h`, `2d` — never `刚刚` or `分钟前`, and never a
    date in `2026/9/20` form.
-7. Set `"forge.showSessionsSidebar": false` and reload.
-   *Expect:* the activity bar has no Forge entry at all, and the chat is still
+7. Set `"kodact.showSessionsSidebar": false` and reload.
+   *Expect:* the activity bar has no KodAct entry at all, and the chat is still
    in the secondary side bar. That is the documented consequence of turning it
    off.

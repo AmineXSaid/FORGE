@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Regenerates src/webview/src/styles/forge-pajamas.css from the upstream
+ * Regenerates src/webview/src/styles/kodact-pajamas.css from the upstream
  * Pajamas design tokens shipped in @gitlab/ui.
  *
  * We vendor the *primitive* palette only (the raw colour scales). Primitives are
  * theme-independent upstream -- tokens.css and tokens.dark.css carry byte-identical
- * scales, and only the semantic layer above them flips per scope. Forge builds its
- * own semantic layer on top (forge-tokens.css) because our light/dark adaptivity
+ * scales, and only the semantic layer above them flips per scope. KodAct builds its
+ * own semantic layer on top (kodact-tokens.css) because our light/dark adaptivity
  * comes from VS Code, not from Pajamas' scopes.
  *
  * Usage: node scripts/gen-pajamas-tokens.mjs [version]
@@ -18,12 +18,12 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VERSION = process.argv[2] ?? '137.2.2';
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'webview', 'src', 'styles', 'forge-pajamas.css');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'webview', 'src', 'styles', 'kodact-pajamas.css');
 
 /** Hue scales to vendor, in emission order. `brand` is the GitLab brand ramp. */
 const GROUPS = ['neutral', 'blue', 'purple', 'green', 'orange', 'red', 'alpha', 'brand'];
 
-const work = mkdtempSync(join(tmpdir(), 'forge-pajamas-'));
+const work = mkdtempSync(join(tmpdir(), 'kodact-pajamas-'));
 try {
   execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', `@gitlab/ui@${VERSION}`, '--silent'], { cwd: work, stdio: ['ignore', 'pipe', 'inherit']  });
   execFileSync('tar', ['xzf', `gitlab-ui-${VERSION}.tgz`], { cwd: work, stdio: 'inherit' });
@@ -44,7 +44,7 @@ try {
   const total = [...byGroup.values()].reduce((n, b) => n + b.length, 0);
   if (total < 60) throw new Error(`Only extracted ${total} primitives -- upstream layout probably changed.`);
 
-  // Pajamas' gray-50 from the scale before `neutral` replaced it. Forge's
+  // Pajamas' gray-50 from the scale before `neutral` replaced it. KodAct's
   // welcome page is specified in the named Pajamas grays (gray-950 background,
   // gray-900 surfaces, gray-50 text); 950 and 900 are byte-identical to today's
   // neutral-950 and neutral-900, but gray-50 (#ececef) has no neutral
@@ -62,7 +62,7 @@ try {
   }).filter(Boolean).join('\n\n');
 
   writeFileSync(OUT, `/*!
- * forge-pajamas.css -- Pajamas primitive palette (LAYER 1 of 3)
+ * kodact-pajamas.css -- Pajamas primitive palette (LAYER 1 of 3)
  *
  * GENERATED FILE -- DO NOT EDIT BY HAND.
  * Source:     @gitlab/ui@${VERSION} -> src/tokens/build/css/tokens.css
@@ -73,14 +73,14 @@ try {
  * no meaning on their own.
  *
  * Components MUST NOT reference --pajamas-* directly. The only legal consumer is
- * forge-tokens.css, which maps primitives onto semantic --forge-* tokens. This is
+ * kodact-tokens.css, which maps primitives onto semantic --kodact-* tokens. This is
  * enforced by stylelint (see .stylelintrc.json).
  */
 :root {
 ${body}
 }
 `);
-  console.log(`forge-pajamas.css: wrote ${total} primitives from @gitlab/ui@${VERSION}`);
+  console.log(`kodact-pajamas.css: wrote ${total} primitives from @gitlab/ui@${VERSION}`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

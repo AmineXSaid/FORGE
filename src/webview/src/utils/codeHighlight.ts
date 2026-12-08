@@ -1,7 +1,7 @@
 /**
  * Syntax highlighting for markdown code blocks.
  *
- * A Forge divergence: the official webview ships no highlighter at all. Its
+ * A KodAct divergence: the official webview ships no highlighter at all. Its
  * whole code-block module is four CSS rules and none of them colours anything,
  * so a fenced block renders as flat monospace. That is faithful to Claude Code
  * and it is also the thing people notice first in a tool whose main output is
@@ -14,8 +14,8 @@
  *     bundle. Registering a chosen set keeps the cost to the languages an
  *     agentic coding assistant actually emits.
  *   - **Colour goes through the token layer.** `lint:brand` forbids a raw hex
- *     outside `forge-tokens.css`, so this module emits only `hljs-*` class
- *     names and `forge-design.css` maps them onto `--forge-code-*`. The
+ *     outside `kodact-tokens.css`, so this module emits only `hljs-*` class
+ *     names and `kodact-design.css` maps them onto `--kodact-code-*`. The
  *     highlighter decides *what* a token is; Pajamas decides what colour it is.
  */
 import hljs from 'highlight.js/lib/core';
@@ -48,7 +48,7 @@ import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
 
-/** The languages Forge registers, and the aliases the model actually writes. */
+/** The languages KodAct registers, and the aliases the model actually writes. */
 const LANGUAGES: [string, Parameters<typeof hljs.registerLanguage>[1]][] = [
   ['bash', bash], ['c', c], ['cpp', cpp], ['csharp', csharp], ['css', css],
   ['diff', diff], ['go', go], ['ini', ini], ['java', java],

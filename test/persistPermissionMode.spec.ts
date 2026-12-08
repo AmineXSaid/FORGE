@@ -83,7 +83,7 @@ describe('host: ids and entries are checked before they become keys', () => {
     for (const bad of [null, 'default', {}, { mode: 'default' }, { mode: 'default', updatedAt: NaN }, { mode: 'default', updatedAt: Infinity }, { mode: 'default', updatedAt: '1' }]) {
       expect(isSessionModeEntry(bad, NOW)).toBe(false);
     }
-    // Plan and "don't ask" are never kept; Forge also keeps Auto out.
+    // Plan and "don't ask" are never kept; KodAct also keeps Auto out.
     for (const mode of ['plan', 'dontAsk', 'auto', 'yolo']) expect(isSessionModeEntry(entry(mode), NOW)).toBe(false);
   });
 });
@@ -169,7 +169,7 @@ describe('host: persistSessionPermissionMode', () => {
     expect(m.get(sessionModeKey(A))).toEqual({ mode: 'acceptEdits', updatedAt: NOW });
   });
 
-  it('plan, dontAsk and auto clear the entry (the official keeps none of them; Forge also leaves Auto out)', async () => {
+  it('plan, dontAsk and auto clear the entry (the official keeps none of them; KodAct also leaves Auto out)', async () => {
     for (const mode of ['plan', 'dontAsk', 'auto']) {
       const { m, store } = makeStore({ [sessionModeKey(A)]: entry('acceptEdits') });
       await expect(persist(store, { sessionId: A, mode })).resolves.toBe('cleared');

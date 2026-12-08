@@ -357,7 +357,7 @@ describe('end to end: CLI -> relay -> a Gemini 3 upstream that enforces signatur
           {
             role: 'assistant',
             content: [
-              { type: 'thinking', thinking: 'I should read the file', signature: 'forge-bridge-unsigned' },
+              { type: 'thinking', thinking: 'I should read the file', signature: 'kodact-bridge-unsigned' },
               { type: 'tool_use', id: toolUse.id, name: 'Read', input: { file_path: '/a' } },
             ],
           },

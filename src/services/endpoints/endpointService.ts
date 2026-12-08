@@ -1,5 +1,5 @@
 /**
- * Endpoint profiles: BYO-gateway support for Forge.
+ * Endpoint profiles: BYO-gateway support for KodAct.
  *
  * A profile describes an OpenAI/Anthropic-compatible endpoint that is not
  * api.anthropic.com -- a corporate gateway, a self-hosted model, an air-gapped
@@ -11,12 +11,12 @@
  * this service stands up a loopback relay (see relay.ts) and hands the SDK an
  * `ANTHROPIC_BASE_URL` pointing at it.
  *
- * Profiles come from two places. `forge.endpoints` in `settings.json` is the
+ * Profiles come from two places. `kodact.endpoints` in `settings.json` is the
  * primary one -- it gets a JSON schema in package.json, so it has IntelliSense,
  * enum validation and hover docs while you type. YAML files in
- * `~/.forge/endpoints` (or wherever `forge.endpointProfilesDir` points) remain
+ * `~/.kodact/endpoints` (or wherever `kodact.endpointProfilesDir` points) remain
  * supported as a secondary source, which costs nothing because both go through
- * the same `parseProfile`. `forge.endpointProfile` selects the active one by
+ * the same `parseProfile`. `kodact.endpointProfile` selects the active one by
  * name; settings win a name collision. A profile is one endpoint and one model:
  * with none selected the first that parses is used (Genesis's rule), and with
  * none at all the chat stays on its setup page. A selected profile that cannot
@@ -112,7 +112,7 @@ export interface IEndpointService {
    * every model slot. Empty only when there is no profile at all. Throws
    * `EndpointUnavailableError` when the selected profile cannot be used.
    *
-   * @param profileName overrides `forge.endpointProfile`, so an agent bound to
+   * @param profileName overrides `kodact.endpointProfile`, so an agent bound to
    *   its own gateway gets that one instead of the global default.
    */
   getEnvironment(profileName?: string): Promise<Record<string, string>>;
@@ -259,19 +259,19 @@ export class EndpointService implements IEndpointService {
 
   private get profilesDir(): string {
     const configured = vscode.workspace
-      .getConfiguration('forge')
+      .getConfiguration('kodact')
       .get<string>('endpointProfilesDir', '');
     return configured?.trim()
       ? configured.replace(/^~(?=$|[/\\])/, os.homedir())
-      : path.join(os.homedir(), '.forge', 'endpoints');
+      : path.join(os.homedir(), '.kodact', 'endpoints');
   }
 
   private get activeName(): string {
-    return vscode.workspace.getConfiguration('forge').get<string>('endpointProfile', '')?.trim() ?? '';
+    return vscode.workspace.getConfiguration('kodact').get<string>('endpointProfile', '')?.trim() ?? '';
   }
 
   /**
-   * Every profile, from both sources, with `forge.endpoints` taking precedence.
+   * Every profile, from both sources, with `kodact.endpoints` taking precedence.
    *
    * Settings win a name collision because they are the source the user edits by
    * hand and can see in the Settings UI; a stale YAML file silently shadowing
@@ -280,7 +280,7 @@ export class EndpointService implements IEndpointService {
    */
   listProfiles(): { profiles: EndpointProfile[]; errors: ProfileError[] } {
     const fromSettings = parseProfileMap(
-      vscode.workspace.getConfiguration('forge').get<Record<string, unknown>>('endpoints', {}),
+      vscode.workspace.getConfiguration('kodact').get<Record<string, unknown>>('endpoints', {}),
     );
     const fromFiles = loadAllProfiles(this.profilesDir);
 
@@ -289,7 +289,7 @@ export class EndpointService implements IEndpointService {
     for (const p of fromFiles.profiles) {
       if (taken.has(p.name)) {
         this.logService.warn(
-          `[endpoints] profile "${p.name}" is defined both in forge.endpoints and in ` +
+          `[endpoints] profile "${p.name}" is defined both in kodact.endpoints and in ` +
           `${p.sourceFile}. Using the settings one; the file is ignored.`,
         );
         continue;
@@ -300,9 +300,9 @@ export class EndpointService implements IEndpointService {
 
     const errors = [...fromSettings.errors, ...fromFiles.errors];
     if (profiles.length !== this.available.length) {
-      const inspected = vscode.workspace.getConfiguration('forge').inspect?.('endpoints');
+      const inspected = vscode.workspace.getConfiguration('kodact').inspect?.('endpoints');
       this.logService.info(
-        `[endpoints] profiles: ${profiles.length} (was ${this.available.length}); forge.endpoints ` +
+        `[endpoints] profiles: ${profiles.length} (was ${this.available.length}); kodact.endpoints ` +
         `user=${inspected?.globalValue !== undefined} workspace=${inspected?.workspaceValue !== undefined} ` +
         `files=${fromFiles.profiles.length}`,
       );
@@ -334,12 +334,12 @@ export class EndpointService implements IEndpointService {
     if (!profile) {
       this.logService.warn(
         `[endpoints] "${name}" is selected, but no such profile was found in ` +
-        `forge.endpoints or ${this.profilesDir}. ` +
+        `kodact.endpoints or ${this.profilesDir}. ` +
         `Available: ${profiles.map((p) => p.name).join(', ')}.`,
       );
       await this.reset();
       throw new EndpointUnavailableError(
-        `Forge could not find the endpoint "${name}". Pick another one in the model menu, ` +
+        `KodAct could not find the endpoint "${name}". Pick another one in the model menu, ` +
         `or check Settings > Endpoints.`,
       );
     }
@@ -380,8 +380,8 @@ export class EndpointService implements IEndpointService {
       this.logService.error(`[endpoints] could not start the relay for "${profile.name}": ${message}`);
       await this.reset();
       throw new EndpointUnavailableError(
-        `Forge could not start the endpoint "${profile.name}": ${message}. ` +
-        `Run "Forge: Run Endpoint Diagnostics" to see which step fails.`,
+        `KodAct could not start the endpoint "${profile.name}": ${message}. ` +
+        `Run "KodAct: Run Endpoint Diagnostics" to see which step fails.`,
       );
     }
   }

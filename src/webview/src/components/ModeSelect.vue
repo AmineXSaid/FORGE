@@ -1,5 +1,5 @@
 <template>
-  <ForgeFlyout
+  <KodActFlyout
     ref="flyout"
     title="Modes"
     align-right
@@ -15,7 +15,7 @@
     </template>
 
     <template #default="{ close }">
-      <ForgeMenuItem
+      <KodActMenuItem
         v-for="mode in shownModes"
         :key="mode.id"
         :label="mode.label"
@@ -24,20 +24,20 @@
         @select="selectMode(mode.id, close)"
       >
         <template #icon><ModeIcon class="fg-modeTint" :data-mode="mode.id" :mode="mode.id" /></template>
-      </ForgeMenuItem>
+      </KodActMenuItem>
 
       <!-- Effort lives in the model menu, beside the model it applies to. -->
     </template>
-  </ForgeFlyout>
+  </KodActFlyout>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
-import ForgeFlyout from './forge/ForgeFlyout.vue'
-import ForgeMenuItem from './forge/ForgeMenuItem.vue'
-import ModeIcon from './forge/ModeIcon.vue'
-import type { ModeId } from './forge/modeId'
+import KodActFlyout from './kodact/KodActFlyout.vue'
+import KodActMenuItem from './kodact/KodActMenuItem.vue'
+import ModeIcon from './kodact/ModeIcon.vue'
+import type { ModeId } from './kodact/modeId'
 
 /**
  * The permission modes, with the labels and descriptions the official extension
@@ -46,31 +46,31 @@ import type { ModeId } from './forge/modeId'
  * Only modes the SDK actually accepts are listed.
  */
 const MODES: Array<{ id: ModeId; label: string; description: string }> = [
-  // Forge-only (production audit, Phase 6): first, in gold.
+  // KodAct-only (production audit, Phase 6): first, in gold.
   {
     id: 'expert',
     label: 'Expert',
-    description: 'Forge teaches step by step, from the basics up, and asks before each edit',
+    description: 'KodAct teaches step by step, from the basics up, and asks before each edit',
   },
   {
     id: 'default' as PermissionMode,
     label: 'Manual',
-    description: 'Forge will ask for approval before making each edit',
+    description: 'KodAct will ask for approval before making each edit',
   },
   {
     id: 'acceptEdits' as PermissionMode,
     label: 'Edit automatically',
-    description: 'Forge will edit your selected text or the whole file',
+    description: 'KodAct will edit your selected text or the whole file',
   },
   {
     id: 'plan' as PermissionMode,
     label: 'Plan',
-    description: 'Forge will explore the code and present a plan before editing',
+    description: 'KodAct will explore the code and present a plan before editing',
   },
   {
     id: 'bypassPermissions' as PermissionMode,
     label: 'Bypass permissions',
-    description: 'Forge will not ask for approval before running potentially dangerous commands',
+    description: 'KodAct will not ask for approval before running potentially dangerous commands',
   },
 ]
 
@@ -96,7 +96,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
-const flyout = ref<InstanceType<typeof ForgeFlyout> | null>(null)
+const flyout = ref<InstanceType<typeof KodActFlyout> | null>(null)
 
 const shownModes = computed(() =>
   props.bypassHidden ? MODES.filter((m) => m.id !== 'bypassPermissions') : MODES
@@ -129,19 +129,19 @@ function selectMode(mode: ModeId, close: () => void): void {
   neutral. The send button already takes the same mode colours from the official.
 */
 .fg-modeTint[data-mode='acceptEdits'] {
-  color: var(--forge-success);
+  color: var(--kodact-success);
 }
 
 .fg-modeTint[data-mode='plan'] {
-  color: var(--forge-info);
+  color: var(--kodact-info);
 }
 
 .fg-modeTint[data-mode='bypassPermissions'] {
-  color: var(--forge-bypass);
+  color: var(--kodact-bypass);
 }
 
 .fg-modeTint[data-mode='expert'] {
-  color: var(--forge-expert);
+  color: var(--kodact-expert);
 }
 
 /*

@@ -19,7 +19,7 @@ export type CreateStreamRow = (betaMessageId: string, parentToolUseId: string | 
 
 /**
  * Block types that get a row while streaming. The official skips only `fallback`;
- * Forge renders a narrower set from the final message (`parseMessageContent` drops
+ * KodAct renders a narrower set from the final message (`parseMessageContent` drops
  * `redacted_thinking` and shows other types as JSON text), so any other type waits
  * for its final message instead of streaming in as a row the final one can't replace.
  */
@@ -75,7 +75,7 @@ class MessageAssembler {
         this.currentMessage = { ...event.message, content: [] };
         this.contentBlocks = [];
         break;
-      // `message_delta` only carries stop reason and usage; Forge takes usage from
+      // `message_delta` only carries stop reason and usage; KodAct takes usage from
       // the final assistant message, so it is not tracked here.
       case 'content_block_start':
         if (!this.currentMessage) return;
@@ -109,7 +109,7 @@ class MessageAssembler {
 
 /**
  * The official `Bj0`. It throws on a delta whose type does not match its block;
- * Forge ignores that delta instead, so one malformed event can't end the stream loop.
+ * KodAct ignores that delta instead, so one malformed event can't end the stream loop.
  */
 export function applyDelta(block: any, delta: any): void {
   switch (delta?.type) {

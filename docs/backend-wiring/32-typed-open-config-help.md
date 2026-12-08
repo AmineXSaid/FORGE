@@ -16,8 +16,8 @@ from an allow-list. The webview must not name VS Code commands.
 
 ## Tasks
 - [ ] Rewire `config` → `open_config` (copy the official search string, then decide
-      the Forge brand string and write it down) and `help` → `open_help`.
-- [ ] Remaining `command:` users (`forge.showLogs`, `forge.newConversation`) get
+      the KodAct brand string and write it down) and `help` → `open_help`.
+- [ ] Remaining `command:` users (`kodact.showLogs`, `kodact.newConversation`) get
       typed requests or are removed if nothing in scope uses them.
 - [ ] **Delete the `command:` branch.**
 

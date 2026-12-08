@@ -17,8 +17,8 @@
  * and `error_status`. `Session` handled only `subtype === 'init'` and dropped
  * the rest on the floor.
  *
- * Forge-only: the official webview ignores this subtype too, which is fair when
- * the endpoint is `api.anthropic.com`. Forge points the CLI at gateways and
+ * KodAct-only: the official webview ignores this subtype too, which is fair when
+ * the endpoint is `api.anthropic.com`. KodAct points the CLI at gateways and
  * self-hosted servers, where a dead upstream is ordinary.
  */
 import { describe, expect, it } from 'vitest';

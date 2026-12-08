@@ -90,8 +90,8 @@ defineProps<{
 
 .cursor-settings-sub-section-list {
     align-self: stretch;
-    background-color: var(--forge-surface);
-    border: 1px solid var(--forge-hairline);
+    background-color: var(--kodact-surface);
+    border: 1px solid var(--kodact-hairline);
     border-radius: 12px;
     display: flex;
     flex-direction: column;

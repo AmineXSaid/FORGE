@@ -1,5 +1,5 @@
 /**
- * Forge introduces itself as Forge.
+ * KodAct introduces itself as KodAct.
  *
  * Reported from a real install: asked "hi", it answered "Hello! I'm Claude, an
  * AI assistant created by Anthropic." The CLI underneath is Claude Code and its
@@ -13,8 +13,8 @@ import { describe, expect, it } from 'vitest';
 import { VS_CODE_APPEND_PROMPT } from '../src/services/claude/ClaudeSdkService';
 
 describe('the appended system prompt', () => {
-  it('names Forge and Lemino', () => {
-    expect(VS_CODE_APPEND_PROMPT).toContain('Forge');
+  it('names KodAct and Lemino', () => {
+    expect(VS_CODE_APPEND_PROMPT).toContain('KodAct');
     expect(VS_CODE_APPEND_PROMPT).toContain('Lemino');
   });
 
@@ -25,7 +25,7 @@ describe('the appended system prompt', () => {
       VS_CODE_APPEND_PROMPT.indexOf('# VSCode Extension Context'),
     ).replace(/\s+/g, ' ');
     expect(identity).toContain('Lemino is Mohamed Amine Said, who works at KPIT Tunisia.');
-    expect(identity).toContain('Lemino created Forge, the coding agent you are');
+    expect(identity).toContain('Lemino created KodAct, the coding agent you are');
     expect(identity).toContain('When asked who Lemino is, say so.');
     // House style: no em dash in anything the user reads.
     expect(identity).not.toContain('—');

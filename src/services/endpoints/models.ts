@@ -67,9 +67,9 @@ export interface SdkModelRow {
   supportsFastMode?: boolean;
   supportsAutoMode?: boolean;
   unavailable?: boolean;
-  /** Forge: this pair is the one in use (Settings marks it). The chat picker ticks by value. */
+  /** KodAct: this pair is the one in use (Settings marks it). The chat picker ticks by value. */
   active?: boolean;
-  /** Forge: the pair's last health check, for the picker's ping (`shared/pairHealth.ts`). */
+  /** KodAct: the pair's last health check, for the picker's ping (`shared/pairHealth.ts`). */
   check?: PairCheck;
   /** The official unavailable row's flag: greyed and not selectable. */
   disabled?: boolean;
@@ -172,10 +172,10 @@ function hostOf(baseUrl: string): string {
 /**
  * One row of the model picker: one endpoint and its one model.
  *
- * Forge follows Genesis here: a profile *is* an endpoint together with the
+ * KodAct follows Genesis here: a profile *is* an endpoint together with the
  * model it runs, so the picker lists pairs rather than every id a gateway
  * lists. The row's `value` is the profile name (unique, and what
- * `forge.endpointProfile` stores); what the user reads is the model, with the
+ * `kodact.endpointProfile` stores); what the user reads is the model, with the
  * endpoint beside it. Capabilities come from the profile's `models` entry for
  * that id when it declares one.
  *

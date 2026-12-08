@@ -8,11 +8,11 @@ Per B9. Counts are exact; nothing partial is rounded up to "works".
 
 | Row | Request / entry point | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| `forge.endpoints` map | `settings.json` | `parseProfileMap` → same validator as YAML | IntelliSense, enum validation, hover docs | **works** (specs + schema drift guard) |
-| `forge.endpointProfile` | `settings.json` | selects the active profile | picker + relay target | **works** |
-| `forge.endpointProfilesDir` | `settings.json` | secondary YAML source | — | **works** |
+| `kodact.endpoints` map | `settings.json` | `parseProfileMap` → same validator as YAML | IntelliSense, enum validation, hover docs | **works** (specs + schema drift guard) |
+| `kodact.endpointProfile` | `settings.json` | selects the active profile | picker + relay target | **works** |
+| `kodact.endpointProfilesDir` | `settings.json` | secondary YAML source | — | **works** |
 | Profile precedence | — | settings wins, collision logged | — | **works** (spec) |
-| **Forge: Show Endpoint Status** | `forge.endpointStatus` | re-scans both sources; prints profile, transport, gating caps, parse errors | output channel | **works** (unverified in real VS Code) |
+| **KodAct: Show Endpoint Status** | `kodact.endpointStatus` | re-scans both sources; prints profile, transport, gating caps, parse errors | output channel | **works** (unverified in real VS Code) |
 | `/v1/messages` (openai wire) | CLI → relay | `toOpenAI` → gateway → `fromOpenAI` | full agent loop | **works** (live E2E) |
 | `/v1/messages/count_tokens` | CLI → relay | answered locally, heuristic | compaction decisions | **works** (live E2E) |
 | Tool-call streaming | — | fragmented args → `input_json_delta`, index remapped | tools execute | **works** (live E2E) |
@@ -23,9 +23,9 @@ Per B9. Counts are exact; nothing partial is rounded up to "works".
 | `reasoning_effort` | profile `capabilities.effort` | `effort` → `reasoning_effort`, filtered by `effortLevels` | effort rows | **works** (spec); **endpoint honouring it is per-gateway** |
 | Thinking budget | — | mapped to nearest rung | thinking blocks | **works** (spec) |
 | `cache_control` stripping | `promptCaching` | removed unless `anthropic`, count logged | — | **works** (spec) |
-| **Forge: Run Endpoint Diagnostics** | `forge.runEndpointDiagnostics` | 8-rung ladder, live, each failure with a fix | notification + channel | **works** (unverified in real VS Code) |
-| **Forge: Detect Endpoint Capabilities** | `forge.detectCapabilities` | 7 probes → proposed patch | modal diff, writes only on Apply | **works** (live sweep) |
-| **Forge: List Endpoint Models** | `forge.listEndpointModels` | `/models` + servability check | quick pick | **works** (unverified in real VS Code) |
+| **KodAct: Run Endpoint Diagnostics** | `kodact.runEndpointDiagnostics` | 8-rung ladder, live, each failure with a fix | notification + channel | **works** (unverified in real VS Code) |
+| **KodAct: Detect Endpoint Capabilities** | `kodact.detectCapabilities` | 7 probes → proposed patch | modal diff, writes only on Apply | **works** (live sweep) |
+| **KodAct: List Endpoint Models** | `kodact.listEndpointModels` | `/models` + servability check | quick pick | **works** (unverified in real VS Code) |
 | `supportedModels` | `sdk_probe` | profile rows replace the CLI table | picker shows real ids | **works** (spec); **unverified in real VS Code** |
 | Capability gating | — | intersection of model claim and capability evidence | effort / fast-mode / Ultracode rows | **works** (spec); **unverified in real VS Code** |
 | A6 repeat guard | `PreToolUse` / `PostToolUseFailure` | two-tier refusal with explanation | denial text in transcript | **works** (spec); **unverified against a real CLI** |
@@ -37,7 +37,7 @@ Per B9. Counts are exact; nothing partial is rounded up to "works".
 
 **Counts:** 5 phases, 6 ports, 11 commits, 6 new commands→3 (`runEndpointDiagnostics`,
 `detectCapabilities`, `listEndpointModels`), **1087 unit tests + 6 live E2E**,
-`typecheck:all` / `lint:forge` / `build` clean.
+`typecheck:all` / `lint:kodact` / `build` clean.
 
 ## Left out deliberately
 
@@ -67,7 +67,7 @@ report was written. Three of these corrected a claim in it.
 
 The oracle baseline for the permission dialog **without** the risk note is
 **8 structural rows / 191 of 201 clean** — all pre-existing and already
-documented (Forge wordmark, send-icon sparks, empty-state banner).
+documented (KodAct wordmark, send-icon sparks, empty-state banner).
 
 ## What the agent could not verify
 
@@ -100,16 +100,16 @@ Each step's own file carries its detailed checklist (36–40). The short path to
 convince yourself the core works:
 
 1. Add a profile to `settings.json` pointing at your gateway, set
-   `forge.endpointProfile`. **Expected:** IntelliSense while typing; the output
+   `kodact.endpointProfile`. **Expected:** IntelliSense while typing; the output
    channel shows the relay line on the next turn.
-2. **Forge: Run Endpoint Diagnostics.** **Expected:** all rungs pass.
-3. **Forge: Detect Endpoint Capabilities**, accept the patch. **Expected:**
+2. **KodAct: Run Endpoint Diagnostics.** **Expected:** all rungs pass.
+3. **KodAct: Detect Endpoint Capabilities**, accept the patch. **Expected:**
    `capabilities` gains exactly the probed keys.
 4. Ask "list the files here". **Expected:** the tool runs and the turn ends
    normally — the whole bridge in one step.
 5. Open the model picker. **Expected:** your gateway's ids, not Claude tiers.
 6. Run a long session. **Expected:** compaction fires.
 7. Type `rm -rf ~` in the composer. **Expected:** refused, with the reason.
-8. **Unset `forge.endpointProfile` and re-run the existing steps 1–35
+8. **Unset `kodact.endpointProfile` and re-run the existing steps 1–35
    checklist.** Everything must behave exactly as before — that regression gate
    is the one that matters most.

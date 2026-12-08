@@ -48,8 +48,8 @@ import type { EndpointHealth, ModelHealth } from '../../shared/messages';
 
 export type { EndpointHealth, ModelHealth };
 
-/** `globalState` key, in the `forge.` namespace the rest of Forge's state uses. */
-export const ENDPOINT_HEALTH_KEY = 'forge.endpointHealth';
+/** `globalState` key, in the `kodact.` namespace the rest of KodAct's state uses. */
+export const ENDPOINT_HEALTH_KEY = 'kodact.endpointHealth';
 
 /**
  * How many model verdicts are kept per profile.

@@ -5,7 +5,7 @@
  * - It is one VSIX for Windows x64 and Linux x64, packaged after the gates.
  * - `check-dist --universal` refuses a package missing either target's Claude
  *   Code binary (or carrying the wrong kind, a stub, or a stray target), either
- *   ripgrep, Forge's plugin, or the manifest fields vsce needs unattended.
+ *   ripgrep, KodAct's plugin, or the manifest fields vsce needs unattended.
  * - The bundled ripgrep and binary are found where the package puts them, and
  *   made executable on Linux when the archive carried no execute bit.
  * - The unused CLI copy under resources/claude-code/ stays out of the VSIX.
@@ -27,7 +27,7 @@ describe('the manifest', () => {
   });
 
   // Found by the end-to-end run in code-server (Phase 4): three view/title
-  // entries without icons drew as the text "Forge: New Conversation Ctrl+N"
+  // entries without icons drew as the text "KodAct: New Conversation Ctrl+N"
   // over the chat's header. The official contributes no view/title menu; its
   // webview header carries New Conversation and Past Conversations.
   it('contributes no view/title menu, as the official', () => {
@@ -47,7 +47,7 @@ describe('the manifest', () => {
   it('packages one VSIX for Windows and Linux, after lint, typecheck, tests and the brand gates', () => {
     const pack: string = manifest.scripts.package;
     expect(pack.startsWith('pnpm run verify && ')).toBe(true);
-    expect(manifest.scripts.verify).toBe('pnpm run lint && pnpm run typecheck:all && pnpm test && pnpm run lint:forge');
+    expect(manifest.scripts.verify).toBe('pnpm run lint && pnpm run typecheck:all && pnpm test && pnpm run lint:kodact');
     expect(manifest.scripts['vscode:prepublish']).toBe(
       'npm run build:webview && npm run fetch:native && npm run build:extension:universal && npm run lint:dist:universal'
     );
@@ -55,7 +55,7 @@ describe('the manifest', () => {
     expect(manifest.scripts['build:extension:universal']).toBe('tsx esbuild.ts --production --universal');
     expect(manifest.scripts['lint:dist:universal']).toBe('node scripts/check-dist.mjs --universal');
     // No --target: vsce makes a universal package, installable on both.
-    expect(pack).toMatch(/vsce package --no-dependencies -o forge\.vsix$/);
+    expect(pack).toMatch(/vsce package --no-dependencies -o kodact\.vsix$/);
     expect(pack).not.toContain('--target');
   });
 
@@ -66,7 +66,7 @@ describe('the manifest', () => {
     expect(ignore).not.toContain('changelog.md');
     // A dev build's single binary and the fetch cache never ship.
     expect(ignore).toContain('resources/native-binary/**');
-    expect(ignore).toContain('.forge-cache/**');
+    expect(ignore).toContain('.kodact-cache/**');
   });
 
   it('names the same release targets in the host, the build, the fetch script and check-dist', () => {
@@ -88,15 +88,15 @@ describe('the platform', () => {
 
   it('says a musl Linux has no binary, at activation and on a failed launch', () => {
     expect(unsupportedPlatformMessage('linux', 'x64', { musl: true })).toBe(
-      'Forge runs on Windows x64 and Linux x64 (glibc). This VS Code is linux-x64 on musl libc, which is untested.',
+      'KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is linux-x64 on musl libc, which is untested.',
     );
     expect(unsupportedPlatformMessage('linux', 'x64', { musl: true, binaryMissing: true })).toMatch(/on musl libc, and this build has no Claude Code binary for it\.$/);
   });
 
   it.each([['darwin', 'arm64'], ['win32', 'arm64'], ['linux', 'arm64']])('%s-%s is told plainly', (platform, arch) => {
-    expect(unsupportedPlatformMessage(platform, arch)).toBe(`Forge runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, which is untested.`);
+    expect(unsupportedPlatformMessage(platform, arch)).toBe(`KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, which is untested.`);
     expect(unsupportedPlatformMessage(platform, arch, { binaryMissing: true })).toBe(
-      `Forge runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, and this build has no Claude Code binary for it.`,
+      `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}, and this build has no Claude Code binary for it.`,
     );
   });
 
@@ -109,7 +109,7 @@ describe('the platform', () => {
     expect(changed).toEqual(['/ext/claude']);
     // For real, on this machine's file system.
     if (process.platform !== 'win32') {
-      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'forge-x-')), 'claude');
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-x-')), 'claude');
       fs.writeFileSync(file, '#!/bin/sh\n', { mode: 0o644 });
       expect(ensureExecutable(file)).toBe(true);
       expect(fs.statSync(file).mode & 0o111).toBe(0o111);
@@ -119,23 +119,23 @@ describe('the platform', () => {
 
 describe('ripgrep', () => {
   it('is looked for under the extension, from the bundle and from the sources', () => {
-    expect(extensionRoot(path.join('/ext', 'forge', 'dist'))).toBe(path.join('/ext', 'forge'));
+    expect(extensionRoot(path.join('/ext', 'kodact', 'dist'))).toBe(path.join('/ext', 'kodact'));
     expect(extensionRoot(path.join(ROOT, 'src', 'services'))).toBe(ROOT);
   });
 
   it('is the bundled rg.exe on Windows x64 and rg on Linux x64, prepared before use', () => {
-    const win = path.join('/ext/forge', 'resources', 'ripgrep', 'x64-win32', 'rg.exe');
-    expect(resolveRipgrep('/ext/forge', 'win32', 'x64', (f) => f === win)).toBe(win);
-    const linux = path.join('/ext/forge', 'resources', 'ripgrep', 'x64-linux', 'rg');
+    const win = path.join('/ext/kodact', 'resources', 'ripgrep', 'x64-win32', 'rg.exe');
+    expect(resolveRipgrep('/ext/kodact', 'win32', 'x64', (f) => f === win)).toBe(win);
+    const linux = path.join('/ext/kodact', 'resources', 'ripgrep', 'x64-linux', 'rg');
     const prepared: string[] = [];
-    expect(resolveRipgrep('/ext/forge', 'linux', 'x64', (f) => f === linux, (f) => prepared.push(f))).toBe(linux);
+    expect(resolveRipgrep('/ext/kodact', 'linux', 'x64', (f) => f === linux, (f) => prepared.push(f))).toBe(linux);
     expect(prepared).toEqual([linux]);
   });
 
   it('falls back to rg on PATH, as the official does', () => {
-    expect(resolveRipgrep('/ext/forge', 'win32', 'x64', () => false)).toBe('rg.exe');
-    expect(resolveRipgrep('/ext/forge', 'linux', 'x64', () => false)).toBe('rg');
-    expect(resolveRipgrep('/ext/forge', 'darwin', 'arm64', () => true)).toBe('rg');
+    expect(resolveRipgrep('/ext/kodact', 'win32', 'x64', () => false)).toBe('rg.exe');
+    expect(resolveRipgrep('/ext/kodact', 'linux', 'x64', () => false)).toBe('rg');
+    expect(resolveRipgrep('/ext/kodact', 'darwin', 'arm64', () => true)).toBe('rg');
   });
 
   it('ships in the repository for both targets, with its licence', () => {
@@ -159,7 +159,7 @@ describe('check-dist --universal', () => {
     spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-dist.mjs'), '--root', dir, ...args], { encoding: 'utf8' });
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-dist-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-dist-'));
     write('src/a.ts', 'x');
     write('package.json', JSON.stringify({ repository: { url: 'https://example.com/x.git' } }));
     // The bundles are built after the sources.
@@ -168,8 +168,8 @@ describe('check-dist --universal', () => {
     write('dist/media/main.js', 'x');
     fs.utimesSync(path.join(dir, 'dist/extension.cjs'), later, later);
     fs.utimesSync(path.join(dir, 'dist/media/main.js'), later, later);
-    write('resources/forge-plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'forge' }));
-    write('resources/forge-plugin/output-styles/expert.md', '---\nname: Expert\n---\n');
+    write('resources/kodact-plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'kodact' }));
+    write('resources/kodact-plugin/output-styles/expert.md', '---\nname: Expert\n---\n');
     write('resources/native-binaries/win32-x64/claude.exe', exe(11 * 1024 * 1024));
     write('resources/native-binaries/linux-x64/claude', elf(11 * 1024 * 1024));
     write('resources/ripgrep/x64-win32/rg.exe', exe(10));
@@ -200,9 +200,9 @@ describe('check-dist --universal', () => {
     ['no Linux ripgrep', () => fs.rmSync(path.join(dir, 'resources/ripgrep/x64-linux/rg')), /x64-linux\/rg is missing/],
     ['a Linux ripgrep that is not an ELF', () => write('resources/ripgrep/x64-linux/rg', exe(10)), /x64-linux\/rg is not a Linux executable/],
     ['no ripgrep licence', () => fs.rmSync(path.join(dir, 'resources/ripgrep/COPYING')), /COPYING is missing/],
-    ['no plugin manifest', () => fs.rmSync(path.join(dir, 'resources/forge-plugin/.claude-plugin/plugin.json')), /plugin\.json is missing/],
-    ['a plugin manifest that does not parse', () => write('resources/forge-plugin/.claude-plugin/plugin.json', '{'), /does not parse/],
-    ['no Expert style', () => fs.rmSync(path.join(dir, 'resources/forge-plugin/output-styles/expert.md')), /expert\.md is missing/],
+    ['no plugin manifest', () => fs.rmSync(path.join(dir, 'resources/kodact-plugin/.claude-plugin/plugin.json')), /plugin\.json is missing/],
+    ['a plugin manifest that does not parse', () => write('resources/kodact-plugin/.claude-plugin/plugin.json', '{'), /does not parse/],
+    ['no Expert style', () => fs.rmSync(path.join(dir, 'resources/kodact-plugin/output-styles/expert.md')), /expert\.md is missing/],
     ['no repository', () => write('package.json', '{}'), /no repository\.url/],
     ['no CHANGELOG', () => fs.rmSync(path.join(dir, 'CHANGELOG.md')), /CHANGELOG\.md is missing/],
     ['the CLI copy not excluded', () => write('.vscodeignore', 'src/**\nresources/native-binary/**\n'), /does not exclude resources\/claude-code/],
@@ -214,7 +214,7 @@ describe('check-dist --universal', () => {
     expect(result.stderr).toMatch(message);
   });
 
-  it('refuses a single-platform --target: Forge ships one VSIX', () => {
+  it('refuses a single-platform --target: KodAct ships one VSIX', () => {
     const result = run('--target', 'win32-x64');
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/one VSIX for win32-x64 and linux-x64; pass --universal/);
@@ -231,7 +231,7 @@ describe('check-dist --universal', () => {
   it('without --universal, checks the plugin but not the binaries', () => {
     fs.rmSync(path.join(dir, 'resources/native-binaries'), { recursive: true });
     expect(run().status).toBe(0);
-    fs.rmSync(path.join(dir, 'resources/forge-plugin/output-styles/expert.md'));
+    fs.rmSync(path.join(dir, 'resources/kodact-plugin/output-styles/expert.md'));
     expect(run().status).toBe(1);
   });
 });

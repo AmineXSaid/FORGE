@@ -118,7 +118,7 @@ defineExpose({ focus: () => input.value?.select() });
 
 <style>
 /* The theme's focus ring is for controls; the find box is its own frame. */
-body.forge-desktop .fd-find__input:focus-visible {
+body.kodact-desktop .fd-find__input:focus-visible {
   outline: none;
 }
 </style>

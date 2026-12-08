@@ -5,7 +5,7 @@
  * window is a workbench page plus webviews in nested iframes, some of them
  * out of process. This client connects to the browser endpoint, auto-attaches
  * to every target with flattened sessions, and can evaluate in any frame of
- * any session, so a scenario can read and drive the Forge webview itself.
+ * any session, so a scenario can read and drive the KodAct webview itself.
  *
  * Works the same against VS Code desktop (`Code.exe --remote-debugging-port`)
  * and against a headless Chromium showing code-server.

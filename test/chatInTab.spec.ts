@@ -5,7 +5,7 @@
  * opens a conversation with `claude-vscode.editor.open`, which puts it in an
  * editor tab in a column of its own (`createPanel`, `findUnusedColumn`), locks
  * the column, and leaves the history where it is. VS Code gives the new column
- * half the editor area, which is the size the chat opens at. Forge opened it
+ * half the editor area, which is the size the chat opens at. KodAct opened it
  * in the secondary side bar, which VS Code keeps narrow (the user, 2026-09-26:
  * "a size that shows how good the UI, not a minimized window", then "Open as
  * editor tab a panel with the right size").
@@ -94,7 +94,7 @@ describe('the chat tab the history uses', () => {
     let ext: string;
 
     beforeEach(() => {
-        ext = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-tab-'));
+        ext = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-tab-'));
         fs.mkdirSync(path.join(ext, 'dist', 'media'), { recursive: true });
         for (const file of ['main.js', 'style.css']) fs.writeFileSync(path.join(ext, 'dist', 'media', file), 'x');
     });
@@ -123,7 +123,7 @@ describe('the chat tab the history uses', () => {
         return { service, panels };
     }
 
-    const bootstrapOf = (html: string) => JSON.parse(/window\.FORGE_BOOTSTRAP = (\{.*?\});/s.exec(html)![1]);
+    const bootstrapOf = (html: string) => JSON.parse(/window\.KODACT_BOOTSTRAP = (\{.*?\});/s.exec(html)![1]);
     const posted = (panel: any) => panel.webview.postMessage.mock.calls.map((c: any[]) => c[0].message.request).filter((r: any) => r?.type === 'ui_command');
 
     it('opens one when none is open, carrying the conversation in its bootstrap', async () => {
@@ -153,8 +153,8 @@ describe('the chat tab the history uses', () => {
 
     it('reuses the chat tab that was active last', async () => {
         const { service, panels } = await build();
-        service.openEditorPage('chat', 'Forge', 'chat-1');
-        service.openEditorPage('chat', 'Forge', 'chat-2');
+        service.openEditorPage('chat', 'KodAct', 'chat-1');
+        service.openEditorPage('chat', 'KodAct', 'chat-2');
         panels[0].viewState({ webviewPanel: { visible: true, active: true } });
 
         service.showChatTab({ sessionId: SESSION });
@@ -175,7 +175,7 @@ describe('the chat tab the history uses', () => {
 
     it('never reuses a page that is not the chat', async () => {
         const { service, panels } = await build();
-        service.openEditorPage('settings', 'Forge Settings');
+        service.openEditorPage('settings', 'KodAct Settings');
         service.showChatTab({ sessionId: SESSION });
 
         expect(panels).toHaveLength(2);

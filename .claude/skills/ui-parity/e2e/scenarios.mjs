@@ -87,10 +87,10 @@ export async function openChat(ctx) {
   const { wb } = ctx;
   let chat;
   try {
-    chat = await wb.forge({ test: `document.querySelector('.fg-composer__messageInput')`, timeoutMs: 3_000 });
+    chat = await wb.kodact({ test: `document.querySelector('.fg-composer__messageInput')`, timeoutMs: 3_000 });
   } catch {
-    await wb.runCommand('Forge: Open in Side Bar');
-    chat = await wb.forge({ test: `document.querySelector('.fg-composer__messageInput')`, timeoutMs: 45_000, label: 'the Forge composer' });
+    await wb.runCommand('KodAct: Open in Side Bar');
+    chat = await wb.kodact({ test: `document.querySelector('.fg-composer__messageInput')`, timeoutMs: 45_000, label: 'the KodAct composer' });
   }
   await dismissNotices(chat);
   return chat;
@@ -135,12 +135,12 @@ export async function closeHistory(ctx, chat) {
 }
 
 /**
- * The activity-bar session manager ("Forge: Past Conversations"), as a frame
+ * The activity-bar session manager ("KodAct: Past Conversations"), as a frame
  * handle, once its list has rows. Production audit, Phase 6.
  */
 export async function openManager(ctx) {
-  await ctx.wb.runCommand('Forge: Past Conversations');
-  const sm = await ctx.wb.forge({ test: `document.querySelector('.fg-sessionmanager__root .fg-sessions__sessionItem')`, label: 'the session manager', timeoutMs: 30_000 });
+  await ctx.wb.runCommand('KodAct: Past Conversations');
+  const sm = await ctx.wb.kodact({ test: `document.querySelector('.fg-sessionmanager__root .fg-sessions__sessionItem')`, label: 'the session manager', timeoutMs: 30_000 });
   await sleep(500);
   return sm;
 }
@@ -188,7 +188,7 @@ export async function writeUserSettings(wb, text, file) {
   await sleep(800);
   await wb.runCommand('View: Close Editor');
   // What was saved must parse: VS Code refuses to write to a settings file
-  // that does not, so Forge's own writes (the picker's choice) would fail.
+  // that does not, so KodAct's own writes (the picker's choice) would fail.
   if (file) {
     try { JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { throw new Error(`${file} does not parse after the edit: ${error.message}`); }
   }
@@ -276,7 +276,7 @@ export const SCENARIOS = [
   {
     // First: the host opens the workspace untrusted.
     id: 15,
-    title: 'Restricted Mode: Forge stays off until the workspace is trusted, then activates',
+    title: 'Restricted Mode: KodAct stays off until the workspace is trusted, then activates',
     async run(ctx) {
       const { wb, evidence } = ctx;
       const status = await waitUntil(async () => {
@@ -285,25 +285,25 @@ export const SCENARIOS = [
       }, { label: 'Restricted Mode in the status bar', timeoutMs: 20_000 });
       assert(status, 'the workspace is not in Restricted Mode');
       evidence('status bar: Restricted Mode');
-      const rows = await paletteRows(wb, 'Forge:');
-      assert(rows.length === 0, `Forge commands offered in Restricted Mode: ${rows.join(', ')}`);
-      evidence('palette: no Forge command in Restricted Mode (untrustedWorkspaces.supported: false)');
-      assert(!(await wb.forgeFrames()).length, 'a Forge webview exists in Restricted Mode');
-      evidence('no Forge webview in Restricted Mode');
+      const rows = await paletteRows(wb, 'KodAct:');
+      assert(rows.length === 0, `KodAct commands offered in Restricted Mode: ${rows.join(', ')}`);
+      evidence('palette: no KodAct command in Restricted Mode (untrustedWorkspaces.supported: false)');
+      assert(!(await wb.kodactFrames()).length, 'a KodAct webview exists in Restricted Mode');
+      evidence('no KodAct webview in Restricted Mode');
 
       await wb.runCommand('Workspaces: Manage Workspace Trust');
       await wb.waitFor(`[...document.querySelectorAll('.workspace-trust-editor .monaco-button')].some(b => b.textContent === 'Trust')`, { label: 'the Trust button' });
       await clickWorkbench(wb, '.workspace-trust-editor .monaco-button', 'Trust');
       await wb.waitFor(`![...document.querySelectorAll('.statusbar-item')].some(e => e.textContent.trim() === 'Restricted Mode')`, { label: 'trust to be granted' });
       evidence('trusted through the Workspace Trust editor (real click)');
-      await waitUntil(async () => (await paletteRows(wb, 'Forge: Open in Side Bar')).length > 0, { label: 'Forge commands after trust', timeoutMs: 30_000 });
-      evidence('palette: Forge commands present once trusted');
+      await waitUntil(async () => (await paletteRows(wb, 'KodAct: Open in Side Bar')).length > 0, { label: 'KodAct commands after trust', timeoutMs: 30_000 });
+      evidence('palette: KodAct commands present once trusted');
       await wb.runCommand('View: Close All Editors');
     },
   },
   {
     id: 1,
-    title: 'Install and activate: Forge never writes ~/.claude/settings.json',
+    title: 'Install and activate: KodAct never writes ~/.claude/settings.json',
     async run(ctx) {
       const { dirs, evidence } = ctx;
       const chat = await openChat(ctx);
@@ -311,8 +311,8 @@ export const SCENARIOS = [
       const settings = path.join(dirs.home, '.claude', 'settings.json');
       assert(!fs.existsSync(settings), `${settings} exists after activation`);
       evidence('~/.claude/settings.json absent after activation');
-      const forgeJson = path.join(dirs.home, '.claude', 'forge.json');
-      if (fs.existsSync(forgeJson)) evidence(`Forge's own flag layer present: ~/.claude/forge.json (${Object.keys(JSON.parse(fs.readFileSync(forgeJson, 'utf8'))).join(', ')})`);
+      const kodactJson = path.join(dirs.home, '.claude', 'kodact.json');
+      if (fs.existsSync(kodactJson)) evidence(`KodAct's own flag layer present: ~/.claude/kodact.json (${Object.keys(JSON.parse(fs.readFileSync(kodactJson, 'utf8'))).join(', ')})`);
       const notices = await ctx.wb.notifications();
       for (const n of notices) evidence(`notification: ${n.message}`);
     },
@@ -417,7 +417,7 @@ export const SCENARIOS = [
       await waitForIdle(chat);
       const api = slash.find((r) => r.label === '/claude-api');
       if (api) {
-        assert(!/Forge API/.test(api.title), `"/claude-api" reads: ${api.title.slice(0, 60)}`);
+        assert(!/KodAct API/.test(api.title), `"/claude-api" reads: ${api.title.slice(0, 60)}`);
         evidence(`"/claude-api" keeps the product name: "${api.title.slice(0, 50)}"`);
       }
     },
@@ -673,13 +673,13 @@ export const SCENARIOS = [
   },
   {
     id: 11,
-    title: 'Output styles, forge:Expert included: saved to the local layer and applied to the system prompt',
+    title: 'Output styles, kodact:Expert included: saved to the local layer and applied to the system prompt',
     needs: ['stub'],
     async run(ctx) {
       const { dirs, evidence } = ctx;
       const chat = await openChat(ctx);
       const local = path.join(dirs.workspace, '.claude', 'settings.local.json');
-      for (const [style, phrase] of [['Explanatory', 'Insight'], ['forge:Expert', 'master teacher']]) {
+      for (const [style, phrase] of [['Explanatory', 'Insight'], ['kodact:Expert', 'master teacher']]) {
         await newSession(chat);
         await pickOutputStyle(ctx, chat, style);
         const saved = await waitUntil(() => fs.existsSync(local) && JSON.parse(fs.readFileSync(local, 'utf8')).outputStyle === style && style, { label: `outputStyle ${style} in settings.local.json` });
@@ -699,8 +699,8 @@ export const SCENARIOS = [
     title: 'Settings page: each layer writes its own file',
     async run(ctx) {
       const { dirs, evidence, wb } = ctx;
-      await wb.runCommand('Forge: Open Settings');
-      const settings = await wb.forge({ test: `document.querySelector('.cursor-settings-pane-content input[placeholder^="e.g. japanese"]')`, label: 'the Settings page' });
+      await wb.runCommand('KodAct: Open Settings');
+      const settings = await wb.kodact({ test: `document.querySelector('.cursor-settings-pane-content input[placeholder^="e.g. japanese"]')`, label: 'the Settings page' });
       const files = {
         User: path.join(dirs.home, '.claude', 'settings.json'),
         Workspace: path.join(dirs.workspace, '.claude', 'settings.json'),
@@ -777,9 +777,9 @@ export const SCENARIOS = [
       const chat = await openChat(ctx);
       const cliBefore = cliProcesses(dirs);
       await slashMenu(ctx, chat);
-      await chat.click('.fg-commandmenu__commandItem', { text: 'Open Forge in Terminal' });
-      await wb.waitFor(`[...document.querySelectorAll('.tabs-container .tab, .terminal-tabs-entry, .single-terminal-tab')].some(t => /Forge/.test(t.textContent) || /Forge/.test(t.getAttribute('aria-label') ?? ''))`, { label: 'a terminal named Forge', timeoutMs: 20_000 });
-      evidence('a terminal named "Forge" opened');
+      await chat.click('.fg-commandmenu__commandItem', { text: 'Open KodAct in Terminal' });
+      await wb.waitFor(`[...document.querySelectorAll('.tabs-container .tab, .terminal-tabs-entry, .single-terminal-tab')].some(t => /KodAct/.test(t.textContent) || /KodAct/.test(t.getAttribute('aria-label') ?? ''))`, { label: 'a terminal named KodAct', timeoutMs: 20_000 });
+      evidence('a terminal named "KodAct" opened');
       const started = await waitUntil(() => cliProcesses(dirs).find((p) => !cliBefore.some((b) => b.pid === p.pid) && !p.args.includes('stream-json')), { label: 'an interactive CLI process', timeoutMs: 30_000 });
       evidence(`the terminal runs the bundled CLI (pid ${started.pid}${started.baseUrl ? `, ANTHROPIC_BASE_URL ${started.baseUrl}` : ''})`);
       assert(!started.baseUrl || /127\.0\.0\.1|localhost/.test(started.baseUrl), `the terminal CLI goes to ${started.baseUrl}`);
@@ -795,12 +795,12 @@ export const SCENARIOS = [
       await wb.runCommand('Terminal: Focus Terminal').catch(() => {});
       // A fresh profile gets Claude Code's own first-run screens (the theme,
       // the folder trust): Enter through them, as a first-time user would.
-      // Forge must add none of its own: no question about the relay's token.
+      // KodAct must add none of its own: no question about the relay's token.
       let seen = '';
       for (let i = 0; i < 8; i++) {
         const text = await screen();
         seen += text;
-        if (/▛◆ Forge/.test(text) && !/Enter to confirm|Press Enter|Yes, I trust/i.test(text)) break;
+        if (/▛◆ KodAct/.test(text) && !/Enter to confirm|Press Enter|Yes, I trust/i.test(text)) break;
         // The folder-trust question defaults to "No, exit".
         if (/Yes, I trust this folder/.test(text)) await wb.key('ArrowDown');
         await wb.key('Enter');
@@ -817,7 +817,7 @@ export const SCENARIOS = [
       await wb.screenshot(path.join(shots, '2-after-turn.png'));
       const text = await screen();
       fs.writeFileSync(path.join(shots, 'screen.txt'), text);
-      assert(/▛◆ Forge/.test(text), 'no Forge status line in the terminal');
+      assert(/▛◆ KodAct/.test(text), 'no KodAct status line in the terminal');
 
       // Every launch after the first: no onboarding, so this is the everyday
       // view -- the banner, one short launch line, Claude Code's box, the
@@ -825,10 +825,10 @@ export const SCENARIOS = [
       await wb.runCommand('Terminal: Kill All Terminals');
       await sleep(1500);
       await slashMenu(ctx, chat);
-      await chat.click('.fg-commandmenu__commandItem', { text: 'Open Forge in Terminal' });
+      await chat.click('.fg-commandmenu__commandItem', { text: 'Open KodAct in Terminal' });
       // No keystroke until the CLI is up: a key pressed while the shell is
       // still starting lands in its input and eats the command's first letter.
-      await waitUntil(async () => /▛◆ Forge/.test(await screen()), { label: 'the status line on the second launch', timeoutMs: 45_000 });
+      await waitUntil(async () => /▛◆ KodAct/.test(await screen()), { label: 'the status line on the second launch', timeoutMs: 45_000 });
       // Maximized, checked: the toggle is a toggle.
       const panelTall = () => wb.evaluate(`return (document.querySelector('.part.panel')?.getBoundingClientRect().height ?? 0) > window.innerHeight * 0.6`);
       for (let i = 0; i < 2 && !(await panelTall()); i++) {
@@ -843,9 +843,9 @@ export const SCENARIOS = [
       await wb.screenshot(path.join(shots, '4-second-launch-top.png'));
       const again = await screen();
       fs.writeFileSync(path.join(shots, 'screen-second.txt'), again);
-      assert(again.includes('Claude Code, reforged.'), 'the Forge banner is not on screen on the second launch');
+      assert(again.includes('Claude Code, reforged.'), 'the KodAct banner is not on screen on the second launch');
       assert(!again.includes('Detected a custom API key'), 'the second launch asked about an API key');
-      evidence(`terminal: no API-key question, no unknown-model notice, the Forge status line up (${(text.split('\n').find((l) => l.includes('▛◆ Forge')) ?? '').trim()}); screenshots in report/terminal/`);
+      evidence(`terminal: no API-key question, no unknown-model notice, the KodAct status line up (${(text.split('\n').find((l) => l.includes('▛◆ KodAct')) ?? '').trim()}); screenshots in report/terminal/`);
       await wb.runCommand('View: Toggle Maximized Panel').catch(() => {});
       await wb.runCommand('Terminal: Kill All Terminals');
 
@@ -853,7 +853,7 @@ export const SCENARIOS = [
       await chat.waitFor(`document.querySelector('.fg-addmenu__menuItemLabel')`, { label: 'the "+" menu' });
       const rows = await chat.evaluate(`return [...document.querySelectorAll('.fg-addmenu__menuItemLabel')].map(e => e.textContent.trim())`);
       await wb.key('Escape');
-      // Forge offers the row whenever the bundled CLI resolves (step 28: the
+      // KodAct offers the row whenever the bundled CLI resolves (step 28: the
       // browser MCP server is that binary). Whether the attach then works needs
       // the Claude in Chrome extension, which this host does not have.
       evidence(`"+" menu: ${rows.join(' / ')}`);
@@ -915,7 +915,7 @@ export const SCENARIOS = [
         await chat.send(`without a binary ${Date.now()}`);
         const banner = await chat.waitFor(`document.querySelector('.fg-chat__errorBanner')?.innerText`, { label: 'the error banner', timeoutMs: 60_000 });
         // Windows x64 and Linux x64: "The Claude Code binary is missing from
-        // this Forge install"; elsewhere the platform notice says there is no binary.
+        // this KodAct install"; elsewhere the platform notice says there is no binary.
         assert(/binary is missing|no Claude Code binary/i.test(banner), `banner: ${banner}`);
         evidence(`binary missing: the banner reads "${banner.replace(/\s+/g, ' ').slice(0, 140)}"`);
       } finally {
@@ -936,7 +936,7 @@ export const SCENARIOS = [
       const { dirs, evidence } = ctx;
       const chat = await openChat(ctx);
       await newSession(chat);
-      const errorsBefore = forgeLogErrors(dirs).length;
+      const errorsBefore = kodactLogErrors(dirs).length;
       const times = [];
       for (let i = 0; i < 20; i++) {
         const t = Date.now();
@@ -948,15 +948,15 @@ export const SCENARIOS = [
       const rows = await chat.evaluate(`return document.querySelectorAll('.fg-chat__messagesContainer .fg-chat__userMessageContainer.fg-chat__message').length`);
       assert(rows >= 20, `the transcript shows ${rows} user messages`);
       evidence(`the transcript holds all ${rows} user messages`);
-      const errors = forgeLogErrors(dirs).slice(errorsBefore);
-      assert(!errors.length, `Forge logged errors: ${errors.slice(0, 3).join(' / ')}`);
-      evidence('no [error] line in the Forge output channel during the soak');
+      const errors = kodactLogErrors(dirs).slice(errorsBefore);
+      assert(!errors.length, `KodAct logged errors: ${errors.slice(0, 3).join(' / ')}`);
+      evidence('no [error] line in the KodAct output channel during the soak');
       assert(sorted[19] < Math.max(10 * sorted[10], 15_000), 'a turn took far longer than the median');
     },
   },
   {
     id: 19,
-    title: 'Soak: open and close Forge tabs and conversations without leaking CLI processes',
+    title: 'Soak: open and close KodAct tabs and conversations without leaking CLI processes',
     needs: ['stub'],
     timeoutSec: 600,
     async run(ctx) {
@@ -966,13 +966,13 @@ export const SCENARIOS = [
       await sleep(3000);
       const baseline = cliProcesses(dirs).length;
       for (let i = 0; i < 6; i++) {
-        const frames = (await wb.forgeFrames()).length;
-        await wb.runCommand('Forge: Open in New Tab');
+        const frames = (await wb.kodactFrames()).length;
+        await wb.runCommand('KodAct: Open in New Tab');
         const tab = await waitUntil(async () => {
-          const all = await wb.forgeFrames();
+          const all = await wb.kodactFrames();
           return all.length > frames && all;
-        }, { label: 'the new Forge tab' });
-        const handle = await wb.forge({ test: `document.querySelector('.fg-composer__messageInput') && document.hasFocus()`, timeoutMs: 20_000 }).catch(() => null);
+        }, { label: 'the new KodAct tab' });
+        const handle = await wb.kodact({ test: `document.querySelector('.fg-composer__messageInput') && document.hasFocus()`, timeoutMs: 20_000 }).catch(() => null);
         if (handle) await turn(handle, `tab ${i} ${Date.now()}`);
         await wb.runCommand('View: Close Editor');
         await sleep(1500);
@@ -996,7 +996,7 @@ export const SCENARIOS = [
       await chat.waitFor(`document.querySelector('.fg-menu__menuItemV2')`, { label: 'the mode menu' });
       if (process.platform !== 'win32' && process.getuid?.() === 0 && process.env.IS_SANDBOX !== '1') {
         // Claude Code refuses bypass as root, and with it every launch that
-        // allows it; Forge applies the same rule (`bypassGate.ts`) and leaves
+        // allows it; KodAct applies the same rule (`bypassGate.ts`) and leaves
         // the row out. The unprompted run is only observable as a normal user.
         const rows = await chat.evaluate(`return [...document.querySelectorAll('.fg-menu__menuItemV2')].map(e => e.innerText.split('\\n')[0].trim())`);
         await ctx.wb.key('Escape');
@@ -1013,8 +1013,8 @@ export const SCENARIOS = [
       await clickWorkbench(wb, '.monaco-dialog-box .monaco-button', 'Allow bypass permissions');
       // A machine setting: desktop VS Code keeps it in User/settings.json,
       // code-server (a remote host to VS Code) in Machine/settings.json.
-      const written = await waitUntil(() => settingsFiles(dirs).find((file) => readJson(file)['forge.allowDangerouslySkipPermissions'] === true), { label: 'forge.allowDangerouslySkipPermissions in the settings' });
-      evidence(`${path.relative(dirs.userData, written)}: forge.allowDangerouslySkipPermissions = true`);
+      const written = await waitUntil(() => settingsFiles(dirs).find((file) => readJson(file)['kodact.allowDangerouslySkipPermissions'] === true), { label: 'kodact.allowDangerouslySkipPermissions in the settings' });
+      evidence(`${path.relative(dirs.userData, written)}: kodact.allowDangerouslySkipPermissions = true`);
       try {
         await chat.waitFor(`document.querySelector('.fg-menu__container button[title*="Shift+Tab"]')?.innerText.trim() === 'Bypass permissions'`, { label: 'the footer in bypass' });
         await chat.compose('x');
@@ -1039,7 +1039,7 @@ export const SCENARIOS = [
       } finally {
         // The setting applies to every launch; later scenarios run without it.
         const settings = readJson(written);
-        delete settings['forge.allowDangerouslySkipPermissions'];
+        delete settings['kodact.allowDangerouslySkipPermissions'];
         fs.writeFileSync(written, JSON.stringify(settings, null, 2));
         await sleep(1500);
         await chat.click('.fg-chat__errorDismiss').catch(() => {});
@@ -1081,8 +1081,8 @@ export const SCENARIOS = [
       evidence(`footer: "Expert", glyph ${colours.glyph} (orange-400, the gold token)`);
       const first = `expert on ${Date.now()}`;
       await turn(chat, first);
-      assert((await systemOf(first)).includes('# Output Style: forge:Expert'), 'the Expert style did not reach the model');
-      evidence('turned on after a plain turn: the next request carries "# Output Style: forge:Expert" and its text');
+      assert((await systemOf(first)).includes('# Output Style: kodact:Expert'), 'the Expert style did not reach the model');
+      evidence('turned on after a plain turn: the next request carries "# Output Style: kodact:Expert" and its text');
       assert((fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '') === localBefore, 'Expert wrote .claude/settings.local.json');
       evidence('no settings file changed: the style is in the session flag layer only');
 
@@ -1102,7 +1102,7 @@ export const SCENARIOS = [
       // Off mid-conversation: the CLI keeps its system prompt stable (the
       // sections are memoized for the prompt cache) and sends the change as a
       // notice instead, "The output style was reset to the default" (gTt(null)
-      // in CLI 2.1.274), after the last "forge:Expert output style is active".
+      // in CLI 2.1.274), after the last "kodact:Expert output style is active".
       await setMode(chat, 'Manual');
       const third = `expert off ${Date.now()}`;
       await turn(chat, third);
@@ -1151,8 +1151,8 @@ export const SCENARIOS = [
 
       await host.reload();
       await wb.ready();
-      await ctx.wb.runCommand('Forge: Past Conversations');
-      sm = await ctx.wb.forge({ test: `document.querySelector('.fg-sessionmanager__root .fg-sessionmanager__sectionToggle')`, label: 'the session manager' });
+      await ctx.wb.runCommand('KodAct: Past Conversations');
+      sm = await ctx.wb.kodact({ test: `document.querySelector('.fg-sessionmanager__root .fg-sessionmanager__sectionToggle')`, label: 'the session manager' });
       await sleep(800);
       const stillCollapsed = await sm.evaluate(`return !!document.querySelector('.fg-sessionmanager__sessionsBodyCollapsed')`);
       assert(stillCollapsed, 'after reload the section is open again');
@@ -1169,11 +1169,11 @@ export const SCENARIOS = [
   },
   {
     id: 23,
-    title: 'One VSIX for Windows and Linux: packaged on Windows, the Linux binaries carry no execute bit; Forge restores it',
+    title: 'One VSIX for Windows and Linux: packaged on Windows, the Linux binaries carry no execute bit; KodAct restores it',
     needs: ['stub', 'linux'],
     async run(ctx) {
       const { dirs, evidence, wb, host } = ctx;
-      const ext = fs.readdirSync(dirs.extensions).find((d) => d.startsWith('msaid.forge-'));
+      const ext = fs.readdirSync(dirs.extensions).find((d) => d.startsWith('msaid.kodact-'));
       const binary = cliBinary(dirs);
       const rg = path.join(dirs.extensions, ext, 'resources', 'ripgrep', 'x64-linux', 'rg');
       const both = path.join(dirs.extensions, ext, 'resources', 'native-binaries');
@@ -1207,12 +1207,12 @@ export const SCENARIOS = [
     needs: ['stub'],
     async run(ctx) {
       const { dirs, evidence } = ctx;
-      // `forge.endpoints` is an application setting: User/settings.json, in
+      // `kodact.endpoints` is an application setting: User/settings.json, in
       // desktop VS Code and code-server alike.
       const userFile = path.join(dirs.userData, 'User', 'settings.json');
       const endpointsFile = userFile;
       const originals = new Map([[userFile, fs.existsSync(userFile) ? fs.readFileSync(userFile, 'utf8') : undefined]]);
-      const endpoints = readJson(userFile)['forge.endpoints'];
+      const endpoints = readJson(userFile)['kodact.endpoints'];
       // A second endpoint whose model the gateway does not serve: the stub
       // answers 404 for any id it does not list. The e2e settings keep the
       // periodic check off (syncIntervalMinutes 0), so only the refresh checks.
@@ -1220,12 +1220,12 @@ export const SCENARIOS = [
       const patch = (file, values) => writeUserSettings(ctx.wb, JSON.stringify({ ...readJson(file), ...values }, null, 2), file);
       const chat = await openChat(ctx);
       await stubReset(ctx);
-      await patch(endpointsFile, { 'forge.endpoints': { ...endpoints, [DEAD]: { wire: 'openai', baseUrl: ctx.gateway, model: 'retired-model', auth: { kind: 'none' } } } });
+      await patch(endpointsFile, { 'kodact.endpoints': { ...endpoints, [DEAD]: { wire: 'openai', baseUrl: ctx.gateway, model: 'retired-model', auth: { kind: 'none' } } } });
       await sleep(3000);
       const rows = () => chat.evaluate(`return [...document.querySelectorAll('.fg-modelmenu__modelItem')].map(r => ({
         name: r.querySelector('.fg-modelmenu__modelLabel').childNodes[0].textContent.trim(),
-        ping: r.querySelector('.forge-model-chip--ping')?.textContent.trim() ?? null,
-        tone: [...(r.querySelector('.forge-model-chip--ping')?.classList ?? [])].find(c => /--ping-/.test(c))?.replace('forge-model-chip--ping-', '') ?? null,
+        ping: r.querySelector('.kodact-model-chip--ping')?.textContent.trim() ?? null,
+        tone: [...(r.querySelector('.kodact-model-chip--ping')?.classList ?? [])].find(c => /--ping-/.test(c))?.replace('kodact-model-chip--ping-', '') ?? null,
         description: r.querySelector('.fg-modelmenu__modelDescription')?.textContent.trim() ?? '',
         greyed: r.getAttribute('aria-disabled') === 'true' }))`);
       // An endpoint edit makes the host recycle idle channels and push new
@@ -1259,9 +1259,9 @@ export const SCENARIOS = [
         // A local probe answers in ~20ms, over before the spinner can be read:
         // the stub holds its replies for 1.5s so the checking state is seen.
         await stubControl(ctx, { delayMs: 1500 });
-        await chat.click('.forge-modelmenu__refresh');
-        const busy = await chat.evaluate(`return document.querySelector('.forge-modelmenu__refresh')?.getAttribute('aria-busy')`);
-        await chat.waitFor(`document.querySelector('.forge-modelmenu__refresh')?.getAttribute('aria-busy') === 'false' && [...document.querySelectorAll('.fg-modelmenu__modelItem')].some(r => r.getAttribute('aria-disabled') === 'true')`, { label: 'the check to finish with the dead endpoint greyed', timeoutMs: 60_000 });
+        await chat.click('.kodact-modelmenu__refresh');
+        const busy = await chat.evaluate(`return document.querySelector('.kodact-modelmenu__refresh')?.getAttribute('aria-busy')`);
+        await chat.waitFor(`document.querySelector('.kodact-modelmenu__refresh')?.getAttribute('aria-busy') === 'false' && [...document.querySelectorAll('.fg-modelmenu__modelItem')].some(r => r.getAttribute('aria-disabled') === 'true')`, { label: 'the check to finish with the dead endpoint greyed', timeoutMs: 60_000 });
         await stubControl(ctx, { delayMs: 0 });
         const checked = await rows();
         const probes = (await stubLog(ctx)).filter((e) => e.max_tokens === 4);
@@ -1365,10 +1365,10 @@ export const SCENARIOS = [
       // 3. With the chat in an editor tab, the file opens beside it, not over it.
       await wb.runCommand('View: Close All Editor Groups');
       await sleep(800);
-      const before = (await wb.forgeFrames()).length;
-      await wb.runCommand('Forge: Open in New Tab');
-      await waitUntil(async () => (await wb.forgeFrames()).length > before, { label: 'the Forge tab' });
-      const tab = await wb.forge({ test: `document.querySelector('.fg-composer__messageInput') && document.hasFocus()`, timeoutMs: 30_000, label: 'the Forge tab composer' });
+      const before = (await wb.kodactFrames()).length;
+      await wb.runCommand('KodAct: Open in New Tab');
+      await waitUntil(async () => (await wb.kodactFrames()).length > before, { label: 'the KodAct tab' });
+      const tab = await wb.kodact({ test: `document.querySelector('.fg-composer__messageInput') && document.hasFocus()`, timeoutMs: 30_000, label: 'the KodAct tab composer' });
       await dismissNotices(tab);
       await setMode(tab, 'Edit automatically');
       const beside = path.join(dirs.workspace, `follow-beside-${stamp}.py`);
@@ -1387,7 +1387,7 @@ export const SCENARIOS = [
   },
   {
     id: 26,
-    title: 'Edit automatically: deleting always asks; with forge.autoApproveSafeCommands a reading chain runs unasked and risky commands still ask; Manual still asks',
+    title: 'Edit automatically: deleting always asks; with kodact.autoApproveSafeCommands a reading chain runs unasked and risky commands still ask; Manual still asks',
     needs: ['stub'],
     async run(ctx) {
       const { dirs, evidence, host } = ctx;
@@ -1398,25 +1398,25 @@ export const SCENARIOS = [
       const setOption = (on) => {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const settings = readJson(file);
-        if (on) settings['forge.autoApproveSafeCommands'] = true;
-        else delete settings['forge.autoApproveSafeCommands'];
+        if (on) settings['kodact.autoApproveSafeCommands'] = true;
+        else delete settings['kodact.autoApproveSafeCommands'];
         fs.writeFileSync(file, JSON.stringify(settings, null, 2));
       };
-      const forgeLog = () => {
+      const kodactLog = () => {
         const logs = [];
         const walk = (dir, depth) => {
           if (depth > 5 || !fs.existsSync(dir)) return;
           for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full, depth + 1);
-            else if (entry.name === 'Forge.log') logs.push(full);
+            else if (entry.name === 'KodAct.log') logs.push(full);
           }
         };
         walk(path.join(dirs.userData, 'logs'), 0);
         const newest = logs.sort((a, b) => fs.statSync(a).mtimeMs - fs.statSync(b).mtimeMs).at(-1);
         return newest ? fs.readFileSync(newest, 'utf8') : '';
       };
-      const approvals = () => forgeLog().split('\n').filter((l) => l.includes('[AutoApprove] Bash ran without asking')).length;
+      const approvals = () => kodactLog().split('\n').filter((l) => l.includes('[AutoApprove] Bash ran without asking')).length;
       const PROMPT = `document.querySelector('.fg-permission__permissionRequestContainer')`;
       const buttons = (chat) => chat.evaluate(`return [...document.querySelectorAll('.fg-permission__button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
       /** Answer the prompt: `yes` is option 1, otherwise the "No" option. */
@@ -1474,17 +1474,17 @@ export const SCENARIOS = [
         const offRmAsked = await run(chat, `rm ${offNotes}`, { yes: false });
         assert(offRmAsked, 'setting off: rm ran without asking');
         assert(fs.existsSync(offNotes), 'setting off: the file was deleted although the prompt was answered No');
-        assert(/\[EditMode\] Bash asks: .*rm/.test(forgeLog()), 'no [EditMode] line in the Forge log');
-        evidence('setting off, Edit automatically: "rm notes.txt" asked (Forge.log: "[EditMode] Bash asks: …"); answered No, the file is still there');
+        assert(/\[EditMode\] Bash asks: .*rm/.test(kodactLog()), 'no [EditMode] line in the KodAct log');
+        evidence('setting off, Edit automatically: "rm notes.txt" asked (KodAct.log: "[EditMode] Bash asks: …"); answered No, the file is still there');
 
-        // 2. On: the same kind of chain runs unasked, and Forge logs why.
+        // 2. On: the same kind of chain runs unasked, and KodAct logs why.
         setOption(true);
         await sleep(1500);
         const before = approvals();
         const onAsked = await run(chat, reading('on', subB));
         assert(!onAsked, 'with the setting on, the reading chain still asked');
-        await waitUntil(() => approvals() > before, { label: '[AutoApprove] in the Forge log', timeoutMs: 10_000 });
-        evidence(`setting on, Edit automatically: "cd … && git log … && echo … && grep … | head" ran with no prompt; Forge.log: "[AutoApprove] Bash ran without asking"`);
+        await waitUntil(() => approvals() > before, { label: '[AutoApprove] in the KodAct log', timeoutMs: 10_000 });
+        evidence(`setting on, Edit automatically: "cd … && git log … && echo … && grep … | head" ran with no prompt; KodAct.log: "[AutoApprove] Bash ran without asking"`);
         // A command the CLI does not count as read-only on its own.
         const probe = approvals();
         const pyAsked = await run(chat, `python3 -c "print('e2e-py-${stamp}')"`);
@@ -1522,10 +1522,10 @@ export const SCENARIOS = [
   },
   {
     id: 27,
-    title: 'Forge opens like Claude Code: the history on the left, the chat as an editor tab in a column of its own at half the editor area',
+    title: 'KodAct opens like Claude Code: the history on the left, the chat as an editor tab in a column of its own at half the editor area',
     async run(ctx) {
       const { dirs, evidence, wb } = ctx;
-      // A plain layout, as a user opening Forge has: one editor group, a file in it.
+      // A plain layout, as a user opening KodAct has: one editor group, a file in it.
       await wb.runCommand('View: Close All Editor Groups');
       if (await wb.evaluate(`return !!document.querySelector('.editor-group-container.locked')`)) {
         await wb.runCommand('View: Unlock Editor Group');
@@ -1541,23 +1541,23 @@ export const SCENARIOS = [
       const settingsFile = path.join(dirs.workspace, '.vscode', 'settings.json');
       const settingsBefore = fs.existsSync(settingsFile) ? fs.readFileSync(settingsFile, 'utf8') : undefined;
       fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
-      fs.writeFileSync(settingsFile, `${JSON.stringify({ ...(settingsBefore ? JSON.parse(settingsBefore) : {}), 'forge.preferredLocation': 'panel' }, null, 2)}\n`);
+      fs.writeFileSync(settingsFile, `${JSON.stringify({ ...(settingsBefore ? JSON.parse(settingsBefore) : {}), 'kodact.preferredLocation': 'panel' }, null, 2)}\n`);
       await sleep(1500);
       try {
-        // Open Forge from the activity bar, as a user does: the history, on the left.
-        const icons = await wb.evaluate(`return [...document.querySelectorAll('.activitybar .action-item a.action-label')].filter(a => (a.getAttribute('aria-label') ?? '').startsWith('Forge')).map(a => { const r = a.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })`);
-        assert(icons.length > 0, 'no Forge icon in the activity bar');
+        // Open KodAct from the activity bar, as a user does: the history, on the left.
+        const icons = await wb.evaluate(`return [...document.querySelectorAll('.activitybar .action-item a.action-label')].filter(a => (a.getAttribute('aria-label') ?? '').startsWith('KodAct')).map(a => { const r = a.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })`);
+        assert(icons.length > 0, 'no KodAct icon in the activity bar');
         let history;
         for (const icon of icons) {
           await wb.click(icon.x, icon.y);
           try {
-            history = await wb.forge({ test: `window.FORGE_BOOTSTRAP?.host === 'sidebar' && document.querySelector('.fg-sessionmanager__newSessionButton')`, timeoutMs: 8_000, label: 'the history in the side bar' });
+            history = await wb.kodact({ test: `window.KODACT_BOOTSTRAP?.host === 'sidebar' && document.querySelector('.fg-sessionmanager__newSessionButton')`, timeoutMs: 8_000, label: 'the history in the side bar' });
             break;
           } catch { /* that icon was not the history */ }
         }
         assert(history, 'the activity bar opened no history');
         const sideBar = await wb.evaluate(`return Math.round(document.querySelector('.part.sidebar')?.getBoundingClientRect().width ?? 0)`);
-        evidence(`the Forge activity bar icon opened the history in the side bar (${sideBar}px wide)`);
+        evidence(`the KodAct activity bar icon opened the history in the side bar (${sideBar}px wide)`);
 
         // New session: the chat opens as an editor tab, beside the file.
         await history.click('.fg-sessionmanager__newSessionButton');
@@ -1568,7 +1568,7 @@ export const SCENARIOS = [
             locked: g.classList.contains('locked'),
             tabs: [...g.querySelectorAll('.tab')].map(t => (t.getAttribute('aria-label') ?? '').split(',')[0]),
           }));
-          const chat = groups.find(g => g.tabs.length > 0 && g.tabs.every(t => t.startsWith('Forge')));
+          const chat = groups.find(g => g.tabs.length > 0 && g.tabs.every(t => t.startsWith('KodAct')));
           return editor && chat && { editor: Math.round(editor.width), groups, chat };
         })()`, { label: 'the chat in an editor tab', timeoutMs: 30_000 });
         const share = layout.chat.width / layout.editor;
@@ -1580,7 +1580,7 @@ export const SCENARIOS = [
 
         const stillThere = await wb.evaluate(`return Math.round(document.querySelector('.part.sidebar')?.getBoundingClientRect().width ?? 0)`);
         assert(stillThere > 0, 'the history closed');
-        const chat = await wb.forge({ test: `window.FORGE_BOOTSTRAP?.host === 'editor' && document.querySelector('.fg-composer__messageInput')`, timeoutMs: 30_000, label: 'the chat tab composer' });
+        const chat = await wb.kodact({ test: `window.KODACT_BOOTSTRAP?.host === 'editor' && document.querySelector('.fg-composer__messageInput')`, timeoutMs: 30_000, label: 'the chat tab composer' });
         const size = await chat.evaluate(`return { w: innerWidth, h: innerHeight }`);
         assert(size.w > sideBar, `the chat (${size.w}px) is no wider than the side bar (${sideBar}px)`);
         evidence(`the history stayed open on the left (${stillThere}px); the chat renders at ${size.w}x${size.h}px`);
@@ -1594,7 +1594,7 @@ export const SCENARIOS = [
           await chat.waitFor(`[...document.querySelectorAll('.fg-chat__message')].length > 0`, { label: 'the conversation in the chat tab', timeoutMs: 10_000 });
           const took = Date.now() - started;
           // Counted in the chat's own (locked) column: a chat tab takes its
-          // conversation's title, so it is no longer labelled "Forge".
+          // conversation's title, so it is no longer labelled "KodAct".
           const chatColumn = await wb.evaluate(`return [...document.querySelectorAll('.editor-group-container.locked')].map(g => [...g.querySelectorAll('.tab')].map(t => (t.getAttribute('aria-label') ?? '').split(',')[0]))`);
           assert(chatColumn.length === 1 && chatColumn[0].length === 1, `the chat column holds ${JSON.stringify(chatColumn)} after opening a conversation`);
           evidence(`"${name.slice(0, 40)}" from the history opened in the same tab (the chat column still holds one tab, now titled "${chatColumn[0][0].slice(0, 40)}"), ${took} ms including the driver's click`);
@@ -1647,17 +1647,17 @@ export const SCENARIOS = [
 
       try {
         // One way in: "Create Agent" is in the palette, the old straight-to-subagent command is not.
-        const palette = await paletteRows(wb, 'Forge: Create');
-        assert(palette.some((r) => r.startsWith('Forge: Create Agent')), `palette: ${JSON.stringify(palette)}`);
-        assert(!palette.some((r) => r.startsWith('Forge: Create Subagent')), 'Forge: Create Subagent is still in the palette');
-        evidence('palette: "Forge: Create Agent" is there, "Forge: Create Subagent" is not');
+        const palette = await paletteRows(wb, 'KodAct: Create');
+        assert(palette.some((r) => r.startsWith('KodAct: Create Agent')), `palette: ${JSON.stringify(palette)}`);
+        assert(!palette.some((r) => r.startsWith('KodAct: Create Subagent')), 'KodAct: Create Subagent is still in the palette');
+        evidence('palette: "KodAct: Create Agent" is there, "KodAct: Create Subagent" is not');
 
         // The choice.
-        await wb.runCommand('Forge: Create Agent');
+        await wb.runCommand('KodAct: Create Agent');
         await waitPicker('the kind picker');
         const kinds = await quickRows();
         assert(kinds.length === 2 && kinds[0].includes('Claude Code agent') && kinds[1].includes('Hermes agent'), `kinds offered: ${JSON.stringify(kinds)}`);
-        evidence(`"Forge: Create Agent" asks which kind: ${kinds.map((k) => `"${k.split(',')[0].trim()}"`).join(' | ')}`);
+        evidence(`"KodAct: Create Agent" asks which kind: ${kinds.map((k) => `"${k.split(',')[0].trim()}"`).join(' | ')}`);
         fs.mkdirSync(path.join(dirs.root, 'report'), { recursive: true });
         await wb.screenshot(path.join(dirs.root, 'report', 'create-agent-kinds.png'));
 
@@ -1676,29 +1676,29 @@ export const SCENARIOS = [
         await wb.clearNotifications();
 
         // A Hermes agent: name, what it is for, what it may use -- then "Use it now".
-        await wb.runCommand('Forge: Create Agent');
+        await wb.runCommand('KodAct: Create Agent');
         await waitPicker('the kind picker');
         await pick('Hermes agent');
         await answer('Create Hermes agent (1/3)', hermesName);
         await answer('Create Hermes agent (2/3)', 'Reviews changes and never edits files.');
         await waitTitle('Create Hermes agent (3/3)');
         await pick('Read-only');
-        const hermesFile = path.join(dirs.workspace, '.forge', 'agents', `${hermesName}.md`);
+        const hermesFile = path.join(dirs.workspace, '.kodact', 'agents', `${hermesName}.md`);
         await waitUntil(() => fs.existsSync(hermesFile), { label: 'the Hermes agent file' });
         assert(/^tools: \[Read, Grep, Glob\]$/m.test(fs.readFileSync(hermesFile, 'utf8')), 'the Hermes agent lacks its read-only tools line');
-        evidence(`Hermes agent: .forge/agents/${hermesName}.md written, "tools: [Read, Grep, Glob]"`);
+        evidence(`Hermes agent: .kodact/agents/${hermesName}.md written, "tools: [Read, Grep, Glob]"`);
         await waitUntil(async () => (await wb.notifications()).some((n) => n.buttons.includes('Use it now')), { label: 'the "Use it now" notification' });
         await clickWorkbench(wb, '.notification-list-item-buttons-container .monaco-button', 'Use it now');
-        await waitUntil(() => fs.existsSync(settingsFile) && readJson(settingsFile)['forge.activeAgent'] === hermesName, { label: 'forge.activeAgent in the workspace settings' });
-        evidence(`"Use it now": .vscode/settings.json forge.activeAgent = "${hermesName}"`);
+        await waitUntil(() => fs.existsSync(settingsFile) && readJson(settingsFile)['kodact.activeAgent'] === hermesName, { label: 'kodact.activeAgent in the workspace settings' });
+        evidence(`"Use it now": .vscode/settings.json kodact.activeAgent = "${hermesName}"`);
         await wb.clearNotifications();
 
         // Settings › Agents lists both, each marked with its kind, the one in use marked.
-        await wb.runCommand('Forge: Open Settings');
-        const settings = await wb.forge({ test: `document.querySelector('.cursor-settings-sidebar-cell')`, label: 'the Settings page' });
+        await wb.runCommand('KodAct: Open Settings');
+        const settings = await wb.kodact({ test: `document.querySelector('.cursor-settings-sidebar-cell')`, label: 'the Settings page' });
         await settings.click('.cursor-settings-sidebar-cell', { text: 'Agents' });
         const rows = await settings.waitFor(
-          `(() => { const r = [...document.querySelectorAll('.forge-items__row')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()); return r.length >= 2 && r })()`,
+          `(() => { const r = [...document.querySelectorAll('.kodact-items__row')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()); return r.length >= 2 && r })()`,
           { label: 'the Agents list' },
         );
         const claudeRow = rows.find((r) => r.includes(claudeName));
@@ -1879,7 +1879,7 @@ export const SCENARIOS = [
       const box = await wb.evaluate(`const r = document.querySelector('.editor-instance .monaco-editor .view-lines').getBoundingClientRect(); return { x: r.left + 120, y: r.top + 8 }`);
       await wb.click(box.x, box.y);
       await wb.key('End');
-      const typed = ' typed by the user while Forge edits';
+      const typed = ' typed by the user while KodAct edits';
       const f5 = await film('5-user-typing', 7000, async () => {
         for (const ch of typed) {
           await wb.type(ch);
@@ -1925,14 +1925,14 @@ export const SCENARIOS = [
     needs: ['stub'],
     async run(ctx) {
       const { dirs, evidence, wb } = ctx;
-      const forgeLog = () => {
+      const kodactLog = () => {
         const logs = [];
         const walk = (dir, depth) => {
           if (depth > 5 || !fs.existsSync(dir)) return;
           for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full, depth + 1);
-            else if (entry.name === 'Forge.log') logs.push(full);
+            else if (entry.name === 'KodAct.log') logs.push(full);
           }
         };
         walk(path.join(dirs.userData, 'logs'), 0);
@@ -1951,7 +1951,7 @@ export const SCENARIOS = [
       for (const step of [1, 2]) {
         const wasDark = await workbenchDark();
         const theme = wasDark ? 'Light Modern' : 'Dark Modern';
-        const logBefore = forgeLog().length;
+        const logBefore = kodactLog().length;
         await wb.runCommand('Preferences: Color Theme');
         await sleep(600);
         await wb.type(theme);
@@ -1976,7 +1976,7 @@ export const SCENARIOS = [
         assert(!welcome && composer, `after switching to ${theme} the chat shows ${welcome ? 'its setup page' : 'no composer'}`);
         await turn(chat, `after the switch to ${theme}`);
 
-        const log = forgeLog().slice(logBefore);
+        const log = kodactLog().slice(logBefore);
         const stopped = (log.match(/\[endpoints\] relay stopped/g) ?? []).length;
         const listening = (log.match(/\[endpoints\] Relay listening/g) ?? []).length;
         const counts = log.split('\n').filter((l) => l.includes('[endpoints] profiles:')).map((l) => l.replace(/^.*\[endpoints\] /, ''));
@@ -2022,7 +2022,7 @@ export const SCENARIOS = [
         '',
         'class SlugifyTest(unittest.TestCase):',
         '    def test_lowercases_words(self):',
-        '        self.assertEqual(slugify("Forge"), "forge")',
+        '        self.assertEqual(slugify("KodAct"), "kodact")',
         '',
         '    def test_joins_words_with_hyphens(self):',
         '        self.assertEqual(slugify("Hello World"), "hello-world")',
@@ -2118,14 +2118,14 @@ export const SCENARIOS = [
       // and comes back after.
       const userFile = path.join(dirs.userData, 'User', 'settings.json');
       const original = fs.readFileSync(userFile, 'utf8');
-      const { ['forge.endpoints']: _endpoints, ['forge.endpointProfile']: _profile, ...rest } = readJson(userFile);
+      const { ['kodact.endpoints']: _endpoints, ['kodact.endpointProfile']: _profile, ...rest } = readJson(userFile);
       try {
         await writeUserSettings(wb, JSON.stringify(rest, null, 2), userFile);
         await chat.waitFor(`!!document.querySelector('.fg-welcome__container')`, { label: 'the first-run welcome', timeoutMs: 30_000 });
         await wb.clearNotifications().catch(() => {});
         await sleep(1500);
         await shoot('5-first-run-welcome');
-        const buttons = await chat.evaluate(`return [...document.querySelectorAll('.forge-welcome__primary, .forge-welcome__secondary')].map(b => b.textContent.trim())`);
+        const buttons = await chat.evaluate(`return [...document.querySelectorAll('.kodact-welcome__primary, .kodact-welcome__secondary')].map(b => b.textContent.trim())`);
         evidence(`first-run welcome: ${buttons.join(' / ')}`);
       } finally {
         await writeUserSettings(wb, original, userFile);
@@ -2228,8 +2228,8 @@ export const SCENARIOS = [
           await wb.runCommand(part === '.part.sidebar' ? 'View: Toggle Primary Side Bar Visibility' : 'View: Toggle Secondary Side Bar Visibility');
         }
       }
-      await wb.runCommand('Forge: Open Settings');
-      const settings = await wb.forge({ test: `document.querySelector('.cursor-settings-sidebar-footer .cursor-settings-sidebar-cell')`, label: 'the Settings page' });
+      await wb.runCommand('KodAct: Open Settings');
+      const settings = await wb.kodact({ test: `document.querySelector('.cursor-settings-sidebar-footer .cursor-settings-sidebar-cell')`, label: 'the Settings page' });
       await settings.click('.cursor-settings-sidebar-footer .cursor-settings-sidebar-cell', { text: 'Guide' });
       await settings.waitFor(`document.querySelectorAll('.fg-guide__item').length > 0`, { label: 'the Guide' });
       const ids = await settings.evaluate(`return [...document.querySelectorAll('.fg-guide__item')].map(e => e.id.replace('fg-guide-', ''))`);
@@ -2284,15 +2284,15 @@ export const SCENARIOS = [
       await newSession(chat);
       const first = `before alpha ${Date.now()}`;
       await turn(chat, first);
-      const launches = () => (forgeLogText(dirs).match(/Launching a Claude session/g) ?? []).length;
+      const launches = () => (kodactLogText(dirs).match(/Launching a Claude session/g) ?? []).length;
       const launchedBefore = launches();
 
       await setAlpha(ctx, chat, true);
-      const forgeJson = readJson(path.join(dirs.home, '.forge.json'));
-      assert(forgeJson.alphaMode === true, `~/.forge.json alphaMode is ${forgeJson.alphaMode}`);
-      evidence('~/.forge.json: alphaMode true');
-      const cli = path.join(dirs.home, '.claude', 'forge.json');
-      assert(!fs.existsSync(cli) || !/alphaMode/.test(fs.readFileSync(cli, 'utf8')), 'alphaMode leaked into ~/.claude/forge.json');
+      const kodactJson = readJson(path.join(dirs.home, '.kodact.json'));
+      assert(kodactJson.alphaMode === true, `~/.kodact.json alphaMode is ${kodactJson.alphaMode}`);
+      evidence('~/.kodact.json: alphaMode true');
+      const cli = path.join(dirs.home, '.claude', 'kodact.json');
+      assert(!fs.existsSync(cli) || !/alphaMode/.test(fs.readFileSync(cli, 'utf8')), 'alphaMode leaked into ~/.claude/kodact.json');
 
       const on = `with alpha ${Date.now()}`;
       await turn(chat, on);
@@ -2304,7 +2304,7 @@ export const SCENARIOS = [
       assert(sent?.system.includes('UserPromptSubmit hook additional context: # Alpha mode: working rules'), 'the next request carries no Alpha rules');
       evidence('the next request carries _alpha.md as UserPromptSubmit context');
       assert(launches() === launchedBefore, `the conversation was relaunched (${launchedBefore} -> ${launches()} launches)`);
-      evidence(`no relaunch: ${launches()} launch line(s) in Forge.log before and after`);
+      evidence(`no relaunch: ${launches()} launch line(s) in KodAct.log before and after`);
 
       await setAlpha(ctx, chat, false);
       const off = `alpha off ${Date.now()}`;
@@ -2340,7 +2340,7 @@ export const SCENARIOS = [
       const { evidence } = ctx;
       const chat = await openChat(ctx);
       const requestsFor = async (since) => (await stubLog(ctx)).slice(since).filter((e) => e.reply?.startsWith('tool:Bash')).length;
-      const notice = `[...document.querySelectorAll('.fg-chat__messagesContainer *')].some(e => e.textContent.includes("Forge stopped this turn at Alpha mode's step limit"))`;
+      const notice = `[...document.querySelectorAll('.fg-chat__messagesContainer *')].some(e => e.textContent.includes("KodAct stopped this turn at Alpha mode's step limit"))`;
       await setMode(chat, 'Edit automatically');
 
       // 1. Launched with Alpha on: the SDK's maxTurns.
@@ -2352,7 +2352,7 @@ export const SCENARIOS = [
       await waitForIdle(chat, { timeoutMs: 60_000 });
       const atLaunch = await requestsFor(since);
       assert(atLaunch <= 60, `${atLaunch} model requests for one message (cap 60)`);
-      evidence(`launched with Alpha on: ${atLaunch} model requests, then "Forge stopped this turn at Alpha mode's step limit"`);
+      evidence(`launched with Alpha on: ${atLaunch} model requests, then "KodAct stopped this turn at Alpha mode's step limit"`);
 
       // 2. A conversation launched with Alpha off, switched on before the message: the host counter.
       await setAlpha(ctx, chat, false);
@@ -2380,10 +2380,10 @@ export const SCENARIOS = [
     async run(ctx) {
       const { evidence, wb } = ctx;
       // Earlier scenarios leave editor groups split and the secondary side bar
-      // open; in the full run that squeezed the Forge side bar to ~170px and
+      // open; in the full run that squeezed the KodAct side bar to ~170px and
       // clipped the mode button. Start from the plain layout a user has.
       await wb.runCommand('View: Close All Editor Groups');
-      // The group that remains can still be locked: Forge locks the column it
+      // The group that remains can still be locked: KodAct locks the column it
       // opens a chat tab in, as the official does (25 does this last), and
       // closing the tab leaves the lock. Files would then open in a new group
       // and Ctrl+Esc, which focuses the first group, would land on the empty one.
@@ -2413,10 +2413,10 @@ export const SCENARIOS = [
 
       await wb.key('Escape', 2);
       await waitUntil(composerFocused, { label: 'Ctrl+Esc to focus the composer', timeoutMs: 5_000 });
-      evidence('Ctrl+Esc in the editor: the Forge composer has focus');
+      evidence('Ctrl+Esc in the editor: the KodAct composer has focus');
       await wb.key('Escape', 2);
       await waitUntil(editorFocused, { label: 'Ctrl+Esc to return to the editor', timeoutMs: 5_000 });
-      evidence('Ctrl+Esc in Forge: focus is back in the editor');
+      evidence('Ctrl+Esc in KodAct: focus is back in the editor');
 
       await wb.runCommand('Go to Line/Column...');
       await wb.type('2');
@@ -2437,12 +2437,12 @@ export const SCENARIOS = [
       evidence(`Shift+Tab in the composer: "${before}" -> "${after}"`);
       await setMode(chat, 'Manual');
 
-      const frames = (await wb.forgeFrames()).length;
-      const forgeTabs = () => wb.evaluate(`return [...document.querySelectorAll('.tabs-container .tab')].filter(t => /Forge/.test(t.getAttribute('aria-label') ?? t.textContent)).length`);
-      const tabsBefore = await forgeTabs();
+      const frames = (await wb.kodactFrames()).length;
+      const kodactTabs = () => wb.evaluate(`return [...document.querySelectorAll('.tabs-container .tab')].filter(t => /KodAct/.test(t.getAttribute('aria-label') ?? t.textContent)).length`);
+      const tabsBefore = await kodactTabs();
       await wb.key('Escape', 2 | 8);
-      await waitUntil(async () => (await wb.forgeFrames()).length > frames && (await forgeTabs()) > tabsBefore, { label: 'Ctrl+Shift+Esc to open a Forge tab', timeoutMs: 20_000 });
-      evidence('Ctrl+Shift+Esc: a Forge chat opened in an editor tab');
+      await waitUntil(async () => (await wb.kodactFrames()).length > frames && (await kodactTabs()) > tabsBefore, { label: 'Ctrl+Shift+Esc to open a KodAct tab', timeoutMs: 20_000 });
+      evidence('Ctrl+Shift+Esc: a KodAct chat opened in an editor tab');
       await wb.runCommand('View: Close Editor');
     },
   },
@@ -2556,23 +2556,23 @@ export function cliProcesses(dirs) {
  * resources/native-binary/ one).
  */
 export function cliBinary(dirs) {
-  const ext = fs.readdirSync(dirs.extensions).find((d) => d.startsWith('msaid.forge-'));
+  const ext = fs.readdirSync(dirs.extensions).find((d) => d.startsWith('msaid.kodact-'));
   const name = process.platform === 'win32' ? 'claude.exe' : 'claude';
   const universal = path.join(dirs.extensions, ext, 'resources', 'native-binaries', `${process.platform}-${process.arch}`, name);
   if (fs.existsSync(universal)) return universal;
   return path.join(dirs.extensions, ext, 'resources', 'native-binary', name);
 }
 
-/** `[error]` lines in the newest Forge output channel log of this profile. */
-/** The newest Forge.log's whole text. */
-export function forgeLogText(dirs) {
+/** `[error]` lines in the newest KodAct output channel log of this profile. */
+/** The newest KodAct.log's whole text. */
+export function kodactLogText(dirs) {
   const logs = [];
   const walk = (dir, depth) => {
     if (depth > 5 || !fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full, depth + 1);
-      else if (entry.name === 'Forge.log') logs.push(full);
+      else if (entry.name === 'KodAct.log') logs.push(full);
     }
   };
   walk(path.join(dirs.userData, 'logs'), 0);
@@ -2591,14 +2591,14 @@ async function setAlpha(ctx, chat, on) {
   await closeSlashMenu(ctx, chat);
 }
 
-export function forgeLogErrors(dirs) {
+export function kodactLogErrors(dirs) {
   const logs = [];
   const walk = (dir, depth) => {
     if (depth > 5 || !fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full, depth + 1);
-      else if (entry.name === 'Forge.log') logs.push(full);
+      else if (entry.name === 'KodAct.log') logs.push(full);
     }
   };
   walk(path.join(dirs.userData, 'logs'), 0);

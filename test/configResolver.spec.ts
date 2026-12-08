@@ -14,7 +14,7 @@
  * `releaseConfigResolver`, `startFallbackProbe`, `spawnConfigProbe`) has no
  * give-up budget: the first chat launch settles the config from its own
  * initialize response, a probe runs only when no launch claims it within
- * 500ms, and the probe's stdin stays open until its reads are done. Forge keeps
+ * 500ms, and the probe's stdin stays open until its reads are done. KodAct keeps
  * its handshake budget (the welcome gate cannot wait on a cold CLI) and pushes
  * the config to every page the moment it settles.
  */

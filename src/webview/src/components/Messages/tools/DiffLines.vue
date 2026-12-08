@@ -76,23 +76,23 @@ const pairs = computed(() => (props.sideBySide ? toSideBySide(props.rows) : []))
   min-height: 19px;
 }
 
-/* Diff colours are Forge's Pajamas semantics, not the host theme's diff colours. */
+/* Diff colours are KodAct's Pajamas semantics, not the host theme's diff colours. */
 .line.removed {
-  background: var(--forge-diff-removed-surface);
-  box-shadow: inset 2px 0 0 var(--forge-diff-removed-edge);
+  background: var(--kodact-diff-removed-surface);
+  box-shadow: inset 2px 0 0 var(--kodact-diff-removed-edge);
 }
 
 .line.added {
-  background: var(--forge-diff-added-surface);
-  box-shadow: inset 2px 0 0 var(--forge-diff-added-edge);
+  background: var(--kodact-diff-added-surface);
+  box-shadow: inset 2px 0 0 var(--kodact-diff-added-edge);
 }
 
 .line.removed .codicon {
-  color: var(--forge-diff-removed-edge);
+  color: var(--kodact-diff-removed-edge);
 }
 
 .line.added .codicon {
-  color: var(--forge-diff-added-edge);
+  color: var(--kodact-diff-added-edge);
 }
 
 .line.filler {

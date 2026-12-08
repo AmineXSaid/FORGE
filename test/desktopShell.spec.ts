@@ -1,5 +1,5 @@
 /**
- * Forge Desktop's shell (src/webview/src/desktop): the Changes pane's rows
+ * KodAct Desktop's shell (src/webview/src/desktop): the Changes pane's rows
  * and the title bar's totals.
  */
 import { describe, expect, it } from 'vitest';

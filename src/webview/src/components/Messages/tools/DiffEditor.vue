@@ -10,7 +10,7 @@
 
     The official fills the container with a read-only Monaco diff editor: side by
     side above 700px, inline below, 12px text, no line numbers, +/- indicators.
-    Forge does not bundle Monaco, so the same two layouts are drawn as plain line
+    KodAct does not bundle Monaco, so the same two layouts are drawn as plain line
     rows at the same metrics. The sizing, overlay, gradient and modal are the
     official's.
   -->
@@ -65,7 +65,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import CloseIcon from '../../forge/icons/CloseIcon.vue';
+import CloseIcon from '../../kodact/icons/CloseIcon.vue';
 import DiffLines from './DiffLines.vue';
 import { diffLines } from './lineDiff';
 

@@ -33,4 +33,4 @@ commented out (~L793), so it throws `Unknown request type`. Per B2, that's a bug
 
 ## VS Code checklist for the user
 1. "/" → the terminal row. **Expected:** a terminal opens in the bottom panel,
-   named like the official, with the Forge icon, running `claude`.
+   named like the official, with the KodAct icon, running `claude`.

@@ -385,7 +385,7 @@ export class EndpointHealthService implements IEndpointHealthService {
 
     private get intervalMinutes(): number {
         const raw = vscode.workspace
-            .getConfiguration('forge')
+            .getConfiguration('kodact')
             .get<number>(SYNC_INTERVAL_SETTING, DEFAULT_SYNC_INTERVAL_MINUTES);
         return Number.isFinite(raw) && raw! >= 0 ? Number(raw) : DEFAULT_SYNC_INTERVAL_MINUTES;
     }
@@ -461,7 +461,7 @@ export class EndpointHealthService implements IEndpointHealthService {
         void this.syncDue();
 
         const watcher = vscode.workspace.onDidChangeConfiguration((e) => {
-            if (e.affectsConfiguration(`forge.${SYNC_INTERVAL_SETTING}`)) {
+            if (e.affectsConfiguration(`kodact.${SYNC_INTERVAL_SETTING}`)) {
                 restartTimer();
                 return;
             }
@@ -470,7 +470,7 @@ export class EndpointHealthService implements IEndpointHealthService {
             // rather than leave the table blank until the next tick.
             // Only the profiles themselves: choosing which one is in use
             // changes no fingerprint, so there is nothing new to measure.
-            if (e.affectsConfiguration('forge.endpoints')) {
+            if (e.affectsConfiguration('kodact.endpoints')) {
                 this.logService.info('[health] endpoint settings changed; re-sweeping');
                 void this.syncDue();
             }

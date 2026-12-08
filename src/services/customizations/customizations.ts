@@ -1,7 +1,7 @@
 /**
  * Skills, subagents, slash commands and MCP servers, as files the CLI reads.
  *
- * Forge adds nothing to the formats. A skill is `<skills dir>/<name>/SKILL.md`
+ * KodAct adds nothing to the formats. A skill is `<skills dir>/<name>/SKILL.md`
  * with `name` and `description` frontmatter; a subagent is
  * `<agents dir>/<name>.md` with the same two fields (plus an optional `tools`
  * list) and its system prompt as the body; a custom slash command is
@@ -20,7 +20,7 @@ import * as path from 'node:path';
 export type ItemKind = 'skills' | 'agents' | 'commands';
 export type ItemScope = 'user' | 'project';
 
-export interface ForgeItem {
+export interface KodActItem {
     kind: ItemKind;
     name: string;
     description: string;
@@ -201,7 +201,7 @@ function commandFiles(dir: string): Array<{ file: string; name: string }> {
 }
 
 /** Everything of a kind in one directory. A missing directory is simply none. */
-export function listItemsIn(kind: ItemKind, scope: ItemScope, dir: string | undefined): ForgeItem[] {
+export function listItemsIn(kind: ItemKind, scope: ItemScope, dir: string | undefined): KodActItem[] {
     if (!dir || !fs.existsSync(dir)) return [];
     if (kind === 'commands') {
         return commandFiles(dir)
@@ -213,13 +213,13 @@ export function listItemsIn(kind: ItemKind, scope: ItemScope, dir: string | unde
                     // Unreadable: listed by its file name, without a description.
                 }
                 const meta = readFrontmatter(text);
-                const item: ForgeItem = { kind, scope, name, description: meta.description || firstBodyLine(text), path: file };
+                const item: KodActItem = { kind, scope, name, description: meta.description || firstBodyLine(text), path: file };
                 if (meta['argument-hint']) item.argumentHint = meta['argument-hint'];
                 return item;
             })
             .sort((a, b) => a.name.localeCompare(b.name));
     }
-    const items: ForgeItem[] = [];
+    const items: KodActItem[] = [];
     let entries: fs.Dirent[];
     try {
         entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -244,7 +244,7 @@ export function listItemsIn(kind: ItemKind, scope: ItemScope, dir: string | unde
 }
 
 /** Project items first (they win when names collide), then the user's. */
-export function listItems(kind: ItemKind, workspaceRoot: string | undefined): ForgeItem[] {
+export function listItems(kind: ItemKind, workspaceRoot: string | undefined): KodActItem[] {
     return [
         ...listItemsIn(kind, 'project', itemsDir(kind, 'project', workspaceRoot)),
         ...listItemsIn(kind, 'user', itemsDir(kind, 'user', workspaceRoot)),

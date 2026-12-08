@@ -16,12 +16,12 @@ reinstall before anything else. It had not happened. Content-grepping the
 installed extension against the source settled it — function names are mangled
 by the minifier, so only string literals that survive it are evidence:
 
-| Literal | Source | Installed `msaid.forge-0.1.0` | Fresh 11:16 build |
+| Literal | Source | Installed `msaid.kodact-0.1.0` | Fresh 11:16 build |
 | --- | --- | --- | --- |
 | `workbench.action.closeSidebar` | `handlers.ts:1255` | **0** | 1 |
-| `forge-handoff` (`main.js`) | `App.vue:4` | **0** | 1 |
-| `forge-handoff` (`style.css`) | `forge-design.css:422` | **0** | 7 |
-| `forge.welcome` | `forgeCommands.ts:136` | 4 | 4 |
+| `kodact-handoff` (`main.js`) | `App.vue:4` | **0** | 1 |
+| `kodact-handoff` (`style.css`) | `kodact-design.css:422` | **0** | 7 |
+| `kodact.welcome` | `kodactCommands.ts:136` | 4 | 4 |
 | `show_welcome` | `ChatPage.vue` | 1 | 1 |
 | `reveal_chat` | step 49 | 3 | 3 |
 | `the CLI config probe did not answer` | `handlers.ts` | 1 | 1 |
@@ -67,7 +67,7 @@ The handover named the second. Reading the path found three.
 | 3 | Either of the above rejecting | Nothing caught it. The handler rejected → the dispatcher sent `{type:"error"}` → `sendRequest` rejected → `initialize()` rejected. Nothing re-runs it, so the UI stayed dead until reload. |
 
 Cause 1 is the one that fits the report: the screenshot's toast asks the user to
-set `model` in `forge.endpoints.omni-routing`, i.e. a profile that exists but
+set `model` in `kodact.endpoints.omni-routing`, i.e. a profile that exists but
 declares no `models` block — which is exactly the branch that calls
 `servedModels()`.
 
@@ -118,13 +118,13 @@ Two findings.
 
 1. **The hand-off was not in the installed binary.** See the table above.
 2. **Ctrl+N and the palette never run it, by design.** `reveal_chat` →
-   `handleRevealChat` plays the hand-off; `forge.newConversation`
-   (`forgeCommands.ts:302`) does `revealSidebar()` + `ui('new_conversation')`
-   and nothing else. The screenshot shows the tooltip for **Forge: New
+   `handleRevealChat` plays the hand-off; `kodact.newConversation`
+   (`kodactCommands.ts:302`) does `revealSidebar()` + `ui('new_conversation')`
+   and nothing else. The screenshot shows the tooltip for **KodAct: New
    Conversation (Ctrl+N)**, so this may be the path that was actually used.
 
 The asymmetry should stay. The hand-off closes the primary side bar, which is
-only right when the primary side bar is the Forge history that launched the
+only right when the primary side bar is the KodAct history that launched the
 chat — the `reveal_chat` case. Invoked from the palette the primary side bar
 may be holding Explorer or Source Control, and closing *that* would be a
 surprise, not a transition. The hand-off belongs to "I came from the history",
@@ -153,21 +153,21 @@ by hanging — measured by temporarily restoring the unbounded calls). Suite
 
 Deliberately left out: no new request type — `provisional` is a field on an
 existing response, so the retry needed no protocol. The hand-off was not moved
-onto `forge.newConversation`, for the reason above.
+onto `kodact.newConversation`, for the reason above.
 
 ## Checklist for VS Code (B8.4 — none of this was observed by the agent)
 
 The agent cannot see VS Code. Every step below is unverified.
 
 1. **Install the new build.** From this worktree:
-   `code --install-extension forge-0.1.0.vsix --force`, then
+   `code --install-extension kodact-0.1.0.vsix --force`, then
    **Developer: Reload Window**. This is the step that was missed last cycle.
-2. **Confirm the build is the new one.** In the Forge output channel you should
+2. **Confirm the build is the new one.** In the KodAct output channel you should
    now see a line `[handleGetClaudeState] answered in <N>ms with <M> model
    row(s)` on every panel open. If that line is absent, the old build is still
    loaded — stop and reinstall.
 3. **With omniroute running** (`omniroute` in a terminal) and the profile
-   active: open Forge. Expected — the picker lists the gateway's models, never
+   active: open KodAct. Expected — the picker lists the gateway's models, never
    "Loading models…". The log line from step 2 should report `M` > 0 and a time
    under ~3s.
 4. **With omniroute stopped**, reload the window. Expected — the handshake still
@@ -179,7 +179,7 @@ The agent cannot see VS Code. Every step below is unverified.
    the picker fills in on its own from `refreshClaudeState`, without a reload.
 6. **Cold start with a normal Anthropic CLI** (no endpoint profile): the welcome
    page must **not** flash before the models land.
-7. **Hand-off, the path that has one:** open **Forge: Past Conversations** in
+7. **Hand-off, the path that has one:** open **KodAct: Past Conversations** in
    the primary side bar, click **+** or **Start a new one**. Expected — the
    history fades and drifts ~10px right over ~190ms, then closes, and the chat
    is up in the secondary side bar. This is the one that could not be tested

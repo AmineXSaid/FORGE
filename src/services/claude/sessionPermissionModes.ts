@@ -43,7 +43,7 @@ export const SESSION_MODE_CLOCK_SKEW_MS = 86_400_000;
 
 /**
  * `zo$` / `pH`: the modes a session keeps. The official list also has `auto`;
- * Forge keeps Auto out of its UI (user decision, step 17), so it is neither
+ * KodAct keeps Auto out of its UI (user decision, step 17), so it is neither
  * stored nor restored here, and a request for it clears the entry as plan does.
  */
 export const STORED_SESSION_MODES = ['default', 'acceptEdits', 'bypassPermissions'] as const;
@@ -216,7 +216,7 @@ export type PersistSessionModeOutcome = 'stored' | 'cleared' | 'moved' | 'ignore
  * carriedFromStore)`. The answer is always the bare response; the outcome is
  * returned for the log and the specs.
  *
- * Forge is stricter than the official in two places, because the webview is
+ * KodAct is stricter than the official in two places, because the webview is
  * untrusted input (B3): a `mode` that is not a permission mode at all is
  * ignored rather than clearing the entry, and `carriedFromStore` must be
  * exactly `true` (the official takes any truthy value for the move).
@@ -283,12 +283,12 @@ export function attachSessionPermissionModes<T extends { id: string }>(
  * for "default"), else the last default the user picked, and bypass only while
  * it is allowed.
  *
- * Forge's setting is Settings > General > "Default Permission Mode"
- * (`defaultPermissionMode` in ~/.forge.json). Forge always has a value for it
+ * KodAct's setting is Settings > General > "Default Permission Mode"
+ * (`defaultPermissionMode` in ~/.kodact.json). KodAct always has a value for it
  * (the extension config merges its defaults), so the official's second layer --
  * the last mode picked, kept by `persistDefaultPermissionMode` -- is never
  * reached, exactly as in the official when its setting is set. That layer is
- * therefore not ported. Auto is kept out of Forge, so it is not an initial mode.
+ * therefore not ported. Auto is kept out of KodAct, so it is not an initial mode.
  */
 export function initialPermissionModeFrom(setting: unknown, allowBypass: boolean): PermissionMode | undefined {
     const mode = setting === 'manual' ? 'default' : setting;

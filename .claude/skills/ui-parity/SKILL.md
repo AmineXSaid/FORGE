@@ -1,11 +1,11 @@
 ---
 name: ui-parity
-description: Measure Forge's webview against the real Claude Code VS Code extension, element by element, instead of eyeballing it. Use whenever changing or reviewing any Forge UI surface (composer, chat, menus, permission dialog, sessions), when asked whether something "matches" or "looks the same", or when a UI change needs proof rather than a claim. Triggers - "does this match", "same as the real one", "UI parity", "compare to Claude Code", "pixel check", "button to button".
+description: Measure KodAct's webview against the real Claude Code VS Code extension, element by element, instead of eyeballing it. Use whenever changing or reviewing any KodAct UI surface (composer, chat, menus, permission dialog, sessions), when asked whether something "matches" or "looks the same", or when a UI change needs proof rather than a claim. Triggers - "does this match", "same as the real one", "UI parity", "compare to Claude Code", "pixel check", "button to button".
 ---
 
 # UI parity: measure, do not assert
 
-Forge's UI target is the **real Claude Code VS Code extension**, not an approximation
+KodAct's UI target is the **real Claude Code VS Code extension**, not an approximation
 of it. This skill exists because looking at a screenshot and saying "that matches"
 is unreliable — it hides wrong fonts, wrong spacing, missing elements and wrong
 icons. Every parity claim must come from a measurement produced here.
@@ -68,8 +68,8 @@ can read -- e.g. the "/" menu is a registry of
 `registerAction({id,label,description,trailingComponent,keepMenuOpen,filterOnly}, section, handler)`
 calls, and the "+" menu pushes `{id,label,title,icon}` items behind
 capability checks. Extract that list, then:
-- wire each row to the real Forge action that does the same thing;
-- if Forge genuinely cannot do it, leave the row out -- the official itself only
+- wire each row to the real KodAct action that does the same thing;
+- if KodAct genuinely cannot do it, leave the row out -- the official itself only
   registers actions its host can serve (effort disappears for models without
   effort, remote control only exists when available). A row that does nothing is
   worse than no row;
@@ -84,13 +84,13 @@ ran `claude --help`.
 
 ## 1. Build and boot the harness
 
-The harness runs Forge's **real built webview** with a stubbed extension host, so
+The harness runs KodAct's **real built webview** with a stubbed extension host, so
 what is measured is what ships — not a hand-written mock of it. Hand-written mock
 pages are banned here: they silently drop Vue scoped styles and so report parity
 that the real app does not have.
 
 ```bash
-cd <forge-root>
+cd <kodact-root>
 pnpm run build
 node .claude/skills/ui-parity/scripts/harness.mjs --port 8733
 ```
@@ -145,10 +145,10 @@ centres, so the coordinates come from the page rather than from a screenshot.
 `scripts/drive-all.mjs --port <p>` clicks every "/", "+", mode, model and
 sessions row, the message actions, the permission options, the welcome states,
 the sessions page, all 15 Settings tabs and the plan preview; records what each
-sent and whether the stub answered it for real (`__forgeFallbacks`); runs the
+sent and whether the stub answered it for real (`__kodactFallbacks`); runs the
 oracle on every window against `baselines/oracle.json` (a new structural row
 fails); and prints the table. `--write-baseline` records the current rows, only
-after each has been matched to a divergence in `docs/forge-design.md`.
+after each has been matched to a divergence in `docs/kodact-design.md`.
 
 ### End to end: the real extension in a real VS Code
 
@@ -167,7 +167,7 @@ node .claude/skills/ui-parity/scripts/extract-reference.mjs
 This reads the official `index.css`, groups classes by their CSS-module hash, and
 writes `reference.json` (class -> declarations). Then in the browser run
 `scripts/probe-coverage.js` to list which official classes the running app never
-renders. A class the real UI has and Forge does not is a missing piece of
+renders. A class the real UI has and KodAct does not is a missing piece of
 interface — the "button to button" gap.
 
 Expect legitimate absences (an empty transcript has no message rows, a closed
@@ -184,11 +184,11 @@ background-color, border, border-radius, padding, margin, gap, width, height,
 min/max-height, display, align-items, justify-content`
 
 Compare against `reference.json`. Anything structural that differs is a bug in
-Forge's markup, because the ported stylesheet copies the official rules 1:1 and
+KodAct's markup, because the ported stylesheet copies the official rules 1:1 and
 only re-points colour.
 
-**Font is the usual culprit.** Forge bundles its own faces and must never fall
-back to a system font. If `font-family` computes to anything but a `Forge *`
+**Font is the usual culprit.** KodAct bundles its own faces and must never fall
+back to a system font. If `font-family` computes to anything but a `KodAct *`
 family, that is a defect — see `scripts/check-brand.mjs`.
 
 ## 3b. Oracle diff: let the official stylesheet decide
@@ -206,7 +206,7 @@ eval(await (await fetch('/probes/probe-oracle.js')).text())
 ```
 
 Markup is identical on both sides by construction, so a structural difference is
-Forge CSS: a lossy port, a scoped/global override, or a drifted token. It does
+KodAct CSS: a lossy port, a scoped/global override, or a drifted token. It does
 not catch wrong markup (a `<span>` where the official has a `<button>` is wrong on
 both sides) -- that still comes from reading `index.js`. Colour is listed
 separately because it differs by design.
@@ -215,7 +215,7 @@ What it has already caught: Tailwind preflight. The official webview has no CSS
 reset -- text rows are `line-height: normal`, boxes `content-box`, `<svg>` inline,
 `<button>` keeps native padding. Preflight changed all four globally: 1 of 56
 elements on the chat screen matched, the header was 44px tall instead of 28px.
-Forge now imports Tailwind without preflight (Settings keeps a scoped copy).
+KodAct now imports Tailwind without preflight (Settings keeps a scoped copy).
 
 The harness also loads `harness/vscode-default.css`, copied verbatim from VS
 Code's webview host page, because the real extension renders inside it (10px
@@ -223,10 +223,10 @@ scrollbars, `code`/`kbd` defaults).
 
 ## 3c. Surface inventory -- open every one of these
 
-| Control | Official component (index.js) | Forge | Window contents |
+| Control | Official component (index.js) | KodAct | Window contents |
 | --- | --- | --- | --- |
-| `+` | `pV0`, module `Lu5mZA` | `forge/AddMenu.vue` | Upload from computer / Add context / Browse the web (only with browser integration) |
-| `/` | `TV0` + registry, `G_S7FQ`, `90gk3A` | `forge/CommandMenu.vue` | Filter actions...; Context, Model, Customize, Settings, Slash Commands (filter only), Support; toggles `Xj` (`0c4GDA`), effort slider `ko` (`P1HaRA`); "Report a problem" + version row |
+| `+` | `pV0`, module `Lu5mZA` | `kodact/AddMenu.vue` | Upload from computer / Add context / Browse the web (only with browser integration) |
+| `/` | `TV0` + registry, `G_S7FQ`, `90gk3A` | `kodact/CommandMenu.vue` | Filter actions...; Context, Model, Customize, Settings, Slash Commands (filter only), Support; toggles `Xj` (`0c4GDA`), effort slider `ko` (`P1HaRA`); "Report a problem" + version row |
 | model pill | `HF1` + `aV0`, `G8AMvA` | `ModelSelect.vue` | "Select a model"; rows = displayName + description; check on current; Effort row (`QF1`) with slider |
 | mode | `$H0`, `8RAulQ` | `ModeSelect.vue` | Modes header + "shift+tab to switch"; rows with `iconV2`; effort row. Footer button uses `iconV2Small` |
 | permission prompt | `y5` (`qlaBag`) | `PermissionRequestModal.vue` | fold button, numbered buttons, contenteditable reject field, "Esc to cancel" |
@@ -252,7 +252,7 @@ that have nothing to do with the code.
 Report as a table: element, expected, actual, verdict. State the count that
 matched and the count that did not. Never round a partial result up to "matches".
 
-Colour is the one intended difference: Forge is Pajamas purple where Claude Code
+Colour is the one intended difference: KodAct is Pajamas purple where Claude Code
 is orange. That is by design and is not a parity failure — but **everything
 else** (structure, spacing, typography, iconography, copy, states) should be
 indistinguishable, and should be measured.

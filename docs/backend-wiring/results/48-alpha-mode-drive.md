@@ -15,13 +15,13 @@
 | "/" menu | Toggle fast mode |  |  | not registered for this model (as the official) | LEFT OUT |
 | "/" menu | Alpha mode | set_alpha_mode | real | toggle on; host state true; menu stays open | PASS |
 | "/" menu | Output styles | get_output_style | real | output style picker open; menu closes | PASS |
-| "/" menu | MCP servers | open_forge_settings{tab:mcp-servers} | real | menu closes | PASS |
-| "/" menu | Hooks | open_forge_settings{tab:hooks} | real | menu closes | PASS |
+| "/" menu | MCP servers | open_kodact_settings{tab:mcp-servers} | real | menu closes | PASS |
+| "/" menu | Hooks | open_kodact_settings{tab:hooks} | real | menu closes | PASS |
 | "/" menu | Permissions | list_permission_rules | real | permission rules dialog open; menu closes | PASS |
-| "/" menu | Endpoints | open_forge_settings{tab:endpoints} | real | menu closes | PASS |
-| "/" menu | Slash commands | open_forge_settings{tab:slash-commands} | real | menu closes | PASS |
-| "/" menu | Manage plugins | open_forge_settings{tab:plugins} | real | menu closes | PASS |
-| "/" menu | Open Forge in Terminal | (none) | real | paused: greyed with "(soon)", aria-disabled, sends nothing; menu stays open | LEFT OUT |
+| "/" menu | Endpoints | open_kodact_settings{tab:endpoints} | real | menu closes | PASS |
+| "/" menu | Slash commands | open_kodact_settings{tab:slash-commands} | real | menu closes | PASS |
+| "/" menu | Manage plugins | open_kodact_settings{tab:plugins} | real | menu closes | PASS |
+| "/" menu | Open KodAct in Terminal | (none) | real | paused: greyed with "(soon)", aria-disabled, sends nothing; menu stays open | LEFT OUT |
 | "/" menu | Focus view | set_focus_view | real | menu stays open | PASS |
 | "/" menu | General config… | open_config | real | menu closes | PASS |
 | "/" menu | View help docs | open_help | real | menu closes | PASS |
@@ -29,7 +29,7 @@
 | "/" menu | Resume conversation (filter only) | list_sessions_request | real | past conversations dropdown open; hidden until typed: yes | PASS |
 | "/" menu | /btw | (none) |  | side-question card open | PASS |
 | "/" menu | CLI command /compact | io_message |  | sent as a message | PASS |
-| chat | guard note (forge_guard_note) | — |  | 1 note row(s): "The last edit introduced 1 error(s); sent back to fix them…" | PASS |
+| chat | guard note (kodact_guard_note) | — |  | 1 note row(s): "The last edit introduced 1 error(s); sent back to fix them…" | PASS |
 | chat | header, composer and transcript render | — |  | 2 turns | PASS |
 
 **Counts:** PASS 25 · FAIL 0 · LEFT OUT 2

@@ -34,7 +34,7 @@
  *   a6=H0((X1)=>{ if(!e0&&!c5&&!Z5) return;
  *     return lH0(A4(X1,e0),X1.busy.value,X1.pendingInput.value,A4(X1,c5),X9(X1)?.activity) })
  *
- * Forge has local sessions only and no second surface, so `isRemote`,
+ * KodAct has local sessions only and no second surface, so `isRemote`,
  * `teleportedFromSessionId` and the `liveElsewhere` activity are always absent.
  * They are still parameters here, because dropping them would change `lH0`'s
  * behaviour for the open/idle cases, and because a `remote:` key must round-trip
@@ -123,12 +123,12 @@ export function matchesSessionQuery(
 }
 
 /**
- * `dH0($,J)`: the dot's tooltip. Forge never has an "elsewhere" kind, so the
+ * `dH0($,J)`: the dot's tooltip. KodAct never has an "elsewhere" kind, so the
  * base is always the official's own default, "Open in a tab".
  *
  * The official words, with one deliberate change the user chose (2026-09-23):
  * the official joins the state with a spaced em dash ("Open in a tab — running"),
- * and Forge's UI carries no em dash, so the state follows a comma instead.
+ * and KodAct's UI carries no em dash, so the state follows a comma instead.
  */
 export function openStateTitle(
     state: SessionOpenState,

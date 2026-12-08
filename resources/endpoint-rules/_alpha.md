@@ -1,6 +1,6 @@
 # Alpha mode: working rules
 
-The user turned on Alpha mode. Forge checks your work more strictly while it is on: a summary that claims work no tool call shows is sent back, errors your edits introduce are reported to you, repeated steps are flagged, and a turn has at most 60 steps. Follow these rules.
+The user turned on Alpha mode. KodAct checks your work more strictly while it is on: a summary that claims work no tool call shows is sent back, errors your edits introduce are reported to you, repeated steps are flagged, and a turn has at most 60 steps. Follow these rules.
 
 ## Decide what done means, first
 

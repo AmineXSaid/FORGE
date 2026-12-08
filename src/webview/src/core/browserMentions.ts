@@ -88,7 +88,7 @@ export const BROWSER_INSTRUCTION = [
 ].join('\n');
 
 /**
- * Forge divergence (reported 2026-10-03): with the official block alone, the
+ * KodAct divergence (reported 2026-10-03): with the official block alone, the
  * first message that connected the browser in the middle of a conversation got
  * a welcome back ("I now have access to your browser, what would you like to
  * do?") instead of an answer. The block reads like the start of a session, and
@@ -112,7 +112,7 @@ export const BROWSER_MENTION_PATTERN = /@browser(?:(?::([^:]*):(\d+):([^\s]*))|:
  * A browser mention that could not be attached, with the reason in words
  * (production audit, Phase 6, item 4). The official swallows it: its composer
  * catches the failed `send` and says nothing, so the message simply does not
- * go. Forge shows `message` in the chat's error banner and gives the typed text
+ * go. KodAct shows `message` in the chat's error banner and gives the typed text
  * back to the composer.
  */
 export class BrowserAttachError extends Error {

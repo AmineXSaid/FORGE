@@ -1,6 +1,6 @@
 ---
 name: backend-parity
-description: Wire Forge's extension host to the real Claude Code protocol and the real @anthropic-ai/claude-agent-sdk API by copying from the official extension.js and the SDK's .d.ts — never by inventing request shapes, SDK methods, options or fields. Use whenever implementing or reviewing a webview→host request, a dispatcher case, a handler, a settings write, an SDK call, or any step in docs/backend-wiring/. Triggers - "wire the backend", "implement the request", "SDK call", "host handler", "backend parity", "does the host do what the official does".
+description: Wire KodAct's extension host to the real Claude Code protocol and the real @anthropic-ai/claude-agent-sdk API by copying from the official extension.js and the SDK's .d.ts — never by inventing request shapes, SDK methods, options or fields. Use whenever implementing or reviewing a webview→host request, a dispatcher case, a handler, a settings write, an SDK call, or any step in docs/backend-wiring/. Triggers - "wire the backend", "implement the request", "SDK call", "host handler", "backend parity", "does the host do what the official does".
 ---
 
 # Backend parity: copy the protocol, do not invent it
@@ -34,7 +34,7 @@ read the `.d.ts`, and copy the names.
 The official protocol is the spec. Use the same `type` strings, the same payload
 and response fields, the same whitelist entries and the same validator logic,
 ported literally (renaming minified variables is fine; changing behaviour is not).
-If Forge's existing code disagrees with the official, the official wins, unless
+If KodAct's existing code disagrees with the official, the official wins, unless
 `CLAUDE.md` scopes the feature differently.
 
 **3. The SDK is what the installed `.d.ts` says, not what you remember.**

@@ -7,8 +7,8 @@
  * choosing an effort level with a `settings.json` that held a comment rewrote
  * the file with `effortLevel` alone. Both now share `settingsFile.ts`.
  *
- * Also here: Forge's launch defaults reach the CLI through the launch
- * environment, at the lowest priority, as well as through forge.json.
+ * Also here: KodAct's launch defaults reach the CLI through the launch
+ * environment, at the lowest priority, as well as through kodact.json.
  */
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -28,7 +28,7 @@ let dir: string;
 let saved: Record<string, string | undefined>;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-settings-file-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-settings-file-'));
   saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   process.env.HOME = dir;
   process.env.USERPROFILE = dir;
@@ -159,15 +159,15 @@ describe('apply_settings to userSettings (effort)', () => {
   });
 });
 
-describe("Forge's launch defaults reach the CLI environment", () => {
+describe("KodAct's launch defaults reach the CLI environment", () => {
   it('sit under everything else: the host, the official defaults, the user and the endpoint', () => {
     const { env } = mergeLaunchEnvironment(
       { A: 'host' },
       { D: 'endpoint' },
       { C: 'user' },
-      { A: 'forge', B: 'forge', C: 'forge', D: 'forge', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' },
+      { A: 'kodact', B: 'kodact', C: 'kodact', D: 'kodact', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' },
     );
-    expect(env).toMatchObject({ A: 'host', B: 'forge', C: 'user', D: 'endpoint', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' });
+    expect(env).toMatchObject({ A: 'host', B: 'kodact', C: 'user', D: 'endpoint', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' });
     expect(env.CLAUDE_CODE_ENTRYPOINT).toBe('claude-vscode');
   });
 
@@ -180,16 +180,16 @@ describe("Forge's launch defaults reach the CLI environment", () => {
       configService: {
         getEnvironmentVariables: async () => ({}),
         whenReady: async () => { order.push('ready'); },
-        forgeLaunchDefaults: () => {
+        kodactLaunchDefaults: () => {
           order.push('defaults');
-          return { env: { FORGE_TEST_DEFAULT: '1' }, attribution: { commit: '', pr: '' } };
+          return { env: { KODACT_TEST_DEFAULT: '1' }, attribution: { commit: '', pr: '' } };
         },
       },
     });
 
     const env = await sdk.getMergedEnvironmentVariables();
 
-    expect(env.FORGE_TEST_DEFAULT).toBe('1');
+    expect(env.KODACT_TEST_DEFAULT).toBe('1');
     expect(order).toEqual(['ready', 'defaults']);
   });
 });

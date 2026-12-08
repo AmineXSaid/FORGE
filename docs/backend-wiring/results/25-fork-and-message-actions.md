@@ -23,12 +23,12 @@ button and its three options), and — carried over from step 24 — registers t
 
 1. **"Read `HU0` for option visibility."** The gate is `let y=Z.uuid` — the
    message's uuid, nothing else. This was on the prompt's list of things to
-   raise with the user in case `y` turned out to be a capability Forge could not
+   raise with the user in case `y` turned out to be a capability KodAct could not
    evaluate; it is not, so there was nothing to raise and the rows are shown
    exactly when the official shows them.
 2. **"`forkedFromSession` is a known session; `resumeSessionAt` is a message in
    it."** The host cannot check either — it holds no transcript. The official's
-   *store* raises those two errors when it reads the session file. Forge
+   *store* raises those two errors when it reads the session file. KodAct
    validates the shapes (B3) and lets the SDK raise the rest.
 3. **"Fork through the upgraded SDK."** True, but the file did not mention that
    the official host does **not**: it goes through its own store with a
@@ -45,12 +45,12 @@ button and its three options), and — carried over from step 24 — registers t
 | --- | --- |
 | Fork through the SDK's `forkSession`, not a port of the official's store | The user's decision, asked before building. `resumeSessionAt` → `upToMessageId`, `dir: cwd` the way the lister passes it, and `.sessionId` unwrapped from the result. |
 | The `rewind` row lands here, not in step 24 | Also the user's decision. The row's own flow rewinds *and* forks, so its backend was not complete until this step (B4). |
-| `AppContext.forkConversation`'s `openNewInTab` branch is **not** ported | It needs `new_conversation_tab` to carry the forked `sessionId` (`{type:"new_conversation_tab",initialPrompt:$,sessionId:J}`). Forge's request has no such field, its handler only focuses the chat view, and its host hardcodes `openNewInTab: false`. A branch that cannot be reached and would open the wrong conversation if it ever were is worse than one that is absent. Revert by adding `sessionId` to the request, the handler and the branch. |
+| `AppContext.forkConversation`'s `openNewInTab` branch is **not** ported | It needs `new_conversation_tab` to carry the forked `sessionId` (`{type:"new_conversation_tab",initialPrompt:$,sessionId:J}`). KodAct's request has no such field, its handler only focuses the chat view, and its host hardcodes `openNewInTab: false`. A branch that cannot be reached and would open the wrong conversation if it ever were is worse than one that is absent. Revert by adding `sessionId` to the request, the handler and the branch. |
 
 ## Results
 
 > **Harness pass completed 2026-09-20.** Every row below was clicked in the
-> harness with its request read back out of `__forgeSent`, except the three
+> harness with its request read back out of `__kodactSent`, except the three
 > rejection rows, which were driven straight at the host because no control can
 > produce them. See "Oracle" for how the harness was driven after the
 > Browser-pane tool was removed from the session.
@@ -62,7 +62,7 @@ button and its three options), and — carried over from step 24 — registers t
 | Closing it by clicking away | — | — | a real **mousedown** outside closes it (a synthetic `click()` does not — the official listens on `mousedown`) | works |
 | "Fork conversation from here" (message 2+) | `{type:"fork_conversation",forkedFromSession:<live id>,resumeSessionAt:"2222…0001"}` — the **previous** message's uuid, not the picked one | the SDK forks; `{sessionId}` | `list_sessions_request` then `get_session_request` for the **new** id, and the composer holds "Split the settings loader into its own module." | works |
 | "Fork conversation from here" (first message) | **none at all** | — | `onCreateNewSession`: a fresh conversation seeded with that prompt | works |
-| "Rewind code to here" | `rewind_code` `dryRun:true`, then on confirm `rewind_code` with **no `dryRun` key** | as step 24 | the `mo` dialog titled **"Rewind code"**, then a `meta` row; **`__forgeForks` stays empty** | works |
+| "Rewind code to here" | `rewind_code` `dryRun:true`, then on confirm `rewind_code` with **no `dryRun` key** | as step 24 | the `mo` dialog titled **"Rewind code"**, then a `meta` row; **`__kodactForks` stays empty** | works |
 | "Fork conversation and rewind code" | `rewind_code` `dryRun:true` → `rewind_code` → `fork_conversation` | both | dialog titled **"Fork and rewind"** with the fork note; the three requests arrive **in that order** | works |
 | A rewind that cannot run, in option 3 | `rewind_code` `dryRun:true` only | `canRewind:false` | the primary button is **disabled**, so the confirm cannot be reached and **no `fork_conversation` is ever sent** | works |
 | "Never mind" | nothing after the dry run | — | the dialog closes; nothing else sent | works |
@@ -81,10 +81,10 @@ button and its three options), and — carried over from step 24 — registers t
 
 The first run of these clicks failed every fork with
 `Failed to fork conversation: Session <id> not found` — and that was the **stub's**
-fault, not Forge's: `launch_claude` minted a session id for the live channel but
+fault, not KodAct's: `launch_claude` minted a session id for the live channel but
 never added it to `MOCK_SESSIONS`, so the conversation you were actually in was
 not forkable. A live session has a transcript on disk like any other, so the stub
-now registers it. Worth recording because the failure looked exactly like a Forge
+now registers it. Worth recording because the failure looked exactly like a KodAct
 bug, and the error path it accidentally exercised is itself evidence: the
 notification read `Failed to fork conversation: Session … not found`, which is
 the official's `.catch` wording reaching the user correctly.
@@ -96,20 +96,20 @@ Every field and option on the fork path, with a verdict.
 
 ### `forkSession` (sdk.d.ts:770) and `ForkSessionOptions` (775)
 
-| Part | SDK line | Official passes | Forge surfaces | Where / why not |
+| Part | SDK line | Official passes | KodAct surfaces | Where / why not |
 | --- | --- | --- | --- | --- |
 | `_sessionId: string` | 770 | yes | **yes** | `forkedFromSession`, uuid-checked first |
 | `upToMessageId?: string` | 777 | yes (positionally) | **yes** | `resumeSessionAt`; absent means a full copy |
 | `title?: string` | 779 | **no** | **yes** | the host and transport accept it, capped at 200 and trimmed the way `GX` caps a rename. No UI sends one, because the official has no control for it — the SDK then derives `<original> (fork)`, which is what the official always gets. Surfaced rather than dropped, per the standing direction. |
 | `dir?: string` (from `SessionMutationOptions`) | 6074 | n/a — the official's store is already scoped to `this.cwd` | **yes** | the workspace, the same value `sessionListOptions(cwd)` gives the lister. Without it the SDK searches **every** project directory. |
-| `sessionStore?: SessionStore` (from `SessionMutationOptions`, `@alpha`) | 6080 | no | **no** | an alpha hook for reading/writing session data somewhere other than the filesystem. Forge has no such store, and wiring one would be a storage backend, not a fork. |
+| `sessionStore?: SessionStore` (from `SessionMutationOptions`, `@alpha`) | 6080 | no | **no** | an alpha hook for reading/writing session data somewhere other than the filesystem. KodAct has no such store, and wiring one would be a storage backend, not a fork. |
 | `ForkSessionResult.sessionId` | 787 | yes | **yes** | unwrapped to the bare string the official's response field holds |
 
 ### The *other* fork: `Options.forkSession` (sdk.d.ts:1621)
 
-| Option | SDK line | Forge surfaces | Why |
+| Option | SDK line | KodAct surfaces | Why |
 | --- | --- | --- | --- |
-| `forkSession?: boolean` | 1621 | **no** | A different mechanism: it forks **on resume**, giving a resumed session a new id instead of continuing the old one. `fork_conversation` copies a transcript without running anything. Forge's `cliArgs.ts` already knows the flag it produces (`fork-session`, from `option: 'forkSession'`), so if a later step wants resume-forking the gate is ready. Not in scope here. |
+| `forkSession?: boolean` | 1621 | **no** | A different mechanism: it forks **on resume**, giving a resumed session a new id instead of continuing the old one. `fork_conversation` copies a transcript without running anything. KodAct's `cliArgs.ts` already knows the flag it produces (`fork-session`, from `option: 'forkSession'`), so if a later step wants resume-forking the gate is ready. Not in scope here. |
 | `resumeSessionAt?: string` | 1988 | **no** | Its resume-time twin: replay only up to a message. Same reason. Note the **name collision** with the request field, which means the opposite thing — the request's `resumeSessionAt` becomes `upToMessageId`, not this option. |
 | `resumeDropsTurn?: string` | 2039 | **no** | Fork-point guidance for the resume path; only meaningful with the two above. |
 | `sessionId?: string` | 1980 | **no** | "Cannot be used with `continue` or `resume` unless `forkSession` is also set" — i.e. it names the *forked* session's id. Only reachable through the resume-fork path. |
@@ -122,7 +122,7 @@ fork. Worth knowing, and why the official rewinds **before** it forks.
 
 - `pnpm test`: `Test Files 27 passed (27) · Tests 659 passed (659)` (no unhandled errors)
 - `pnpm run typecheck:all`: both projects clean, exit 0
-- `pnpm run build`: exit 0; `lint:forge` clean on its own
+- `pnpm run build`: exit 0; `lint:kodact` clean on its own
 
 ## Oracle
 

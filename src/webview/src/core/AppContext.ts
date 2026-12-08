@@ -154,11 +154,11 @@ export class AppContext {
    *
    * **The `openNewInTab` branch is not ported**, deliberately. It needs
    * `new_conversation_tab` to carry the forked `sessionId` (the official sends
-   * `{type:"new_conversation_tab",initialPrompt:$,sessionId:J}`), and Forge's
+   * `{type:"new_conversation_tab",initialPrompt:$,sessionId:J}`), and KodAct's
    * request has no such field, its handler only focuses the chat view, and its
    * host hardcodes `openNewInTab: false` (`handlers.ts`, `const openNewInTab = false`).
    * A branch that cannot be reached and would open the wrong conversation if it
-   * ever were is worse than one that is absent, so Forge always takes the
+   * ever were is worse than one that is absent, so KodAct always takes the
    * `viewSession` path. Recorded in the step-25 results.
    */
   async forkConversation(sessionId: string, promptText: string, resumeSessionAt?: string): Promise<void> {

@@ -30,9 +30,9 @@ import {
     writeItem,
 } from '../src/services/customizations/customizations';
 import {
-    FORGE_ACTION_COMMANDS,
-    handleListForgeItems,
-    handleRunForgeAction,
+    KODACT_ACTION_COMMANDS,
+    handleListKodActItems,
+    handleRunKodActAction,
 } from '../src/services/claude/handlers/handlers';
 import * as vscode from 'vscode';
 
@@ -42,7 +42,7 @@ let repo: string;
 const savedHome = process.env.CLAUDE_CONFIG_DIR;
 
 beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-custom-'));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-custom-'));
     home = path.join(tmp, 'home');
     repo = path.join(tmp, 'repo');
     fs.mkdirSync(repo, { recursive: true });
@@ -196,9 +196,9 @@ describe('the requests', () => {
 
     it('maps each action to its command and runs it', async () => {
         const exec = vi.spyOn(vscode.commands, 'executeCommand').mockResolvedValue(undefined);
-        for (const [action, command] of Object.entries(FORGE_ACTION_COMMANDS)) {
-            await expect(handleRunForgeAction({ type: 'run_forge_action', action } as any, context()))
-                .resolves.toEqual({ type: 'run_forge_action_response' });
+        for (const [action, command] of Object.entries(KODACT_ACTION_COMMANDS)) {
+            await expect(handleRunKodActAction({ type: 'run_kodact_action', action } as any, context()))
+                .resolves.toEqual({ type: 'run_kodact_action_response' });
             expect(exec).toHaveBeenLastCalledWith(command);
         }
         exec.mockRestore();
@@ -207,7 +207,7 @@ describe('the requests', () => {
     it('refuses anything else, before any command runs (B3)', async () => {
         const exec = vi.spyOn(vscode.commands, 'executeCommand').mockResolvedValue(undefined);
         for (const action of ['workbench.action.terminal.new', 'toString', '__proto__', '', undefined]) {
-            await expect(handleRunForgeAction({ type: 'run_forge_action', action } as any, context())).rejects.toThrow(/Unknown Forge action/);
+            await expect(handleRunKodActAction({ type: 'run_kodact_action', action } as any, context())).rejects.toThrow(/Unknown KodAct action/);
         }
         expect(exec).not.toHaveBeenCalled();
         exec.mockRestore();
@@ -215,11 +215,11 @@ describe('the requests', () => {
 
     it('lists by kind, and refuses an unknown kind', async () => {
         writeItem('agents', path.join(repo, '.claude', 'agents'), 'helper', agentMarkdown('helper', 'Helps with the work.'));
-        const out = await handleListForgeItems({ type: 'list_forge_items', kind: 'agents' }, context());
+        const out = await handleListKodActItems({ type: 'list_kodact_items', kind: 'agents' }, context());
         expect(out.items.map((i) => i.name)).toEqual(['helper']);
         writeItem('commands', path.join(repo, '.claude', 'commands'), 'ship', commandMarkdown('ship', 'Ships the current branch.'));
-        const commands = await handleListForgeItems({ type: 'list_forge_items', kind: 'commands' }, context());
+        const commands = await handleListKodActItems({ type: 'list_kodact_items', kind: 'commands' }, context());
         expect(commands.items.map((i) => i.name)).toEqual(['ship']);
-        await expect(handleListForgeItems({ type: 'list_forge_items', kind: 'hooks' } as any, context())).rejects.toThrow(/unknown kind/);
+        await expect(handleListKodActItems({ type: 'list_kodact_items', kind: 'hooks' } as any, context())).rejects.toThrow(/unknown kind/);
     });
 });

@@ -78,8 +78,8 @@ export interface LLMErrorBlock {
  * 48b: a guard sent the model back. One muted line in the transcript, in
  * place of the model-facing text (`shared/guardNotes.ts`).
  */
-export interface ForgeNoteBlock {
-  type: 'forge_note';
+export interface KodActNoteBlock {
+  type: 'kodact_note';
   kind: GuardNoteKind;
   /** The user-facing line. */
   text: string;
@@ -116,7 +116,7 @@ export type ContentBlockType =
   | DocumentBlock
   | InterruptBlock
   | LLMErrorBlock
-  | ForgeNoteBlock
+  | KodActNoteBlock
   | SelectionBlock
   | OpenedFileBlock
   | DiagnosticsBlock

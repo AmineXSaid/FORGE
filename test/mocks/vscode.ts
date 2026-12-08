@@ -54,8 +54,8 @@ export const window = {
 		all: [] as any[],
 		/**
 		 * Which group has focus. Defaults to an empty one so the "is the active
-		 * group all Forge tabs?" test is false until a test says otherwise --
-		 * an empty group is not a Forge group (`tabs.length > 0`).
+		 * group all KodAct tabs?" test is false until a test says otherwise --
+		 * an empty group is not a KodAct group (`tabs.length > 0`).
 		 */
 		activeTabGroup: { viewColumn: 1, tabs: [] as any[] } as any,
 		close: () => Promise.resolve(true),

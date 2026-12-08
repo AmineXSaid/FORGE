@@ -1,7 +1,7 @@
 /**
  * The empty state offers to set up an endpoint when there is none.
  *
- * Built on the card Forge already ports from the official startup announcement
+ * Built on the card KodAct already ports from the official startup announcement
  * (`bq0` / `Oq0`, module `BrnsCQ`) rather than a new component: the official
  * has no endpoint concept, so there is no markup to copy, and inventing a
  * second card shape would be the parity failure this skill exists to prevent.
@@ -122,7 +122,7 @@ describe('when it should stay out of the way', () => {
     first.retireWelcomeCard(first.ENDPOINT_SETUP_CARD.id);
     // The dismissal reached storage, which is what a reload reads back.
     expect([...storage.keys()]).toContain(
-      'forge-vscode-startup-announcement-dismissed:endpoint-setup',
+      'kodact-vscode-startup-announcement-dismissed:endpoint-setup',
     );
 
     const reloaded = await load();
@@ -135,7 +135,7 @@ describe('when it should stay out of the way', () => {
     // screen. Setup is not an announcement: a fresh install with no endpoint
     // is exactly who this is for, and a prompt that waits for the first
     // message arrives after the failure it was meant to prevent. A deliberate
-    // divergence from the official empty state; see docs/forge-design.md.
+    // divergence from the official empty state; see docs/kodact-design.md.
     vi.resetModules();
     const firstRun = await import('../src/webview/src/utils/firstRun');
     firstRun.firstRunBypassed.value = false;
@@ -168,7 +168,7 @@ describe('what puts the welcome page up', () => {
   const showsWelcome = (modelCount: number | undefined) => modelCount === 0;
 
   it('shows it when there is nothing to talk to', () => {
-    // The question the page asks is "where should Forge send your work". The
+    // The question the page asks is "where should KodAct send your work". The
     // moment that matters is when there is nowhere: no endpoint, an endpoint
     // serving nothing, or one that cannot be reached.
     expect(showsWelcome(0)).toBe(true);

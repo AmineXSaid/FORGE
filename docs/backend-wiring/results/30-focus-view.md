@@ -32,7 +32,7 @@ unverified against the real CLI in the checklist below.
 
 - `pnpm test`: `Test Files 31 passed (31) · Tests 791 passed (791)`
 - `pnpm run typecheck:all`: clean
-- `pnpm run lint:forge`: `brand: clean (355 files)`, `tokens: clean (240 used, 383 defined)`, `commands: clean (20 commands, 13 references)`
+- `pnpm run lint:kodact`: `brand: clean (355 files)`, `tokens: clean (240 used, 383 defined)`, `commands: clean (20 commands, 13 references)`
 - `pnpm run build`: clean
 
 ## Oracle
@@ -57,7 +57,7 @@ ordinary tool blocks, so it inherits whatever those already differ by.
 - `core/focusView.ts`: the official `DL1` and its helpers, `EK1` / `Cq0` /
   `L25` (the labels and the dot), `ML1` / `jL1` / `wL1` (which folds open
   themselves and how that is reconciled).
-- `forge/FocusFoldRow.vue`: `gq0` and `mq0`.
+- `kodact/FocusFoldRow.vue`: `gq0` and `mq0`.
 - `ChatPage.vue`: the second render path. Focus view off runs the same code as
   before, unchanged — the folded list is built and rendered only when it is on.
 - Host: `ClaudeAgentService.setFocusView` + `syncFocusViewToChannels`, the
@@ -65,17 +65,17 @@ ordinary tool blocks, so it inherits whatever those already differ by.
 
 ### Deliberately not ported, with the reason
 
-The official `DL1` threads four things through the same algorithm that Forge's
+The official `DL1` threads four things through the same algorithm that KodAct's
 transcript model has no field for. Inventing them would be guessing (backend
 parity rule 3), so they are left out and named here:
 
 | Official | Why not |
 | --- | --- |
-| subagent spans (`uj0`, `PL1`, `Xv`) and the subagent rows (`IK1`, module `mpBgEA`) | `Message` has no `parentToolUseId` / `sdkParentToolUseId`, and Forge has no `subagentTasks` feed |
+| subagent spans (`uj0`, `PL1`, `Xv`) and the subagent rows (`IK1`, module `mpBgEA`) | `Message` has no `parentToolUseId` / `sdkParentToolUseId`, and KodAct has no `subagentTasks` feed |
 | synthetic messages (`isSynthetic`) and origin-based user filtering (`FL1`, `AL1`) | `Message` carries neither `isSynthetic` nor `origin`; the user-side test is `!isEmpty`, which is already the official `_Z.isEmpty` |
-| teleported messages (`teleportedMessageCount`) and the branch banner | no such concept in Forge |
+| teleported messages (`teleportedMessageCount`) and the branch banner | no such concept in KodAct |
 | `thinkingMillis` → "Thought for 4s" | `ContentBlock` never passes `durationMillis` to `ThinkingBlock`, so the field stays null and the label reads "Thinking" |
-| `redacted_thinking` blocks | not a member of Forge's `ContentBlock` union |
+| `redacted_thinking` blocks | not a member of KodAct's `ContentBlock` union |
 
 Everything else is the official's: the run grouping, the retried-attempt test via
 `betaMessageId`, live / provisionallySettled / settled, the counts, the pending
@@ -109,10 +109,10 @@ registers it.
 ## VS Code checklist for the user (unverified until the user runs it)
 
 1. "/" → **Focus view**. **Expected:** the toggle turns on and the menu stays
-   open; the transcript immediately shows only your prompts and Forge's replies,
+   open; the transcript immediately shows only your prompts and KodAct's replies,
    with a row like "3 tool calls" where the work was.
 2. Close and reopen the panel (or reload the window). **Expected:** focus view
-   is still on, and `focusView: true` is in Forge's extension config file.
+   is still on, and `focusView: true` is in KodAct's extension config file.
 3. With focus view on, ask for something that runs a tool. **Expected:** while
    it runs, the fold row reads "Running `<Tool>`…" in a pulsing label with a
    progress dot and is **open** so you can watch it; when it finishes it

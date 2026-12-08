@@ -10,7 +10,7 @@
     legible even without reading its label.
 
     Deliberately absent: the official build also carries a microphone and a usage
-    meter here. Forge has no speech backend, and a button that does nothing is
+    meter here. KodAct has no speech backend, and a button that does nothing is
     worse than no button.
 
     Send is the enclosing form's submit button, so Enter submits natively.
@@ -55,11 +55,11 @@
       @model-label="(label) => (modelLabel = label)"
     />
 
-    <Transition name="forge-pop">
+    <Transition name="kodact-pop">
       <CommandMenu
         v-if="commandMenuOpen"
         :commands="menuCommands"
-        :version="FORGE_VERSION"
+        :version="KODACT_VERSION"
         @run="runCommand"
         @effort="(level) => emit('effortSelect', level)"
         @ultracode="emit('ultracodeSelect')"
@@ -75,7 +75,7 @@
     <span v-if="selectionLabel" class="fg-footer__selectionChip">
       <span
         class="fg-footer__footerButton fg-footer__footerButtonStatic"
-        :title="`Showing Forge your current file selection (${selectionLabel})`"
+        :title="`Showing KodAct your current file selection (${selectionLabel})`"
       >
         <SelectionIcon />
         <span>{{ selectionLabel }}</span>
@@ -121,7 +121,7 @@
         >
           <rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor" />
         </svg>
-        <ForgeSendIcon v-else />
+        <KodActSendIcon v-else />
       </button>
     </Tooltip>
   </div>
@@ -132,23 +132,23 @@ import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
 import { ref, computed } from 'vue'
 import Tooltip from './Common/Tooltip.vue'
 import ModeSelect from './ModeSelect.vue'
-import type { ModeId } from './forge/modeId'
-import { forgeVoice } from '../utils/forgeVoice'
-import CommandMenuIcon from './forge/icons/CommandMenuIcon.vue'
-import AgentsPill from './forge/AgentsPill.vue'
-import ForgeSendIcon from './forge/icons/ForgeSendIcon.vue'
-import SelectionIcon from './forge/icons/SelectionIcon.vue'
-import CloseIcon from './forge/icons/CloseIcon.vue'
+import type { ModeId } from './kodact/modeId'
+import { kodactVoice } from '../utils/kodactVoice'
+import CommandMenuIcon from './kodact/icons/CommandMenuIcon.vue'
+import AgentsPill from './kodact/AgentsPill.vue'
+import KodActSendIcon from './kodact/icons/KodActSendIcon.vue'
+import SelectionIcon from './kodact/icons/SelectionIcon.vue'
+import CloseIcon from './kodact/icons/CloseIcon.vue'
 import ModelSelect from './ModelSelect.vue'
-import AddMenu from './forge/AddMenu.vue'
-import CommandMenu, { type MenuCommand } from './forge/CommandMenu.vue'
-import { NO_EFFORT, effortRowSuffix, nextEffortPick, type EffortState } from './forge/effort'
-import { slashCommandRows, slashCommandSelection, type CliSlashCommand } from './forge/slashCommands'
-import type { ModelRow } from './forge/modelCatalog'
-import { FAST_MODE_LAUNCH, fastModeRows } from './forge/fastMode'
+import AddMenu from './kodact/AddMenu.vue'
+import CommandMenu, { type MenuCommand } from './kodact/CommandMenu.vue'
+import { NO_EFFORT, effortRowSuffix, nextEffortPick, type EffortState } from './kodact/effort'
+import { slashCommandRows, slashCommandSelection, type CliSlashCommand } from './kodact/slashCommands'
+import type { ModelRow } from './kodact/modelCatalog'
+import { FAST_MODE_LAUNCH, fastModeRows } from './kodact/fastMode'
 import { transport, runHostAction } from '../core/runtimeTransport'
 import { sendButtonLabel, sendButtonState } from '../utils/composerSubmit'
-import { version as FORGE_VERSION } from '../../../../package.json'
+import { version as KODACT_VERSION } from '../../../../package.json'
 
 interface Props {
   disabled?: boolean
@@ -168,12 +168,12 @@ interface Props {
   browserIntegrationSupported?: boolean
   /** The official `focusViewEnabled`: the Focus view row's toggle state (step 30). */
   focusViewEnabled?: boolean
-  /** Forge-only (48b): the Alpha mode row's toggle state. */
+  /** KodAct-only (48b): the Alpha mode row's toggle state. */
   alphaModeEnabled?: boolean
   permissionMode?: PermissionMode
   /** A managed policy disables bypass permissions: its row is left out. */
   bypassHidden?: boolean
-  /** Forge-only: the session is in Expert (the mode menu's first row). */
+  /** KodAct-only: the session is in Expert (the mode menu's first row). */
   expertMode?: boolean
   /** Current editor selection, surfaced as a chip beside the model pill. */
   selection?: { filePath: string; startLine: number; endLine: number; selectedText?: string } | undefined
@@ -271,7 +271,7 @@ const modelLabel = ref('')
 /**
  * The command menu's rows, built the way the official registry builds them --
  * same ids, labels, descriptions, sections and trailing controls -- limited to
- * what Forge can actually do. Official rows Forge has no backend for (Account &
+ * what KodAct can actually do. Official rows KodAct has no backend for (Account &
  * usage, Switch account, Remote Control, flagged-message model switching) are
  * not registered, exactly as the official skips rows its host cannot serve.
  * Effort and "Toggle fast mode" come and go with the model.
@@ -285,7 +285,7 @@ const menuCommands = computed<MenuCommand[]>(() => {
     // effect (the composer's) registers attach / mention / rewind into Context,
     // and the chat page's later effect adds clear / new / resume after them.
     { id: 'rewind', label: 'Rewind', description: 'Restore code and conversation to an earlier point', section: 'Context' },
-    // Forge: a conversation as a JSON file, and back (2026-10-03).
+    // KodAct: a conversation as a JSON file, and back (2026-10-03).
     { id: 'export-conversation', label: 'Export conversation…', description: 'Save this conversation as a JSON file', section: 'Context' },
     { id: 'import-conversation', label: 'Import conversation…', description: 'Open an exported conversation and continue it', section: 'Context' },
     { id: 'clear-conversation', label: 'Clear conversation', description: 'Start a new conversation', section: 'Context' },
@@ -304,7 +304,7 @@ const menuCommands = computed<MenuCommand[]>(() => {
     { id: 'toggle-thinking', label: 'Thinking', description: 'Toggle extended thinking mode', section: 'Model', trailing: 'toggle', isOn: props.thinkingLevel !== 'off', keepMenuOpen: true },
     // After the ids the official Model-section sort knows, as its registry puts it.
     ...fastModeRows(props.supportsFastMode),
-    // Forge-only (48b, divergence #58): the official has no Alpha mode. It is
+    // KodAct-only (48b, divergence #58): the official has no Alpha mode. It is
     // the last Model row, after every id the official Model-section sort knows,
     // so the official sequence (model, effort, thinking, fast mode) stays whole.
     // A model-behaviour switch, which is why it sits in Model beside Thinking.
@@ -320,23 +320,23 @@ const menuCommands = computed<MenuCommand[]>(() => {
     { id: 'mcp-config', label: 'MCP servers', description: 'Configure Model Context Protocol servers', section: 'Customize' },
     { id: 'hooks-config', label: 'Hooks', description: 'View and edit hooks', section: 'Customize' },
     { id: 'permission-rules', label: 'Permissions', description: 'View and edit permission rules', section: 'Customize' },
-    // Forge-only: the official has no endpoint concept, so there is no row to
+    // KodAct-only: the official has no endpoint concept, so there is no row to
     // match. It sits in Customize beside MCP and Hooks because it is the same
     // kind of thing -- where the session's capabilities come from.
     { id: 'endpoints', label: 'Endpoints', description: 'Use a custom or self-hosted model endpoint', section: 'Customize' },
     { id: 'browse-slash-commands', label: 'Slash commands', description: 'Browse slash commands', section: 'Customize' },
     { id: 'plugins', label: 'Manage plugins', description: 'Install, enable, or disable plugins', section: 'Customize' },
-    { id: 'terminal', label: 'Open Forge in Terminal', description: 'Open a new Forge instance in the Terminal', section: 'Customize', trailing: 'terminal' },
+    { id: 'terminal', label: 'Open KodAct in Terminal', description: 'Open a new KodAct instance in the Terminal', section: 'Customize', trailing: 'terminal' },
     // Verbatim from the registry (step 30):
     //   registerAction({id:"toggle-focus-view",label:"Focus view",
     //     description:"Show only your prompts and Claude's responses",
     //     trailingComponent:F(Xj,{isOn:q1}),keepMenuOpen:!0},"Settings",
     //     ()=>{J.setFocusView(!q1)…})
-    { id: 'toggle-focus-view', label: 'Focus view', description: 'Show only your prompts and Forge’s responses', section: 'Settings', trailing: 'toggle', isOn: props.focusViewEnabled, keepMenuOpen: true },
-    { id: 'config', label: 'General config…', description: 'Open Forge Extension configuration', section: 'Settings' },
+    { id: 'toggle-focus-view', label: 'Focus view', description: 'Show only your prompts and KodAct’s responses', section: 'Settings', trailing: 'toggle', isOn: props.focusViewEnabled, keepMenuOpen: true },
+    { id: 'config', label: 'General config…', description: 'Open KodAct Extension configuration', section: 'Settings' },
     { id: 'help', label: 'View help docs', description: 'Open help documentation', section: 'Support' },
   ]
-  return [...rows, ...slashCommandRows(props.slashCommands, forgeVoice)]
+  return [...rows, ...slashCommandRows(props.slashCommands, kodactVoice)]
 })
 
 function runCommand(id: string, viaTab = false) {
@@ -362,10 +362,10 @@ function runCommand(id: string, viaTab = false) {
     }
     case 'toggle-thinking': return emit('thinkingToggle')
     // The official row: `claude /fast` in a bottom terminal (step 09's request).
-    case 'fast': return runHostAction('open Forge in the terminal', () => transport.openClaudeInTerminal(FAST_MODE_LAUNCH.prompt, [...FAST_MODE_LAUNCH.args], FAST_MODE_LAUNCH.location))
+    case 'fast': return runHostAction('open KodAct in the terminal', () => transport.openClaudeInTerminal(FAST_MODE_LAUNCH.prompt, [...FAST_MODE_LAUNCH.args], FAST_MODE_LAUNCH.location))
     // The official row opens the "Permission rules" dialog (step 16).
     case 'permission-rules': return emit('openPermissionRules')
-    // Forge keeps MCP, hooks, plugins, endpoints and the slash-command browser
+    // KodAct keeps MCP, hooks, plugins, endpoints and the slash-command browser
     // on its own Settings page. Step 31 gave each row the tab it actually means,
     // through a typed request: the webview names a tab, never a VS Code command.
     // A row that opens Settings on General is the "live but unfinished" defect
@@ -373,20 +373,20 @@ function runCommand(id: string, viaTab = false) {
     //
     // Every one goes through `runHostAction`, because a row whose request the
     // host rejects used to close the menu and do nothing visible at all.
-    case 'mcp-config': return runHostAction('open MCP Servers', () => transport.openForgeSettings('mcp-servers'))
-    case 'hooks-config': return runHostAction('open Hooks', () => transport.openForgeSettings('hooks'))
-    case 'plugins': return runHostAction('open Plugins', () => transport.openForgeSettings('plugins'))
-    case 'endpoints': return runHostAction('open Endpoints', () => transport.openForgeSettings('endpoints'))
-    case 'browse-slash-commands': return runHostAction('open Slash Commands', () => transport.openForgeSettings('slash-commands'))
+    case 'mcp-config': return runHostAction('open MCP Servers', () => transport.openKodActSettings('mcp-servers'))
+    case 'hooks-config': return runHostAction('open Hooks', () => transport.openKodActSettings('hooks'))
+    case 'plugins': return runHostAction('open Plugins', () => transport.openKodActSettings('plugins'))
+    case 'endpoints': return runHostAction('open Endpoints', () => transport.openKodActSettings('endpoints'))
+    case 'browse-slash-commands': return runHostAction('open Slash Commands', () => transport.openKodActSettings('slash-commands'))
     case 'output-style': return emit('openOutputStyles')
     // The row toggles and the menu stays open, as `keepMenuOpen` says.
     case 'toggle-focus-view': return emit('focusViewToggle')
     case 'toggle-alpha': return emit('alphaToggle')
     // The official row passes exactly this: no prompt, no args, the panel.
-    case 'terminal': return runHostAction('open Forge in the terminal', () => transport.openClaudeInTerminal(undefined, undefined, 'bottom'))
+    case 'terminal': return runHostAction('open KodAct in the terminal', () => transport.openClaudeInTerminal(undefined, undefined, 'bottom'))
     // Step 32: typed, so the webview names neither a VS Code command nor a URL.
     // Both official rows call these with no argument, and so do these.
-    case 'config': return runHostAction('open the Forge configuration', () => transport.openConfig())
+    case 'config': return runHostAction('open the KodAct configuration', () => transport.openConfig())
     case 'help': return runHostAction('open the help docs', () => transport.openHelp())
   }
 }

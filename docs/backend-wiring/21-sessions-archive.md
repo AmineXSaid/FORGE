@@ -33,10 +33,10 @@
   so there is no group to prune the unarchived id out of.
 - **`session_archive_changed`** — the official pushes it from
   `broadcastSessionArchiveChanged`, which sends **only to other webviews**
-  (`if(!J.isChatSurface && J.comms!==$)`). Forge has one webview and no
+  (`if(!J.isChatSurface && J.comms!==$)`). KodAct has one webview and no
   auto-archive sweep, so nothing would ever produce it. Left out rather than
   shipped dead (B4).
-- **Multi-select archive** (`archiveSelection` in the context menu) — Forge's
+- **Multi-select archive** (`archiveSelection` in the context menu) — KodAct's
   dropdown has no selection model, and the context menu is not in scope.
 
 ## Six places (B2) for both requests

@@ -32,13 +32,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /**
- * The Chrome to drive: `FORGE_CHROME`, else the usual install on Windows, else
+ * The Chrome to drive: `KODACT_CHROME`, else the usual install on Windows, else
  * a Playwright Chromium (`PLAYWRIGHT_BROWSERS_PATH`, `/opt/pw-browsers`), else
  * `chromium` on PATH -- so the harness runs on the Windows dev box and on a
  * Linux CI runner alike.
  */
 function findChrome() {
-  if (process.env.FORGE_CHROME) return process.env.FORGE_CHROME;
+  if (process.env.KODACT_CHROME) return process.env.KODACT_CHROME;
   if (process.platform === 'win32') return 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
   if (process.platform === 'darwin') return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   for (const root of [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers'].filter(Boolean)) {
@@ -52,7 +52,7 @@ function findChrome() {
 }
 
 const CHROME = findChrome();
-const PORT = Number(process.env.FORGE_CDP_PORT) || 9333;
+const PORT = Number(process.env.KODACT_CDP_PORT) || 9333;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,7 +62,7 @@ async function fetchJson(path) {
 }
 
 export async function launch({ width = 800, height = 900 } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'forge-cdp-'));
+  const profile = mkdtempSync(join(tmpdir(), 'kodact-cdp-'));
   const child = spawn(
     CHROME,
     [

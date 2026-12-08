@@ -1,4 +1,4 @@
-# Packaging Forge — build a hardened `.vsix`
+# Packaging KodAct — build a hardened `.vsix`
 
 This is a personal-use build guide: how to produce a `.vsix` that ships only the
 built, minified bundle — no TypeScript sources, no source maps, no comments — and
@@ -23,7 +23,7 @@ how to verify that before you hand the file to anyone.
 | `.vscodeignore` | `src/**`, `**/*.ts`, `**/*.map`, `test/**`, `docs/**`, `scripts/**`, `CLAUDE.md`, `TODO.md`, `.claude/**` | Sources, tests, docs and dev files never enter the `.vsix`. |
 
 **Not enabled on purpose:** property-name mangling and third-party obfuscators.
-Forge's webview↔host message protocol and VS Code contribution points depend on
+KodAct's webview↔host message protocol and VS Code contribution points depend on
 exact key names; renaming object keys would break the extension. See the note at
 the bottom if you want to push further.
 
@@ -39,18 +39,18 @@ pnpm install --frozen-lockfile
 pnpm run build:webview
 npx tsx esbuild.ts --production
 
-# 3. Package into forge.vsix (runs verify, excludes dev deps)
+# 3. Package into kodact.vsix (runs verify, excludes dev deps)
 pnpm run package
 ```
 
-`pnpm run package` writes **`forge.vsix`** to the repo root.
+`pnpm run package` writes **`kodact.vsix`** to the repo root.
 
 > If `pnpm run package` runs a heavier `verify`/`vscode:prepublish` chain
 > (universal native binaries), that is expected for a release build. For a quick
 > personal build you can skip straight to `vsce`:
 >
 > ```bash
-> npx vsce package --no-dependencies -o forge.vsix
+> npx vsce package --no-dependencies -o kodact.vsix
 > ```
 
 ## Verify before sharing
@@ -62,7 +62,7 @@ Confirm no source, maps or comments leaked into the package.
 npx vsce ls --no-dependencies
 
 # Or inspect the finished archive directly
-unzip -l forge.vsix | grep -iE '\.ts$|\.map$|/src/|/docs/|/test/' || echo "clean: no sources/maps in vsix"
+unzip -l kodact.vsix | grep -iE '\.ts$|\.map$|/src/|/docs/|/test/' || echo "clean: no sources/maps in vsix"
 
 # Spot-check the shipped bundle is minified and comment-free
 head -c 300 dist/extension.cjs
@@ -77,7 +77,7 @@ anywhere, and `vsce ls` shows only `dist/`, `resources/`, `package.json`,
 ## Install locally (no Marketplace)
 
 ```bash
-code --install-extension forge.vsix
+code --install-extension kodact.vsix
 ```
 
 Distribute the `.vsix` file directly (never publish to the public Marketplace if

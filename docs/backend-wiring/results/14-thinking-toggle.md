@@ -1,6 +1,6 @@
 # Step 14: Thinking toggle, separate from effort
 
-Group 4, fourth step. Forge already had `set_thinking_level` wired, but with its
+Group 4, fourth step. KodAct already had `set_thinking_level` wired, but with its
 own numbers: `getMaxThinkingTokens` returned 0 or 31999, the live call passed
 no display, nothing was persisted (`init` always said `default_on`), and the
 webview never adopted a stored level. Step 13 already cut effort loose from
@@ -61,7 +61,7 @@ registerAction({id:"toggle-thinking", label:"Thinking", description:"Toggle exte
 | `ThinkingEnabled.display: 'omitted'` | no | the official only ever asks for `"summarized"` or nothing |
 | `Options.maxThinkingTokens` (L1816, deprecated) | no longer | replaced by `thinking` |
 | `Query.setMaxThinkingTokens(budget, display)` (L2726) | yes | `(31999, "summarized" \| null)` / `(0)` |
-| `Settings.showThinkingSummaries` (L8655) | yes | read from Forge's merged settings; decides `display` |
+| `Settings.showThinkingSummaries` (L8655) | yes | read from KodAct's merged settings; decides `display` |
 | `Settings.alwaysThinkingEnabled` (L8468) | via the CLI | the official has no control for it; the CLI applies it itself |
 | `ModelInfo.supportsAdaptiveThinking` | state only (step 12) | the official never reads it (0 matches); `m$$` sends a fixed budget for every model |
 
@@ -92,8 +92,8 @@ The "/" Thinking row itself (`toggle-thinking`, label, description, toggle,
 
 - `pnpm test`: `Test Files 16 passed (16) · Tests 329 passed (329)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
-- `pnpm run build`: `✓ built in 6m 12s`, exit 0. `Forge brand guardrail: clean (302 files scanned)` ·
-  `Forge token check: clean (235 tokens used, 382 defined)` · `Forge command check: clean (20 commands, 13 references)`
+- `pnpm run build`: `✓ built in 6m 12s`, exit 0. `KodAct brand guardrail: clean (302 files scanned)` ·
+  `KodAct token check: clean (235 tokens used, 382 defined)` · `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -130,7 +130,7 @@ The "/" Thinking row itself (`toggle-thinking`, label, description, toggle,
 ## Deviation from the official, deliberate
 
 The official host takes any `thinkingLevel` and treats everything but `"off"`
-as on. Forge accepts only `"off"` and `"default_on"` — the only values either
+as on. KodAct accepts only `"off"` and `"default_on"` — the only values either
 webview sends — because the value is persisted and handed back to every window
 (this step's first task, and B3). Nothing legitimate changes.
 

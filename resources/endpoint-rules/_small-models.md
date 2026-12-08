@@ -1,6 +1,6 @@
 # Working rules
 
-Forge adds these rules because this model runs with strict guards. Follow them.
+KodAct adds these rules because this model runs with strict guards. Follow them.
 
 ## Be truthful about what happened
 

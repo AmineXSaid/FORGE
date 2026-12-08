@@ -2,10 +2,10 @@
  * Bypass permissions where the CLI refuses it.
  *
  * Found in a Dev Container (2026-09-25): VS Code Server runs as root there.
- * With `forge.allowDangerouslySkipPermissions` on, every launch, in any mode,
+ * With `kodact.allowDangerouslySkipPermissions` on, every launch, in any mode,
  * died with "--dangerously-skip-permissions cannot be used with root/sudo
  * privileges for security reasons". The CLI's rule is ported in
- * `bypassGate.ts`; Forge ignores the setting there and does not offer the row.
+ * `bypassGate.ts`; KodAct ignores the setting there and does not offer the row.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
@@ -80,7 +80,7 @@ describe('the setting, where the CLI refuses bypass', () => {
         expect(self.getBypassUnavailableReason()).toBe(BYPASS_REFUSED_AS_ROOT);
     });
 
-    it('counts IS_SANDBOX set in forge.environmentVariables, which the CLI receives', () => {
+    it('counts IS_SANDBOX set in kodact.environmentVariables, which the CLI receives', () => {
         host('linux', 0);
         settings.environmentVariables = [{ name: 'IS_SANDBOX', value: '1' }];
         const { self } = service();
@@ -115,7 +115,7 @@ describe('picking Bypass where the CLI refuses it', () => {
             } as any);
             expect(response.enabled).toBe(false);
             expect(warn).toHaveBeenCalledTimes(1);
-            expect(warn.mock.calls[0][0]).toBe(`Forge: ${BYPASS_REFUSED_AS_ROOT}`);
+            expect(warn.mock.calls[0][0]).toBe(`KodAct: ${BYPASS_REFUSED_AS_ROOT}`);
             expect(warn.mock.calls[0][1]).toBeUndefined();
             expect(update).not.toHaveBeenCalled();
         } finally {

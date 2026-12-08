@@ -1,5 +1,5 @@
 /**
- * The guards over HTTP (Forge SDK): what a terminal CLI's `type: 'http'` hooks
+ * The guards over HTTP (KodAct SDK): what a terminal CLI's `type: 'http'` hooks
  * reach. The webview never talks to this, but any local page could try, so
  * every way in other than a known terminal's token is refused.
  */
@@ -8,9 +8,9 @@ import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MAX_HOOK_BODY_BYTES, startGuardHookServer, type GuardHookServer } from '../src/forge-sdk/cli/guardHookServer';
-import { cliGuardSettings, GUARD_HOOK_EVENTS, HOOK_TOKEN_ENV } from '../src/forge-sdk/cli/cliGuardSettings';
-import { prepareCliGuards } from '../src/forge-sdk/cli/cliGuards';
+import { MAX_HOOK_BODY_BYTES, startGuardHookServer, type GuardHookServer } from '../src/kodact-sdk/cli/guardHookServer';
+import { cliGuardSettings, GUARD_HOOK_EVENTS, HOOK_TOKEN_ENV } from '../src/kodact-sdk/cli/cliGuardSettings';
+import { prepareCliGuards } from '../src/kodact-sdk/cli/cliGuards';
 
 let server: GuardHookServer | undefined;
 afterEach(async () => {
@@ -99,7 +99,7 @@ describe('a CLI launch`s guards', () => {
 
     it('off adds nothing: no token, no file, no flag', async () => {
         server = await startGuardHookServer();
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-cli-guards-'));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-cli-guards-'));
         const launch = prepareCliGuards({ server, level: 'off', dir, log: () => {}, onStop: () => {} });
         expect(launch.settingsFile).toBeUndefined();
         expect(launch.env).toEqual({});
@@ -108,7 +108,7 @@ describe('a CLI launch`s guards', () => {
 
     it('strict: a private settings file without the token, and a token the server answers until disposed', async () => {
         server = await startGuardHookServer();
-        const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'forge-cli-guards-')), 'nested');
+        const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-cli-guards-')), 'nested');
         const launch = prepareCliGuards({ server, level: 'strict', dir, log: () => {}, onStop: () => {} });
         const token = launch.env[HOOK_TOKEN_ENV];
         expect(token).toBeTruthy();

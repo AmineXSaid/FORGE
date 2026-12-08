@@ -296,7 +296,7 @@ describe('webview: the plan title (jW0) and when the preview opens (MW0)', () =>
     expect(planTitle('# ###')).toBeUndefined();
     expect(planTitle('# ' + 'x'.repeat(201))).toBeUndefined();
     expect(planTitle('')).toBeUndefined();
-    expect(DEFAULT_PLAN_TITLE).toBe('Forge’s Plan');
+    expect(DEFAULT_PLAN_TITLE).toBe('KodAct’s Plan');
   });
 
   function request(toolName: string, inputs: Record<string, unknown>) {

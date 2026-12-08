@@ -32,7 +32,7 @@ export interface AttachmentItem extends AttachmentPayload {
   id: string;
   fileSize: number;
   /**
-   * Forge: set while the file is still being read or prepared, so a large file
+   * KodAct: set while the file is still being read or prepared, so a large file
    * shows up as a chip the moment it is dropped instead of only once it is
    * done. `reading` has a byte count; `processing` (shrinking an image, the
    * host staging an archive) has none and shows as indeterminate.
@@ -159,7 +159,7 @@ function isTextLike(mediaType: string, fileName: string): boolean {
 /**
  * The official `lR1`: what kind of content block this file becomes.
  *
- * Both arguments matter. Classifying on the MIME type alone is what made Forge
+ * Both arguments matter. Classifying on the MIME type alone is what made KodAct
  * drop `.ts`, `.py` and `.ps1` files on the floor.
  */
 export function classifyAttachment(mediaType: string, fileName: string): AttachmentKind {
@@ -173,7 +173,7 @@ export function classifyAttachment(mediaType: string, fileName: string): Attachm
 /**
  * The official `jj0`: may this file be attached at all?
  *
- * Checked when the file is picked, not when the message is sent. Forge used to
+ * Checked when the file is picked, not when the message is sent. KodAct used to
  * accept everything into the chip row and discard the unusable ones silently at
  * send time, so a `.zip` looked attached and simply never arrived.
  */
@@ -182,7 +182,7 @@ export function isSupportedAttachment(file: { type: string; name: string }): boo
 }
 
 /**
- * Forge: the largest file the host will save into the workspace for the model
+ * KodAct: the largest file the host will save into the workspace for the model
  * (`attachmentStaging.ts` MAX_STAGED_BYTES).
  */
 export const MAX_STAGED_FILE_BYTES = 64 * 1024 * 1024;

@@ -1,7 +1,7 @@
 /**
  * `/btw` side questions: the panel's state, ported from the official webview
  * (index.js `tG0`, `e05`, `$55`, `KK1`, `Po`, `DK1`). The panel itself is
- * Forge's own -- a floating card you can drag, minimise and close -- but what
+ * KodAct's own -- a floating card you can drag, minimise and close -- but what
  * it holds and how a question becomes an answer follow the official.
  */
 import type { SideQuestionHistoryItem, SideQuestionResponse } from '../../../shared/messages';
@@ -33,7 +33,7 @@ export type SideItem =
 
 export interface SideState {
   visible: boolean;
-  /** Forge: folded to its title bar, still asking and answering. */
+  /** KodAct: folded to its title bar, still asking and answering. */
   minimized: boolean;
   /** One-shot: focus the input on the next render (official `focusRequested`). */
   focusRequested: boolean;
@@ -86,7 +86,7 @@ export function appendItem(state: SideState, item: SideItem): SideState {
   };
 }
 
-/** The official `DK1`: show it and focus the input. Forge also unfolds it. */
+/** The official `DK1`: show it and focus the input. KodAct also unfolds it. */
 export function openPanel(state: SideState): SideState {
   return { ...state, visible: true, minimized: false, focusRequested: true };
 }

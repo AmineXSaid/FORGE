@@ -1,23 +1,23 @@
 /**
- * Forge's branding for "Open Forge in Terminal".
+ * KodAct's branding for "Open KodAct in Terminal".
  *
  * The terminal runs Anthropic's Claude Code CLI unmodified. Its welcome box is
  * hard-coded in the CLI (no setting or variable turns it off), and the binary
- * is Anthropic's, so Forge neither patches it nor rewrites its output. What
- * Forge brands is everything it owns or the CLI documents as customisable:
+ * is Anthropic's, so KodAct neither patches it nor rewrites its output. What
+ * KodAct brands is everything it owns or the CLI documents as customisable:
  *
  *   - a banner VS Code writes into the terminal before the shell starts
- *     (`TerminalOptions.message`), drawing the Forge mark from marks.ts;
- *   - a `--settings` file (the CLI's flag-settings layer) with Forge's spinner
+ *     (`TerminalOptions.message`), drawing the KodAct mark from marks.ts;
+ *   - a `--settings` file (the CLI's flag-settings layer) with KodAct's spinner
  *     verbs, spinner tips, startup announcement and status line.
  *
  * Kept free of `vscode` so the specs can import it.
  */
-import { F_CUBE, F_MODULES, F_SOLID, type CubeFace } from '../../webview/src/components/forge/marks';
+import { F_CUBE, F_MODULES, F_SOLID, type CubeFace } from '../../webview/src/components/kodact/marks';
 import { shellQuote } from './terminalLaunch';
 
 /**
- * The mark's colours: the Pajamas stops the webview's --forge-mark-* tokens
+ * The mark's colours: the Pajamas stops the webview's --kodact-mark-* tokens
  * name. test/terminalBrand.spec.ts checks them against the palette, so a
  * recolour cannot leave the terminal behind.
  */
@@ -71,7 +71,7 @@ const DIM = '\x1b[2m';
 
 /**
  * The mark as a crafted pixel sprite, drawn the way the chat's war hammer is
- * (`ForgeHammer.vue`): a dark outline, light from the top left, several tones
+ * (`KodActHammer.vue`): a dark outline, light from the top left, several tones
  * per surface. One character per pixel, `.` empty:
  *
  *   O  outline                purple-950
@@ -199,7 +199,7 @@ export interface BannerInfo {
   color?: boolean;
 }
 
-/** "/home/ada/work/forge" -> "/…/work/forge"; short paths are left whole. */
+/** "/home/ada/work/kodact" -> "/…/work/kodact"; short paths are left whole. */
 export function shortPath(p: string): string {
   const parts = p.split(/[\\/]/).filter(Boolean);
   if (parts.length <= 2) return p;
@@ -222,14 +222,14 @@ export const BANNER_KEYS: readonly [string, string][] = [
  * The banner VS Code writes into the terminal before the CLI starts.
  *
  * Compact (the default) is laid out like Claude Code's own box: the crafted
- * mark (MARK_SPRITE, 16 columns by 8 rows) beside Forge and its version, what
+ * mark (MARK_SPRITE, 16 columns by 8 rows) beside KodAct and its version, what
  * it runs on, the workspace and the keys to know. Full puts the large sampled
  * mark beside the same facts. Either ends in a rule,
  * so the CLI's box below reads as separate. Every line fits in BANNER_WIDTH
  * columns. Lines end in CRLF, as a terminal expects of text written to it
  * directly.
  */
-export function forgeBanner(info: BannerInfo): string {
+export function kodactBanner(info: BannerInfo): string {
   const color = info.color !== false;
   const paint = (s: string, style: string) => (color ? `${style}${s}${RESET}` : s);
   const dot = paint(' · ', DIM);
@@ -242,11 +242,11 @@ export function forgeBanner(info: BannerInfo): string {
   ].join('');
   const keys = BANNER_KEYS.map(([key, what]) => `${paint(key, BOLD)} ${paint(what, DIM)}`).join('   ');
 
-  const title = `${paint('Forge', BOLD + fg('f'))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
+  const title = `${paint('KodAct', BOLD + fg('f'))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
   const lines: string[] = [];
 
   if ((info.layout ?? 'compact') === 'compact') {
-    // Claude Code's box, Forge's: the crafted mark (16 columns by 8 rows)
+    // Claude Code's box, KodAct's: the crafted mark (16 columns by 8 rows)
     // beside who, on what, where, and the keys to know.
     const beside = ['', title, runsOn, info.cwd ? paint(shortPath(info.cwd), DIM) : paint('Claude Code, reforged.', DIM), '', keys, '', ''];
     if (color) {
@@ -286,15 +286,15 @@ export const SPINNER_VERBS = [
   'Polishing',
 ];
 
-/** Forge's tips: the CLI's `spinnerTipsOverride`, replacing Claude Code's. */
-export const FORGE_TIPS = [
-  'Forge: Select Agent runs a Hermes agent scoped to the tools it needs.',
-  'Forge: Select Endpoint Profile switches to your gateway, vLLM or Ollama.',
-  'The Forge chat panel shows every edit beside your code as it happens.',
-  'Forge: Run Endpoint Diagnostics checks what an endpoint can really do.',
-  'Forge: Create Agent makes a Claude Code subagent or a Hermes agent.',
-  'Forge: Create Skill or Create Slash Command from the Command Palette.',
-  'Destructive commands always ask first in Forge, even in Edit automatically.',
+/** KodAct's tips: the CLI's `spinnerTipsOverride`, replacing Claude Code's. */
+export const KODACT_TIPS = [
+  'KodAct: Select Agent runs a Hermes agent scoped to the tools it needs.',
+  'KodAct: Select Endpoint Profile switches to your gateway, vLLM or Ollama.',
+  'The KodAct chat panel shows every edit beside your code as it happens.',
+  'KodAct: Run Endpoint Diagnostics checks what an endpoint can really do.',
+  'KodAct: Create Agent makes a Claude Code subagent or a Hermes agent.',
+  'KodAct: Create Skill or Create Slash Command from the Command Palette.',
+  'Destructive commands always ask first in KodAct, even in Edit automatically.',
 ];
 
 /**
@@ -303,7 +303,7 @@ export const FORGE_TIPS = [
  * this is the one line of welcome, with the two keys that open everything.
  */
 export function announcement(_info?: Pick<BannerInfo, 'endpoint' | 'model' | 'agent'>): string {
-  return 'Forge is ready · type / for commands, @ to mention a file';
+  return 'KodAct is ready · type / for commands, @ to mention a file';
 }
 
 /**
@@ -318,8 +318,8 @@ export function statusLineCommand(runtime: string, script: string): string {
 }
 
 /**
- * The terminal's `--settings` file: the chat's own flag settings (forge.json),
- * with Forge's branding on top. Only keys the CLI documents.
+ * The terminal's `--settings` file: the chat's own flag settings (kodact.json),
+ * with KodAct's branding on top. Only keys the CLI documents.
  */
 export function terminalSettings(
   base: Record<string, unknown>,
@@ -336,7 +336,7 @@ export function terminalSettings(
     ...base,
     ...tui,
     spinnerVerbs: { mode: 'replace', verbs: SPINNER_VERBS },
-    spinnerTipsOverride: { excludeDefault: true, label: 'Forge tip', tips: FORGE_TIPS },
+    spinnerTipsOverride: { excludeDefault: true, label: 'KodAct tip', tips: KODACT_TIPS },
     companyAnnouncements: [announcement(info)],
     statusLine: { type: 'command', command: statusLine, padding: 0 },
   };
@@ -345,14 +345,14 @@ export function terminalSettings(
 /** The environment the status line reads its endpoint and agent from. */
 export function brandEnvironment(info: Pick<BannerInfo, 'endpoint' | 'agent'>): Record<string, string> {
   return {
-    FORGE_ENDPOINT: info.endpoint ?? '',
-    FORGE_AGENT: info.agent ?? '',
+    KODACT_ENDPOINT: info.endpoint ?? '',
+    KODACT_AGENT: info.agent ?? '',
   };
 }
 
 /**
  * Fold another settings layer's `hooks` into `settings`, event by event, so one
- * `--settings` file can carry forge.json's hooks, Forge's guard hooks and the
+ * `--settings` file can carry kodact.json's hooks, KodAct's guard hooks and the
  * branding. Nothing else is taken from `layer`.
  */
 export function withHooks(settings: Record<string, unknown>, layer: Record<string, unknown>): Record<string, unknown> {

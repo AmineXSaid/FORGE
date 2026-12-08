@@ -24,7 +24,7 @@ import {
     handleUpdatePlugin,
 } from '../src/services/claude/handlers/handlers';
 
-const BINARY = { pathToClaudeCodeExecutable: 'C:/forge/claude.exe', executableArgs: [], env: { FORGE_TEST: '1' } };
+const BINARY = { pathToClaudeCodeExecutable: 'C:/kodact/claude.exe', executableArgs: [], env: { KODACT_TEST: '1' } };
 
 type Answer = { stdout?: string; stderr?: string; code?: number; killed?: boolean };
 
@@ -77,7 +77,7 @@ describe('the argv', () => {
             ['plugin', 'marketplace', 'remove', '--', 'acme'],
             ['plugin', 'marketplace', 'update', '--', 'acme'],
         ]);
-        expect(new Set(calls.map((c) => c.command))).toEqual(new Set(['C:/forge/claude.exe']));
+        expect(new Set(calls.map((c) => c.command))).toEqual(new Set(['C:/kodact/claude.exe']));
         expect(new Set(calls.map((c) => c.cwd))).toEqual(new Set(['C:/repo']));
     });
 

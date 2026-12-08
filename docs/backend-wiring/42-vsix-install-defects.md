@@ -1,15 +1,15 @@
 # Step 42: The five defects reported from a real VSIX install
 
-**Group:** 7 (post-install bug report) **Branch:** `forge/openai-compatible-endpoints`
+**Group:** 7 (post-install bug report) **Branch:** `kodact/openai-compatible-endpoints`
 
-Reported from an installed `forge-0.1.0.vsix`, not from the harness:
+Reported from an installed `kodact-0.1.0.vsix`, not from the harness:
 
 1. Every "/" menu row (MCP servers, Hooks, Permissions, Manage plugins,
-   Endpoints) opened Forge Settings on **General**.
+   Endpoints) opened KodAct Settings on **General**.
 2. There was no way to add a custom LLM endpoint from the UI — endpoints were
    `settings.json`-only and nothing in the UI led there.
-3. The title-bar / activity-bar Forge mark was empty, not the voxel cube.
-4. The Forge welcome page opened "like a coding file window", not like Claude
+3. The title-bar / activity-bar KodAct mark was empty, not the voxel cube.
+4. The KodAct welcome page opened "like a coding file window", not like Claude
    Code in VS Code.
 5. **After the fix for (1) was installed, every "/" row stopped doing anything
    at all.**
@@ -25,8 +25,8 @@ Measured, not guessed. In the worktree the VSIX was built from:
 | --- | --- |
 | `dist/media/main.js` (webview) | Sep 20 **10:41** |
 | `dist/extension.cjs` (host) | Sep 20 **03:04** |
-| `forge-0.1.0.vsix` | Sep 20 10:48 |
-| installed into `~/.vscode/extensions/msaid.forge-0.1.0` | Sep 20 10:49 |
+| `kodact-0.1.0.vsix` | Sep 20 10:48 |
+| installed into `~/.vscode/extensions/msaid.kodact-0.1.0` | Sep 20 10:49 |
 
 And in the installed build:
 
@@ -94,8 +94,8 @@ regression.
 
 ## (2) Adding an endpoint from the UI
 
-`forge.addEndpoint` asks five questions — name, base URL, wire, model, auth —
-and writes `forge.endpoints[name]`. The pure half is
+`kodact.addEndpoint` asks five questions — name, base URL, wire, model, auth —
+and writes `kodact.endpoints[name]`. The pure half is
 `src/services/endpoints/newProfile.ts`, so the validators and the value it
 writes are testable without a workbench.
 
@@ -106,13 +106,13 @@ writes are testable without a workbench.
 - Only the fields `parseProfile` requires are written. `capabilities`,
   `timeoutMs` and `retries` keep their defaults; guessing a capability block
   before the endpoint has answered would put a number in front of the UI that
-  nothing measured. `forge.detectCapabilities` measures it afterwards.
+  nothing measured. `kodact.detectCapabilities` measures it afterwards.
 - `wire: raw` is not offered: it requires a `transform` module, so a profile
   created with it here could only be invalid.
 - The workspace destination is only offered when a folder is open, because
   `ConfigurationTarget.Workspace` throws otherwise.
 
-`forge.editEndpoints` opens `settings.json` at `forge.endpoints`. It exists
+`kodact.editEndpoints` opens `settings.json` at `kodact.endpoints`. It exists
 because the Settings row labelled "Opens settings.json" ran the *picker* — a
 label that does not match its behaviour, which is B7.
 
@@ -128,14 +128,14 @@ this banner:
 ```
 
 XML forbids `--` inside a comment, and SVG is XML. So
-`forge-cube.svg`, `forge-cube-brand.svg`, `forge-logo.svg` and
-`forge-logo-brand.svg` were all unparseable. Rendered in a browser they came out
+`kodact-cube.svg`, `kodact-cube-brand.svg`, `kodact-logo.svg` and
+`kodact-logo-brand.svg` were all unparseable. Rendered in a browser they came out
 as broken-image placeholders; used as a CSS mask — which is how VS Code draws an
 activity-bar icon — they came out as **nothing at all**. "The icon was empty"
 was literally true, and no amount of choosing the right cut would have helped.
 
 Both generators now write `… gen-cube-icon.ts. Do not edit by hand.` and
-`pnpm run marks` was re-run. `test/forgeMarks.spec.ts` checks every SVG under
+`pnpm run marks` was re-run. `test/kodactMarks.spec.ts` checks every SVG under
 `resources/` for the same thing, so the class of bug cannot come back silently.
 
 ### The geometry: solid, not voxel
@@ -149,9 +149,9 @@ time. Masked at 16 / 20 / 24 / 32px — the sizes VS Code actually draws these a
 | `markPaths(0)` (solid, 3 quadrilaterals) | reads as a cube | reads as a cube |
 
 `e662fe1` had switched these files to the voxel cut for looking more like
-Forge. That judgement was made while the files rendered as nothing, so nothing
+KodAct. That judgement was made while the files rendered as nothing, so nothing
 was being compared. They are back on the solid cut; the voxel cube stays where
-it is drawn at 138px, in `ForgeWordmark.vue`.
+it is drawn at 138px, in `KodActWordmark.vue`.
 
 ### Which cut goes where
 
@@ -159,9 +159,9 @@ VS Code draws the two kinds of surface differently, and that decides the fill:
 
 | Surface | How VS Code renders it | Correct cut |
 | --- | --- | --- |
-| `viewsContainers[].icon` | masked to the theme foreground; only alpha survives | `forge-cube.svg` (`currentColor`) |
-| `contributes.commands[].icon` | drawn as an image, colours and all | `forge-cube-brand.svg` (literal `#9d7ee0` / `#7759c2` / `#5b4499`) |
-| `WebviewPanel.iconPath` | drawn as an image | `forge-cube-brand.svg` |
+| `viewsContainers[].icon` | masked to the theme foreground; only alpha survives | `kodact-cube.svg` (`currentColor`) |
+| `contributes.commands[].icon` | drawn as an image, colours and all | `kodact-cube-brand.svg` (literal `#9d7ee0` / `#7759c2` / `#5b4499`) |
+| `WebviewPanel.iconPath` | drawn as an image | `kodact-cube-brand.svg` |
 
 In an isolated SVG document `currentColor` resolves to the initial value of
 `color`, which is black — invisible on a dark theme. The official ships a
@@ -173,7 +173,7 @@ let W = Uri.joinPath(this.extensionUri, "resources", "claude-logo.svg");
 $.iconPath = { light: W, dark: W };
 ```
 
-So `forge.editor.openLast` now points at the brand cut, and `openEditorPage` /
+So `kodact.editor.openLast` now points at the brand cut, and `openEditorPage` /
 `createPagePanel` set `panel.iconPath`. The view containers keep the masked cut.
 
 ## (4) The welcome page opened in the user's code group
@@ -182,7 +182,7 @@ So `forge.editor.openLast` now points at the brand cut, and `openEditorPage` /
 whatever editor group the user was reading code in. The official picks a column
 instead (`on$` / `findUnusedColumn`), ported verbatim as `chooseEditorColumn`:
 
-1. reuse the editor group whose tabs are *all* Forge pages — the active one
+1. reuse the editor group whose tabs are *all* KodAct pages — the active one
    first, then any;
 2. otherwise take the first column no tab group occupies;
 3. only fall back to `Beside` when all nine are taken.
@@ -195,19 +195,19 @@ which is what stops a file opened from the chat landing on top of the chat.
 
 | Row / surface | Request / entry point | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| MCP servers | `open_settings {section:"mcp-servers"}` | validated, `forge.openSettings("mcp-servers")` | Settings on MCP Servers | **works** (spec; unverified in real VS Code) |
+| MCP servers | `open_settings {section:"mcp-servers"}` | validated, `kodact.openSettings("mcp-servers")` | Settings on MCP Servers | **works** (spec; unverified in real VS Code) |
 | Hooks | `open_settings {section:"hooks"}` | as above | Settings on Hooks | **works** (spec; unverified in real VS Code) |
 | Manage plugins | `open_settings {section:"plugins"}` | as above | Settings on Plugins | **works** (spec; unverified in real VS Code) |
 | Endpoints | `open_settings {section:"endpoints"}` | as above | Settings on Endpoints | **works** (spec; unverified in real VS Code) |
 | Permissions | `openPermissionRules` (no request) | — | Permission rules dialog | **works** — official behaviour, not a defect |
 | A row whose request fails | any | rejection | error notification naming the request | **works** (new) |
-| Endpoints ▸ Add… | `open_config_file command:forge.addEndpoint` | 5 prompts → `forge.endpoints[name]` | profile written, offer to select | **works** (spec; unverified in real VS Code) |
-| Endpoints ▸ Open | `open_config_file command:forge.editEndpoints` | `workbench.action.openSettingsJson` at `forge.endpoints` | settings.json | **works** (spec; unverified in real VS Code) |
+| Endpoints ▸ Add… | `open_config_file command:kodact.addEndpoint` | 5 prompts → `kodact.endpoints[name]` | profile written, offer to select | **works** (spec; unverified in real VS Code) |
+| Endpoints ▸ Open | `open_config_file command:kodact.editEndpoints` | `workbench.action.openSettingsJson` at `kodact.endpoints` | settings.json | **works** (spec; unverified in real VS Code) |
 | Every generated SVG | `pnpm run marks` | valid XML — the `--` is gone from the banner | the marks render at all | **works** (rendered and screenshotted; spec guards all four files) |
-| Editor-title "Forge: Open" glyph | `contributes.commands[].icon` | brand cut | cube visible on dark themes | **works** (rendered as an image at 16/48/160px; unverified in real VS Code) |
-| Forge editor tab icon | `panel.iconPath` | brand cut, light+dark | cube on the tab | **works** (source spec; unverified in real VS Code) |
+| Editor-title "KodAct: Open" glyph | `contributes.commands[].icon` | brand cut | cube visible on dark themes | **works** (rendered as an image at 16/48/160px; unverified in real VS Code) |
+| KodAct editor tab icon | `panel.iconPath` | brand cut, light+dark | cube on the tab | **works** (source spec; unverified in real VS Code) |
 | Activity-bar container icon | `viewsContainers[].icon` | masked cut, solid geometry | cube legible at 16–32px | **works** (rendered as a CSS mask at 16/20/24/32px; unverified in real VS Code) |
-| Forge page column | `chooseEditorColumn()` | own group, locked when new | page no longer lands in the code group | **works** (spec; unverified in real VS Code) |
+| KodAct page column | `chooseEditorColumn()` | own group, locked when new | page no longer lands in the code group | **works** (spec; unverified in real VS Code) |
 | `pnpm run package` | — | builds, checks dist skew, then vsce | a VSIX whose halves match | **works** (spec) |
 
 **Deliberately left out:** nothing in scope was skipped. `wire: raw` is absent
@@ -215,7 +215,7 @@ from the add flow by design (see above), and "Report a problem" remains as it
 was — removing it is its own scope item in CLAUDE.md, not part of this report.
 
 **Counts:** 1253 unit tests (43 files, up from 1168), `typecheck:all`,
-`lint:forge` and `build` clean.
+`lint:kodact` and `build` clean.
 
 ## Harness measurements
 
@@ -224,28 +224,28 @@ the real built webview.
 
 Rows clicked, and what the stub host received:
 
-| Row | `__forgeSettingsOpens` / `__forgeConfigOpens` |
+| Row | `__kodactSettingsOpens` / `__kodactConfigOpens` |
 | --- | --- |
 | "/" ▸ MCP servers | `mcp-servers` |
 | "/" ▸ Hooks | `hooks` |
 | "/" ▸ Manage plugins | `plugins` |
 | "/" ▸ Endpoints | `endpoints` |
 | "/" ▸ Permissions | *(nothing)* — opens the Permission rules dialog, confirmed present in the DOM |
-| Settings ▸ Endpoints ▸ Select… | `command:forge.selectEndpoint` |
-| Settings ▸ Endpoints ▸ Add… | `command:forge.addEndpoint` |
-| Settings ▸ Endpoints ▸ Open | `command:forge.editEndpoints` |
-| Settings ▸ Endpoints ▸ Run | `command:forge.runEndpointDiagnostics` |
-| Settings ▸ Endpoints ▸ Probe | `command:forge.detectCapabilities` |
-| Settings ▸ Endpoints ▸ List | `command:forge.listEndpointModels` |
-| Settings ▸ Endpoints ▸ Show | `command:forge.endpointStatus` |
+| Settings ▸ Endpoints ▸ Select… | `command:kodact.selectEndpoint` |
+| Settings ▸ Endpoints ▸ Add… | `command:kodact.addEndpoint` |
+| Settings ▸ Endpoints ▸ Open | `command:kodact.editEndpoints` |
+| Settings ▸ Endpoints ▸ Run | `command:kodact.runEndpointDiagnostics` |
+| Settings ▸ Endpoints ▸ Probe | `command:kodact.detectCapabilities` |
+| Settings ▸ Endpoints ▸ List | `command:kodact.listEndpointModels` |
+| Settings ▸ Endpoints ▸ Show | `command:kodact.endpointStatus` |
 
 The regression itself, reproduced and then caught. With
-`window.__forgeRejectRequests.add('open_settings')` the stub answers exactly as
+`window.__kodactRejectRequests.add('open_settings')` the stub answers exactly as
 the shipped stale host did, and clicking "/" ▸ MCP servers now produces:
 
 ```
 { severity: 'error',
-  message: 'Forge could not open MCP Servers — Unknown request type: open_settings' }
+  message: 'KodAct could not open MCP Servers — Unknown request type: open_settings' }
 ```
 
 Before `runHostAction` that click produced nothing at all.
@@ -258,11 +258,11 @@ before probing or the report is noise):
 | Window | Result | Non-clean rows |
 | --- | --- | --- |
 | `.fg-commandmenu__menuPopup` (the "/" menu) | **82/82 — 0 structural diffs** | none |
-| `.fg-emptystate__container` (welcome page) | **116/122** | the documented divergences #8, #9, #10 in `docs/forge-design.md`, unchanged. No new rows. |
+| `.fg-emptystate__container` (welcome page) | **116/122** | the documented divergences #8, #9, #10 in `docs/kodact-design.md`, unchanged. No new rows. |
 
 The harness itself gained three things needed to measure any of this:
 `?section=<tab id>` in `index.html`, a `show_notification` answer, and
-`__forgeRejectRequests` for simulating an out-of-date host.
+`__kodactRejectRequests` for simulating an out-of-date host.
 
 ## Checklist for the user, in real VS Code
 
@@ -271,21 +271,21 @@ The agent cannot observe real VS Code, so every step below is **unverified**.
 1. `pnpm run package` in a clean checkout.
    *Expect:* it builds both bundles, prints
    `check-dist: dist/extension.cjs and dist/media/main.js are both newer than src/.`,
-   then writes `forge-0.1.0.vsix`. It must **not** skip the build.
+   then writes `kodact-0.1.0.vsix`. It must **not** skip the build.
 2. Break it on purpose: `touch src/extension.ts && pnpm run lint:dist`.
    *Expect:* exit 1, naming `dist/extension.cjs` and how many minutes stale.
-3. Install the VSIX, reload, open Forge.
+3. Install the VSIX, reload, open KodAct.
    *Expect:* the **activity bar** shows a cube (it showed nothing before); the
    editor tab shows the purple cube rather than a generic file glyph; and the
-   "Forge: Open" button in the editor title bar shows the cube. Check on a dark
+   "KodAct: Open" button in the editor title bar shows the cube. Check on a dark
    theme and a light one — the old `currentColor` fill was invisible on dark.
-4. With a code file open in a single editor group, run **Forge: Open**.
-   *Expect:* Forge opens in a **second** group beside it, and that group is
+4. With a code file open in a single editor group, run **KodAct: Open**.
+   *Expect:* KodAct opens in a **second** group beside it, and that group is
    locked (opening a file from the chat does not replace the chat).
-5. Run **Forge: Open** again.
+5. Run **KodAct: Open** again.
    *Expect:* it focuses the existing tab; no third group.
 6. "/" ▸ **MCP servers**.
-   *Expect:* Forge Settings opens on the **MCP Servers** tab, not General.
+   *Expect:* KodAct Settings opens on the **MCP Servers** tab, not General.
    Repeat for **Hooks**, **Manage plugins**, **Endpoints** — each lands on its
    own tab.
 7. With Settings already open on General, click "/" ▸ **Hooks**.
@@ -296,7 +296,7 @@ The agent cannot observe real VS Code, so every step below is **unverified**.
    `test-gw`, `http://localhost:11434/v1`, `openai`, `qwen2.5-coder`,
    `No authentication`, save to **All workspaces**.
    *Expect:* `~/.config/Code/User/settings.json` (or the OS equivalent) gains
-   `"forge.endpoints": { "test-gw": { "wire": "openai", "baseUrl": "http://localhost:11434/v1", "model": "qwen2.5-coder", "auth": { "kind": "none" } } }`
+   `"kodact.endpoints": { "test-gw": { "wire": "openai", "baseUrl": "http://localhost:11434/v1", "model": "qwen2.5-coder", "auth": { "kind": "none" } } }`
    and a notification offering **Use it now**.
 10. Repeat step 9 choosing **Bearer token from an environment variable** and
     typing `MY_TOKEN`.
@@ -306,10 +306,10 @@ The agent cannot observe real VS Code, so every step below is **unverified**.
 11. Try to add a second profile named `test-gw`.
     *Expect:* "\"test-gw\" already exists." and no write.
 12. Settings ▸ Endpoints ▸ **Open** (Edit endpoints by hand).
-    *Expect:* `settings.json` opens scrolled to `forge.endpoints`.
+    *Expect:* `settings.json` opens scrolled to `kodact.endpoints`.
 13. Simulate the original regression: install a VSIX built from this branch but
     with an older `dist/extension.cjs`, then click "/" ▸ MCP servers.
     *Expect:* an error notification reading
-    `Forge could not open MCP Servers — Unknown request type: open_settings`,
+    `KodAct could not open MCP Servers — Unknown request type: open_settings`,
     instead of nothing happening. (Optional; `lint:dist` is meant to prevent
     ever producing that VSIX.)

@@ -57,10 +57,10 @@
     out[sel] = row;
   }
 
-  // Fonts are the most common silent regression: Forge bundles its own and must
+  // Fonts are the most common silent regression: KodAct bundles its own and must
   // never fall back to whatever the machine has installed.
   const badFonts = Object.entries(out)
-    .filter(([, v]) => typeof v === 'object' && v['font-family'] && !/Forge (Sans|Mono)/.test(v['font-family']))
+    .filter(([, v]) => typeof v === 'object' && v['font-family'] && !/KodAct (Sans|Mono)/.test(v['font-family']))
     .map(([k, v]) => `${k}: ${v['font-family']}`);
 
   return { elements: out, fontViolations: badFonts };

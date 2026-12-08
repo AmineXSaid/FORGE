@@ -1,10 +1,10 @@
 /**
- * CLI flag passthrough for the Forge backend.
+ * CLI flag passthrough for the KodAct backend.
  *
- * Forge runs the real `claude` binary through @anthropic-ai/claude-agent-sdk, so
+ * KodAct runs the real `claude` binary through @anthropic-ai/claude-agent-sdk, so
  * the CLI is the backend. The SDK exposes `extraArgs` as its escape hatch: any
  * key/value here is appended to the spawned command line. This module turns the
- * `forge.cliArgs` setting into that map.
+ * `kodact.cliArgs` setting into that map.
  *
  * It is deliberately gated, but only where a flag can break something. CLI flags
  * drift between versions and a bad flag can either kill the process or, worse,
@@ -17,10 +17,10 @@
  *             applied. Warned about only when that Option is set on this launch,
  *             because then the flag is on the command line twice and the CLI's
  *             own precedence decides which wins.
- *   MANAGED   owned by a Forge setting that has its own safeguards. Refused
+ *   MANAGED   owned by a KodAct setting that has its own safeguards. Refused
  *             here, with the setting to use instead (SETTING_OWNED_FLAGS).
- *   FORGE     flags in Forge's own base map (debug, settings, ...). Allowed;
- *             a configured value replaces Forge's, and that is warned about.
+ *   KODACT     flags in KodAct's own base map (debug, settings, ...). Allowed;
+ *             a configured value replaces KodAct's, and that is warned about.
  *   FREE      everything else. Passed straight through.
  */
 
@@ -28,7 +28,7 @@
  * Flags whose values the SDK's stream transport depends on. Never passed through.
  * `permission-prompt-tool` is the SDK's `canUseTool` channel (`--permission-prompt-tool
  * stdio`, Agent SDK 0.3.274 sdk.mjs): a second value would take permission prompts
- * away from Forge's dialog.
+ * away from KodAct's dialog.
  */
 const PROTOCOL_FLAGS = new Set([
   'print',
@@ -40,14 +40,14 @@ const PROTOCOL_FLAGS = new Set([
 ]);
 
 /**
- * Flags a Forge setting owns. Bypass permissions is
- * `forge.allowDangerouslySkipPermissions` alone (machine-scoped, turned on
+ * Flags a KodAct setting owns. Bypass permissions is
+ * `kodact.allowDangerouslySkipPermissions` alone (machine-scoped, turned on
  * through a modal, overruled by a managed policy): enabling it through
- * `forge.cliArgs` skipped all three (production audit, 2026-09-24).
+ * `kodact.cliArgs` skipped all three (production audit, 2026-09-24).
  */
 export const SETTING_OWNED_FLAGS: ReadonlyMap<string, string> = new Map([
-  ['allow-dangerously-skip-permissions', 'forge.allowDangerouslySkipPermissions'],
-  ['dangerously-skip-permissions', 'forge.allowDangerouslySkipPermissions'],
+  ['allow-dangerously-skip-permissions', 'kodact.allowDangerouslySkipPermissions'],
+  ['dangerously-skip-permissions', 'kodact.allowDangerouslySkipPermissions'],
 ]);
 
 type SdkOptions = Readonly<Record<string, unknown>>;
@@ -132,7 +132,7 @@ export interface CliArgsBuild {
   extraArgs: Record<string, string | null>;
   /** Flags refused outright, with why. */
   rejected: CliArgDecision[];
-  /** Flags accepted but duplicating an SDK option set on this launch, or replacing a Forge default. */
+  /** Flags accepted but duplicating an SDK option set on this launch, or replacing a KodAct default. */
   warned: CliArgDecision[];
   /** Flags accepted cleanly. */
   accepted: CliArgDecision[];
@@ -158,10 +158,10 @@ function normalizeValue(raw: unknown): string | null | undefined {
 }
 
 /**
- * The flags Forge always puts on the command line, i.e. the `base` every launch
+ * The flags KodAct always puts on the command line, i.e. the `base` every launch
  * passes to `buildExtraArgs`. The official's own is
  * `{debug:null,"debug-to-stderr":null,"enable-auth-status":null,"no-chrome":null,
- * "replay-user-messages":null}`; Forge drops the two account/browser ones (out
+ * "replay-user-messages":null}`; KodAct drops the two account/browser ones (out
  * of scope and step 28) and adds `--settings` for profile hot-reload.
  *
  * `replay-user-messages` makes the CLI echo every user message it processes as
@@ -170,9 +170,9 @@ function normalizeValue(raw: unknown): string | null | undefined {
  *
  * Exported so a spec can assert what actually ships, rather than a copy of it.
  *
- * @param settingsPath the `--settings` file (`~/.claude/forge.json`)
+ * @param settingsPath the `--settings` file (`~/.claude/kodact.json`)
  */
-export function forgeBaseCliArgs(settingsPath: string): Record<string, string | null> {
+export function kodactBaseCliArgs(settingsPath: string): Record<string, string | null> {
   return {
     'debug': null,
     'debug-to-stderr': null,
@@ -182,10 +182,10 @@ export function forgeBaseCliArgs(settingsPath: string): Record<string, string | 
 }
 
 /**
- * Merge user-configured CLI flags over Forge's built-in ones.
+ * Merge user-configured CLI flags over KodAct's built-in ones.
  *
- * @param base       flags Forge always sets (debug, settings, ...)
- * @param configured raw value of the `forge.cliArgs` setting
+ * @param base       flags KodAct always sets (debug, settings, ...)
+ * @param configured raw value of the `kodact.cliArgs` setting
  * @param sdkOptions the typed SDK Options of this launch, so a flag is only
  *                   reported as a duplicate when the SDK really emits it too
  */
@@ -230,7 +230,7 @@ export function buildExtraArgs(
     const value = normalizeValue(rawValue);
     if (value === undefined) {
       // Explicitly disabled (false), or an unusable type. Drop any built-in too,
-      // so `{"debug": false}` is how you turn Forge's own debug flag off.
+      // so `{"debug": false}` is how you turn KodAct's own debug flag off.
       if (rawValue === false) {
         delete out[flag];
         accepted.push({ flag, value: null, reason: 'disabled' });
@@ -240,15 +240,15 @@ export function buildExtraArgs(
       continue;
     }
 
-    const forgeDefault = Object.prototype.hasOwnProperty.call(base, flag);
+    const kodactDefault = Object.prototype.hasOwnProperty.call(base, flag);
     const previous = base[flag];
     out[flag] = value;
 
     const derived = SDK_DERIVED_FLAGS.get(flag) ?? SDK_INITIALIZE_FLAGS.get(flag);
     if (derived?.emitted(sdkOptions)) {
       warned.push({ flag, value, reason: `the SDK also emits it from ${derived.option} on this launch; the CLI decides which wins` });
-    } else if (forgeDefault) {
-      warned.push({ flag, value, reason: `replaces Forge's own --${flag}${previous === null ? '' : ` ${previous}`}` });
+    } else if (kodactDefault) {
+      warned.push({ flag, value, reason: `replaces KodAct's own --${flag}${previous === null ? '' : ` ${previous}`}` });
     } else if (derived) {
       accepted.push({ flag, value, reason: `passthrough (SDK option ${derived.option} is not set)` });
     } else {

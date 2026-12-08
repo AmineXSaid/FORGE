@@ -17,7 +17,7 @@
   the wire as `undefined` — and that is the **real** run.
 - **[was: "official error mapping".]** There is no shaped error: the official
   **throws** (`if(z.error)throw Error(z.error)`), so the webview sees a rejected
-  request. Forge's host already maps a thrown handler error onto
+  request. KodAct's host already maps a thrown handler error onto
   `{type:"error",error}` and its transport rejects on that, so the semantics
   carry over untouched.
 - The confirm dialog is `mo`. Registry row: `rewind` | "Rewind" |
@@ -31,12 +31,12 @@
 ## Six places (B2)
 - Handler: **[was: "`userMessageId` belongs to this channel's transcript".]** The
   official validates nothing at all — the CLI owns the transcript and the host
-  cannot check membership. Forge validates the **uuid shape** instead (B3), the
+  cannot check membership. KodAct validates the **uuid shape** instead (B3), the
   same `SD0`-style check the session-id validator uses, and refuses a non-boolean
   `dryRun`. A refusal answers `canRewind:false` rather than throwing.
 - Launch with `enableFileCheckpointing` (sdk.d.ts:1605) or `rewindFiles` has
   nothing to restore.
-- **[not in this file at all, and it blocks the whole feature:]** Forge had no
+- **[not in this file at all, and it blocks the whole feature:]** KodAct had no
   user-message uuids. The loader (`convertMessage`) threw them away, and a live
   turn never minted one. Fixed by minting the uuid client-side the way the
   official does, passing `--replay-user-messages`, dropping the CLI's echo of a

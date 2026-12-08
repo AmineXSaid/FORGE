@@ -97,7 +97,7 @@ check; the real host's check is `parseSetModelRequest` in
 | `initializationResult()` L2769 | yes | `loadConfig` reads both model lists from it, as the official does |
 | `supportedModels()` L2807 | picker: no longer; Settings page: still | it is `models` alone, so it loses the greyed rows. `SettingsStore` / `SettingsTabModels.vue` still probe it (unchanged, not part of this step) |
 | `applyFlagSettings({model})` L2749 | yes | the official live switch, via `writeUserSettingsAndPush` |
-| `setModel(model?)` L2703 | no longer | the official host does not call it; Forge used it before this step |
+| `setModel(model?)` L2703 | no longer | the official host does not call it; KodAct used it before this step |
 
 ### `Settings` (L6279) — the model keys
 
@@ -109,11 +109,11 @@ check; the real host's check is `parseSetModelRequest` in
 
 ## Changes
 
-- `src/webview/src/components/forge/modelCatalog.ts` (new): literal ports of
+- `src/webview/src/components/kodact/modelCatalog.ts` (new): literal ports of
   `IH`, `PK1`, `bK`, `currentModelInfo`, `Xz0`, `X01`/`eF0`/`tF0`/`V01`, `QA0`,
   `H01`, `kH`, `mj`, `wC`, `OR`, `Mo`, `Yz0`, `V75`, and the `lastServedModel` rule.
 - `ModelSelect.vue`: rows from `claudeConfig`, SDK order with alias rows last,
-  Forge custom models after them, unavailable rows last and greyed; the
+  KodAct custom models after them, unavailable rows last and greyed; the
   "Loading models…" / "No models available" states; the pill and "Switch
   model…" labels from the ports; the picked **row** is emitted (official
   `onModelSelected`, including keeping a persisted full id). The pill `title`
@@ -128,7 +128,7 @@ check; the real host's check is `parseSetModelRequest` in
 - Host: `set_model` ports the official check and `writeUserSettingsAndPush`
   (`setModel.ts` + `ClaudeAgentService.setModel`); `loadConfig` reads
   `initializationResult()`.
-- `cliLaunch.ts` / `ClaudeSdkService.ts`: **the entrypoint fix.** Forge set
+- `cliLaunch.ts` / `ClaudeSdkService.ts`: **the entrypoint fix.** KodAct set
   `process.env.CLAUDE_CODE_ENTRYPOINT = 'claude-vscode'` *after* building the
   launch env, so the first CLI of every window reported the SDK default
   `sdk-ts` — and a CLI that isn't `claude-vscode` never sends
@@ -138,10 +138,10 @@ check; the real host's check is `parseSetModelRequest` in
   fast mode, one on a promo) and the official `set_model` answer and check.
 - `probe-oracle.js` (skill fix, see below).
 
-## B6: does `model` in user settings get beaten by forge.json?
+## B6: does `model` in user settings get beaten by kodact.json?
 
 For the live session, no: `applyFlagSettings` sets the flag layer itself. On
-the next launch Forge passes the model explicitly (`Options.model` from the
+the next launch KodAct passes the model explicitly (`Options.model` from the
 session's selection or `modelSetting`), which outranks every settings layer.
 A profile that sets `model` still decides what `modelSetting` reads back on a
 fresh window — that is what a profile is for — and `model` is not added to
@@ -151,8 +151,8 @@ fresh window — that is what a profile is for — and `model` is not added to
 
 - `pnpm test`: `Test Files 14 passed (14) · Tests 258 passed (258)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
-- `pnpm run build`: `✓ built in 14m 51s`, exit 0. `Forge brand guardrail: clean (300 files scanned)` ·
-  `Forge token check: clean (235 tokens used, 382 defined)` · `Forge command check: clean (20 commands, 13 references)`
+- `pnpm run build`: `✓ built in 14m 51s`, exit 0. `KodAct brand guardrail: clean (300 files scanned)` ·
+  `KodAct token check: clean (235 tokens used, 382 defined)` · `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -166,8 +166,8 @@ fresh window — that is what a profile is for — and `model` is not added to
 
 ### Skill fix: `probe-oracle.js` reported a false opacity diff with the pane hidden
 
-The Modes menu first measured 40/41 with `opacity: forge 1 | official 0` on the
-popup, three runs in a row. Isolated with no Forge code at all: while the Browser
+The Modes menu first measured 40/41 with `opacity: kodact 1 | official 0` on the
+popup, three runs in a row. Isolated with no KodAct code at all: while the Browser
 pane is hidden, Chromium does not advance animation clocks — a bare
 `@keyframes` element read `currentTime 0` / opacity 0 after 400 ms (main
 document *and* iframe) and only reached 1 around 2.4 s. The probe's fixed
@@ -194,7 +194,7 @@ touched. With that, 41/41.
 ## Pre-existing issues found, not fixed here
 
 1. **The pill has no space between the model and the effort.** The official
-   markup is `[labelSpan, " ", effortSpan]`; Forge's space sits *inside* the
+   markup is `[labelSpan, " ", effortSpan]`; KodAct's space sits *inside* the
    effort span, where Vue's whitespace condensing drops it — the pill's text is
    `Opus 5Medium`, gap 4 px (margin only) instead of a space + 4 px. The
    oracle can't see text nodes. The effort span is step 13's subject, so it is
@@ -213,7 +213,7 @@ None in this step. Out-of-scope features are unchanged from
 
 | Feature | Official | Reason |
 | --- | --- | --- |
-| Refusal fallback notice / "Switch models when flagged" | `applyRefusalFallback`, `switchModelsOnFlag` | out of scope (gated by experiment flags Forge never receives) |
+| Refusal fallback notice / "Switch models when flagged" | `applyRefusalFallback`, `switchModelsOnFlag` | out of scope (gated by experiment flags KodAct never receives) |
 | Auto mode row | `currentModelSupportsAutoMode` → mode menu | state is exposed; the row is not in `CLAUDE.md`'s scope |
 
 ## VS Code checklist for the user — **unverified**

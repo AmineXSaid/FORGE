@@ -15,7 +15,7 @@ Covers steps [20](20-sessions-rename.md), [21](21-sessions-archive.md),
 > (Chrome is installed, and Node 24 has a built-in `WebSocket`, so
 > `Runtime.evaluate` and `Input.dispatchMouseEvent` give page evaluation and
 > **real** mouse input). Every row in the tables below marked "works" was
-> clicked, with its request read back out of `__forgeSent`.
+> clicked, with its request read back out of `__kodactSent`.
 >
 > Two things that pass had to get right, and would have produced confident
 > nonsense otherwise. A harness from **another worktree** was already listening
@@ -119,7 +119,7 @@ to **82/82** with 0 structural diffs. **82/82 is what group 6 compares against.*
 
 
 One artifact worth carrying forward: a popup measured immediately after opening
-can report `opacity: forge 0 | official 1`, because its fade-in is a CSS
+can report `opacity: kodact 0 | official 1`, because its fade-in is a CSS
 transition and `requestAnimationFrame` does not run while the Browser pane is
 throttled. Forcing a frame (a screenshot) resolves it. A number written down
 without that re-check looks like a regression and is not one.
@@ -128,14 +128,14 @@ without that re-check looks like a regression and is not one.
 
 - `pnpm test`: `Test Files 28 passed (28) · Tests 664 passed (664)`, no unhandled errors
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both clean
-- `pnpm run build`: **exit 0**. `build` is `lint:forge && build:webview && build:extension`, `&&`-chained with lint first, so exit 0 implies the three lint gates. Run separately for visible output:
+- `pnpm run build`: **exit 0**. `build` is `lint:kodact && build:webview && build:extension`, `&&`-chained with lint first, so exit 0 implies the three lint gates. Run separately for visible output:
 
       $ node scripts/check-brand.mjs && stylelint "src/**/*.css" "src/**/*.vue"
-      Forge brand guardrail: clean (342 files scanned)
+      KodAct brand guardrail: clean (342 files scanned)
       $ node scripts/check-tokens.mjs
-      Forge token check: clean (240 tokens used, 383 defined)
+      KodAct token check: clean (240 tokens used, 383 defined)
       $ node scripts/check-commands.mjs
-      Forge command check: clean (20 commands, 13 references)
+      KodAct command check: clean (20 commands, 13 references)
 
 `dist/media/main.js` is **1 919 610** bytes and carries every marker for steps
 24–26, so the built bundle really contains this group's code.
@@ -149,7 +149,7 @@ their own results files rather than quietly fixed.
 
 Full per-field tables are in the step files. The short version:
 
-| SDK symbol | Line | Forge surfaces |
+| SDK symbol | Line | KodAct surfaces |
 | --- | --- | --- |
 | `SDKSessionInfo` (10 fields) | 5483ff | **all of them**, carried onto the row by `toSessionListRow` |
 | `listSessions` / `ListSessionsOptions` | — | `dir`, `includeWorktrees`, `includeProgrammatic` |
@@ -164,18 +164,18 @@ Full per-field tables are in the step files. The short version:
 | `Options.forkSession` / `resumeSessionAt` / `resumeDropsTurn` / `sessionId` | 1621, 1988, 2039, 1980 | **no** — the resume-time fork, a different mechanism; the flag gate already knows `fork-session` if a later step wants it |
 
 Unread is **not** an SDK concept: the official keeps it in the extension's
-`globalState` and so does Forge.
+`globalState` and so does KodAct.
 
 ## The blocker this group hit, and what it cost
 
 `rewind_code` and `fork_conversation` both key off a **user-message uuid**, and
-Forge produced none — the loader put the transcript uuid into `session_id` and
+KodAct produced none — the loader put the transcript uuid into `session_id` and
 overwrote `uuid` with the API message id, and a live turn never minted one
-because Forge did not pass `--replay-user-messages`. Put to the user as a scope
+because KodAct did not pass `--replay-user-messages`. Put to the user as a scope
 question; the user chose to fix both. The fix is the official's own: mint the
 uuid client-side, pass the flag (which the official's base `extraArgs` already
 carries), and drop the CLI's echo of a prompt already on screen by uuid. The
-official's replay *placement* machinery is deliberately not ported — Forge
+official's replay *placement* machinery is deliberately not ported — KodAct
 appends; nothing duplicates either way, because the uuid guard is what prevents
 that.
 
@@ -204,17 +204,17 @@ Plus the ones this group decided for itself:
 | The worktree pill, `generate_session_title` | Not in `CLAUDE.md`'s scope list; named in the spec but not built. |
 | `liveElsewhereSessions` / the `statusDotElsewhere` ring, `statusDotFailed` | Need a second surface, or have no producer. |
 | The official's `messageHovered` class | `VZ` has no such key and `index.css` no such rule — the official renders a literal `undefined` class. Inert; omitted. |
-| `AppContext.forkConversation`'s `openNewInTab` branch | Needs `new_conversation_tab` to carry a `sessionId`; Forge's request has no such field, its handler only focuses the chat view, and `openNewInTab` is hardcoded `false`. |
-| A Forge setting for file checkpointing | The official has none, and the user chose "always on". |
+| `AppContext.forkConversation`'s `openNewInTab` branch | Needs `new_conversation_tab` to carry a `sessionId`; KodAct's request has no such field, its handler only focuses the chat view, and `openNewInTab` is hardcoded `false`. |
+| A KodAct setting for file checkpointing | The official has none, and the user chose "always on". |
 | The composer's inline error line | `.fg-chat__errorMessage` / `.fg-chat__errorDismiss` are ported but nothing renders them, so `onRewindError` routes to a notification. A deviation, recorded not hidden. |
-| The official's replay placement (`replayInsertIndex`, `localTurnStarted`, `turnHadToolRound`) | Ordering, not correctness. Forge appends. |
+| The official's replay placement (`replayInsertIndex`, `localTurnStarted`, `turnHadToolRound`) | Ordering, not correctness. KodAct appends. |
 
 ## Pre-existing issues, still open
 
 - `handleGetAssetUris` uses `process.cwd()`.
 - The mock host acks unknown requests without `success`.
 - The Settings page lists models through an `sdk_probe` spawn.
-- `~/.forge.json` gains every default key on the first settings write.
+- `~/.kodact.json` gains every default key on the first settings write.
 - The AskUserQuestion prompt is still a generic "Yes / No".
 - `CLAUDE.md`'s Permissions scope line is outdated (since step 16 it opens the
   "Permission rules" dialog, not a Settings tab).
@@ -234,7 +234,7 @@ on-disk and **has not been observed**. Numbered so results can be reported back.
    `custom-title` line.
 2. Archive it, then unarchive it. **Expected:** it moves into and out of the
    Archived section, and survives a window reload both ways.
-3. Send a prompt, hide the Forge view before the turn ends, then show it again.
+3. Send a prompt, hide the KodAct view before the turn ends, then show it again.
    **Expected:** the row carried an unread dot, and showing the view cleared it.
 4. Click the envelope on a row. **Expected:** a dot appears, the title flips to
    "Mark as read", the dropdown stays open, and the dot survives a reload.
@@ -259,14 +259,14 @@ on-disk and **has not been observed**. Numbered so results can be reported back.
 **The uuid and replay change (24) — most worth checking by hand**
 11. Send a prompt in a live session. **Expected:** it appears **once**. If you
     ever see a prompt doubled, that is this change, and
-    `--replay-user-messages` in `forgeBaseCliArgs` is the thing to remove.
+    `--replay-user-messages` in `kodactBaseCliArgs` is the thing to remove.
 12. Close a conversation, reopen it from "Past conversations", and run "/" →
     Rewind. **Expected:** every past prompt is listed. Before this group the
     list would have been empty — the loader threw the uuids away.
 13. Trigger a message the webview did not send (a `UserPromptSubmit` hook, or
     queue a prompt while a turn runs). **Expected:** it now appears in the
     transcript. Its **position** may differ from the official's, which inserts
-    it at the replay index while Forge appends it — the one piece deliberately
+    it at the replay index while KodAct appends it — the one piece deliberately
     not ported.
 
 **Fork and Message actions (25)**

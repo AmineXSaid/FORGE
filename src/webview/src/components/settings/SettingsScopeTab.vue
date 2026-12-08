@@ -79,8 +79,8 @@ const model = computed({
 /* A segmented control on the surface tokens: hairline, one tonal step. */
 .scope-tabs-list {
   align-items: center;
-  background: var(--forge-surface);
-  border: 1px solid var(--forge-hairline);
+  background: var(--kodact-surface);
+  border: 1px solid var(--kodact-hairline);
   border-radius: 8px;
   display: inline-flex;
   gap: 2px;
@@ -120,12 +120,12 @@ const model = computed({
 }
 
 .scope-tab-trigger:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
 .scope-tabs-indicator {
-  background: var(--forge-surface-deep);
+  background: var(--kodact-surface-deep);
   border-radius: 6px;
   height: calc(100% - 4px);
   left: 0;

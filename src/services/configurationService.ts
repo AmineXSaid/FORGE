@@ -42,7 +42,7 @@ export interface ConfigurationInspectResult<T> {
 }
 
 /**
- * Extension-specific configuration stored in ~/.forge.json
+ * Extension-specific configuration stored in ~/.kodact.json
  * Independent of CLI configuration, not affected by Profile switching
  */
 export interface ExtensionConfig {
@@ -61,14 +61,14 @@ export interface ExtensionConfig {
   /**
    * Focus view: the transcript shows only prompts and replies (step 30). The
    * official keeps this as the VS Code setting `claudeCode.focusView`, written
-   * with `ConfigurationTarget.Global`; Forge keeps its own preferences here, so
+   * with `ConfigurationTarget.Global`; KodAct keeps its own preferences here, so
    * this file is the equivalent global store.
    */
   focusView: boolean;
   /**
    * Alpha mode (48b): the strict guard stack, a 60-step cap and the Alpha
-   * working rules on any model. Forge-only. This file is `~/.forge.json`, never
-   * the CLI's `~/.claude/forge.json`, so it never reaches CLI settings.
+   * working rules on any model. KodAct-only. This file is `~/.kodact.json`, never
+   * the CLI's `~/.claude/kodact.json`, so it never reaches CLI settings.
    */
   alphaMode: boolean;
 
@@ -96,7 +96,7 @@ export interface IConfigurationService {
   inspect<T>(key: string): Promise<ConfigurationInspectResult<T>>;
 
   // Update specific layer
-  // Triggers dual-write to forge.json for critical keys
+  // Triggers dual-write to kodact.json for critical keys
   updateSetting(key: string, value: any, target: 'local' | 'shared' | 'global'): Promise<void>;
 
   // Reset specific layer
@@ -114,11 +114,11 @@ export interface IConfigurationService {
   // Whether a workspace folder is currently open
   readonly hasWorkspace: boolean;
 
-  // Settles once startup has loaded the layers and written forge.json
+  // Settles once startup has loaded the layers and written kodact.json
   whenReady(): Promise<void>;
 
-  // The defaults Forge's own launches get (see ConfigurationService)
-  forgeLaunchDefaults(): Record<string, unknown>;
+  // The defaults KodAct's own launches get (see ConfigurationService)
+  kodactLaunchDefaults(): Record<string, unknown>;
 
   // Create a new profile (creates settings.<name>.json)
   createProfile(name: string): Promise<void>;
@@ -130,7 +130,7 @@ export interface IConfigurationService {
   getManagedSettings(): Promise<any>;
   getCliArgs(): Promise<any>;
 
-  // Extension-specific configuration (~/.forge.json)
+  // Extension-specific configuration (~/.kodact.json)
   getExtensionConfig(): Promise<ExtensionConfig>;
   updateExtensionConfig<K extends keyof ExtensionConfig>(key: K, value: ExtensionConfig[K]): Promise<void>;
 }
@@ -152,14 +152,14 @@ export class ConfigurationService implements IConfigurationService {
   private _defaults: Record<string, any> = {};
 
   /**
-   * Forge's defaults for the sessions it launches.
+   * KodAct's defaults for the sessions it launches.
    *
    * These used to be written into ~/.claude/settings.json on every start, which
    * changed the Claude Code CLI everywhere (the terminal too) and, when that
    * file did not parse, replaced the user's settings with these five keys.
-   * They now reach only Forge's own launches, through forge.json (the
+   * They now reach only KodAct's own launches, through kodact.json (the
    * `--settings` flag layer), and only for keys none of the user's settings
-   * layers sets, so a value the user chose still wins (`forgeLaunchDefaults`).
+   * layers sets, so a value the user chose still wins (`kodactLaunchDefaults`).
    */
   private readonly _defaultTemplate: any = {
     permissions: {
@@ -178,7 +178,7 @@ export class ConfigurationService implements IConfigurationService {
     "skipWebFetchPreflight": true
   };
 
-  // Default template for extension config (~/.forge.json)
+  // Default template for extension config (~/.kodact.json)
   private readonly _extensionConfigDefaults: ExtensionConfig = {
     activeProfile: null,
     defaultPermissionMode: 'default',
@@ -192,7 +192,7 @@ export class ConfigurationService implements IConfigurationService {
     disabledModels: []
   };
 
-  /** Settles when the layers are loaded and forge.json is written; never rejects. */
+  /** Settles when the layers are loaded and kodact.json is written; never rejects. */
   private readonly _ready: Promise<void>;
 
   constructor(@IFileSystemService private readonly fileSystemService: IFileSystemService) {
@@ -202,8 +202,8 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   /**
-   * Settles once startup has loaded every layer and written forge.json. A
-   * launch waits for it: the CLI is started with `--settings forge.json`, and
+   * Settles once startup has loaded every layer and written kodact.json. A
+   * launch waits for it: the CLI is started with `--settings kodact.json`, and
    * the launch defaults are computed from the loaded layers.
    */
   whenReady(): Promise<void> {
@@ -218,17 +218,17 @@ export class ConfigurationService implements IConfigurationService {
     // Load CC schema defaults from bundled schema file
     this.loadSchemaDefaults();
 
-    // Ensure extension config (~/.forge.json) exists
-    await this.logFailure('create ~/.forge.json', () => this.ensureExtensionConfigExists());
+    // Ensure extension config (~/.kodact.json) exists
+    await this.logFailure('create ~/.kodact.json', () => this.ensureExtensionConfigExists());
 
-    // Load active profile from extension config (~/.forge.json)
+    // Load active profile from extension config (~/.kodact.json)
     const extensionConfig = await this.readJsonFile(this.getExtensionConfigPath());
     this._activeProfile = isProfileName(extensionConfig.activeProfile) ? extensionConfig.activeProfile : null;
 
-    // Load all layers, then write forge.json (Forge's flag layer) from them.
+    // Load all layers, then write kodact.json (KodAct's flag layer) from them.
     // ~/.claude/settings.json itself is never written here.
     await this.reloadAll();
-    await this.logFailure('write ~/.claude/forge.json', () => this.syncProfileToForge());
+    await this.logFailure('write ~/.claude/kodact.json', () => this.syncProfileToKodAct());
   }
 
   /** A startup step that must not stop the service from loading. */
@@ -300,19 +300,19 @@ export class ConfigurationService implements IConfigurationService {
   // --- Path Helpers ---
 
   /**
-   * Extension-specific config path: ~/.forge.json
+   * Extension-specific config path: ~/.kodact.json
    * Independent of CLI configuration
    */
   private getExtensionConfigPath(): string {
-    return path.join(os.homedir(), '.forge.json');
+    return path.join(os.homedir(), '.kodact.json');
   }
 
   /**
-   * CLI config path: ~/.claude/forge.json
+   * CLI config path: ~/.claude/kodact.json
    * Synced with active Profile
    */
-  private getForgeConfigPath(): string {
-    return path.join(os.homedir(), '.claude', 'forge.json');
+  private getKodActConfigPath(): string {
+    return path.join(os.homedir(), '.claude', 'kodact.json');
   }
 
   // Mock implementation for Managed Settings path
@@ -383,11 +383,11 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   /**
-   * The defaults Forge's own launches get: every key of `_defaultTemplate` that
+   * The defaults KodAct's own launches get: every key of `_defaultTemplate` that
    * no settings layer sets, and every default env variable that no layer's
    * `env` and not the environment itself sets.
    */
-  forgeLaunchDefaults(): Record<string, unknown> {
+  kodactLaunchDefaults(): Record<string, unknown> {
     const layers = [this._globalSettings, this._sharedSettings, this._localSettings, this._managedSettings]
       .filter((layer) => layer && typeof layer === 'object');
     const defaults: Record<string, unknown> = {};
@@ -405,7 +405,7 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   /**
-   * Ensure extension config (~/.forge.json) exists with default values
+   * Ensure extension config (~/.kodact.json) exists with default values
    */
   private async ensureExtensionConfigExists(): Promise<void> {
     const configPath = this.getExtensionConfigPath();
@@ -415,21 +415,21 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   /**
-   * Sync current Profile content to forge.json
+   * Sync current Profile content to kodact.json
    *
-   * forge.json is passed to SDK via --settings flag as the flagSettings layer.
+   * kodact.json is passed to SDK via --settings flag as the flagSettings layer.
    * SDK already reads ~/.claude/settings.json as userSettings (lower priority).
-   * So forge.json only needs profile-specific overrides, NOT a full copy.
+   * So kodact.json only needs profile-specific overrides, NOT a full copy.
    *
-   * - No profile (Default): only Forge's launch defaults (`forgeLaunchDefaults`)
+   * - No profile (Default): only KodAct's launch defaults (`kodactLaunchDefaults`)
    * - With profile: the profile's content over those defaults
    */
-  async syncProfileToForge(): Promise<void> {
-    const forgePath = this.getForgeConfigPath();
-    const defaults = this.forgeLaunchDefaults();
+  async syncProfileToKodAct(): Promise<void> {
+    const kodactPath = this.getKodActConfigPath();
+    const defaults = this.kodactLaunchDefaults();
 
     if (!this._activeProfile) {
-      await this.writeJsonFile(forgePath, defaults);
+      await this.writeJsonFile(kodactPath, defaults);
       return;
     }
 
@@ -442,7 +442,7 @@ export class ConfigurationService implements IConfigurationService {
       profileContent = {};
     }
 
-    // CLAUDE.md B6. forge.json is the flag layer, which outranks user settings,
+    // CLAUDE.md B6. kodact.json is the flag layer, which outranks user settings,
     // so anything a profile pins here beats the user's own choice on every
     // launch -- silently. The keys `apply_settings` owns are therefore stripped:
     // they belong in ~/.claude/settings.json, and reach a running session
@@ -451,7 +451,7 @@ export class ConfigurationService implements IConfigurationService {
     // Everything else a profile carries still overlays.
     const overlay: Record<string, any> = stripFlagReservedKeys(profileContent);
     const env = { ...(defaults.env as Record<string, string> | undefined), ...(overlay.env as Record<string, string> | undefined) };
-    await this.writeJsonFile(forgePath, {
+    await this.writeJsonFile(kodactPath, {
       ...defaults,
       ...overlay,
       ...(Object.keys(env).length > 0 && { env }),
@@ -466,7 +466,7 @@ export class ConfigurationService implements IConfigurationService {
 
   private async loadCliSettings() {
     // CLI settings layer is reserved for future use (e.g., extraArgs from SDK)
-    // Currently returns empty object as forge.json follows standard settings.json schema
+    // Currently returns empty object as kodact.json follows standard settings.json schema
     return {};
   }
 
@@ -562,14 +562,14 @@ export class ConfigurationService implements IConfigurationService {
     if (profileName !== null) assertProfileName(profileName);
     this._activeProfile = profileName;
 
-    // Save active profile to extension config (~/.forge.json)
+    // Save active profile to extension config (~/.kodact.json)
     await this.updateExtensionConfig('activeProfile', profileName);
 
     // Reload global settings from new profile
     this._globalSettings = await this.loadGlobalSettings();
 
-    // Sync profile content to forge.json (triggers CLI hot-reload)
-    await this.syncProfileToForge();
+    // Sync profile content to kodact.json (triggers CLI hot-reload)
+    await this.syncProfileToKodAct();
   }
 
   async inspect<T>(key: string): Promise<ConfigurationInspectResult<T>> {
@@ -719,9 +719,9 @@ export class ConfigurationService implements IConfigurationService {
     // Reload in-memory caches to reflect the change
     await this.reloadAll();
 
-    // forge.json follows: a profile change hot-reloads, and a key the user now
-    // sets in any layer stops being one of Forge's launch defaults.
-    await this.syncProfileToForge();
+    // kodact.json follows: a profile change hot-reloads, and a key the user now
+    // sets in any layer stops being one of KodAct's launch defaults.
+    await this.syncProfileToKodAct();
   }
 
   async resetSetting(key: string, target: 'local' | 'shared' | 'global'): Promise<void> {
@@ -734,13 +734,13 @@ export class ConfigurationService implements IConfigurationService {
       delete fileContent[key];
       await this.writeJsonFile(filePath, fileContent);
 
-      // Reload in-memory caches, and forge.json with them (see updateSetting)
+      // Reload in-memory caches, and kodact.json with them (see updateSetting)
       await this.reloadAll();
-      await this.syncProfileToForge();
+      await this.syncProfileToKodAct();
     }
   }
 
-  // --- Extension Config API (~/.forge.json) ---
+  // --- Extension Config API (~/.kodact.json) ---
 
   /**
    * Get extension-specific configuration
@@ -812,7 +812,7 @@ function assertProfileName(name: unknown): asserts name is string {
 /** Only ExtensionConfig's keys, each with its default's type (activeProfile may be null or a profile name). */
 export function assertExtensionConfigEntry(key: unknown, value: unknown, defaults: ExtensionConfig): void {
   if (typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(defaults, key)) {
-    throw new Error(`Unknown Forge setting: ${String(key)}`);
+    throw new Error(`Unknown KodAct setting: ${String(key)}`);
   }
   const expected = (defaults as unknown as Record<string, unknown>)[key];
   if (key === 'activeProfile') {

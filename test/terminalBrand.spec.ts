@@ -1,7 +1,7 @@
 /**
- * Forge's branding for "Open Forge in Terminal" (terminalBrand.ts).
+ * KodAct's branding for "Open KodAct in Terminal" (terminalBrand.ts).
  *
- * The CLI runs unmodified; Forge brands only what it owns (the banner VS Code
+ * The CLI runs unmodified; KodAct brands only what it owns (the banner VS Code
  * writes before the shell starts) and what the CLI documents (its --settings
  * keys). These specs pin both: the banner draws the real mark, and the settings
  * file carries only documented keys.
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import {
   BANNER_KEYS,
   BANNER_WIDTH,
-  FORGE_TIPS,
+  KODACT_TIPS,
   MARK_COLOURS,
   MARK_INKS,
   MARK_SPRITE,
@@ -24,7 +24,7 @@ import {
   SPINNER_VERBS,
   announcement,
   brandEnvironment,
-  forgeBanner,
+  kodactBanner,
   inkAt,
   markLines,
   markPixels,
@@ -40,17 +40,17 @@ const strip = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '');
 const { line: statusLine, branchOf } = require('../resources/terminal/statusline.js');
 
 describe('the mark in the terminal', () => {
-  it('uses the colours of the --forge-mark-* tokens', () => {
-    const palette = read('src/webview/src/styles/forge-pajamas.css');
-    const tokens = read('src/webview/src/styles/forge-tokens.css');
+  it('uses the colours of the --kodact-mark-* tokens', () => {
+    const palette = read('src/webview/src/styles/kodact-pajamas.css');
+    const tokens = read('src/webview/src/styles/kodact-tokens.css');
     const hex = (token: string) => {
       const stop = tokens.match(new RegExp(`${token}:\\s*var\\(--pajamas-([a-z0-9-]+)\\)`))?.[1];
       return palette.match(new RegExp(`--pajamas-${stop}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
     };
-    expect(MARK_COLOURS.f).toBe(hex('--forge-mark-f'));
-    expect(MARK_COLOURS.top).toBe(hex('--forge-mark-cube-top'));
-    expect(MARK_COLOURS.lit).toBe(hex('--forge-mark-cube-lit'));
-    expect(MARK_COLOURS.shade).toBe(hex('--forge-mark-cube-shade'));
+    expect(MARK_COLOURS.f).toBe(hex('--kodact-mark-f'));
+    expect(MARK_COLOURS.top).toBe(hex('--kodact-mark-cube-top'));
+    expect(MARK_COLOURS.lit).toBe(hex('--kodact-mark-cube-lit'));
+    expect(MARK_COLOURS.shade).toBe(hex('--kodact-mark-cube-shade'));
   });
 
   it('samples the F and the three cube faces where marks.ts puts them', () => {
@@ -77,7 +77,7 @@ describe('the mark in the terminal', () => {
 });
 
 describe('the crafted sprite', () => {
-  const palette = read('src/webview/src/styles/forge-pajamas.css');
+  const palette = read('src/webview/src/styles/kodact-pajamas.css');
   const purples = new Set([...palette.matchAll(/--pajamas-purple-\d+:\s*(#[0-9a-fA-F]{6})/g)].map((m) => m[1].toLowerCase()));
 
   it('is 16 x 16 (8 terminal rows of 16 columns), with a 12 x 12 cut', () => {
@@ -118,28 +118,28 @@ describe('the crafted sprite', () => {
 describe('the banner', () => {
   const info = { version: '0.1.1', endpoint: 'company-llama', model: 'qwen3-coder', agent: 'release' };
 
-  it('names Forge, the version, the endpoint, the model and the agent', () => {
-    const text = strip(forgeBanner(info));
-    for (const s of ['Forge', 'v0.1.1', 'company-llama', 'qwen3-coder', 'release']) expect(text).toContain(s);
+  it('names KodAct, the version, the endpoint, the model and the agent', () => {
+    const text = strip(kodactBanner(info));
+    for (const s of ['KodAct', 'v0.1.1', 'company-llama', 'qwen3-coder', 'release']) expect(text).toContain(s);
   });
 
   it('says Anthropic API when no endpoint profile is active', () => {
-    expect(strip(forgeBanner({ version: '0.1.1' }))).toContain('Anthropic API');
+    expect(strip(kodactBanner({ version: '0.1.1' }))).toContain('Anthropic API');
   });
 
   it('writes CRLF lines, as text written straight to a terminal needs', () => {
-    const banner = forgeBanner(info);
+    const banner = kodactBanner(info);
     expect(banner.replace(/\r\n/g, '')).not.toMatch(/\n/);
   });
 
   it('says what it runs on in one line: the model, the endpoint, the agent', () => {
-    const lines = strip(forgeBanner(info)).split('\r\n');
+    const lines = strip(kodactBanner(info)).split('\r\n');
     expect(lines.some((l) => l.includes('qwen3-coder on company-llama · agent release'))).toBe(true);
-    expect(strip(forgeBanner({ version: '0.1.1', endpoint: 'e' }))).toContain(' e');
+    expect(strip(kodactBanner({ version: '0.1.1', endpoint: 'e' }))).toContain(' e');
   });
 
   it('shows the keys worth knowing, and ends in a rule', () => {
-    const lines = strip(forgeBanner(info)).split('\r\n').filter(Boolean);
+    const lines = strip(kodactBanner(info)).split('\r\n').filter(Boolean);
     const keys = lines.find((l) => l.includes('commands'))!;
     for (const [key, what] of BANNER_KEYS) expect(keys).toContain(`${key} ${what}`);
     expect(lines.at(-1)!.trim()).toMatch(/^─+$/);
@@ -147,35 +147,35 @@ describe('the banner', () => {
 
   it('fits an 80-column terminal: no line is wider than BANNER_WIDTH', () => {
     for (const color of [true, false]) {
-      for (const l of strip(forgeBanner({ ...info, color })).split('\r\n')) expect(l.length).toBeLessThanOrEqual(BANNER_WIDTH);
+      for (const l of strip(kodactBanner({ ...info, color })).split('\r\n')) expect(l.length).toBeLessThanOrEqual(BANNER_WIDTH);
     }
     expect(BANNER_WIDTH).toBeLessThanOrEqual(80);
   });
 
-  it('is compact by default: the crafted mark beside Forge, what it runs on, the folder and the keys', () => {
-    const lines = forgeBanner({ ...info, cwd: '/home/ada/work/forge' }).split('\r\n');
+  it('is compact by default: the crafted mark beside KodAct, what it runs on, the folder and the keys', () => {
+    const lines = kodactBanner({ ...info, cwd: '/home/ada/work/kodact' }).split('\r\n');
     const mark = spriteLines(MARK_SPRITE);
     expect(lines[1]).toContain(mark[0]);
-    expect(strip(lines[2])).toContain('Forge  v0.1.1');
+    expect(strip(lines[2])).toContain('KodAct  v0.1.1');
     expect(strip(lines[3])).toContain('qwen3-coder on company-llama · agent release');
-    expect(strip(lines[4])).toContain('/…/work/forge');
+    expect(strip(lines[4])).toContain('/…/work/kodact');
     expect(strip(lines[6])).toContain('/ commands');
     // The large sampled mark is the full layout's.
-    expect(forgeBanner(info)).not.toContain(markLines()[0]);
-    expect(forgeBanner({ ...info, layout: 'full' })).toContain(markLines()[0]);
+    expect(kodactBanner(info)).not.toContain(markLines()[0]);
+    expect(kodactBanner({ ...info, layout: 'full' })).toContain(markLines()[0]);
   });
 
   it('shortens the folder to its last two names', () => {
-    expect(shortPath('/home/ada/work/forge')).toBe('/…/work/forge');
-    expect(shortPath('C:\\Users\\ada\\forge')).toBe('\\…\\ada\\forge');
+    expect(shortPath('/home/ada/work/kodact')).toBe('/…/work/kodact');
+    expect(shortPath('C:\\Users\\ada\\kodact')).toBe('\\…\\ada\\kodact');
     expect(shortPath('/srv/app')).toBe('/srv/app');
   });
 
   it('draws the mark in colour, and plain text for NO_COLOR', () => {
-    expect(forgeBanner(info)).toMatch(/\x1b\[38;2;119;89;194m/);
-    const plain = forgeBanner({ ...info, color: false });
+    expect(kodactBanner(info)).toMatch(/\x1b\[38;2;119;89;194m/);
+    const plain = kodactBanner({ ...info, color: false });
     expect(plain).not.toMatch(/\x1b\[/);
-    expect(plain).toContain('Forge');
+    expect(plain).toContain('KodAct');
   });
 });
 
@@ -183,7 +183,7 @@ describe('the settings file', () => {
   const info = { endpoint: 'company-llama', model: 'qwen3-coder', agent: 'release' };
   const settings = terminalSettings({ env: { A: '1' }, model: 'x' }, info, 'CMD');
 
-  it('keeps the chat’s forge.json settings', () => {
+  it('keeps the chat’s kodact.json settings', () => {
     expect(settings.env).toEqual({ A: '1' });
     expect(settings.model).toBe('x');
   });
@@ -202,11 +202,11 @@ describe('the settings file', () => {
     expect(terminalSettings({}, info, 'CMD', 'fullscreen')).not.toHaveProperty('tui');
   });
 
-  it('replaces the spinner verbs and tips with Forge’s', () => {
+  it('replaces the spinner verbs and tips with KodAct’s', () => {
     expect(settings.spinnerVerbs).toEqual({ mode: 'replace', verbs: SPINNER_VERBS });
-    expect(settings.spinnerTipsOverride).toMatchObject({ excludeDefault: true, tips: FORGE_TIPS });
+    expect(settings.spinnerTipsOverride).toMatchObject({ excludeDefault: true, tips: KODACT_TIPS });
     // The CLI drops tips with double quotes, angle brackets or newlines.
-    for (const tip of FORGE_TIPS) expect(tip).not.toMatch(/["<>\n\r]/);
+    for (const tip of KODACT_TIPS) expect(tip).not.toMatch(/["<>\n\r]/);
   });
 
   it('welcomes, without repeating what the banner and the status line show', () => {
@@ -234,11 +234,11 @@ describe('the status line', () => {
     model: { id: 'qwen3-coder', display_name: 'Qwen3 Coder' },
     ...(used !== undefined && { context_window: { used_percentage: used, context_window_size: 131072 } }),
   });
-  const env = { FORGE_ENDPOINT: 'company-llama', FORGE_AGENT: 'release' };
+  const env = { KODACT_ENDPOINT: 'company-llama', KODACT_AGENT: 'release' };
 
   it('prints the mark, the model on its endpoint, the agent, the context meter and the branch', () => {
     expect(strip(statusLine(status(34), env, { branch: 'main' }))).toBe(
-      '▛◆ Forge │ Qwen3 Coder @ company-llama │ agent release │ ▰▰▰▱▱▱▱▱ 34% of 131k │ ⎇ main',
+      '▛◆ KodAct │ Qwen3 Coder @ company-llama │ agent release │ ▰▰▰▱▱▱▱▱ 34% of 131k │ ⎇ main',
     );
   });
 
@@ -252,8 +252,8 @@ describe('the status line', () => {
   });
 
   it('never fails on missing input, and leaves out what it does not know', () => {
-    expect(strip(statusLine(null, {}, { branch: undefined }))).toBe('▛◆ Forge │ Anthropic API');
-    expect(strip(statusLine({ context_window: { used_percentage: 'x' } }, {}, { branch: undefined }))).toBe('▛◆ Forge │ Anthropic API');
+    expect(strip(statusLine(null, {}, { branch: undefined }))).toBe('▛◆ KodAct │ Anthropic API');
+    expect(strip(statusLine({ context_window: { used_percentage: 'x' } }, {}, { branch: undefined }))).toBe('▛◆ KodAct │ Anthropic API');
   });
 
   it('is plain text under NO_COLOR', () => {
@@ -267,11 +267,11 @@ describe('the status line', () => {
     expect(at(80)).toContain('agent release');
     expect(at(65)).not.toContain('agent');
     expect(at(65)).toContain('34%');
-    expect(at(40)).toBe('▛◆ Forge │ Qwen3 Coder @ company-llama');
+    expect(at(40)).toBe('▛◆ KodAct │ Qwen3 Coder @ company-llama');
   });
 
   it('reads the branch from .git/HEAD, a worktree pointer, or a detached commit', () => {
-    const root = mkdtempSync(join(tmpdir(), 'forge-status-'));
+    const root = mkdtempSync(join(tmpdir(), 'kodact-status-'));
     try {
       mkdirSync(join(root, 'repo', '.git'), { recursive: true });
       mkdirSync(join(root, 'repo', 'src', 'deep'), { recursive: true });
@@ -292,12 +292,12 @@ describe('the status line', () => {
   });
 
   it('gets its endpoint and agent from the terminal environment', () => {
-    expect(brandEnvironment({ endpoint: 'e', agent: 'a' })).toEqual({ FORGE_ENDPOINT: 'e', FORGE_AGENT: 'a' });
-    expect(brandEnvironment({})).toEqual({ FORGE_ENDPOINT: '', FORGE_AGENT: '' });
+    expect(brandEnvironment({ endpoint: 'e', agent: 'a' })).toEqual({ KODACT_ENDPOINT: 'e', KODACT_AGENT: 'a' });
+    expect(brandEnvironment({})).toEqual({ KODACT_ENDPOINT: '', KODACT_AGENT: '' });
   });
 });
 
-describe('withHooks: one --settings file for forge.json, the guards and the branding', () => {
+describe('withHooks: one --settings file for kodact.json, the guards and the branding', () => {
   it('appends the layer\'s hooks event by event, keeping existing ones', () => {
     const mine = { hooks: { PostToolUse: [{ hooks: [{ type: 'command', command: 'lint' }] }] }, spinnerVerbs: 1 };
     const guards = { hooks: { PostToolUse: [{ hooks: [{ type: 'http', url: 'u' }] }], Stop: [{ hooks: [] }] } };

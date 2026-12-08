@@ -2,7 +2,7 @@
  * B3: the paths and contents the webview hands to `open_file`, `open_diff`,
  * `open_content` and `stat_path_request`.
  *
- * These are Forge's own rules (production audit, 2026-09-24); the official
+ * These are KodAct's own rules (production audit, 2026-09-24); the official
  * bundle was not on disk when they were written, so they are not a copy of its
  * checks. The paths come from rendered model output (file links, tool cards),
  * so they are not trusted:

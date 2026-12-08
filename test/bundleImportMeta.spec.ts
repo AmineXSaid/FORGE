@@ -35,8 +35,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = join(ROOT, '.bundle-probe');
 
 /** The banner and define `esbuild.ts` applies. Kept here so the spec can build without it too. */
-const BANNER = 'const __forgeImportMetaUrl = require("url").pathToFileURL(__filename).href;';
-const DEFINE = { 'import.meta.url': '__forgeImportMetaUrl' };
+const BANNER = 'const __kodactImportMetaUrl = require("url").pathToFileURL(__filename).href;';
+const DEFINE = { 'import.meta.url': '__kodactImportMetaUrl' };
 
 /**
  * Importing the SDK is enough. The `createRequire` call is at module scope, so

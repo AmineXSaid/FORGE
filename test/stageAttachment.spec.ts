@@ -70,7 +70,7 @@ function makeXlsx(): Buffer {
 }
 
 let dir: string;
-beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-stage-')); });
+beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-stage-')); });
 afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 
 describe('file names from the webview', () => {
@@ -128,12 +128,12 @@ describe('xlsx', () => {
 });
 
 describe('stageAttachment', () => {
-  it('saves a capture file under .forge/attachments, git-ignored, and tells the model where', async () => {
+  it('saves a capture file under .kodact/attachments, git-ignored, and tells the model where', async () => {
     const staged = await stageAttachment(dir, 'eth_spy.pcapng', Buffer.from([0x0a, 0x0d, 0x0d, 0x0a]).toString('base64'));
     expect(staged.kind).toBe('file');
-    expect(staged.path).toMatch(/^\.forge\/attachments\/[^/]+\/eth_spy\.pcapng$/);
+    expect(staged.path).toMatch(/^\.kodact\/attachments\/[^/]+\/eth_spy\.pcapng$/);
     expect(fs.readFileSync(path.join(dir, staged.path))).toEqual(Buffer.from([0x0a, 0x0d, 0x0d, 0x0a]));
-    expect(fs.readFileSync(path.join(dir, '.forge', 'attachments', '.gitignore'), 'utf8')).toBe('*\n');
+    expect(fs.readFileSync(path.join(dir, '.kodact', 'attachments', '.gitignore'), 'utf8')).toBe('*\n');
     const text = describeStaged('eth_spy.pcapng', staged);
     expect(text).toContain(staged.path);
     expect(text).toContain('inspect it with your tools');
@@ -169,7 +169,7 @@ describe('stageAttachment', () => {
 
   it('never writes outside the staging folder, whatever the name', async () => {
     const staged = await stageAttachment(dir, '../../outside.bin', Buffer.from('x').toString('base64'));
-    expect(staged.path.startsWith('.forge/attachments/')).toBe(true);
+    expect(staged.path.startsWith('.kodact/attachments/')).toBe(true);
     expect(fs.existsSync(path.join(dir, '..', 'outside.bin'))).toBe(false);
   });
 });
@@ -201,7 +201,7 @@ describe('other archive formats (2026-10-03: zip, rar, 7z ...)', () => {
   const { execFileSync } = require('node:child_process') as typeof import('node:child_process');
   /** Build a real archive with the system tar from a small tree. */
   function makeTarball(flags: string, out: string): Buffer {
-    const src = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-tarsrc-'));
+    const src = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-tarsrc-'));
     fs.mkdirSync(path.join(src, 'pkg'));
     fs.writeFileSync(path.join(src, 'pkg', 'a.txt'), 'alpha');
     fs.writeFileSync(path.join(src, 'readme.md'), '# hi');

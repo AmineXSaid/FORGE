@@ -3,7 +3,7 @@
  *
  * Found on Windows (2026-09-25): a model that delegates to subagents (the
  * Agent/Task tool) filled the chat with the prompts it wrote for them, drawn
- * as if the user had typed them, because Forge's `Message` dropped
+ * as if the user had typed them, because KodAct's `Message` dropped
  * `parent_tool_use_id`. The official keeps it on every message (`VT`:
  * `parentToolUseId` on user messages, `sdkParentToolUseId` on both) and tests
  * it in the row renderer (`Kt`), focus view (`BL1`, `Qv`, `Xv`) and the rewind
@@ -16,7 +16,7 @@ import { rewindTargets } from '../src/webview/src/core/rewind';
 
 const TASK = 'toolu_agent_1';
 
-/** The turn as the CLI streams it (see mock-host `__forgeSeedSubagentTranscript`). */
+/** The turn as the CLI streams it (see mock-host `__kodactSeedSubagentTranscript`). */
 function transcript(): Message[] {
     const raw = [
         { type: 'user', uuid: 'u1', parent_tool_use_id: null, message: { role: 'user', content: 'dig all testcases' } },

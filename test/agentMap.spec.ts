@@ -311,7 +311,7 @@ describe('pill and status helpers', () => {
   });
 });
 
-/** Build Forge `Message` rows from raw SDK messages, the way the session does. */
+/** Build KodAct `Message` rows from raw SDK messages, the way the session does. */
 function transcript(raws: any[]): Message[] {
   const rows: Message[] = [];
   for (const raw of raws) processAndAttachMessage(rows, raw);
@@ -427,7 +427,7 @@ describe('agents pill markup (the official z75)', () => {
   const read = (p: string) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', p), 'utf8') as string;
 
   it('is the official button: modelPill + agentsPill, data-agents-dot, icon / dot / label', () => {
-    const pill = read('src/webview/src/components/forge/AgentsPill.vue');
+    const pill = read('src/webview/src/components/kodact/AgentsPill.vue');
     expect(pill).toMatch(/class="fg-footer__modelPill fg-agentspill__agentsPill"/);
     expect(pill).toMatch(/:data-agents-dot="dot"/);
     expect(pill).toMatch(/:aria-label="`\$\{label\} · \$\{tooltip\}`"/);

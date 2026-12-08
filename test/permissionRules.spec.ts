@@ -362,12 +362,12 @@ describe("host: the prompt answer's filter (QI0, jf$, Rf$)", () => {
     expect(filterAnsweredPermissions(answer(tricky), [tricky], false).dropped).toBe(1);
   });
 
-  it('forge.cliArgs cannot turn bypass on: the setting owns it', () => {
+  it('kodact.cliArgs cannot turn bypass on: the setting owns it', () => {
     for (const flag of ['allow-dangerously-skip-permissions', '--dangerously-skip-permissions']) {
       const build = buildExtraArgs({}, { [flag]: true });
       expect(build.extraArgs).toEqual({});
       expect(build.rejected).toEqual([
-        { flag: flag.replace(/^-+/, ''), value: null, reason: 'set forge.allowDangerouslySkipPermissions instead' },
+        { flag: flag.replace(/^-+/, ''), value: null, reason: 'set kodact.allowDangerouslySkipPermissions instead' },
       ]);
     }
   });

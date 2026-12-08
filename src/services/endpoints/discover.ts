@@ -17,7 +17,7 @@
  * network and without a model server.
  */
 
-/** A local runtime Forge knows how to reach without being told. */
+/** A local runtime KodAct knows how to reach without being told. */
 export interface LocalRuntime {
     id: string;
     /** What the picker calls it. */
@@ -152,7 +152,7 @@ export function boundedProbe(probe: ModelProbe, timeoutMs = LOCAL_PROBE_TIMEOUT_
  * A profile name that will not collide with one already defined.
  *
  * `ollama`, then `ollama-2`, and so on. The name is a settings key and the
- * value of `forge.endpointProfile`, so it has to be unique but should still
+ * value of `kodact.endpointProfile`, so it has to be unique but should still
  * read like the thing it points at.
  */
 export function suggestProfileName(base: string, taken: Iterable<string>): string {

@@ -4,7 +4,7 @@
  * This is the test that was missing, and its absence cost three rounds. The
  * "/" menu rows kept opening Settings on **General** no matter which row was
  * clicked, and the harness kept reporting them fixed -- because the harness
- * stubs `open_forge_settings` and records the tab, and the section was being
+ * stubs `open_kodact_settings` and records the tab, and the section was being
  * dropped one layer further down, in VS Code's command plumbing:
  *
  *     vscode.commands.registerCommand(command, async (...args) => {
@@ -12,12 +12,12 @@
  *       void args;                // and the arguments discarded
  *     });
  *
- * `Record<ForgeCommandId, () => unknown>` hid it from the typechecker too: a
+ * `Record<KodActCommandId, () => unknown>` hid it from the typechecker too: a
  * handler declaring `(section?: unknown)` is assignable to a zero-argument
  * signature, so nothing ever complained.
  *
  * So this test drives the layer the harness cannot reach: register the real
- * commands against the vscode mock, execute one the way `handleOpenForgeSettings`
+ * commands against the vscode mock, execute one the way `handleOpenKodActSettings`
  * does, and assert the argument arrived at the service call at the end.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -25,16 +25,16 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { registerForgeCommands } from '../src/commands/forgeCommands';
+import { registerKodActCommands } from '../src/commands/kodactCommands';
 
 type Registered = Map<string, (...args: unknown[]) => unknown>;
 
 /** An installed extension folder with the webview's files, which the host checks for before building a page. */
-const EXT = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-ext-'));
+const EXT = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-ext-'));
 fs.mkdirSync(path.join(EXT, 'dist', 'media'), { recursive: true });
 for (const file of ['main.js', 'style.css']) fs.writeFileSync(path.join(EXT, 'dist', 'media', file), '');
 
-/** Everything `registerForgeCommands` pulls out of the DI container. */
+/** Everything `registerKodActCommands` pulls out of the DI container. */
 function services(openEditorPage: ReturnType<typeof vi.fn>) {
   return {
     logService: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), show: vi.fn() },
@@ -74,7 +74,7 @@ function register(openEditorPage: ReturnType<typeof vi.fn>): Registered {
       }),
   };
 
-  registerForgeCommands({ subscriptions: [], secrets: { store: vi.fn() } } as any, instantiationService as any);
+  registerKodActCommands({ subscriptions: [], secrets: { store: vi.fn() } } as any, instantiationService as any);
   return registered;
 }
 
@@ -87,9 +87,9 @@ beforeEach(() => {
   commands = register(openEditorPage);
 });
 
-describe('forge.openSettings carries its tab all the way through', () => {
+describe('kodact.openSettings carries its tab all the way through', () => {
   it('registers the command at all', () => {
-    expect(commands.has('forge.openSettings')).toBe(true);
+    expect(commands.has('kodact.openSettings')).toBe(true);
   });
 
   it.each([
@@ -99,8 +99,8 @@ describe('forge.openSettings carries its tab all the way through', () => {
     'endpoints',
     'permissions',
     'slash-commands',
-  ])('executeCommand("forge.openSettings", %j) opens Settings on that tab', async (tab) => {
-    await commands.get('forge.openSettings')!(tab);
+  ])('executeCommand("kodact.openSettings", %j) opens Settings on that tab', async (tab) => {
+    await commands.get('kodact.openSettings')!(tab);
 
     // (page, title, instanceId, options) -- the tab rides in the fourth, which
     // step 31 turned from a bare string into `{ tab }`.
@@ -110,14 +110,14 @@ describe('forge.openSettings carries its tab all the way through', () => {
   });
 
   it('opens General when invoked with nothing, the way the palette does', async () => {
-    await commands.get('forge.openSettings')!();
+    await commands.get('kodact.openSettings')!();
     expect(openEditorPage.mock.calls[0][3]).toEqual({ tab: 'general' });
   });
 
   it.each([undefined, null, '', 42, {}, []])(
     'falls back to General for the non-tab %j rather than passing it on',
     async (bad) => {
-      await commands.get('forge.openSettings')!(bad);
+      await commands.get('kodact.openSettings')!(bad);
       expect(openEditorPage.mock.calls[0][3]).toEqual({ tab: 'general' });
     },
   );
@@ -149,7 +149,7 @@ describe('and the tab survives the rest of the chain', () => {
       { extensionPath: EXT, extensionMode: 1, subscriptions: [] } as any,
       { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any,
     );
-    service.openEditorPage('settings', 'Forge Settings', undefined, { tab: 'hooks' });
+    service.openEditorPage('settings', 'KodAct Settings', undefined, { tab: 'hooks' });
 
     expect(panels).toHaveLength(1);
     expect(panels[0].webview.html).toContain('"tab":"hooks"');
@@ -170,13 +170,13 @@ describe('and the tab survives the rest of the chain', () => {
       { extensionPath: EXT, extensionMode: 1, subscriptions: [] } as any,
       { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any,
     );
-    service.openEditorPage('settings', 'Forge Settings', undefined, { tab: 'hooks' });
+    service.openEditorPage('settings', 'KodAct Settings', undefined, { tab: 'hooks' });
     post.mockClear();
 
     // Second click, different row: the panel exists, so the tab has to travel
     // as a message -- revealing does not re-run the bootstrap. Step 31 sends it
     // as a `select_settings_tab` request rather than an ad-hoc `show_section`.
-    service.openEditorPage('settings', 'Forge Settings', undefined, { tab: 'mcp-servers' });
+    service.openEditorPage('settings', 'KodAct Settings', undefined, { tab: 'mcp-servers' });
     // In the `from-extension` envelope, the only thing the webview's transport
     // reads. This spec used to accept the bare request, which the webview
     // dropped: in real VS Code the second row left Settings on the first tab.
@@ -204,8 +204,8 @@ describe('and the tab survives the rest of the chain', () => {
       { extensionPath: EXT, extensionMode: 1, subscriptions: [] } as any,
       { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as any,
     );
-    service.openEditorPage('settings', 'Forge Settings', undefined, { tab: 'hooks' });
-    service.openEditorPage('settings', 'Forge Settings', undefined, { tab: 'hooks' });
+    service.openEditorPage('settings', 'KodAct Settings', undefined, { tab: 'hooks' });
+    service.openEditorPage('settings', 'KodAct Settings', undefined, { tab: 'hooks' });
 
     // `reveal(ViewColumn.Active)` would drag the panel into whatever group the
     // user is editing code in, undoing the column it was created in.
@@ -218,19 +218,19 @@ describe('the wrapper itself', () => {
     // The defect was structural -- arguments collected and discarded -- so the
     // guard belongs on the wrapper, not on one command that happens to use one.
     const source = await import('node:fs').then((fs) =>
-      fs.readFileSync(new URL('../src/commands/forgeCommands.ts', import.meta.url), 'utf8'),
+      fs.readFileSync(new URL('../src/commands/kodactCommands.ts', import.meta.url), 'utf8'),
     );
-    expect(source).toContain('impls[command as ForgeCommandId](...args)');
+    expect(source).toContain('impls[command as KodActCommandId](...args)');
     expect(source).not.toContain('void args;');
   });
 
   it('types the implementations as taking arguments', () => {
-    // `Record<ForgeCommandId, () => unknown>` is what let the drop compile.
+    // `Record<KodActCommandId, () => unknown>` is what let the drop compile.
     const source = require('node:fs').readFileSync(
-      require('node:path').join(__dirname, '..', 'src/commands/forgeCommands.ts'),
+      require('node:path').join(__dirname, '..', 'src/commands/kodactCommands.ts'),
       'utf8',
     ) as string;
-    expect(source).toContain('Record<ForgeCommandId, (...args: unknown[]) => unknown>');
+    expect(source).toContain('Record<KodActCommandId, (...args: unknown[]) => unknown>');
   });
 
   it('still reports a failing command instead of swallowing it', async () => {
@@ -239,7 +239,7 @@ describe('the wrapper itself', () => {
       throw new Error('boom');
     });
 
-    await expect(commands.get('forge.openSettings')!('hooks')).resolves.toBeUndefined();
+    await expect(commands.get('kodact.openSettings')!('hooks')).resolves.toBeUndefined();
     expect(error).toHaveBeenCalled();
   });
 });

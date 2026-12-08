@@ -17,8 +17,8 @@ describe('release:check', () => {
     expect(manifest.scripts['release:check']).toBe('node scripts/release-check.mjs');
   });
 
-  it('runs the gates in the plan order: lint, typecheck, test, lint:forge, build, universal dist, package, smoke', () => {
-    const order = ["'lint'", "'typecheck:all'", "'test'", "'lint:forge'", "'build'", "'universal bundle + dist'", "'package'", "'smoke install'"].map((name) =>
+  it('runs the gates in the plan order: lint, typecheck, test, lint:kodact, build, universal dist, package, smoke', () => {
+    const order = ["'lint'", "'typecheck:all'", "'test'", "'lint:kodact'", "'build'", "'universal bundle + dist'", "'package'", "'smoke install'"].map((name) =>
       script.indexOf(`[${name},`) >= 0 ? script.indexOf(`[${name},`) : script.indexOf(`    ${name},`),
     );
     expect(order.every((i) => i >= 0)).toBe(true);
@@ -29,7 +29,7 @@ describe('release:check', () => {
     expect(script).toContain("['fetch:native', 'build:extension:universal', 'lint:dist:universal']");
     expect(script).toContain("run('npx', ['vsce', 'package', '--no-dependencies', '-o', VSIX])");
     expect(script).not.toContain("'--target'");
-    expect(script).toContain("path.join(ROOT, 'forge.vsix')");
+    expect(script).toContain("path.join(ROOT, 'kodact.vsix')");
   });
 
   it('smoke-installs through the e2e kit on either platform: Restricted Mode, install, first message, on the stub', () => {

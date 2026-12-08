@@ -4,7 +4,7 @@
  *
  * Ported from the official host (`extension.js`) and webview (`index.js`),
  * which carry the same code twice (the host validates what the webview sends,
- * the webview normalises what the host answers). Forge keeps one copy here,
+ * the webview normalises what the host answers). KodAct keeps one copy here,
  * free of `vscode` and of Vue, so the host, the webview and the specs run the
  * same functions.
  *

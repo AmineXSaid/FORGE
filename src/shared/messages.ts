@@ -109,8 +109,8 @@ export interface LLMRequestErrorMessage extends BaseMessage {
  * muted line for it (`guardNotes.ts`) and the turn goes on; the model-facing
  * text stays hidden, as AlphaCode shows its automatic follow-ups.
  */
-export interface ForgeGuardNoteMessage extends BaseMessage {
-    type: "forge_guard_note";
+export interface KodActGuardNoteMessage extends BaseMessage {
+    type: "kodact_guard_note";
     channelId: string;
     kind: import("./guardNotes").GuardNoteKind;
     /** A count where one is known (errors introduced, steps left). */
@@ -173,7 +173,7 @@ export interface InitResponse {
         defaultCwd: string;
         openNewInTab: boolean;
         /**
-         * Forge-only: `forge.preferredLocation` is `panel` (the official default),
+         * KodAct-only: `kodact.preferredLocation` is `panel` (the official default),
          * so the history opens conversations in editor tabs and stays on screen.
          */
         chatOpensInTab?: boolean;
@@ -191,14 +191,14 @@ export interface InitResponse {
         /** The official `allowDangerouslySkipPermissions`: whether bypass may be restored. */
         allowDangerouslySkipPermissions?: boolean;
         /**
-         * Forge-only: why the CLI would refuse bypass permissions here (it runs
+         * KodAct-only: why the CLI would refuse bypass permissions here (it runs
          * as root outside a sandbox). Set, the Bypass row is left out.
          */
         bypassUnavailable?: string;
         /**
          * How many endpoint profiles parse, from either source.
          *
-         * Forge-only: the official has no endpoint concept. `0` is what the
+         * KodAct-only: the official has no endpoint concept. `0` is what the
          * empty state uses to offer setting one up, and it is a count rather
          * than a boolean so the card can stop appearing the moment one exists
          * without a second round trip.
@@ -210,7 +210,7 @@ export interface InitResponse {
          * A count beside `endpointProfileCount` for the same reason that one is
          * a count: the welcome gate decides on the handshake rather than paying
          * a second round trip, and "101 models listed" is not an answer to
-         * "can Forge send your work anywhere". Zero with
+         * "can KodAct send your work anywhere". Zero with
          * `endpointHealthCheckedProfileCount > 0` is the loud case -- profiles
          * exist, they were measured, and nothing replied.
          *
@@ -232,7 +232,7 @@ export interface InitResponse {
          * @5085744), and so does the send path.
          *
          * The official's own test is `authManager.getAuthStatus()?.authMethod==="claudeai"`.
-         * Forge keeps login out of scope, so it has no auth status to read; it
+         * KodAct keeps login out of scope, so it has no auth status to read; it
          * gates on what it *can* observe and what the feature actually needs --
          * a resolvable Claude binary, since the browser MCP server is that
          * binary run with `--claude-in-chrome-mcp`. See
@@ -243,12 +243,12 @@ export interface InitResponse {
          * The official `focusViewEnabled` on the config the webview reads
          * (`comms.connection.value?.config.value?.focusViewEnabled ?? !1`,
          * index.js @4700510). The official persists it as the VS Code setting
-         * `claudeCode.focusView`; Forge keeps it in its own extension config
-         * file, which is where every other Forge-owned preference lives. Step 30.
+         * `claudeCode.focusView`; KodAct keeps it in its own extension config
+         * file, which is where every other KodAct-owned preference lives. Step 30.
          */
         focusViewEnabled?: boolean;
         /**
-         * Alpha mode (48b): Forge-only, global, kept in `~/.forge.json` beside
+         * Alpha mode (48b): KodAct-only, global, kept in `~/.kodact.json` beside
          * `focusView`. No official counterpart.
          */
         alphaModeEnabled?: boolean;
@@ -306,15 +306,15 @@ export interface SetPermissionModeRequest {
     /**
      * The official `userInitiated`: the user picked the mode (not a prompt
      * answer). The official host then also keeps it as the default for new
-     * sessions, a layer Forge's always-set "Default Permission Mode" never
+     * sessions, a layer KodAct's always-set "Default Permission Mode" never
      * reaches (see `initialPermissionModeFrom`).
      */
     userInitiated?: boolean;
 }
 
 /**
- * Forge-only: the Expert row of the mode menu (production audit, Phase 6).
- * Turns the plugin's `forge:Expert` output style on or off for one running
+ * KodAct-only: the Expert row of the mode menu (production audit, Phase 6).
+ * Turns the plugin's `kodact:Expert` output style on or off for one running
  * session, through the CLI's session-scoped flag layer
  * (`applyFlagSettings({outputStyle})`, `sdk.d.ts` L2749); no settings file is
  * written. The webview re-sends it after a relaunch.
@@ -371,7 +371,7 @@ export type CliModelInfo = ModelInfo & {
     disabled?: boolean;
     promoListPrice?: string;
     /**
-     * Forge: the endpoint pair's last health check (`shared/pairHealth.ts`),
+     * KodAct: the endpoint pair's last health check (`shared/pairHealth.ts`),
      * which the model picker draws its ping from. Absent on the CLI's rows.
      */
     check?: PairCheck;
@@ -379,7 +379,7 @@ export type CliModelInfo = ModelInfo & {
 
 /**
  * What `set_model` carries: the official sends the picked row itself, so every
- * field but `value` is optional (a Forge custom model has only a value and name).
+ * field but `value` is optional (a KodAct custom model has only a value and name).
  */
 export type ModelOption = Pick<CliModelInfo, 'value'> & Partial<Omit<CliModelInfo, 'value'>>;
 
@@ -422,7 +422,7 @@ export interface AppliedSettings {
 
 /**
  * The part of the CLI's `get_settings` response the webview reads -- the
- * official `config.claudeSettings`. Forge sends only these fields: `applied`
+ * official `config.claudeSettings`. KodAct sends only these fields: `applied`
  * seeds the effort control, `effective.disableWorkflows` gates Ultracode,
  * `effective.ultracode` says whether a settings layer already turned it on, and
  * `effective.permissions.disableBypassPermissionsMode` keeps a stored bypass
@@ -601,7 +601,7 @@ export interface ListSessionsResponse {
     type: "list_sessions_response";
     sessions: SessionListEntry[];
     /**
-     * Forge-only: set when the store could not be read, with `sessions` empty.
+     * KodAct-only: set when the store could not be read, with `sessions` empty.
      *
      * The host always answers, and "no history yet" is an empty list with no
      * error -- the SDK reads a missing project directory as none. This field is
@@ -665,7 +665,7 @@ export interface UnarchiveSessionResponse {
  * `setSessionUnread($,J){return this.sendRequest({type:"set_session_unread",sessionKey:$,unread:J})}`).
  *
  * `sessionKey` is the official `c$(sessionId, isRemote)` — the id, prefixed
- * `remote:` for a cloud session. Forge has local sessions only, so it is the id;
+ * `remote:` for a cloud session. KodAct has local sessions only, so it is the id;
  * the host still validates it the way the official does (a 1..200 character
  * string), not as a UUID.
  *
@@ -771,7 +771,7 @@ export interface RewindCodeRequest {
  * These are five of the six fields on the SDK's `RewindFilesResult`
  * (sdk.d.ts:3124). The sixth, `error`, is deliberately not forwarded: the
  * official **throws** it (`if(z.error)throw Error(z.error)`), so the webview
- * sees a rejected request rather than a shaped error. Forge's host already maps
+ * sees a rejected request rather than a shaped error. KodAct's host already maps
  * a thrown handler error onto `{type:"error",error}` and its transport rejects
  * that promise, so the official's semantics carry over unchanged.
  */
@@ -792,7 +792,7 @@ export interface ForkConversationRequest {
     resumeSessionAt?: string;
     /**
      * The SDK's `ForkSessionOptions.title` (sdk.d.ts:779), which the official
-     * never sends. Forge accepts it so the option is reachable; when it is
+     * never sends. KodAct accepts it so the option is reachable; when it is
      * absent the SDK derives `<original> (fork)`, which is what the official
      * gets by never passing one.
      */
@@ -981,14 +981,14 @@ export interface CreateOutputStyleResponse {
  *     await env.openExternal($)}
  *
  * Both "/" rows call them with no argument, so the search string is always the
- * default. Forge's default is its own settings prefix, `forge`, which is what
+ * default. KodAct's default is its own settings prefix, `kodact`, which is what
  * `open_config_file {configType:"vscode"}` already searched for.
  *
- * `open_help` departs from the official on purpose: Forge's help is local.
- * Instead of opening a documentation website it opens the Guide tab of Forge
- * Settings (`FORGE_HELP_TAB`). The row's label stays "View help docs".
+ * `open_help` departs from the official on purpose: KodAct's help is local.
+ * Instead of opening a documentation website it opens the Guide tab of KodAct
+ * Settings (`KODACT_HELP_TAB`). The row's label stays "View help docs".
  */
-export const FORGE_CONFIG_SEARCH = "forge";
+export const KODACT_CONFIG_SEARCH = "kodact";
 
 /**
  * A settings search box is a few words. The official caps nothing, but the
@@ -998,7 +998,7 @@ export const CONFIG_SEARCH_MAX_LENGTH = 200;
 
 export interface OpenConfigRequest {
     type: "open_config";
-    /** Omitted uses `FORGE_CONFIG_SEARCH`, as the official's `$||"claudeCode"` does. */
+    /** Omitted uses `KODACT_CONFIG_SEARCH`, as the official's `$||"claudeCode"` does. */
     searchString?: string;
 }
 
@@ -1029,19 +1029,19 @@ export interface OpenOutputPanelResponse {
 }
 
 /**
- * Step 31, Forge's Settings page.
+ * Step 31, KodAct's Settings page.
  *
  * The official's Customize rows hand off to the *host's* own UI, so there is no
- * official request to copy here -- Forge's Settings page is Forge's. What is
+ * official request to copy here -- KodAct's Settings page is KodAct's. What is
  * copied is the shape B3 asks for: a typed request with a closed set of values,
- * replacing `open_config_file {configType:"command:forge.openSettings"}`, which
+ * replacing `open_config_file {configType:"command:kodact.openSettings"}`, which
  * let the webview name a VS Code command.
  *
  * The tab ids are the real ones from `components/settings/tabs`, and this list
  * is the single source of truth for them: `SettingsPage`'s `tabs` array and the
  * host's validation both read it, so a tab cannot exist on one side only.
  */
-export const FORGE_SETTINGS_TABS = [
+export const KODACT_SETTINGS_TABS = [
     "general",
     "models",
     "profiles",
@@ -1053,46 +1053,46 @@ export const FORGE_SETTINGS_TABS = [
     "network",
     "hooks",
     "skills",
-    // Forge-only: the CLI's subagents, listed and created from Settings.
+    // KodAct-only: the CLI's subagents, listed and created from Settings.
     "agents",
     "mcp-servers",
     "slash-commands",
-    // Forge-only, from the endpoints line: `SettingsPage` renders an Endpoints
+    // KodAct-only, from the endpoints line: `SettingsPage` renders an Endpoints
     // tab, so it belongs in the closed set too. Left out, the "/" Endpoints row
     // would validate as unknown and fall back to General.
     "endpoints",
-    // Forge-only: the local guide `open_help` opens (see `FORGE_HELP_TAB`).
+    // KodAct-only: the local guide `open_help` opens (see `KODACT_HELP_TAB`).
     "guide",
 ] as const;
 
-export type ForgeSettingsTab = (typeof FORGE_SETTINGS_TABS)[number];
+export type KodActSettingsTab = (typeof KODACT_SETTINGS_TABS)[number];
 
-export const isForgeSettingsTab = (value: unknown): value is ForgeSettingsTab =>
-    typeof value === "string" && (FORGE_SETTINGS_TABS as readonly string[]).includes(value);
+export const isKodActSettingsTab = (value: unknown): value is KodActSettingsTab =>
+    typeof value === "string" && (KODACT_SETTINGS_TABS as readonly string[]).includes(value);
 
-/** Where `open_help` goes: Forge's own guide, never a website. */
-export const FORGE_HELP_TAB: ForgeSettingsTab = "guide";
+/** Where `open_help` goes: KodAct's own guide, never a website. */
+export const KODACT_HELP_TAB: KodActSettingsTab = "guide";
 
-export interface OpenForgeSettingsRequest {
-    type: "open_forge_settings";
-    /** Omitted, or anything not in `FORGE_SETTINGS_TABS`, opens General. */
+export interface OpenKodActSettingsRequest {
+    type: "open_kodact_settings";
+    /** Omitted, or anything not in `KODACT_SETTINGS_TABS`, opens General. */
     tab?: string;
 }
 
-export interface OpenForgeSettingsResponse {
-    type: "open_forge_settings_response";
+export interface OpenKodActSettingsResponse {
+    type: "open_kodact_settings_response";
     /** The tab actually opened, so the caller can see a fallback happen. */
-    tab: ForgeSettingsTab;
+    tab: KodActSettingsTab;
 }
 
 /**
- * Host → Settings page push: select this tab. Sent when `open_forge_settings`
+ * Host → Settings page push: select this tab. Sent when `open_kodact_settings`
  * reveals a Settings panel that is **already open** -- a new panel gets its tab
  * from the bootstrap instead.
  */
 export interface SelectSettingsTabRequest {
     type: "select_settings_tab";
-    tab: ForgeSettingsTab;
+    tab: KodActSettingsTab;
 }
 
 /**
@@ -1122,8 +1122,8 @@ export interface SetFocusViewResponse {
 }
 
 /**
- * Alpha mode (48b), Forge-only: there is no official request. Shaped like
- * `set_focus_view`, and handled the same way -- persist to `~/.forge.json`,
+ * Alpha mode (48b), KodAct-only: there is no official request. Shaped like
+ * `set_focus_view`, and handled the same way -- persist to `~/.kodact.json`,
  * update the host's cache, broadcast `extension_config_changed` -- except that
  * nothing is pushed into the running CLI: the guard hooks read the switch on
  * every call, and no channel is relaunched (`docs/backend-wiring/48-alpha-mode.md`).
@@ -1202,14 +1202,14 @@ export interface CreateNewBrowserTabResponse {
  * arrives the webview shows no dot at all (`a6` returns undefined while every
  * set is undefined), which is why the host pushes it on `init`.
  *
- * Forge fills `openSessionIds` from the channels the host is actually running,
+ * KodAct fills `openSessionIds` from the channels the host is actually running,
  * which is the single-window equivalent of the official's `sessionPanels`.
  * `sessions` (the per-tab state list) and `liveElsewhereSessions` are
- * multi-surface features Forge has no second surface for, so they are omitted.
+ * multi-surface features KodAct has no second surface for, so they are omitted.
  */
 export interface SessionStatesUpdateRequest {
     type: "session_states_update";
-    /** The official per-tab state list. Forge has no session tabs; always empty. */
+    /** The official per-tab state list. KodAct has no session tabs; always empty. */
     sessions: unknown[];
     activeSessionId?: string;
     /** Session ids the host is currently running a channel for. */
@@ -1246,7 +1246,7 @@ export interface ListFilesResponse {
         path: string;
         name: string;
         /**
-         * The official adds `"browser"` (and `"terminal"`, which Forge has no
+         * The official adds `"browser"` (and `"terminal"`, which KodAct has no
          * mentions for) alongside the file kinds: the `@` dropdown lists open
          * browser tabs as `browser:<group>:<id>:<url>` rows, so selecting one
          * writes a mention the `@browser` regex can parse (step 28).
@@ -1278,7 +1278,7 @@ export interface StatPathResponse {
 }
 
 /**
- * Forge-only: save a conversation as a JSON file (`chatExport.ts`). The host
+ * KodAct-only: save a conversation as a JSON file (`chatExport.ts`). The host
  * asks where with a save dialog; `saved: false` means the user cancelled.
  */
 export interface ExportConversationRequest {
@@ -1293,7 +1293,7 @@ export interface ExportConversationResponse {
 }
 
 /**
- * Forge-only: open a conversation exported as JSON, written back as a
+ * KodAct-only: open a conversation exported as JSON, written back as a
  * transcript of this workspace under a new session id, so it can be resumed.
  * `sessionId` is absent when the user cancelled the open dialog.
  */
@@ -1308,7 +1308,7 @@ export interface ImportConversationResponse {
 }
 
 /**
- * Forge-only: save an attachment the message cannot carry (an archive, a
+ * KodAct-only: save an attachment the message cannot carry (an archive, a
  * workbook, a capture file ...) into the workspace, so the model's tools can
  * open it (`attachmentStaging.ts`). A `.zip` is extracted and an `.xlsx` also
  * read as CSV. The webview puts `text` in the user message.
@@ -1486,7 +1486,7 @@ export interface OpenConfigFileResponse {
 /**
  * One of the endpoint tools, named by what it does rather than by a command id.
  *
- * Forge-only: the official has no endpoint concept, so there is no request to
+ * KodAct-only: the official has no endpoint concept, so there is no request to
  * copy. The shape follows the rule the official's own handlers follow and that
  * B3 states outright -- the webview must not name what the host executes. It
  * names an action from a closed set; the host owns the mapping to a command.
@@ -1516,58 +1516,58 @@ export interface RunEndpointActionResponse {
  * The Settings page's create and add buttons, on `run_endpoint_action`'s rule:
  * the webview names an action, only these strings resolve, and the host names
  * the command. Each runs a short guided flow of native prompts and writes the
- * file the CLI reads. Forge-only; the official host has no equivalent.
+ * file the CLI reads. KodAct-only; the official host has no equivalent.
  */
-export type ForgeAction =
+export type KodActAction =
     | "create-skill"
     | "add-skill"
     | "create-agent"
     | "create-command"
     | "add-mcp-server";
 
-export interface RunForgeActionRequest {
-    type: "run_forge_action";
-    action: ForgeAction;
+export interface RunKodActActionRequest {
+    type: "run_kodact_action";
+    action: KodActAction;
 }
 
-export interface RunForgeActionResponse {
-    type: "run_forge_action_response";
+export interface RunKodActActionResponse {
+    type: "run_kodact_action_response";
 }
 
 /** What the Skills, Agents and Slash Commands tabs list. */
-export type ForgeItemKind = "skills" | "agents" | "commands";
+export type KodActItemKind = "skills" | "agents" | "commands";
 
 /**
- * Forge's two kinds of agent: a Claude Code agent (a subagent in
+ * KodAct's two kinds of agent: a Claude Code agent (a subagent in
  * `.claude/agents` the CLI hands tasks to) and a Hermes agent (who the whole
- * conversation runs as, in `.forge/agents`).
+ * conversation runs as, in `.kodact/agents`).
  */
-export type ForgeAgentType = "claude-code" | "hermes";
+export type KodActAgentType = "claude-code" | "hermes";
 
-export interface ForgeItemEntry {
-    kind: ForgeItemKind;
+export interface KodActItemEntry {
+    kind: KodActItemKind;
     name: string;
     description: string;
-    /** `project`: the workspace's `.claude/` (or `.forge/agents`); `user`: the CLI's config home. */
+    /** `project`: the workspace's `.claude/` (or `.kodact/agents`); `user`: the CLI's config home. */
     scope: "user" | "project";
     /** The file to open: a skill's SKILL.md, an agent's or a command's .md. */
     path: string;
     /** Commands only: what `/name` expects after it, e.g. `[pr-number]`. */
     argumentHint?: string;
     /** Agents only: which kind. */
-    agentType?: ForgeAgentType;
-    /** Hermes agents only: the one the conversation runs as (`forge.activeAgent`). */
+    agentType?: KodActAgentType;
+    /** Hermes agents only: the one the conversation runs as (`kodact.activeAgent`). */
     active?: boolean;
 }
 
-export interface ListForgeItemsRequest {
-    type: "list_forge_items";
-    kind: ForgeItemKind;
+export interface ListKodActItemsRequest {
+    type: "list_kodact_items";
+    kind: KodActItemKind;
 }
 
-export interface ListForgeItemsResponse {
-    type: "list_forge_items_response";
-    items: ForgeItemEntry[];
+export interface ListKodActItemsResponse {
+    type: "list_kodact_items_response";
+    items: KodActItemEntry[];
 }
 
 // ---------------------------------------------------------------------------
@@ -1741,7 +1741,7 @@ export interface ModelHealth {
 /**
  * One endpoint profile's health, as last measured from *this* machine.
  *
- * Forge-only: the official extension has no endpoint concept, so there is no
+ * KodAct-only: the official extension has no endpoint concept, so there is no
  * request, response or record here to copy from `extension.js` (B1 does not
  * apply). The shape follows `run_endpoint_action`'s rule instead -- the webview
  * names a profile from a set the host already knows, never a URL or a command.
@@ -1756,7 +1756,7 @@ export interface EndpointHealth {
     listed: number;
     models: ModelHealth[];
     /**
-     * This is the profile `forge.endpointProfile` selects. Runtime only: which
+     * This is the profile `kodact.endpointProfile` selects. Runtime only: which
      * profile is active is a setting, not something a sweep measured, and
      * storing it would let a stale record claim an endpoint is in use.
      */
@@ -1788,7 +1788,7 @@ export interface GetEndpointHealthResponse {
  * Sweep now: list the gateway's models, probe them, store what answered.
  *
  * Every probe is a billable completion, so this is only ever user-initiated or
- * on the `forge.endpointHealth.syncIntervalMinutes` timer. `cancel: true`
+ * on the `kodact.endpointHealth.syncIntervalMinutes` timer. `cancel: true`
  * aborts the sweep in flight and answers with the verdicts as they stand.
  */
 export interface SyncEndpointHealthRequest {
@@ -1849,13 +1849,13 @@ export interface RevealChatRequest {
 }
 
 /**
- * Forge-only: turn on bypass permissions from the mode menu.
+ * KodAct-only: turn on bypass permissions from the mode menu.
  *
  * The official offers the "Bypass permissions" row only once its
  * `claudeCode.allowDangerouslySkipPermissions` setting is on, and has no way to
  * turn it on from the webview. The user asked for the row to be selectable, so
  * choosing it asks this: the host confirms with a modal warning (the official
- * setting's own wording) and writes `forge.allowDangerouslySkipPermissions`.
+ * setting's own wording) and writes `kodact.allowDangerouslySkipPermissions`.
  * The webview names no setting and no value; a managed policy that disables
  * bypass is honoured (`enabled: false`).
  */
@@ -2155,7 +2155,7 @@ export interface ResetSettingResponse {
 }
 
 /**
- * 获取扩展配置请求 (~/.forge.json)
+ * 获取扩展配置请求 (~/.kodact.json)
  */
 export interface GetExtensionConfigRequest {
     type: "get_extension_config";
@@ -2214,7 +2214,7 @@ export interface ToolPermissionRequest {
     /**
      * Why this command was flagged as risky, when it was (A3).
      *
-     * Forge-only: the official host has no risk classifier. Present so the
+     * KodAct-only: the official host has no risk classifier. Present so the
      * dialog can say *what* is dangerous rather than only that something is —
      * "would remove ~/.ssh, a credential store" is actionable where a generic
      * warning is not. Absent for anything the classifier found unremarkable,
@@ -2248,7 +2248,7 @@ export interface SelectionChangedRequest {
      * the webview feeds this straight into `appContext.currentSelection`, which
      * is a `SelectionRange` — so the receiver was wired to a payload the sender
      * would never have matched. The official fires its `Ri(...)` object here,
-     * and so does Forge now.
+     * and so does KodAct now.
      */
     selection: SelectionRange | null;
 }
@@ -2267,7 +2267,7 @@ export interface ExtensionConfigChangedRequest {
  *
  * `sendSessionRenamed($,J)` fans the capped title out to every open webview
  * after a rename lands on disk, and the webview's `sessionRenamedEvents` feed
- * `adoptPersistedTitle($,J)`. Forge has one webview, so this is the echo the
+ * `adoptPersistedTitle($,J)`. KodAct has one webview, so this is the echo the
  * renaming window itself relies on when another surface (a VS Code command)
  * renames the session.
  */
@@ -2298,7 +2298,7 @@ export interface UpdateStateRequest {
  *
  * and its receiver, `case"session_store_changed":this.sessionStoreChanges.value++`,
  * which an effect turns into `listSessionsAfterInFlight("store_sync")`. No
- * payload: it only says the list on disk is not the list on screen. Forge
+ * payload: it only says the list on disk is not the list on screen. KodAct
  * sends it when a transcript appears or disappears in the project's store, and
  * when a new conversation's id first becomes known.
  */
@@ -2343,7 +2343,7 @@ export type ExtensionToWebViewMessage =
     | IOMessage
     | CloseChannelMessage
     | LLMRequestErrorMessage
-    | ForgeGuardNoteMessage
+    | KodActGuardNoteMessage
     | PlanCommentMessage
     | RequestMessage
     | ResponseMessage;
@@ -2393,7 +2393,7 @@ export type WebViewRequest =
     | CreateOutputStyleRequest
     | SetFocusViewRequest
     | SetAlphaModeRequest
-    | OpenForgeSettingsRequest
+    | OpenKodActSettingsRequest
     | OpenConfigRequest
     | OpenHelpRequest
     | OpenOutputPanelRequest
@@ -2421,8 +2421,8 @@ export type WebViewRequest =
     // | SubmitOAuthCodeRequest
     | OpenConfigFileRequest
     | RunEndpointActionRequest
-    | RunForgeActionRequest
-    | ListForgeItemsRequest
+    | RunKodActActionRequest
+    | ListKodActItemsRequest
     | ListPluginsRequest
     | ListMarketplacesRequest
     | InstallPluginRequest
@@ -2487,7 +2487,7 @@ export type WebViewRequestResponse =
     | CreateOutputStyleResponse
     | SetFocusViewResponse
     | SetAlphaModeResponse
-    | OpenForgeSettingsResponse
+    | OpenKodActSettingsResponse
     | OpenConfigResponse
     | OpenHelpResponse
     | OpenOutputPanelResponse
@@ -2515,8 +2515,8 @@ export type WebViewRequestResponse =
     // | SubmitOAuthCodeResponse
     | OpenConfigFileResponse
     | RunEndpointActionResponse
-    | RunForgeActionResponse
-    | ListForgeItemsResponse
+    | RunKodActActionResponse
+    | ListKodActItemsResponse
     | ListPluginsResponse
     | ListMarketplacesResponse
     | InstallPluginResponse
@@ -2571,7 +2571,7 @@ export type ExtensionRequest =
  * UI 命令（Extension → WebView）
  *
  * VSCode 命令与键绑定驱动的单向通知，WebView 不回复。
- * 用于 forge.focus / forge.blur / forge.newConversation 等命令。
+ * 用于 kodact.focus / kodact.blur / kodact.newConversation 等命令。
  */
 export type UiCommandName =
     | "focus_input"

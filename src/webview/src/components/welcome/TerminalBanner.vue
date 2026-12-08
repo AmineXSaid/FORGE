@@ -2,18 +2,18 @@
   <!--
     The official terminal banner (reference `kq0`, module Z3DrKA): terminal glyph,
     a question with a link, and a close button. The official links to a setting that
-    switches back to the terminal; Forge has no such setting, so its link opens Forge
+    switches back to the terminal; KodAct has no such setting, so its link opens KodAct
     in a terminal directly. Dismissal is remembered.
 
     The welcome page no longer carries it: its "Use the terminal" button makes the
-    same offer (divergence #55 in docs/forge-design.md).
+    same offer (divergence #55 in docs/kodact-design.md).
   -->
   <div v-if="visible" class="fg-banner__banner">
     <div class="fg-banner__content">
       <TerminalIcon class="fg-termicon__icon" :width="16" :height="16" />
       <label>
         Prefer the Terminal experience?
-        <a href="#" class="fg-banner__link" @click.prevent="openTerminal">Open Forge in Terminal.</a>
+        <a href="#" class="fg-banner__link" @click.prevent="openTerminal">Open KodAct in Terminal.</a>
       </label>
     </div>
     <button class="fg-banner__closeButton" aria-label="Close banner" @click="dismiss">
@@ -26,10 +26,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import TerminalIcon from '../forge/icons/TerminalIcon.vue';
+import TerminalIcon from '../kodact/icons/TerminalIcon.vue';
 import { runHostAction, transport } from '../../core/runtimeTransport';
 
-const STORAGE_KEY = 'forge-vscode-terminal-banner-dismissed';
+const STORAGE_KEY = 'kodact-vscode-terminal-banner-dismissed';
 
 function wasDismissed(): boolean {
   try {
@@ -51,7 +51,7 @@ function dismiss(): void {
 }
 
 function openTerminal(): void {
-  runHostAction('open Forge in the terminal', () =>
+  runHostAction('open KodAct in the terminal', () =>
     transport.openClaudeInTerminal(undefined, undefined, undefined),
   );
 }

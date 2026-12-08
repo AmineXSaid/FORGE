@@ -6,37 +6,37 @@
     Entries inherited from another scope sit after them, locked, so what applies
     is visible without being editable here.
   -->
-  <div class="forge-list" :data-tone="tone">
-    <form class="forge-list__add" @submit.prevent="submit">
+  <div class="kodact-list" :data-tone="tone">
+    <form class="kodact-list__add" @submit.prevent="submit">
       <TextInput
         ref="inputEl"
         v-model="draft"
-        class="forge-list__input"
+        class="kodact-list__input"
         :placeholder="placeholder"
         :monospace="monospace"
         :invalid="!!error"
         :aria-label="label"
         @keydown="onKeydown"
       />
-      <Button type="button" variant="secondary" class="forge-list__button" @click="submit">
+      <Button type="button" variant="secondary" class="kodact-list__button" @click="submit">
         <template #icon><span class="codicon codicon-add" aria-hidden="true" /></template>
         {{ addLabel }}
       </Button>
     </form>
-    <p v-if="error" class="forge-list__error" role="alert">{{ error }}</p>
+    <p v-if="error" class="kodact-list__error" role="alert">{{ error }}</p>
 
     <TransitionGroup
       v-if="items.length || inherited.length"
       tag="ul"
-      name="forge-list"
-      class="forge-list__chips"
+      name="kodact-list"
+      class="kodact-list__chips"
       :aria-label="label"
     >
-      <li v-for="(item, index) in items" :key="'own-' + item" class="forge-list__chip" :class="{ 'forge-list__chip--mono': monospace }">
-        <span class="forge-list__chipText" :title="item">{{ item }}</span>
+      <li v-for="(item, index) in items" :key="'own-' + item" class="kodact-list__chip" :class="{ 'kodact-list__chip--mono': monospace }">
+        <span class="kodact-list__chipText" :title="item">{{ item }}</span>
         <button
           type="button"
-          class="forge-list__remove"
+          class="kodact-list__remove"
           :aria-label="`Remove ${item}`"
           :title="`Remove ${item}`"
           @click="$emit('remove', index)"
@@ -47,15 +47,15 @@
       <li
         v-for="item in inherited"
         :key="'inh-' + item"
-        class="forge-list__chip forge-list__chip--inherited"
-        :class="{ 'forge-list__chip--mono': monospace }"
+        class="kodact-list__chip kodact-list__chip--inherited"
+        :class="{ 'kodact-list__chip--mono': monospace }"
         :title="inheritedHint"
       >
-        <span class="codicon codicon-lock forge-list__lock" aria-hidden="true" />
-        <span class="forge-list__chipText">{{ item }}</span>
+        <span class="codicon codicon-lock kodact-list__lock" aria-hidden="true" />
+        <span class="kodact-list__chipText">{{ item }}</span>
       </li>
     </TransitionGroup>
-    <p v-else-if="emptyText" class="forge-list__empty">{{ emptyText }}</p>
+    <p v-else-if="emptyText" class="kodact-list__empty">{{ emptyText }}</p>
   </div>
 </template>
 
@@ -132,7 +132,7 @@ function onKeydown(event: KeyboardEvent): void {
 </script>
 
 <style scoped>
-.forge-list {
+.kodact-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -140,27 +140,27 @@ function onKeydown(event: KeyboardEvent): void {
   width: 100%;
 }
 
-.forge-list__add {
+.kodact-list__add {
   display: flex;
   gap: 8px;
   margin: 0;
 }
 
-.forge-list__input {
+.kodact-list__input {
   flex: 1 1 auto;
 }
 
-.forge-list__button {
+.kodact-list__button {
   flex: none;
 }
 
-.forge-list__error {
-  color: var(--forge-field-invalid);
+.kodact-list__error {
+  color: var(--kodact-field-invalid);
   font-size: 11px;
   margin: -2px 0 0;
 }
 
-.forge-list__chips {
+.kodact-list__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -169,12 +169,12 @@ function onKeydown(event: KeyboardEvent): void {
   padding: 0;
 }
 
-.forge-list__chip {
+.kodact-list__chip {
   align-items: center;
-  background: var(--forge-chip-bg);
-  border: 1px solid var(--forge-chip-border);
+  background: var(--kodact-chip-bg);
+  border: 1px solid var(--kodact-chip-border);
   border-radius: var(--corner-radius-medium);
-  color: var(--forge-chip-fg);
+  color: var(--kodact-chip-fg);
   display: inline-flex;
   font-size: 12px;
   gap: 4px;
@@ -183,54 +183,54 @@ function onKeydown(event: KeyboardEvent): void {
   padding: 0 4px 0 9px;
 }
 
-.forge-list__chip--mono .forge-list__chipText {
+.kodact-list__chip--mono .kodact-list__chipText {
   font-family: var(--app-monospace-font-family);
   font-size: 11.5px;
 }
 
-.forge-list__chipText {
+.kodact-list__chipText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* The list's meaning, carried by its Pajamas status hue: deny red, ask orange, allow green. */
-.forge-list[data-tone='danger'] .forge-list__chip {
-  --forge-tone: var(--forge-danger);
+.kodact-list[data-tone='danger'] .kodact-list__chip {
+  --kodact-tone: var(--kodact-danger);
 }
 
-.forge-list[data-tone='warning'] .forge-list__chip {
-  --forge-tone: var(--forge-warning);
+.kodact-list[data-tone='warning'] .kodact-list__chip {
+  --kodact-tone: var(--kodact-warning);
 }
 
-.forge-list[data-tone='success'] .forge-list__chip {
-  --forge-tone: var(--forge-success);
+.kodact-list[data-tone='success'] .kodact-list__chip {
+  --kodact-tone: var(--kodact-success);
 }
 
-.forge-list:not([data-tone='neutral']) .forge-list__chip:not(.forge-list__chip--inherited) {
-  background: color-mix(in srgb, var(--forge-tone) 11%, transparent);
-  border-color: color-mix(in srgb, var(--forge-tone) 32%, transparent);
-  color: var(--forge-tone);
+.kodact-list:not([data-tone='neutral']) .kodact-list__chip:not(.kodact-list__chip--inherited) {
+  background: color-mix(in srgb, var(--kodact-tone) 11%, transparent);
+  border-color: color-mix(in srgb, var(--kodact-tone) 32%, transparent);
+  color: var(--kodact-tone);
 }
 
-.forge-list:not([data-tone='neutral']) .forge-list__chip--inherited {
-  border-color: color-mix(in srgb, var(--forge-tone) 32%, transparent);
-  color: color-mix(in srgb, var(--forge-tone) 80%, var(--cursor-text-secondary));
+.kodact-list:not([data-tone='neutral']) .kodact-list__chip--inherited {
+  border-color: color-mix(in srgb, var(--kodact-tone) 32%, transparent);
+  color: color-mix(in srgb, var(--kodact-tone) 80%, var(--cursor-text-secondary));
 }
 
-.forge-list__chip--inherited {
+.kodact-list__chip--inherited {
   background: transparent;
   border-style: dashed;
   color: var(--cursor-text-secondary);
   padding-right: 9px;
 }
 
-.forge-list__lock {
+.kodact-list__lock {
   font-size: 11px;
   opacity: 0.7;
 }
 
-.forge-list__remove {
+.kodact-list__remove {
   align-items: center;
   background: transparent;
   border: none;
@@ -245,41 +245,41 @@ function onKeydown(event: KeyboardEvent): void {
   width: 18px;
 }
 
-.forge-list__remove .codicon {
+.kodact-list__remove .codicon {
   font-size: 12px;
 }
 
-.forge-list__remove:hover {
-  background: color-mix(in srgb, var(--forge-danger) 16%, transparent);
-  color: var(--forge-danger);
+.kodact-list__remove:hover {
+  background: color-mix(in srgb, var(--kodact-danger) 16%, transparent);
+  color: var(--kodact-danger);
 }
 
-.forge-list__remove:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+.kodact-list__remove:focus-visible {
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
-.forge-list__empty {
+.kodact-list__empty {
   color: var(--cursor-text-tertiary);
   font-size: 12px;
   margin: 0;
 }
 
-.forge-list-enter-active,
-.forge-list-leave-active {
+.kodact-list-enter-active,
+.kodact-list-leave-active {
   transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.forge-list-enter-from,
-.forge-list-leave-to {
+.kodact-list-enter-from,
+.kodact-list-leave-to {
   opacity: 0;
   transform: scale(0.94);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forge-list__remove,
-  .forge-list-enter-active,
-  .forge-list-leave-active {
+  .kodact-list__remove,
+  .kodact-list-enter-active,
+  .kodact-list-leave-active {
     transition: none;
   }
 }

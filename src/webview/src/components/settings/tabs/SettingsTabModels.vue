@@ -57,7 +57,7 @@
             </template>
           </SettingsCell>
 
-          <SettingsCell :divider="true" label="Add an endpoint or a model" description="Another endpoint, or another model from one you already have. Forge checks it answers before saving it.">
+          <SettingsCell :divider="true" label="Add an endpoint or a model" description="Another endpoint, or another model from one you already have. KodAct checks it answers before saving it.">
             <template #trailing>
               <Button variant="secondary" size="small" @click="addEndpoint">
                 <template #icon><span class="codicon codicon-add" aria-hidden="true" /></template>
@@ -157,7 +157,7 @@ import Switch from '../../Common/Switch.vue'
 import Dropdown from '../../Common/Dropdown.vue'
 import NumberInput from '../../Common/NumberInput.vue'
 import Button from '../../Common/Button.vue'
-import { DEFAULT_EFFORT_LEVELS, EFFORT_LABEL, effortLabel } from '../../forge/effort'
+import { DEFAULT_EFFORT_LEVELS, EFFORT_LABEL, effortLabel } from '../../kodact/effort'
 import { useSettingsStore } from '../../../composables/useSettingsStore'
 import { useSettingsScope } from '../../../composables/useSettingsScope'
 import { runHostAction, transport } from '../../../core/runtimeTransport'
@@ -195,7 +195,7 @@ function addEndpoint(): void {
   })
 }
 
-// ── Shown in the chat's menu or hidden (Forge's ~/.forge.json `disabledModels`) ──
+// ── Shown in the chat's menu or hidden (KodAct's ~/.kodact.json `disabledModels`) ──
 
 const disabledModels = ref<string[]>([])
 
@@ -272,7 +272,7 @@ function setEnvVarNumber(key: string, value: number) {
 <style scoped>
 .models__state {
   align-items: center;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   display: flex;
   font-size: 12px;
   gap: 10px;
@@ -289,19 +289,19 @@ function setEnvVarNumber(key: string, value: number) {
 }
 
 .models__emptyIcon {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 22px;
 }
 
 .models__emptyTitle {
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-size: 13px;
   font-weight: 500;
   margin: 0;
 }
 
 .models__emptyText {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   line-height: 17px;
   margin: 0 0 6px;
@@ -313,9 +313,9 @@ function setEnvVarNumber(key: string, value: number) {
   font-size: 12px;
 }
 
-/* A badge is weighted text, not a box (forge-style). */
+/* A badge is weighted text, not a box (kodact-style). */
 .models__inUse {
-  color: var(--forge-success);
+  color: var(--kodact-success);
   font-size: 11px;
   font-weight: 600;
   margin-left: 8px;

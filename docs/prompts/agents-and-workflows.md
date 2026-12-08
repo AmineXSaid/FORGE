@@ -8,8 +8,8 @@ prints the code.
 ## Goal
 
 When the model starts subagents (the `Agent`/`Task` tool) or a workflow (the
-`Workflow` tool, which Ultracode turns on), Forge must show **what is running and
-how it is going**, the way the official Claude Code extension does. Today Forge
+`Workflow` tool, which Ultracode turns on), KodAct must show **what is running and
+how it is going**, the way the official Claude Code extension does. Today KodAct
 ignores every task event the CLI sends, so a turn with five subagents looks
 like one spinner.
 
@@ -136,8 +136,8 @@ Status labels (`gz0`, just before @4800607):
   activityLabel, failure, result, section, sectionHeader, prompt, toolCalls,
   toolCall, toolCallSpacer, actions, dangerButton, counts`.
 - **Focus view** — `DL1` @3464344 + `NL1` @3469534 use `subagentTasks` to keep running
-  subagents visible (@5130791). Forge's `src/webview/src/core/focusView.ts` says
-  subagent spans (`uj0`/`PL1`/`gj0`, `IK1` rows) were **not ported** because Forge
+  subagents visible (@5130791). KodAct's `src/webview/src/core/focusView.ts` says
+  subagent spans (`uj0`/`PL1`/`gj0`, `IK1` rows) were **not ported** because KodAct
   had no task state — phase 4 ports them.
 
 ### Official host requests (extension.js)
@@ -145,7 +145,7 @@ Status labels (`gz0`, just before @4800607):
 | request | webview sender | host handler | behaviour |
 | --- | --- | --- | --- |
 | `stop_subagent` `{taskId}` | index.js @3315029 (`stopSubagent`), session @3511265 | dispatcher @3062759 → `stopSubagent` @3049664 | `withChannel(channelId, c => c.query.stopTask(taskId))` → `{type:"stop_subagent_response"}`; on error `{type:"stop_subagent_response", error:String(e)}`. Webview then marks a still-`working` agent `killed` via `_51` |
-| `get_subagent_transcript` `{sessionId, agentId}` | index.js @3315029 | `getSubagentTranscript` @3049731 | **validation**: session id valid (`y0`) **and** `agentId` matches `/^[A-Za-z0-9_-]{1,128}$/`, else `{error:"Not a session and agent id"}`; returns `{type:"get_subagent_transcript_response", messages}`. Official reads its own session store; Forge should use the SDK's `getSubagentMessages(sessionId, agentId)` (L866) — check the transcript dir option matches Forge's session location |
+| `get_subagent_transcript` `{sessionId, agentId}` | index.js @3315029 | `getSubagentTranscript` @3049731 | **validation**: session id valid (`y0`) **and** `agentId` matches `/^[A-Za-z0-9_-]{1,128}$/`, else `{error:"Not a session and agent id"}`; returns `{type:"get_subagent_transcript_response", messages}`. Official reads its own session store; KodAct should use the SDK's `getSubagentMessages(sessionId, agentId)` (L866) — check the transcript dir option matches KodAct's session location |
 
 Both follow B2 (six places): `src/shared/messages.ts`,
 `src/webview/src/transport/BaseTransport.ts`,
@@ -154,11 +154,11 @@ Both follow B2 (six places): `src/shared/messages.ts`,
 `.claude/skills/ui-parity/harness/mock-host.js`, and a spec under `test/`
 (including the rejection cases: bad agentId, bad sessionId, no running channel).
 
-## Forge today (ultimate_02 @ b46b832)
+## KodAct today (ultimate_02 @ b46b832)
 
 - `src/webview/src/core/Session.ts` ~L1376–1405: the `event.type === 'system'`
   branch handles only `api_retry` and `init`. Add the task dispatch here and the
-  state fields on the class; port the reset points into Forge's equivalents
+  state fields on the class; port the reset points into KodAct's equivalents
   (session load/rebuild and process reset).
 - Permission requests already carry `agentId`
   (`src/webview/src/core/PermissionRequest.ts:23`, host `ClaudeAgentService.ts:1031`),
@@ -169,7 +169,7 @@ Both follow B2 (six places): `src/shared/messages.ts`,
   `subagent_type` uses in index.js) and port that; do not invent a layout.
 - Composer footer: `src/webview/src/components/ButtonArea.vue` (holds the model pill);
   the agents pill goes beside it, as in the official footer.
-- Dialog primitive: find Forge's port of the official `i7` dialog (used by other
+- Dialog primitive: find KodAct's port of the official `i7` dialog (used by other
   official-ported dialogs such as the Rewind/Output-style pickers) and reuse it.
 - Styles: port `iHnHpw` and `EGyesg` modules from `index.css` with
   `pnpm run ui:port` (add the modules to `MODULES`), never hand-written colours

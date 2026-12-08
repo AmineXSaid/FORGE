@@ -424,7 +424,7 @@ export class OpenAiToAnthropicStream {
     if (this.repetition?.push(text)) {
       this.stoppedRepeating = true;
       this.note('stopped a reply that kept repeating the same text');
-      text += '\n\n[Forge stopped this reply because it kept repeating the same text.]';
+      text += '\n\n[KodAct stopped this reply because it kept repeating the same text.]';
     }
     const out: string[] = [];
     out.push(...this.closeThinkingBlock());
@@ -619,7 +619,7 @@ export class OpenAiToAnthropicStream {
       frame('content_block_delta', {
         type: 'content_block_delta',
         index,
-        delta: { type: 'signature_delta', signature: 'forge-bridge-unsigned' },
+        delta: { type: 'signature_delta', signature: 'kodact-bridge-unsigned' },
       }),
       frame('content_block_stop', { type: 'content_block_stop', index }),
     ];

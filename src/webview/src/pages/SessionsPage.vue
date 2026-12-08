@@ -20,7 +20,7 @@
                 sectionCollapseState, onUpdateSectionCollapseState, openSessionIds,
                 unreadSessionKeys, onSetSessionUnread, onNewSessionInGroup, …})]})]})
 
-    Forge's differences, each recorded in docs/forge-design.md:
+    KodAct's differences, each recorded in docs/kodact-design.md:
     - no endpoint stands where the official has no login: the setup page
       (EndpointWelcome, state A) in place of `In`;
     - the usage section (`f95`) is out of scope (account & usage), so the
@@ -78,10 +78,10 @@ import { transport, runHostAction } from '../core/runtimeTransport';
 import { RuntimeKey } from '../composables/runtimeContext';
 import { useSessionStore } from '../composables/useSessionStore';
 import type { Session } from '../core/Session';
-import SessionList from '../components/forge/SessionList.vue';
+import SessionList from '../components/kodact/SessionList.vue';
 import EndpointWelcome from '../components/welcome/EndpointWelcome.vue';
-import NewSessionRowIcon from '../components/forge/icons/NewSessionRowIcon.vue';
-import SectionChevronIcon from '../components/forge/icons/SectionChevronIcon.vue';
+import NewSessionRowIcon from '../components/kodact/icons/NewSessionRowIcon.vue';
+import SectionChevronIcon from '../components/kodact/icons/SectionChevronIcon.vue';
 import { sessionKey } from '../core/sessionStates';
 import { readKnownHasEndpoints, resolveHasEndpoints, writeKnownHasEndpoints } from '../utils/endpointWelcome';
 
@@ -107,7 +107,7 @@ const emit = defineEmits<{
 /* ------------------------------------------------ the no-endpoint setup */
 
 /**
- * The official shows its login page here until the user is signed in; Forge's
+ * The official shows its login page here until the user is signed in; KodAct's
  * equivalent question is whether any endpoint exists. Read as the chat reads
  * it (`resolveHasEndpoints`): the live answer, else the last one this view saw.
  */
@@ -142,7 +142,7 @@ function addEndpoint(): void {
 /* -------------------------------------------------- the section and list */
 
 // The page was built with the stored state (`collapsedPanelSectionsSeed`).
-runtime.sessionStore.seedCollapsedPanelSections(window.FORGE_BOOTSTRAP?.collapsedPanelSections);
+runtime.sessionStore.seedCollapsedPanelSections(window.KODACT_BOOTSTRAP?.collapsedPanelSections);
 
 /** `V0`: "sessions" is collapsed. */
 const collapsed = computed(() => store.collapsedPanelSections.value.includes('sessions'));

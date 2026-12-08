@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { InstantiationServiceBuilder } from './di/instantiationServiceBuilder';
 import { registerServices, ILogService, IClaudeAgentService, IWebViewService, IClaudeSdkService, IEndpointHealthService } from './services/serviceRegistry';
 import { VSCodeTransport } from './services/claude/transport/VSCodeTransport';
-import { registerForgeCommands, FORGE_VIEW_IDS, applySidebarContextKeys } from './commands/forgeCommands';
+import { registerKodActCommands, KODACT_VIEW_IDS, applySidebarContextKeys } from './commands/kodactCommands';
 import { watchUnhandledRejections } from './services/unhandledRejections';
 import { unsupportedPlatformMessage } from './services/claude/cliLaunch';
 import { editFollower } from './services/editor/followEdits';
@@ -34,7 +34,7 @@ export function activate(context: vscode.ExtensionContext) {
 	instantiationService.invokeFunction(accessor => {
 		const logService = accessor.get(ILogService);
 
-		// A rejection nothing caught, from Forge's own code, lands in Forge's
+		// A rejection nothing caught, from KodAct's own code, lands in KodAct's
 		// output channel rather than only in the extension host's log.
 		context.subscriptions.push(
 			watchUnhandledRejections(context.extensionPath, (message) => logService.error(message))
@@ -46,7 +46,7 @@ export function activate(context: vscode.ExtensionContext) {
 		editFollower.watchUser();
 		context.subscriptions.push(editFollower);
 
-		// Forge ships for Windows x64 and Linux x64 (one VSIX carries both
+		// KodAct ships for Windows x64 and Linux x64 (one VSIX carries both
 		// binaries). Anything else is said once, up front, rather than only as
 		// the chat's first failed launch.
 		const unsupported = unsupportedPlatformMessage();
@@ -56,14 +56,14 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 		logService.info('');
 		logService.info('╔════════════════════════════════════════╗');
-		logService.info('║            Forge activated             ║');
+		logService.info('║            KodAct activated             ║');
 		logService.info('╚════════════════════════════════════════╝');
 		logService.info('');
 
-		// Advisory CLI health check. Forge spawns the real `claude` binary, and its
+		// Advisory CLI health check. KodAct spawns the real `claude` binary, and its
 		// flags drift between versions, so surface the version and any environment
 		// problems here rather than as an opaque spawn error mid-conversation.
-		if (vscode.workspace.getConfiguration('forge').get<boolean>('runDoctorOnStartup', true)) {
+		if (vscode.workspace.getConfiguration('kodact').get<boolean>('runDoctorOnStartup', true)) {
 			const sdkService = accessor.get(IClaudeSdkService);
 			void sdkService.checkCliHealth().catch((e) => {
 				logService.warn(`claude doctor failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -77,10 +77,10 @@ export function activate(context: vscode.ExtensionContext) {
 		const webViewService = accessor.get(IWebViewService);
 		const claudeAgentService = accessor.get(IClaudeAgentService);
 
-		// Register the provider under every view id Forge contributes. VS Code only
+		// Register the provider under every view id KodAct contributes. VS Code only
 		// instantiates the view whose container is actually visible, so registering
 		// all of them is how the primary/secondary side bar fallback works.
-		const webviewProviders = FORGE_VIEW_IDS.map((viewId) =>
+		const webviewProviders = KODACT_VIEW_IDS.map((viewId) =>
 			vscode.window.registerWebviewViewProvider(
 				viewId,
 				webViewService,
@@ -116,21 +116,21 @@ export function activate(context: vscode.ExtensionContext) {
 	// 5b. Endpoint health: the interval timer and the settings watchers.
 	//     Nothing here is awaited. A sweep is a real completion per model, so it
 	//     runs only when the last one is older than
-	//     `forge.endpointHealth.syncIntervalMinutes` -- and activation must not
+	//     `kodact.endpointHealth.syncIntervalMinutes` -- and activation must not
 	//     wait on the network in any case. Every surface that needs a verdict
 	//     reads the stored one.
 	instantiationService.invokeFunction(accessor => {
 		context.subscriptions.push(accessor.get(IEndpointHealthService).activate());
 	});
 
-	// 6. Register commands. Declared once in commands/forgeCommands.ts; package.json
+	// 6. Register commands. Declared once in commands/kodactCommands.ts; package.json
 	//    mirrors that list and scripts/check-commands.mjs fails the build on drift.
-	registerForgeCommands(context, instantiationService);
+	registerKodActCommands(context, instantiationService);
 
 	// 7. Log completion
 	instantiationService.invokeFunction(accessor => {
 		const logService = accessor.get(ILogService);
-		logService.info('✓ Forge views registered');
+		logService.info('✓ KodAct views registered');
 		logService.info('');
 	});
 
@@ -144,6 +144,6 @@ export function activate(context: vscode.ExtensionContext) {
  * Extension Deactivation
  */
 export async function deactivate() {
-	// The terminal guards' hook server (Forge SDK), if a terminal started one.
+	// The terminal guards' hook server (KodAct SDK), if a terminal started one.
 	await disposeTerminalGuards();
 }

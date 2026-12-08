@@ -4,7 +4,7 @@ import {
 	slashCommandRows,
 	slashCommandSelection,
 	type CliSlashCommand,
-} from '../src/webview/src/components/forge/slashCommands';
+} from '../src/webview/src/components/kodact/slashCommands';
 
 const cmd = (name: string, extra: Partial<CliSlashCommand> = {}): CliSlashCommand => ({
 	name,
@@ -42,7 +42,7 @@ describe('slashCommandRows (official qz0)', () => {
 		]);
 	});
 
-	it('leaves out usage and context (out of scope in Forge)', () => {
+	it('leaves out usage and context (out of scope in KodAct)', () => {
 		const ids = slashCommandRows([cmd('usage'), cmd('context'), cmd('compact')]).map((r) => r.id);
 		expect(ids).toEqual(['slash-command-compact']);
 	});

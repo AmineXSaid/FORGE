@@ -11,7 +11,7 @@
       anything else   div.unknownContent "Unsupported content type: <code>"
 
     The attachment and IDE-context types (image, document, selection, ...) are
-    Forge's parsed forms of what the official reads out of a user message, and
+    KodAct's parsed forms of what the official reads out of a user message, and
     keep their own components.
   -->
   <div v-if="renderError !== undefined" class="fg-content__contentError">
@@ -47,7 +47,7 @@
     </div>
   </div>
   <ThinkingBlock v-else-if="view.type === 'thinking'" :block="view" :context="context" :is-currently-thinking="isPartial" />
-  <component :is="forgeBlock" v-else-if="forgeBlock" :block="view as any" :context="context" />
+  <component :is="kodactBlock" v-else-if="kodactBlock" :block="view as any" :context="context" />
   <div v-else class="fg-content__unknownContent">
     Unsupported content type: <code>{{ view.type }}</code>
   </div>
@@ -66,7 +66,7 @@ import ImageBlock from './blocks/ImageBlock.vue';
 import DocumentBlock from './blocks/DocumentBlock.vue';
 import InterruptBlock from './blocks/InterruptBlock.vue';
 import LLMErrorBlock from './blocks/LLMErrorBlock.vue';
-import ForgeNoteBlock from './blocks/ForgeNoteBlock.vue';
+import KodActNoteBlock from './blocks/KodActNoteBlock.vue';
 import SelectionBlock from './blocks/SelectionBlock.vue';
 import OpenedFileBlock from './blocks/OpenedFileBlock.vue';
 import DiagnosticsBlock from './blocks/DiagnosticsBlock.vue';
@@ -110,7 +110,7 @@ const view = computed(() => (revision.value > 0 ? ({ ...props.block } as Content
 /** `Hv` */
 const isToolReference = computed(() => (view.value as { type: string }).type === 'tool_reference');
 
-const forgeBlock = computed(() => {
+const kodactBlock = computed(() => {
   switch (view.value.type) {
     case 'image':
       return ImageBlock;
@@ -120,8 +120,8 @@ const forgeBlock = computed(() => {
       return InterruptBlock;
     case 'llm_error':
       return LLMErrorBlock;
-    case 'forge_note':
-      return ForgeNoteBlock;
+    case 'kodact_note':
+      return KodActNoteBlock;
     case 'selection':
       return SelectionBlock;
     case 'opened_file':

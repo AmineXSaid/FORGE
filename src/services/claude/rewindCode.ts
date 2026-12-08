@@ -13,7 +13,7 @@
  *              filesChanged:z.filesChanged,insertions:z.insertions,
  *              deletions:z.deletions,skippedLinks:z.skippedLinks}})}
  *
- * B3 says the webview is untrusted input, so Forge checks the two fields before
+ * B3 says the webview is untrusted input, so KodAct checks the two fields before
  * they reach the CLI's control protocol. The check is deliberately the same
  * shape as the official's own id check (`y0` / `SD0`, ported in
  * `sessionPermissionModes.ts`): a message uuid is minted with
@@ -43,7 +43,7 @@ export interface RewindCodePlan {
 
 /**
  * The request the host will act on, or `null` when it refuses. Refusing is
- * Forge's addition; the official would let a bad id reach the CLI, which
+ * KodAct's addition; the official would let a bad id reach the CLI, which
  * answers `canRewind:false`. Answering `canRewind:false` locally is the same
  * outcome without the round trip.
  */

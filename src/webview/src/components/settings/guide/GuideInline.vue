@@ -18,8 +18,8 @@ const parts = computed(() => splitInlineCode(props.text));
 .fg-guide-inline__code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--forge-surface-deep);
-  color: var(--forge-text);
+  background: var(--kodact-surface-deep);
+  color: var(--kodact-text);
   font-family: var(--app-monospace-font-family);
   font-size: 0.92em;
   white-space: nowrap;

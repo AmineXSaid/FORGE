@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module UxGN1Q).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-onboarding__<local>.
  */
 .fg-onboarding__containerBase {
@@ -29,7 +29,7 @@
   overflow:hidden;
   background:var(--app-secondary-background);
   max-width:340px;
-  box-shadow:0 2px 4px var(--forge-shadow-faint);
+  box-shadow:0 2px 4px var(--kodact-shadow-faint);
 }
 
 @media (max-width:249px),(max-height:399px) {
@@ -120,9 +120,9 @@
 
 .fg-onboarding__showMeButton {
   display:inline-flex;
-  background:var(--forge-brand-strong);
+  background:var(--kodact-brand-strong);
   cursor:pointer;
-  color:var(--forge-on-brand);
+  color:var(--kodact-on-brand);
   border:none;
   border-radius:3px;
   flex-shrink:0;
@@ -130,7 +130,7 @@
   align-items: center;
   margin-left:-4px;
   padding:1px 4px 0;
-  box-shadow:0 2px 5px var(--forge-brand-subtle);
+  box-shadow:0 2px 5px var(--kodact-brand-subtle);
 }
 
 @media (max-width:259px) {
@@ -158,7 +158,7 @@
 }
 
 .fg-onboarding__showMeButtonText {
-  color:var(--forge-on-brand);
+  color:var(--kodact-on-brand);
   white-space:nowrap;
   font-size:.85em;
   font-weight:590;
@@ -167,11 +167,11 @@
 
 .fg-onboarding__checkbox {
   position:relative;
-  border:1px solid var(--forge-brand);
+  border:1px solid var(--kodact-brand);
   border-radius:var(--corner-radius-small);
   cursor:pointer;
   display:flex;
-  background:var(--forge-brand-subtle);
+  background:var(--kodact-brand-subtle);
   flex-shrink:0;
   justify-content:center;
   align-items: center;
@@ -181,11 +181,11 @@
 }
 
 .fg-onboarding__checkbox:hover {
-  background:color-mix(in srgb, var(--forge-brand) 20%, transparent);
+  background:color-mix(in srgb, var(--kodact-brand) 20%, transparent);
 }
 
 .fg-onboarding__checkboxChecked {
-  background:var(--forge-brand-subtle);
+  background:var(--kodact-brand-subtle);
 }
 
 .fg-onboarding__checkIcon {
@@ -269,9 +269,9 @@
 }
 
 .fg-onboarding__suggestionBullet {
-  border:1px solid var(--forge-brand);
+  border:1px solid var(--kodact-brand);
   display:flex;
-  background:color-mix(in srgb, var(--forge-brand) 80%, transparent);
+  background:color-mix(in srgb, var(--kodact-brand) 80%, transparent);
   border-radius:23px;
   flex-shrink:0;
   justify-content:center;
@@ -281,7 +281,7 @@
 }
 
 .fg-onboarding__suggestionArrow {
-  color:var(--forge-on-brand);
+  color:var(--kodact-on-brand);
   width:15px;
   height:15px;
 }

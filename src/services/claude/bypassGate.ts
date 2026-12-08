@@ -2,8 +2,8 @@
  * Whether Claude Code will refuse bypass permissions in this environment.
  *
  * Found in a Dev Container (2026-09-25): VS Code Server runs as root there.
- * Picking "Bypass permissions" asked Forge to turn on
- * `forge.allowDangerouslySkipPermissions`, and from then on every launch
+ * Picking "Bypass permissions" asked KodAct to turn on
+ * `kodact.allowDangerouslySkipPermissions`, and from then on every launch
  * passed `allowDangerouslySkipPermissions`. The CLI exited at once:
  * "--dangerously-skip-permissions cannot be used with root/sudo privileges for
  * security reasons". That happened in Manual mode too, so no session could
@@ -19,7 +19,7 @@
  *   isSandboxEnvSet:()=>process.env.IS_SANDBOX==="1"
  *   isBubblewrapEnvSet:()=>a.CLAUDE_CODE_BUBBLEWRAP
  *
- * The allow option alone is enough to trip it, so where it applies Forge
+ * The allow option alone is enough to trip it, so where it applies KodAct
  * neither passes the option nor offers the row. The CLI refuses them anyway.
  */
 

@@ -36,7 +36,7 @@ they treat the pending messages", with `/backend-parity`.
   messages survive it and run (the receipt's `still_queued`). It never uses
   `cancel_queued` or `cancel_async_message`.
 
-## What Forge did
+## What KodAct did
 
 A message typed during a turn was **lost**:
 - `ChatInputBox` diverted it to a `queueMessage` event after clearing the box, and
@@ -57,16 +57,16 @@ The rest:
 
 | row | request | host result | UI effect | verdict |
 | --- | --- | --- | --- | --- |
-| Send during a turn | `io_message` (user, uuid, `origin: {kind:"human"}`) | written to the CLI at once; the channel records the uuid as pending (`pendingInputs.ts`) | row appears, box clears, nothing lost | **works**: harness (`__forgeIo` shows `duringTurn: true`); spec |
+| Send during a turn | `io_message` (user, uuid, `origin: {kind:"human"}`) | written to the CLI at once; the channel records the uuid as pending (`pendingInputs.ts`) | row appears, box clears, nothing lost | **works**: harness (`__kodactIo` shows `duringTurn: true`); spec |
 | Queued message runs as the next turn | CLI echo + `result.user_message_uuids` | pending cleared only when consumed | its reply follows; one row per message | **works**: harness ("Noted: first", "Noted: second"; one row each) |
-| Queued message folded into the running turn | echo mid-turn | consumed by that turn | one reply covers both; no duplicate row | **works**: harness (`__forgeFoldQueued`; "Noted: third / fourth, folded") |
+| Queued message folded into the running turn | echo mid-turn | consumed by that turn | one reply covers both; no duplicate row | **works**: harness (`__kodactFoldQueued`; "Noted: third / fourth, folded") |
 | Send button | none | none | idle and empty: disabled "Send message". Idle with text: Send. Turn and empty: Stop. Turn with text: Send | **works**: harness, all four states |
 | Escape | `interrupt_claude` | plain interrupt; queued messages survive | Escape that closes a menu does not stop the turn; the next Escape stops it and focus returns to the composer | **works**: harness, with real mouse and key input |
 | 50,000-character cap | none | none | text cut, with the official note | **spec** |
 | `/…` sent mid-turn | echo arms the re-read | `get_applied_settings` after the turn that ran it | settings shown are the ones the command set | **spec** (fails on the old code) |
 | Editor selection | `<ide_selection>` block | none | the footer chip shows "12 lines selected" and follows a change ("5 lines selected"); the first typed message carries lines 22-33, an unchanged selection is not sent again, and the next message after a change carries lines 40-44; slash commands never carry it | **works**: harness, and spec. The feed was broken: a Vue `watch` (and a Vue `computed`) over an alien signal never fired, so there was no chip and no context |
-| Selection chip look | none | none | its remove control is the official icon button with the `f9` glyph (`a75`), not a footer button with a codicon | **composer: 37/40 clean, 1 structural diff**, the send icon's sparks (forge-design.md row 2, intended) |
-| Endpoint switch with a message queued | `forge.endpointProfile` change | the channel stays until the queued message has had its turn, then relaunches | nothing lost across a switch | **spec** (host driven through its real output loop) |
+| Selection chip look | none | none | its remove control is the official icon button with the `f9` glyph (`a75`), not a footer button with a codicon | **composer: 37/40 clean, 1 structural diff**, the send icon's sparks (kodact-design.md row 2, intended) |
+| Endpoint switch with a message queued | `kodact.endpointProfile` change | the channel stays until the queued message has had its turn, then relaunches | nothing lost across a switch | **spec** (host driven through its real output loop) |
 
 Counts: 10 rows. 7 verified in the harness. 3 by spec only. None observed against
 the real CLI.
@@ -74,15 +74,15 @@ the real CLI.
 Not ported:
 - **`replayInsertIndex` placement** (`localTurnStarted`, `turnHadToolRound`,
   `foldedIntoTurn`). It decides where a replayed message *the webview never sent*
-  lands, such as one typed into the same session from another client. Forge's CLI
+  lands, such as one typed into the same session from another client. KodAct's CLI
   process has one client, so such messages only come from the CLI itself (hooks,
   task notifications), and they are appended. Unchanged from step 24.
-- **`promptInputActive`**: Forge's permission prompt has no such flag, so with a
+- **`promptInputActive`**: KodAct's permission prompt has no such flag, so with a
   prompt up, Escape always belongs to the prompt.
 
 One difference in mechanics, not behaviour:
 - The Escape handler reads `defaultPrevented` after the event has finished
-  dispatching, from `window`, rather than on `body`. Some of Forge's overlays
+  dispatching, from `window`, rather than on `body`. Some of KodAct's overlays
   (the "+" menu, the flyout, the Mermaid viewer) listen on `document` or
   `window`, where a `body` listener would run before them.
 - The "+" menu and the flyout now claim the Escape they use.
@@ -90,7 +90,7 @@ One difference in mechanics, not behaviour:
 ## Gates
 
 - `pnpm test`: 1885 passed, 8 skipped (`pendingMessages.spec.ts` 15 new).
-- `pnpm run typecheck:all`, `pnpm run lint:forge` and `pnpm run build`: clean.
+- `pnpm run typecheck:all`, `pnpm run lint:kodact` and `pnpm run build`: clean.
 
 ## Checklist for your VS Code (unverified until you run it)
 

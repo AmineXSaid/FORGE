@@ -1,10 +1,10 @@
 /**
  * Hermes agents on the Claude Agent SDK.
  *
- * Forge has two kinds of agent. A Claude Code agent (`.claude/agents`) is a
+ * KodAct has two kinds of agent. A Claude Code agent (`.claude/agents`) is a
  * subagent the CLI hands tasks to. A Hermes agent (this file) is who the whole
  * conversation runs as. Genesis ran its agents inside its own loop, where it
- * could filter every tool call itself. Forge's loop is the `claude` CLI, so the
+ * could filter every tool call itself. KodAct's loop is the `claude` CLI, so the
  * same definitions have to be expressed in terms the SDK understands before the
  * process starts (`scope.ts` has the why):
  *
@@ -23,8 +23,8 @@
  * The scope is fixed for the lifetime of a session, so switching agents starts
  * a new one.
  *
- * Agents are Markdown files with YAML frontmatter, in `.forge/agents` in the
- * workspace (or wherever `forge.agentsDir` points). The loader is ported from
+ * Agents are Markdown files with YAML frontmatter, in `.kodact/agents` in the
+ * workspace (or wherever `kodact.agentsDir` points). The loader is ported from
  * Genesis unchanged, so existing Hermes agent files work as they are.
  */
 import * as vscode from 'vscode';
@@ -86,7 +86,7 @@ export interface IAgentService {
   /** Agents that parse, plus warnings for the ones that do not. */
   list(): { agents: Agent[]; warnings: string[] };
 
-  /** The agent named by `forge.activeAgent`, if it exists. */
+  /** The agent named by `kodact.activeAgent`, if it exists. */
   getActive(): Agent | undefined;
 
   /** Translate an agent into the options the SDK needs. */
@@ -108,7 +108,7 @@ export interface IAgentService {
   getAgentsDir(): string;
 
   /**
-   * The directory, or undefined when `forge.agentsDir` is relative and no
+   * The directory, or undefined when `kodact.agentsDir` is relative and no
    * folder is open: a Hermes agent belongs to a workspace, so there is then
    * nowhere to write one.
    */
@@ -129,7 +129,7 @@ export class AgentService implements IAgentService {
   }
 
   private configuredDir(): string {
-    return vscode.workspace.getConfiguration('forge').get<string>('agentsDir', '') ?? '';
+    return vscode.workspace.getConfiguration('kodact').get<string>('agentsDir', '') ?? '';
   }
 
   list(): { agents: Agent[]; warnings: string[] } {
@@ -139,14 +139,14 @@ export class AgentService implements IAgentService {
   }
 
   getActive(): Agent | undefined {
-    const name = vscode.workspace.getConfiguration('forge').get<string>('activeAgent', '')?.trim();
+    const name = vscode.workspace.getConfiguration('kodact').get<string>('activeAgent', '')?.trim();
     if (!name) return undefined;
 
     const { agents } = this.list();
     const agent = agents.find((a) => a.name === name);
     if (!agent) {
       this.logService.warn(
-        `[agents] forge.activeAgent is "${name}", but no such agent exists in ${this.getAgentsDir()}. ` +
+        `[agents] kodact.activeAgent is "${name}", but no such agent exists in ${this.getAgentsDir()}. ` +
         `Available: ${agents.map((a) => a.name).join(', ') || '(none)'}.`,
       );
     }
@@ -207,13 +207,13 @@ export class AgentService implements IAgentService {
   /**
    * Per-agent endpoint binding.
    *
-   * Read from `forge.agentEndpoints`, a name -> profile map, rather than from the
+   * Read from `kodact.agentEndpoints`, a name -> profile map, rather than from the
    * agent file, so that sharing an agent definition does not also share one
    * machine's gateway configuration.
    */
   private endpointProfileFor(agent: Agent): string | undefined {
     const map = vscode.workspace
-      .getConfiguration('forge')
+      .getConfiguration('kodact')
       .get<Record<string, string>>('agentEndpoints', {});
     const value = map?.[agent.name];
     return typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -246,7 +246,7 @@ export class AgentService implements IAgentService {
   async create(agent: NewHermesAgent): Promise<string> {
     const dir = this.getWorkspaceAgentsDir();
     if (!dir) {
-      throw new Error('Open a folder first: a Hermes agent lives in the workspace, in .forge/agents.');
+      throw new Error('Open a folder first: a Hermes agent lives in the workspace, in .kodact/agents.');
     }
     return this.write(dir, agent.name, hermesAgentMarkdown(agent));
   }

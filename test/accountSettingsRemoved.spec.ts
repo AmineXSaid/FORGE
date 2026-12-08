@@ -1,7 +1,7 @@
 /**
  * Settings › General offers no "Login Method" (`forceLoginMethod`) and no
  * "API Key Helper" (`apiKeyHelper`) (the user's decision, 2026-09-29). Both
- * are account authentication, which is out of scope (CLAUDE.md): Forge
+ * are account authentication, which is out of scope (CLAUDE.md): KodAct
  * authenticates to its endpoints itself, with the key in the OS keychain.
  *
  * The host refuses them too. The page is untrusted input (B3), and

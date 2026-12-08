@@ -54,7 +54,7 @@ import { initSettingsStore, useSettingsStore } from '../composables/useSettingsS
 import type { SettingsScope } from '../composables/useSettingsStore';
 import { transport } from '../core/runtimeTransport';
 import { SETTINGS_SCOPE_KEY } from '../composables/useSettingsScope';
-import { isForgeSettingsTab, type ForgeSettingsTab } from '../../../shared/messages';
+import { isKodActSettingsTab, type KodActSettingsTab } from '../../../shared/messages';
 
 // Reuse global Transport instance
 const settingsStore = new SettingsStore(transport);
@@ -68,11 +68,11 @@ const { hasWorkspace, activeProfile } = useSettingsStore();
  * `select_settings_tab` push, because a bootstrap only runs once. Anything that
  * is not a real tab id leaves General selected.
  */
-const bootstrapTab = window.FORGE_BOOTSTRAP?.tab;
-const activeTab = ref<ForgeSettingsTab>(isForgeSettingsTab(bootstrapTab) ? bootstrapTab : 'general');
+const bootstrapTab = window.KODACT_BOOTSTRAP?.tab;
+const activeTab = ref<KodActSettingsTab>(isKodActSettingsTab(bootstrapTab) ? bootstrapTab : 'general');
 /** The sidebar hands back a plain string; only a real tab id is taken. */
 function selectTab(tab: string): void {
-  if (isForgeSettingsTab(tab)) activeTab.value = tab;
+  if (isKodActSettingsTab(tab)) activeTab.value = tab;
 }
 const stopSelectTab = transport.selectSettingsTab.add((tab) => {
   activeTab.value = tab;
@@ -84,11 +84,11 @@ const activeScope = ref<SettingsScope>('global');
 provide(SETTINGS_SCOPE_KEY, activeScope);
 
 /**
- * The ids are typed as `ForgeSettingsTab`, so a tab that is not in
- * `FORGE_SETTINGS_TABS` (the list the host validates against) is a type error
+ * The ids are typed as `KodActSettingsTab`, so a tab that is not in
+ * `KODACT_SETTINGS_TABS` (the list the host validates against) is a type error
  * rather than a row the "/" menu can never reach.
  */
-const tabs: Array<{ id: ForgeSettingsTab; label: string; icon: string; divider?: boolean; footer?: boolean }> = [
+const tabs: Array<{ id: KodActSettingsTab; label: string; icon: string; divider?: boolean; footer?: boolean }> = [
   // Profiles & Preferences
   { id: 'general', label: 'General', icon: 'mdi-cog' },
   { id: 'models', label: 'Models', icon: 'codicon-cube' },
@@ -107,12 +107,12 @@ const tabs: Array<{ id: ForgeSettingsTab; label: string; icon: string; divider?:
   { id: 'agents', label: 'Agents', icon: 'codicon-hubot' },
   { id: 'mcp-servers', label: 'MCP Servers', icon: 'codicon-cube-nodes' },
   { id: 'slash-commands', label: 'Slash Commands', icon: 'mdi-apple-keyboard-command' },
-  // Forge-only: the official has no endpoint concept. It sits at the end of
+  // KodAct-only: the official has no endpoint concept. It sits at the end of
   // Extensions & Customization because it is the same kind of thing -- where
   // the session's capabilities come from.
   { id: 'endpoints', label: 'Endpoints', icon: 'codicon-plug' },
-  // Forge-only: the local help `open_help` opens. The sidebar shows it at its
-  // foot, apart from the settings, because it is where you learn Forge rather
+  // KodAct-only: the local help `open_help` opens. The sidebar shows it at its
+  // foot, apart from the settings, because it is where you learn KodAct rather
   // than something you configure.
   { id: 'guide', label: 'Guide', icon: 'codicon-book', footer: true },
 ];
@@ -167,78 +167,78 @@ const currentTabComponent = computed(() => {
     --cursor-text-secondary: color-mix(in srgb, var(--vscode-foreground) 72%, transparent);
     --cursor-text-tertiary: var(--vscode-disabledForeground);
     --cursor-text-quaternary: color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
-    --cursor-text-red-primary: var(--forge-danger);
-    --cursor-text-red-secondary: color-mix(in srgb, var(--forge-danger) 68%, transparent);
-    --cursor-text-yellow-primary: var(--forge-warning);
+    --cursor-text-red-primary: var(--kodact-danger);
+    --cursor-text-red-secondary: color-mix(in srgb, var(--kodact-danger) 68%, transparent);
+    --cursor-text-yellow-primary: var(--kodact-warning);
     --cursor-text-yellow-secondary: color-mix(
       in srgb,
-      var(--forge-warning) 68%,
+      var(--kodact-warning) 68%,
       transparent
     );
-    --cursor-text-green-primary: var(--forge-success);
-    --cursor-text-green-secondary: color-mix(in srgb, var(--forge-success) 68%, transparent);
-    --cursor-text-magenta-primary: var(--forge-tool-accent-alt);
+    --cursor-text-green-primary: var(--kodact-success);
+    --cursor-text-green-secondary: color-mix(in srgb, var(--kodact-success) 68%, transparent);
+    --cursor-text-magenta-primary: var(--kodact-tool-accent-alt);
     --cursor-text-magenta-secondary: color-mix(
       in srgb,
-      var(--forge-tool-accent-alt) 68%,
+      var(--kodact-tool-accent-alt) 68%,
       transparent
     );
-    --cursor-text-cyan-primary: var(--forge-info);
-    --cursor-text-cyan-secondary: color-mix(in srgb, var(--forge-info) 68%, transparent);
+    --cursor-text-cyan-primary: var(--kodact-info);
+    --cursor-text-cyan-secondary: color-mix(in srgb, var(--kodact-info) 68%, transparent);
     --cursor-icon-primary: color-mix(in srgb, var(--vscode-foreground) 92%, transparent);
     --cursor-icon-secondary: color-mix(in srgb, var(--vscode-foreground) 64%, transparent);
     --cursor-icon-tertiary: color-mix(in srgb, var(--vscode-disabledForeground) 92%, transparent);
     --cursor-icon-quaternary: color-mix(in srgb, var(--vscode-foreground) 16%, transparent);
-    --cursor-icon-red-primary: var(--forge-danger);
-    --cursor-icon-red-secondary: color-mix(in srgb, var(--forge-danger) 64%, transparent);
-    --cursor-icon-yellow-primary: var(--forge-warning);
+    --cursor-icon-red-primary: var(--kodact-danger);
+    --cursor-icon-red-secondary: color-mix(in srgb, var(--kodact-danger) 64%, transparent);
+    --cursor-icon-yellow-primary: var(--kodact-warning);
     --cursor-icon-yellow-secondary: color-mix(
       in srgb,
-      var(--forge-warning) 64%,
+      var(--kodact-warning) 64%,
       transparent
     );
-    --cursor-icon-green-primary: var(--forge-success);
-    --cursor-icon-green-secondary: color-mix(in srgb, var(--forge-success) 64%, transparent);
-    --cursor-icon-magenta-primary: var(--forge-tool-accent-alt);
+    --cursor-icon-green-primary: var(--kodact-success);
+    --cursor-icon-green-secondary: color-mix(in srgb, var(--kodact-success) 64%, transparent);
+    --cursor-icon-magenta-primary: var(--kodact-tool-accent-alt);
     --cursor-icon-magenta-secondary: color-mix(
       in srgb,
-      var(--forge-tool-accent-alt) 64%,
+      var(--kodact-tool-accent-alt) 64%,
       transparent
     );
     --cursor-bg-primary: color-mix(in srgb, var(--vscode-foreground) 48%, transparent);
     --cursor-bg-secondary: color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
     --cursor-bg-tertiary: color-mix(in srgb, var(--vscode-foreground) 6%, transparent);
     --cursor-bg-elevated: var(--vscode-quickInput-background);
-    --cursor-bg-red-primary: var(--forge-danger);
-    --cursor-bg-red-secondary: color-mix(in srgb, var(--forge-danger) 6%, transparent);
-    --cursor-bg-yellow-primary: var(--forge-warning);
-    --cursor-bg-yellow-secondary: color-mix(in srgb, var(--forge-warning) 6%, transparent);
-    --cursor-bg-green-primary: var(--forge-success);
-    --cursor-bg-green-secondary: color-mix(in srgb, var(--forge-success) 6%, transparent);
-    --cursor-bg-magenta-primary: var(--forge-tool-accent-alt);
-    --cursor-bg-magenta-secondary: color-mix(in srgb, var(--forge-tool-accent-alt) 6%, transparent);
+    --cursor-bg-red-primary: var(--kodact-danger);
+    --cursor-bg-red-secondary: color-mix(in srgb, var(--kodact-danger) 6%, transparent);
+    --cursor-bg-yellow-primary: var(--kodact-warning);
+    --cursor-bg-yellow-secondary: color-mix(in srgb, var(--kodact-warning) 6%, transparent);
+    --cursor-bg-green-primary: var(--kodact-success);
+    --cursor-bg-green-secondary: color-mix(in srgb, var(--kodact-success) 6%, transparent);
+    --cursor-bg-magenta-primary: var(--kodact-tool-accent-alt);
+    --cursor-bg-magenta-secondary: color-mix(in srgb, var(--kodact-tool-accent-alt) 6%, transparent);
     --cursor-stroke-primary: var(--vscode-input-border);
     --cursor-stroke-secondary: var(--vscode-input-border);
     --cursor-stroke-tertiary: var(--vscode-input-border);
     --cursor-stroke-quaternary: var(--vscode-input-border);
-    --cursor-stroke-red-primary: var(--forge-danger);
-    --cursor-stroke-red-secondary: color-mix(in srgb, var(--forge-danger) 56%, transparent);
-    --cursor-stroke-yellow-primary: var(--forge-warning);
+    --cursor-stroke-red-primary: var(--kodact-danger);
+    --cursor-stroke-red-secondary: color-mix(in srgb, var(--kodact-danger) 56%, transparent);
+    --cursor-stroke-yellow-primary: var(--kodact-warning);
     --cursor-stroke-yellow-secondary: color-mix(
       in srgb,
-      var(--forge-warning) 56%,
+      var(--kodact-warning) 56%,
       transparent
     );
-    --cursor-stroke-green-primary: var(--forge-success);
+    --cursor-stroke-green-primary: var(--kodact-success);
     --cursor-stroke-green-secondary: color-mix(
       in srgb,
-      var(--forge-success) 56%,
+      var(--kodact-success) 56%,
       transparent
     );
-    --cursor-stroke-magenta-primary: var(--forge-tool-accent-alt);
+    --cursor-stroke-magenta-primary: var(--kodact-tool-accent-alt);
     --cursor-stroke-magenta-secondary: color-mix(
       in srgb,
-      var(--forge-tool-accent-alt) 56%,
+      var(--kodact-tool-accent-alt) 56%,
       transparent
     );
   }
@@ -257,26 +257,26 @@ const currentTabComponent = computed(() => {
 
 .cursor-settings-pane-outer-wrapper {
   /*
-   * The Settings page in the Forge style (.claude/skills/forge-style): the
+   * The Settings page in the KodAct style (.claude/skills/kodact-style): the
    * Anthropic layering in Pajamas neutrals. The tabs are written against the
    * --cursor-* names; re-pointing them here, for this subtree only, moves every
    * tab onto the Pajamas surfaces at once without touching the chat's tokens.
    */
-  --cursor-text-primary: var(--forge-text);
-  --cursor-text-tonedPrimary: var(--forge-text);
-  --cursor-text-secondary: var(--forge-text-muted);
-  --cursor-text-tertiary: var(--forge-text-subtle);
-  --cursor-icon-primary: var(--forge-text);
-  --cursor-icon-secondary: var(--forge-text-muted);
-  --cursor-icon-tertiary: var(--forge-text-subtle);
-  --cursor-bg-secondary: var(--forge-surface-hover);
-  --cursor-bg-tertiary: var(--forge-surface);
-  --cursor-stroke-primary: var(--forge-outline);
-  --cursor-stroke-secondary: var(--forge-hairline);
-  --cursor-stroke-tertiary: var(--forge-hairline);
-  --cursor-stroke-quaternary: var(--forge-hairline);
-  background-color: var(--forge-canvas);
-  color: var(--forge-text);
+  --cursor-text-primary: var(--kodact-text);
+  --cursor-text-tonedPrimary: var(--kodact-text);
+  --cursor-text-secondary: var(--kodact-text-muted);
+  --cursor-text-tertiary: var(--kodact-text-subtle);
+  --cursor-icon-primary: var(--kodact-text);
+  --cursor-icon-secondary: var(--kodact-text-muted);
+  --cursor-icon-tertiary: var(--kodact-text-subtle);
+  --cursor-bg-secondary: var(--kodact-surface-hover);
+  --cursor-bg-tertiary: var(--kodact-surface);
+  --cursor-stroke-primary: var(--kodact-outline);
+  --cursor-stroke-secondary: var(--kodact-hairline);
+  --cursor-stroke-tertiary: var(--kodact-hairline);
+  --cursor-stroke-quaternary: var(--kodact-hairline);
+  background-color: var(--kodact-canvas);
+  color: var(--kodact-text);
   display: flex;
   flex-direction: column;
   font-size: 12px;
@@ -486,7 +486,7 @@ const currentTabComponent = computed(() => {
 }
 
 .solid-switch-toggle:before {
-  background-color: var(--forge-on-accent);
+  background-color: var(--kodact-on-accent);
   border-radius: 50%;
   bottom: 2px;
   content: '';

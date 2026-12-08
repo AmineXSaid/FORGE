@@ -20,7 +20,7 @@
  *   - each release target's Claude Code binary, of the right kind (MZ, ELF),
  *     in resources/native-binaries/<target>/ and nothing else there, and the
  *     dev build's resources/native-binary/ kept out of the package;
- *   - Forge's own plugin (the Expert output style);
+ *   - KodAct's own plugin (the Expert output style);
  *   - the bundled ripgrep for each target, for file search;
  *   - the manifest fields and files vsce needs to run unattended.
  *
@@ -110,21 +110,21 @@ function head(file, length = 2) {
   }
 }
 
-// Forge's plugin: every launch loads it (`FORGE_PLUGIN_DIR`), and the mode
+// KodAct's plugin: every launch loads it (`KODACT_PLUGIN_DIR`), and the mode
 // menu's Expert row is its output style.
-const pluginManifest = at('resources/forge-plugin/.claude-plugin/plugin.json');
+const pluginManifest = at('resources/kodact-plugin/.claude-plugin/plugin.json');
 if (!existsSync(pluginManifest)) {
-  contents.push('resources/forge-plugin/.claude-plugin/plugin.json is missing.');
+  contents.push('resources/kodact-plugin/.claude-plugin/plugin.json is missing.');
 } else {
   try {
     const plugin = JSON.parse(readFileSync(pluginManifest, 'utf8'));
-    if (!plugin.name) contents.push('resources/forge-plugin/.claude-plugin/plugin.json has no "name".');
+    if (!plugin.name) contents.push('resources/kodact-plugin/.claude-plugin/plugin.json has no "name".');
   } catch (error) {
-    contents.push(`resources/forge-plugin/.claude-plugin/plugin.json does not parse: ${error.message}`);
+    contents.push(`resources/kodact-plugin/.claude-plugin/plugin.json does not parse: ${error.message}`);
   }
 }
-if (!existsSync(at('resources/forge-plugin/output-styles/expert.md'))) {
-  contents.push('resources/forge-plugin/output-styles/expert.md is missing (the Expert output style).');
+if (!existsSync(at('resources/kodact-plugin/output-styles/expert.md'))) {
+  contents.push('resources/kodact-plugin/output-styles/expert.md is missing (the Expert output style).');
 }
 
 /** Must match `RELEASE_TARGETS` in src/services/claude/cliLaunch.ts (a spec checks it). */
@@ -134,7 +134,7 @@ const isWindowsExe = (file) => head(file) === 'MZ';
 const isElf = (file) => head(file, 4) === '\x7fELF';
 
 if (legacyTarget && !universal) {
-  contents.push(`Forge ships one VSIX for ${RELEASE_TARGETS.join(' and ')}; pass --universal, not --target ${legacyTarget}.`);
+  contents.push(`KodAct ships one VSIX for ${RELEASE_TARGETS.join(' and ')}; pass --universal, not --target ${legacyTarget}.`);
 }
 
 if (universal) {
@@ -188,6 +188,6 @@ if (contents.length) {
 
 console.log(
   universal
-    ? `check-dist: the universal VSIX contents are complete (${RELEASE_TARGETS.join(', ')}: claude, ripgrep; forge-plugin; manifest).`
-    : 'check-dist: forge-plugin is complete (pass --universal to check a release package).',
+    ? `check-dist: the universal VSIX contents are complete (${RELEASE_TARGETS.join(', ')}: claude, ripgrep; kodact-plugin; manifest).`
+    : 'check-dist: kodact-plugin is complete (pass --universal to check a release package).',
 );

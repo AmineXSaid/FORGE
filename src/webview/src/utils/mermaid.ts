@@ -1,9 +1,9 @@
 /**
  * Mermaid diagrams in assistant markdown.
  *
- * **A Forge extension, not a port.** The official Claude Code webview has no
+ * **A KodAct extension, not a port.** The official Claude Code webview has no
  * mermaid at all (`grep -i mermaid webview/index.js` finds nothing), so there a
- * ```mermaid fence renders as an ordinary code block. Forge draws it instead.
+ * ```mermaid fence renders as an ordinary code block. KodAct draws it instead.
  *
  * Two things follow from that:
  * - the theme is ours, so every colour is read out of the Pajamas token layer at
@@ -63,17 +63,17 @@ export function toHex(colour: string): string {
 type ThemeVariables = Record<string, string | Record<string, string>>;
 
 function buildTheme(): { variables: ThemeVariables; key: string } {
-  // Forge's diagram palette (forge-tokens.css): Monad's sky, mint, gold and
+  // KodAct's diagram palette (kodact-tokens.css): Monad's sky, mint, gold and
   // coral washes, never the purple brand.
   const CHART_TOKENS = [
-    '--forge-diagram-1',
-    '--forge-diagram-2',
-    '--forge-diagram-3',
-    '--forge-diagram-4',
-    '--forge-diagram-5',
-    '--forge-diagram-6',
-    '--forge-diagram-7',
-    '--forge-diagram-8',
+    '--kodact-diagram-1',
+    '--kodact-diagram-2',
+    '--kodact-diagram-3',
+    '--kodact-diagram-4',
+    '--kodact-diagram-5',
+    '--kodact-diagram-6',
+    '--kodact-diagram-7',
+    '--kodact-diagram-8',
   ] as const;
   const SURFACE_TOKENS = [
     '--app-primary-background',
@@ -198,7 +198,7 @@ function buildTheme(): { variables: ThemeVariables; key: string } {
 }
 
 /**
- * The Monad register for diagrams (docs/forge-design.md): hairline pill
+ * The Monad register for diagrams (docs/kodact-design.md): hairline pill
  * nodes, thin curves, small mono labels, edge labels as quiet tags. Mermaid
  * scopes this under the diagram's own id, so it outranks its base theme; the
  * colours are tokens, resolved by the cascade because the SVG is inline.
@@ -211,22 +211,22 @@ const MONAD_CSS = `
      get the neo look's drop-shadow as well as flowchart nodes. */
   * { filter: none !important; }
   rect.actor { rx: 10px; ry: 10px; stroke-width: 1px; }
-  .packetBlock { fill: transparent; stroke: var(--forge-outline); stroke-width: 1px; }
-  .packetLabel, .packetByte { fill: var(--forge-text-muted); }
+  .packetBlock { fill: transparent; stroke: var(--kodact-outline); stroke-width: 1px; }
+  .packetLabel, .packetByte { fill: var(--kodact-text-muted); }
   .node rect { rx: 21px; ry: 21px; }
   .cluster rect { rx: 14px; ry: 14px; fill: transparent; stroke-width: 1px; stroke-dasharray: 2 3; }
-  .cluster-label, .cluster text { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; fill: var(--forge-text-muted); }
+  .cluster-label, .cluster text { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; fill: var(--kodact-text-muted); }
   .flowchart-link, .edgePath .path, .transition, .relation, .messageLine0, .messageLine1 {
     stroke-width: 1px;
   }
   .edgeLabel, .edgeLabel p, .edgeLabel span, .edgeLabel text {
-    font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--forge-text-muted); fill: var(--forge-text-muted);
+    font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--kodact-text-muted); fill: var(--kodact-text-muted);
   }
   .labelBkg, .edgeLabel rect { rx: 8px; ry: 8px; }
   /* Labels are measured before the small caps apply; never clip them. */
   .edgeLabel foreignObject, .label foreignObject { overflow: visible; }
   .fg-flow {
-    fill: none; stroke: var(--forge-running); stroke-width: 1.5px; stroke-linecap: round;
+    fill: none; stroke: var(--kodact-running); stroke-width: 1.5px; stroke-linecap: round;
     stroke-dasharray: 10 90; stroke-dashoffset: 100; opacity: 0.85; pointer-events: none;
     animation: fg-flow-run 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDGE, clampPosition, homePosition, keepBottom, readSaved } from '../src/webview/src/components/forge/btw/sideChatPlacement';
+import { EDGE, clampPosition, homePosition, keepBottom, readSaved } from '../src/webview/src/components/kodact/btw/sideChatPlacement';
 
 const view = { width: 900, height: 820 };
 const card = { width: 360, height: 420 };

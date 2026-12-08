@@ -1,7 +1,7 @@
 /**
  * The Expert row (production audit, Phase 6, item 2).
  *
- * `set_expert_mode {channelId, enabled}` turns the plugin's `forge:Expert`
+ * `set_expert_mode {channelId, enabled}` turns the plugin's `kodact:Expert`
  * output style on or off for one running session through the CLI's
  * session-scoped flag layer (`applyFlagSettings({outputStyle})`). The row is
  * first in the mode menu, in gold, first in the Shift+Tab cycle, and the
@@ -57,14 +57,14 @@ describe('set_expert_mode: the session flag layer', () => {
     return { s, applyFlagSettings };
   }
 
-  it("sets outputStyle to the plugin's forge:Expert, and null to turn it off", async () => {
+  it("sets outputStyle to the plugin's kodact:Expert, and null to turn it off", async () => {
     const { s, applyFlagSettings } = service();
     await s.setExpertMode('c1', true);
     await s.setExpertMode('c1', false);
-    expect(applyFlagSettings.mock.calls).toEqual([[{ outputStyle: 'forge:Expert' }], [{ outputStyle: null }]]);
+    expect(applyFlagSettings.mock.calls).toEqual([[{ outputStyle: 'kodact:Expert' }], [{ outputStyle: null }]]);
   });
 
-  it('refuses a channel Forge is not running', async () => {
+  it('refuses a channel KodAct is not running', async () => {
     const { s, applyFlagSettings } = service();
     await expect(s.setExpertMode('nope', true)).rejects.toThrow(/Channel not found/);
     expect(applyFlagSettings).not.toHaveBeenCalled();
@@ -140,14 +140,14 @@ describe('the menu and the cycle', () => {
     const ids = [...menu.matchAll(/id: '(\w+)'/g)].map((m) => m[1]);
     expect(ids[0]).toBe('expert');
     expect(ids).toEqual(['expert', 'default', 'acceptEdits', 'plan', 'bypassPermissions']);
-    expect(menu).toMatch(/\.fg-modeTint\[data-mode='expert'\] \{\n  color: var\(--forge-expert\);/);
+    expect(menu).toMatch(/\.fg-modeTint\[data-mode='expert'\] \{\n  color: var\(--kodact-expert\);/);
   });
 
   it('the gold is Pajamas orange-400 (orange-300 on dark), not the warning orange', () => {
-    const tokens = read('src/webview/src/styles/forge-tokens.css');
-    expect(tokens).toMatch(/--forge-expert:\s*var\(--pajamas-orange-400\);/);
-    expect(tokens).toMatch(/--forge-expert:\s*var\(--pajamas-orange-300\);/);
-    expect(tokens).toMatch(/--forge-warning:\s*var\(--pajamas-orange-500\);/);
+    const tokens = read('src/webview/src/styles/kodact-tokens.css');
+    expect(tokens).toMatch(/--kodact-expert:\s*var\(--pajamas-orange-400\);/);
+    expect(tokens).toMatch(/--kodact-expert:\s*var\(--pajamas-orange-300\);/);
+    expect(tokens).toMatch(/--kodact-warning:\s*var\(--pajamas-orange-500\);/);
   });
 
   it('Shift+Tab starts at Expert, and choosing Expert means Manual permissions', () => {

@@ -2,7 +2,7 @@
  * Syntax colouring for the command line of a Bash or PowerShell tool call.
  *
  * Not from the official webview: its tool rows print the command as plain text.
- * This is Forge's terminal treatment, so it is deliberately small -- a single
+ * This is KodAct's terminal treatment, so it is deliberately small -- a single
  * pass that tells commands, flags, strings, variables, operators, keywords and
  * comments apart well enough to read at a glance, not a shell parser.
  */

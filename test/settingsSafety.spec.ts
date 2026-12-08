@@ -1,5 +1,5 @@
 /**
- * Forge never damages the user's Claude Code settings.
+ * KodAct never damages the user's Claude Code settings.
  *
  * Found in the production-readiness audit (2026-09-24). On every VS Code start
  * the configuration service merged five defaults into ~/.claude/settings.json.
@@ -7,14 +7,14 @@
  *
  * - The file was read with a helper that answered `{}` when it did not parse
  *   (a comment, a trailing comma, a read while the CLI was writing it), so the
- *   "merge" wrote back Forge's five keys and nothing else: the user's settings
+ *   "merge" wrote back KodAct's five keys and nothing else: the user's settings
  *   were gone.
  * - Even when it parsed, the defaults (attribution off, `skipWebFetchPreflight`,
  *   three env variables) changed the Claude Code CLI everywhere, the terminal
- *   included, not only the sessions Forge launches.
+ *   included, not only the sessions KodAct launches.
  *
- * Now startup writes nothing there. The defaults go to Forge's own flag layer
- * (~/.claude/forge.json, passed with `--settings`), only for keys none of the
+ * Now startup writes nothing there. The defaults go to KodAct's own flag layer
+ * (~/.claude/kodact.json, passed with `--settings`), only for keys none of the
  * user's layers sets; every settings write refuses a file that does not parse;
  * and writes are atomic.
  */
@@ -29,7 +29,7 @@ let savedHome: Record<string, string | undefined>;
 
 const claudeDir = () => path.join(home, '.claude');
 const settingsPath = () => path.join(claudeDir(), 'settings.json');
-const forgeJsonPath = () => path.join(claudeDir(), 'forge.json');
+const kodactJsonPath = () => path.join(claudeDir(), 'kodact.json');
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 /** The file-system service surface the configuration service uses, on the real disk. */
@@ -45,8 +45,8 @@ const fileSystem = {
 /** A service, and the moment its startup work has finished. */
 async function start(): Promise<ConfigurationService> {
   const service = new ConfigurationService(fileSystem);
-  // `initialize()` runs from the constructor; wait for forge.json to land.
-  for (let i = 0; i < 100 && !fs.existsSync(forgeJsonPath()); i++) {
+  // `initialize()` runs from the constructor; wait for kodact.json to land.
+  for (let i = 0; i < 100 && !fs.existsSync(kodactJsonPath()); i++) {
     await new Promise((r) => setTimeout(r, 10));
   }
   await new Promise((r) => setTimeout(r, 20));
@@ -54,7 +54,7 @@ async function start(): Promise<ConfigurationService> {
 }
 
 beforeEach(() => {
-  home = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-settings-'));
+  home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-settings-'));
   savedHome = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   process.env.HOME = home;
   process.env.USERPROFILE = home;
@@ -87,7 +87,7 @@ describe('startup', () => {
 
   it('leaves a settings.json that does not parse untouched, instead of replacing it', async () => {
     // The data-loss case: a comment (or a trailing comma) used to read as {}
-    // and the file was rewritten with Forge's defaults alone.
+    // and the file was rewritten with KodAct's defaults alone.
     fs.mkdirSync(claudeDir(), { recursive: true });
     const original = '{\n  // my model\n  "model": "opus",\n}\n';
     fs.writeFileSync(settingsPath(), original);
@@ -97,9 +97,9 @@ describe('startup', () => {
     expect(fs.readFileSync(settingsPath(), 'utf8')).toBe(original);
   });
 
-  it("puts Forge's defaults in forge.json, for Forge's own launches only", async () => {
+  it("puts KodAct's defaults in kodact.json, for KodAct's own launches only", async () => {
     await start();
-    const flags = readJson(forgeJsonPath());
+    const flags = readJson(kodactJsonPath());
 
     expect(flags.attribution).toEqual({ commit: '', pr: '' });
     expect(flags.skipWebFetchPreflight).toBe(true);
@@ -120,9 +120,9 @@ describe('startup', () => {
     }));
 
     await start();
-    const flags = readJson(forgeJsonPath());
+    const flags = readJson(kodactJsonPath());
 
-    // forge.json outranks user settings, so a default here would silently win.
+    // kodact.json outranks user settings, so a default here would silently win.
     expect(flags).not.toHaveProperty('attribution');
     expect(flags.env).not.toHaveProperty('CLAUDE_CODE_ATTRIBUTION_HEADER');
     expect(flags.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC).toBe('1');
@@ -132,7 +132,7 @@ describe('startup', () => {
   it('leaves out a default variable the environment already sets', async () => {
     process.env.DISABLE_INSTALLATION_CHECKS = '0';
     await start();
-    expect(readJson(forgeJsonPath()).env).not.toHaveProperty('DISABLE_INSTALLATION_CHECKS');
+    expect(readJson(kodactJsonPath()).env).not.toHaveProperty('DISABLE_INSTALLATION_CHECKS');
     delete process.env.DISABLE_INSTALLATION_CHECKS;
   });
 });
@@ -159,11 +159,11 @@ describe('writes', () => {
 
   it('a key the user sets stops being one of the launch defaults', async () => {
     const service = await start();
-    expect(readJson(forgeJsonPath())).toHaveProperty('skipWebFetchPreflight');
+    expect(readJson(kodactJsonPath())).toHaveProperty('skipWebFetchPreflight');
 
     await service.updateSetting('skipWebFetchPreflight', false, 'global');
 
-    expect(readJson(forgeJsonPath())).not.toHaveProperty('skipWebFetchPreflight');
+    expect(readJson(kodactJsonPath())).not.toHaveProperty('skipWebFetchPreflight');
   });
 });
 
@@ -228,8 +228,8 @@ describe('extension config keys (B3)', () => {
 
   it('the service applies the check before writing', async () => {
     const service = await start();
-    await expect(service.updateExtensionConfig('nope' as any, 1 as any)).rejects.toThrow(/Unknown Forge setting/);
+    await expect(service.updateExtensionConfig('nope' as any, 1 as any)).rejects.toThrow(/Unknown KodAct setting/);
     await service.updateExtensionConfig('focusView', true);
-    expect(readJson(path.join(home, '.forge.json')).focusView).toBe(true);
+    expect(readJson(path.join(home, '.kodact.json')).focusView).toBe(true);
   });
 });

@@ -10,7 +10,7 @@
  * interrupts past the cap. In a process launched with `maxTurns` it only
  * counts, for the wrap-up nudge: never both caps at once.
  */
-import { STRICT_MAX_TURNS } from '../../forge-sdk/guards/loopGuard';
+import { STRICT_MAX_TURNS } from '../../kodact-sdk/guards/loopGuard';
 
 export interface TurnCount {
   /** Model turns since the user last spoke. */

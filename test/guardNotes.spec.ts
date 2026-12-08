@@ -1,9 +1,9 @@
 /**
  * 48b: guard send-backs shown as one-line notes, live and on reload.
  *
- * Live: the host's `forge_guard_note` reaches the channel's stream (only when
+ * Live: the host's `kodact_guard_note` reaches the channel's stream (only when
  * it has one), and `Session` appends exactly one tip row without ending the
- * turn. Reload: the session loader turns each Forge marker in a transcript row
+ * turn. Reload: the session loader turns each KodAct marker in a transcript row
  * (measured formats, CLI 2.1.274) into its own tip row. Both stay out of Focus
  * view. The marker and the one-line texts come from `shared/guardNotes.ts`.
  */
@@ -30,7 +30,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('shared/guardNotes', () => {
     it('finds every marker in a text, in order, and only known kinds', () => {
-        const text = `${guardMarker('loop')} a\n\n${guardMarker('step-budget')} b [Forge check: bogus — not a user message]`;
+        const text = `${guardMarker('loop')} a\n\n${guardMarker('step-budget')} b [KodAct check: bogus — not a user message]`;
         expect(guardMarkersIn(text)).toEqual(['loop', 'step-budget']);
         expect(isGuardNoteKind('claim')).toBe(true);
         expect(isGuardNoteKind('nope')).toBe(false);
@@ -44,18 +44,18 @@ describe('shared/guardNotes', () => {
     });
 });
 
-describe('live: forge_guard_note', () => {
-    it("reaches the channel's stream as one __forge_guard_note__ event", async () => {
+describe('live: kodact_guard_note', () => {
+    it("reaches the channel's stream as one __kodact_guard_note__ event", async () => {
         const t = new TestTransport(new EventEmitter(), new EventEmitter());
         const stream = t.launchClaude('c1');
-        t.feed({ type: 'forge_guard_note', channelId: 'c1', kind: 'edit-errors', detail: '1' });
+        t.feed({ type: 'kodact_guard_note', channelId: 'c1', kind: 'edit-errors', detail: '1' });
         const first = await stream[Symbol.asyncIterator]().next();
-        expect(first.value).toEqual({ type: '__forge_guard_note__', kind: 'edit-errors', detail: '1' });
+        expect(first.value).toEqual({ type: '__kodact_guard_note__', kind: 'edit-errors', detail: '1' });
     });
 
     it('is dropped for a channel the webview does not have', async () => {
         const t = new TestTransport(new EventEmitter(), new EventEmitter());
-        expect(() => t.feed({ type: 'forge_guard_note', channelId: 'nope', kind: 'claim' })).not.toThrow();
+        expect(() => t.feed({ type: 'kodact_guard_note', channelId: 'nope', kind: 'claim' })).not.toThrow();
         await tick();
     });
 
@@ -67,7 +67,7 @@ describe('live: forge_guard_note', () => {
 
     it('Session appends exactly one tip row and leaves the turn running', () => {
         const s = session();
-        s.processIncomingMessage({ type: '__forge_guard_note__', kind: 'claim' });
+        s.processIncomingMessage({ type: '__kodact_guard_note__', kind: 'claim' });
         expect(s.busy()).toBe(true);
         expect(s.messages()).toHaveLength(1);
         const row = s.messages()[0] as Message;
@@ -78,7 +78,7 @@ describe('live: forge_guard_note', () => {
 
     it('ignores an unknown kind', () => {
         const s = session();
-        s.processIncomingMessage({ type: '__forge_guard_note__', kind: 'whatever' });
+        s.processIncomingMessage({ type: '__kodact_guard_note__', kind: 'whatever' });
         expect(s.messages()).toHaveLength(0);
     });
 });
@@ -86,7 +86,7 @@ describe('live: forge_guard_note', () => {
 describe('reload: the session loader', () => {
     const base = { sessionId: 's1', timestamp: '2026-10-06T00:00:00Z' };
 
-    it('a Forge-marked hook_additional_context attachment becomes a note row', () => {
+    it('a KodAct-marked hook_additional_context attachment becomes a note row', () => {
         const rows = guardNotesFrom({
             ...base,
             uuid: 'a1',
@@ -96,7 +96,7 @@ describe('reload: the session loader', () => {
         expect(rows).toEqual([
             {
                 type: 'user',
-                message: { role: 'user', content: [{ type: 'forge_note', kind: 'claim', text: guardNoteText('claim') }] },
+                message: { role: 'user', content: [{ type: 'kodact_note', kind: 'claim', text: guardNoteText('claim') }] },
                 uuid: 'a1#note0',
                 session_id: 's1',
                 parent_tool_use_id: null,

@@ -18,7 +18,7 @@
 ## Corrections to the earlier draft of this file
 1. ~~"Compute `browserIntegrationSupported` the way the official does."~~ It is
    not computed in the webview, and the official's own test reads an auth status
-   Forge deliberately does not have. Forge gates on a resolvable Claude binary
+   KodAct deliberately does not have. KodAct gates on a resolvable Claude binary
    instead — the browser MCP server *is* that binary. See the results file.
 2. ~~"Wire `@browser:` tab mentions."~~ A bare `@browser:` is **not** a mention:
    the official regex does not match it. The row inserts that prefix so the

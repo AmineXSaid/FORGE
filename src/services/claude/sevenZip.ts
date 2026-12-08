@@ -1,5 +1,5 @@
 /**
- * rar, 7z and the other formats Node cannot open, inside Forge itself.
+ * rar, 7z and the other formats Node cannot open, inside KodAct itself.
  *
  * Asked for on 2026-10-03: "find a light, effective solution for .rar and .7z
  * ... so the model can see the unzipped files". The choice is `7z-wasm`
@@ -13,7 +13,7 @@
  * The archive is opened in 7-Zip's in-memory file system, never on disk:
  *   1. `l -slt` lists it first, so a bomb is refused before anything expands;
  *   2. `x` extracts into memory;
- *   3. Forge copies regular files out itself, each through `safeEntryPath`,
+ *   3. KodAct copies regular files out itself, each through `safeEntryPath`,
  *      so a hostile name cannot leave the folder and links are never written.
  * A placeholder password keeps 7-Zip from waiting on a prompt: a
  * password-protected archive fails with a reason instead of hanging.
@@ -95,7 +95,7 @@ function runMain(module: SevenZipModule, args: string[]): number {
  * file names are encrypted; a wrong one gets its clean "Wrong password?"
  * error. Unencrypted archives ignore it.
  */
-const NO_PASSWORD = '-pforge-no-password';
+const NO_PASSWORD = '-pkodact-no-password';
 
 /** `l -slt` output -> entry count and total unpacked size. */
 export function parseListing(lines: readonly string[]): { entries: number; bytes: number } {
@@ -118,7 +118,7 @@ const AES_CODER_ID = [0x06, 0xf1, 0x07, 0x01];
 
 /**
  * A .7z whose header is encrypted (`-mhe=on`). This WASM build throws instead
- * of reporting a wrong password for those, so Forge reads the header itself:
+ * of reporting a wrong password for those, so KodAct reads the header itself:
  * the start header points at the next header, and an encrypted one names the
  * AES coder there.
  */

@@ -13,7 +13,7 @@
  *   setContext("claude-vscode.sessionsListEnabled", true);
  *
  * So on any VS Code that can host it, the **chat** is in the secondary side bar
- * and the **activity bar** belongs to the sessions list. Forge instead defaulted
+ * and the **activity bar** belongs to the sessions list. KodAct instead defaulted
  * `preferredLocation` to `primary` and shipped `showSessionsSidebar` off, which
  * is the duplicate window that was reported.
  */
@@ -26,7 +26,7 @@ import {
   CTX_SESSIONS_LIST_ENABLED,
   applySidebarContextKeys,
   supportsSecondarySidebar,
-} from '../src/commands/forgeCommands';
+} from '../src/commands/kodactCommands';
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as any;
 
@@ -57,7 +57,7 @@ describe('the version gate, copied from the official', () => {
 describe('the context keys activation sets', () => {
   it('leaves the "no secondary side bar" key unset on a modern build', () => {
     // The official only ever sets it when unsupported; an absent key is falsy,
-    // so `!forge:doesNotSupportSecondarySidebar` is true without setting it.
+    // so `!kodact:doesNotSupportSecondarySidebar` is true without setting it.
     const exec = vi.spyOn(vscode.commands, 'executeCommand').mockResolvedValue(undefined as never);
     applySidebarContextKeys('1.138.0');
     const keys = exec.mock.calls.map((c) => c[1]);
@@ -84,32 +84,32 @@ describe('the context keys activation sets', () => {
 describe('what the manifest contributes', () => {
   const activitybar = manifest.contributes.viewsContainers.activitybar as any[];
   const secondary = manifest.contributes.viewsContainers.secondarySidebar as any[];
-  const chatPrimary = activitybar.find((c) => c.id === 'forge-sidebar');
-  const sessions = activitybar.find((c) => c.id === 'forge-sessions-sidebar');
-  const chatSecondary = secondary.find((c) => c.id === 'forge-sidebar-secondary');
+  const chatPrimary = activitybar.find((c) => c.id === 'kodact-sidebar');
+  const sessions = activitybar.find((c) => c.id === 'kodact-sessions-sidebar');
+  const chatSecondary = secondary.find((c) => c.id === 'kodact-sidebar-secondary');
 
   it('opens the chat as an editor tab by default, as Claude Code does', () => {
     // The official `claudeCode.preferredLocation` defaults to "panel" (a new tab).
-    expect(manifest.contributes.configuration.properties['forge.preferredLocation'].default)
+    expect(manifest.contributes.configuration.properties['kodact.preferredLocation'].default)
       .toBe('panel');
-    expect(manifest.contributes.configuration.properties['forge.preferredLocation'].enum)
+    expect(manifest.contributes.configuration.properties['kodact.preferredLocation'].enum)
       .toEqual(['panel', 'secondary', 'primary']);
   });
 
   it('shows the sessions list by default, so the activity bar has an entry', () => {
-    expect(manifest.contributes.configuration.properties['forge.showSessionsSidebar'].default)
+    expect(manifest.contributes.configuration.properties['kodact.showSessionsSidebar'].default)
       .toBe(true);
   });
 
   it('only puts the chat in the activity bar on an old build or by request', () => {
     expect(chatPrimary.when).toBe(
-      "forge:doesNotSupportSecondarySidebar || config.forge.preferredLocation == 'primary'",
+      "kodact:doesNotSupportSecondarySidebar || config.kodact.preferredLocation == 'primary'",
     );
   });
 
   it('gates the secondary container on the same key, negated', () => {
     expect(chatSecondary.when).toBe(
-      "!forge:doesNotSupportSecondarySidebar && config.forge.preferredLocation != 'primary'",
+      "!kodact:doesNotSupportSecondarySidebar && config.kodact.preferredLocation != 'primary'",
     );
   });
 
@@ -132,8 +132,8 @@ describe('what the manifest contributes', () => {
         Boolean(
           // eslint-disable-next-line no-new-func
           new Function('key', 'pref', `return ${clause
-            .replace(/forge:doesNotSupportSecondarySidebar/g, 'key')
-            .replace(/config\.forge\.preferredLocation/g, 'pref')}`)(noSecondary, preferred),
+            .replace(/kodact:doesNotSupportSecondarySidebar/g, 'key')
+            .replace(/config\.kodact\.preferredLocation/g, 'pref')}`)(noSecondary, preferred),
         );
 
       const inPrimary = evaluate(chatPrimary.when);
@@ -145,19 +145,19 @@ describe('what the manifest contributes', () => {
   );
 
   it('gives the sessions container the same title as the chat, like the official', () => {
-    expect(sessions.title).toBe('Forge');
-    expect(chatPrimary.title).toBe('Forge');
+    expect(sessions.title).toBe('KodAct');
+    expect(chatPrimary.title).toBe('KodAct');
   });
 
   it('gives the sessions view no name, so it does not stack a second header', () => {
-    const view = manifest.contributes.views['forge-sessions-sidebar'][0];
+    const view = manifest.contributes.views['kodact-sessions-sidebar'][0];
     expect(view.name).toBe('');
-    expect(view.id).toBe('forge.sessionsView');
+    expect(view.id).toBe('kodact.sessionsView');
   });
 
   it('every container uses the masked mark', () => {
     for (const container of [...activitybar, ...secondary]) {
-      expect(container.icon).toBe('resources/forge-logo.svg');
+      expect(container.icon).toBe('resources/kodact-logo.svg');
     }
   });
 });

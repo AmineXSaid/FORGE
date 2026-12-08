@@ -2,7 +2,7 @@
   <SettingsTab title="Plugins">
     <!--
       The official "Manage Plugins" dialog (`fH0`), as a Settings tab: the same
-      two views, rows, copy and requests, drawn in Forge's Settings style. Its
+      two views, rows, copy and requests, drawn in KodAct's Settings style. Its
       "Restart Claude to apply plugin changes" bar becomes a note, because a
       Settings page has no session to restart; new conversations load the
       change.
@@ -547,7 +547,7 @@ onMounted(load);
 
 <style scoped>
 .plugins__tabs {
-  border-bottom: 1px solid var(--forge-hairline);
+  border-bottom: 1px solid var(--kodact-hairline);
   display: flex;
   gap: 20px;
   margin-top: -12px;
@@ -558,7 +558,7 @@ onMounted(load);
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -571,21 +571,21 @@ onMounted(load);
 }
 
 .plugins__tab:hover {
-  color: var(--forge-text);
+  color: var(--kodact-text);
 }
 
 .plugins__tab--active {
-  border-bottom-color: var(--forge-text);
-  color: var(--forge-text);
+  border-bottom-color: var(--kodact-text);
+  color: var(--kodact-text);
 }
 
 .plugins__tab:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 2px;
 }
 
 .plugins__tabCount {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11px;
   font-weight: 600;
 }
@@ -593,7 +593,7 @@ onMounted(load);
 .plugins__note,
 .plugins__error {
   align-items: center;
-  border: 1px solid var(--forge-hairline);
+  border: 1px solid var(--kodact-hairline);
   border-radius: var(--corner-radius-large);
   display: flex;
   font-size: 12px;
@@ -603,14 +603,14 @@ onMounted(load);
 }
 
 .plugins__note {
-  background: var(--forge-surface);
-  color: var(--forge-text-muted);
+  background: var(--kodact-surface);
+  color: var(--kodact-text-muted);
 }
 
 .plugins__error {
-  background: var(--forge-danger-surface);
-  border-color: var(--forge-danger-border);
-  color: var(--forge-danger);
+  background: var(--kodact-danger-surface);
+  border-color: var(--kodact-danger-border);
+  color: var(--kodact-danger);
   justify-content: space-between;
 }
 
@@ -624,8 +624,8 @@ onMounted(load);
 }
 
 .plugins__failure {
-  background: var(--forge-surface);
-  border: 1px solid var(--forge-danger-border);
+  background: var(--kodact-surface);
+  border: 1px solid var(--kodact-danger-border);
   border-radius: var(--corner-radius-large);
   display: flex;
   flex-direction: column;
@@ -635,20 +635,20 @@ onMounted(load);
 }
 
 .plugins__failureTitle {
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-size: 12.5px;
   font-weight: 600;
   margin: 0;
 }
 
 .plugins__failureMessage {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   margin: 0;
 }
 
 .plugins__failureDetail {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-family: var(--app-monospace-font-family);
   font-size: 11px;
   margin: 2px 0 0;
@@ -664,7 +664,7 @@ onMounted(load);
 
 .plugins__state {
   align-items: center;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   display: flex;
   font-size: 12px;
   gap: 10px;
@@ -682,12 +682,12 @@ onMounted(load);
 }
 
 .plugins__emptyIcon {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 22px;
 }
 
 .plugins__emptyText {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   margin: 0;
   max-width: 44ch;
@@ -699,7 +699,7 @@ onMounted(load);
 }
 
 .plugins__searchIcon {
-  color: var(--forge-field-placeholder);
+  color: var(--kodact-field-placeholder);
   font-size: 13px;
   left: 23px;
   pointer-events: none;
@@ -715,7 +715,7 @@ onMounted(load);
 }
 
 .plugins__sectionHeader {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -731,7 +731,7 @@ onMounted(load);
 
 .plugins__item {
   align-items: flex-start;
-  border-top: 1px solid var(--forge-hairline);
+  border-top: 1px solid var(--kodact-hairline);
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -760,7 +760,7 @@ onMounted(load);
 
 .plugins__name {
   align-items: center;
-  color: var(--forge-text);
+  color: var(--kodact-text);
   display: inline-flex;
   flex-wrap: wrap;
   font-size: 12.5px;
@@ -769,25 +769,25 @@ onMounted(load);
 }
 
 .plugins__meta {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11px;
   font-weight: 600;
 }
 
 .plugins__description {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   line-height: 17px;
 }
 
 .plugins__from {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11.5px;
   overflow-wrap: anywhere;
 }
 
 .plugins__official {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 11px;
   font-weight: 600;
   margin-left: 6px;
@@ -796,12 +796,12 @@ onMounted(load);
 .plugins__link {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--forge-outline);
+  text-decoration-color: var(--kodact-outline);
   text-underline-offset: 2px;
 }
 
 .plugins__link:hover {
-  color: var(--forge-text);
+  color: var(--kodact-text);
   text-decoration-color: currentColor;
 }
 
@@ -813,11 +813,11 @@ onMounted(load);
 }
 
 .plugins__dot--on {
-  background: var(--forge-success);
+  background: var(--kodact-success);
 }
 
 .plugins__dot--off {
-  background: var(--forge-text-subtle);
+  background: var(--kodact-text-subtle);
 }
 
 .plugins__servers {
@@ -829,7 +829,7 @@ onMounted(load);
 
 .plugins__server {
   align-items: center;
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   display: inline-flex;
   font-family: var(--app-monospace-font-family);
   font-size: 11px;
@@ -852,7 +852,7 @@ onMounted(load);
   background: transparent;
   border: none;
   border-radius: var(--corner-radius-small);
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   cursor: pointer;
   display: inline-flex;
   height: 26px;
@@ -863,12 +863,12 @@ onMounted(load);
 }
 
 .plugins__iconButton:hover {
-  background: var(--forge-surface-hover);
-  color: var(--forge-text);
+  background: var(--kodact-surface-hover);
+  color: var(--kodact-text);
 }
 
 .plugins__iconButton--danger:hover {
-  color: var(--forge-danger);
+  color: var(--kodact-danger);
 }
 
 .plugins__iconButton[aria-busy='true'] {
@@ -876,7 +876,7 @@ onMounted(load);
 }
 
 .plugins__iconButton:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
@@ -888,10 +888,10 @@ onMounted(load);
 }
 
 .plugins__trust {
-  background: var(--forge-warning-surface);
-  border: 1px solid var(--forge-warning-border);
+  background: var(--kodact-warning-surface);
+  border: 1px solid var(--kodact-warning-border);
   border-radius: var(--corner-radius-medium);
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-size: 11.5px;
   line-height: 16px;
   margin: 0 0 2px;
@@ -900,10 +900,10 @@ onMounted(load);
 
 .plugins__scopeOption {
   align-items: baseline;
-  background: var(--forge-surface);
-  border: 1px solid var(--forge-outline);
+  background: var(--kodact-surface);
+  border: 1px solid var(--kodact-outline);
   border-radius: var(--corner-radius-medium);
-  color: var(--forge-text);
+  color: var(--kodact-text);
   cursor: pointer;
   display: flex;
   flex-wrap: wrap;
@@ -915,12 +915,12 @@ onMounted(load);
 }
 
 .plugins__scopeOption:hover {
-  background: var(--forge-surface-hover);
-  border-color: var(--forge-text-subtle);
+  background: var(--kodact-surface-hover);
+  border-color: var(--kodact-text-subtle);
 }
 
 .plugins__scopeOption:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
@@ -934,7 +934,7 @@ onMounted(load);
 }
 
 .plugins__scopeDescription {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 11.5px;
 }
 
@@ -946,7 +946,7 @@ onMounted(load);
   align-self: flex-start;
   background: none;
   border: none;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -956,7 +956,7 @@ onMounted(load);
 }
 
 .plugins__cancel:hover {
-  color: var(--forge-text);
+  color: var(--kodact-text);
 }
 
 .plugins__addForm {

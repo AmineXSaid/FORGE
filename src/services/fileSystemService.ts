@@ -414,9 +414,9 @@ export class FileSystemService implements IFileSystemService {
 	}
 
 	/**
-	 * The ripgrep Forge runs for file search.
+	 * The ripgrep KodAct runs for file search.
 	 *
-	 * The one Forge ships for this platform (`resources/ripgrep/x64-win32/rg.exe`
+	 * The one KodAct ships for this platform (`resources/ripgrep/x64-win32/rg.exe`
 	 * or `resources/ripgrep/x64-linux/rg`), else `rg` from PATH as the official 2.1.270 runs it
 	 * (`Uh0`: `process.platform==="win32"?"rg.exe":"rg"`). The bundled path used
 	 * to be resolved three folders above `dist/`, outside the extension, so the

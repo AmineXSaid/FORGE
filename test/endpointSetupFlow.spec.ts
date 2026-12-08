@@ -104,7 +104,7 @@ describe('a remote gateway', () => {
   it('asks for the key before the model, lists with it, checks each id, and puts answering ones first', async () => {
     const listModels = vi.fn(async (_p: any, secrets: (k: string) => string | undefined) => {
       // The listing is authenticated with the key being set up.
-      expect(secrets('forge.endpoint.gw.token')).toBe('sk-live-123');
+      expect(secrets('kodact.endpoint.gw.token')).toBe('sk-live-123');
       return { models: [{ id: 'dead' }, { id: 'slow' }, { id: 'fast' }, { id: 'text-embedding-3-small' }], listed: 4 };
     });
     let rows: any[] = [];
@@ -128,12 +128,12 @@ describe('a remote gateway', () => {
     expect(rows[0].description).toBe('answered in 100ms');
     expect(rows[2].description).toContain('did not answer');
     // The key is in the keychain; settings hold a reference.
-    expect(secrets.get('forge.endpoint.gw.token')).toBe('sk-live-123');
+    expect(secrets.get('kodact.endpoint.gw.token')).toBe('sk-live-123');
     expect(writes[0]).toEqual(['gw', {
       wire: 'openai', baseUrl: 'https://gw.example/v1',
-      auth: { kind: 'bearer', value: '${secret:forge.endpoint.gw.token}' }, model: 'fast',
+      auth: { kind: 'bearer', value: '${secret:kodact.endpoint.gw.token}' }, model: 'fast',
     }, 'user']);
-    // No "where to save": forge.endpoints is machine-scoped, so a repository
+    // No "where to save": kodact.endpoints is machine-scoped, so a repository
     // can never carry an endpoint (or its auth command) into someone's VS Code.
     expect(selected).toEqual([['gw', 'user']]);
   });
@@ -147,7 +147,7 @@ describe('a remote gateway', () => {
     const { d, writes } = deps({ listModels: vi.fn(async () => ({ models: [], listed: 0, error: 'The gateway returned 401 for /models.' })) });
     await runEndpointSetup(ui, d);
     expect(kinds[0]).toBe('header');
-    expect(writes[0][1].auth).toEqual({ kind: 'header', header: 'x-api-key', value: '${secret:forge.endpoint.anthropic.token}' });
+    expect(writes[0][1].auth).toEqual({ kind: 'header', header: 'x-api-key', value: '${secret:kodact.endpoint.anthropic.token}' });
     expect(writes[0][1].model).toBe('claude-sonnet-5');
   });
 });
@@ -188,7 +188,7 @@ describe('a failed save leaves nothing behind', () => {
       listModels: vi.fn(async () => ({ models: [{ id: 'fast' }], listed: 1 })),
     });
     await expect(runEndpointSetup(ui, d)).rejects.toThrow('read-only');
-    expect(d.deleteSecret).toHaveBeenCalledWith('forge.endpoint.gw.token');
+    expect(d.deleteSecret).toHaveBeenCalledWith('kodact.endpoint.gw.token');
     expect(secrets.size).toBe(0);
     expect(selected).toEqual([]);
   });
@@ -212,14 +212,14 @@ describe('a failed save leaves nothing behind', () => {
 });
 
 describe('another model from an endpoint that already works', () => {
-  const GW = parseProfile({ name: 'gw', wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'fast', auth: { kind: 'bearer', value: '${secret:forge.endpoint.gw.token}' } }, 'test');
+  const GW = parseProfile({ name: 'gw', wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'fast', auth: { kind: 'bearer', value: '${secret:kodact.endpoint.gw.token}' } }, 'test');
 
   it('copies the address and the key reference, asks only for the model and a name, and saves beside it', async () => {
     const { ui, asked } = scriptedUi({ from: GW }, ['slow', 'gw-slow']);
     const { d, writes, selected } = deps({
       profiles: [GW],
       takenNames: ['gw'],
-      rawProfile: () => ({ wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'fast', auth: { kind: 'bearer', value: '${secret:forge.endpoint.gw.token}' } }),
+      rawProfile: () => ({ wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'fast', auth: { kind: 'bearer', value: '${secret:kodact.endpoint.gw.token}' } }),
       listModels: vi.fn(async () => ({ models: [{ id: 'fast' }, { id: 'slow' }], listed: 2 })),
     });
     expect(await runEndpointSetup(ui, d)).toEqual({ name: 'gw-slow', model: 'slow' });
@@ -227,7 +227,7 @@ describe('another model from an endpoint that already works', () => {
     expect(d.storeSecret).not.toHaveBeenCalled();
     expect(writes).toEqual([['gw-slow', {
       wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'slow',
-      auth: { kind: 'bearer', value: '${secret:forge.endpoint.gw.token}' },
+      auth: { kind: 'bearer', value: '${secret:kodact.endpoint.gw.token}' },
     }, 'user']]);
     expect(selected).toEqual([['gw-slow', 'user']]);
   });

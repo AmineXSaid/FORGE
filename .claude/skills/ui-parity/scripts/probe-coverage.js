@@ -2,7 +2,7 @@
  * Coverage probe. Paste into the Browser pane against the running harness.
  *
  * Lists which official classes the app renders and which it never does. A class
- * the real UI has and Forge does not is a missing piece of interface -- this is
+ * the real UI has and KodAct does not is a missing piece of interface -- this is
  * the "button to button" check.
  *
  * Drive the app into the state you care about first: an empty transcript has no

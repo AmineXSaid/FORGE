@@ -1,10 +1,10 @@
 <template>
   <SettingsTab title="Skills">
-    <ForgeItemsList
+    <KodActItemsList
       kind="skills"
       intro="A skill is a folder with a SKILL.md: instructions the model loads on its own when a task matches the description. Create one here, or add a folder you already have."
       empty-title="No skills yet"
-      empty-text="Your first skill takes a name and one sentence about when to use it. Forge writes the SKILL.md and opens it."
+      empty-text="Your first skill takes a name and one sentence about when to use it. KodAct writes the SKILL.md and opens it."
       empty-icon="codicon-wand"
       :actions="[
         { id: 'create-skill', label: 'Create skill', icon: 'codicon-add' },
@@ -16,5 +16,5 @@
 
 <script setup lang="ts">
 import SettingsTab from '../SettingsTab.vue';
-import ForgeItemsList from '../ForgeItemsList.vue';
+import KodActItemsList from '../KodActItemsList.vue';
 </script>

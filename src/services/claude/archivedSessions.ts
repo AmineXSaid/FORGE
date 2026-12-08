@@ -49,7 +49,7 @@
  * Not ported, with the reason:
  * - the session-groups pruning in `unarchiveSession` (`tY(getSessionGroups(), …)`):
  *   session groups are not in scope, so there is no group to prune from;
- * - `teleportOriginOf` and the `remote:` key it pushes: Forge has no cross-window
+ * - `teleportOriginOf` and the `remote:` key it pushes: KodAct has no cross-window
  *   teleport.
  *
  * Kept free of `vscode` so the specs can drive it with a Map.

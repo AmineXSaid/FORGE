@@ -18,7 +18,7 @@ import {
   UNKNOWN_NAME_LIMIT,
   inputKey,
   isUnknownToolError,
-} from '../src/forge-sdk/guards/repeatGuard';
+} from '../src/kodact-sdk/guards/repeatGuard';
 
 const S = 'session-1';
 const NOT_FOUND = 'Error: No such tool available: ls.intent';

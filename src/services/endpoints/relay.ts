@@ -1,7 +1,7 @@
 /**
  * Local relay that puts the endpoint transport in front of the Claude CLI.
  *
- * Forge's backend is the real `claude` binary, spawned by the Agent SDK. That
+ * KodAct's backend is the real `claude` binary, spawned by the Agent SDK. That
  * binary talks to whatever `ANTHROPIC_BASE_URL` points at using plain Node fetch:
  * it has no client-certificate story, it will not read a custom CA bundle, it
  * cannot tunnel through an authenticating proxy, and it cannot reshape a request
@@ -180,7 +180,7 @@ export async function startRelay(options: RelayOptions): Promise<RunningRelay> {
     const actual = Buffer.from(presented);
     if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
       res.writeHead(401, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'Forge relay: bad token' } }));
+      res.end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'KodAct relay: bad token' } }));
       return;
     }
 

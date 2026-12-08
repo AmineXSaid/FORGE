@@ -8,7 +8,7 @@
  * introduce and neither shows up in a type check, so this is a build gate.
  *
  * Also verifies that every command referenced by a keybinding or menu entry, and
- * every `forge.*` setting referenced from a `when` clause, actually exists.
+ * every `kodact.*` setting referenced from a `when` clause, actually exists.
  *
  * Usage: node scripts/check-commands.mjs
  */
@@ -18,14 +18,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-const source = readFileSync(join(ROOT, 'src', 'commands', 'forgeCommands.ts'), 'utf8');
+const source = readFileSync(join(ROOT, 'src', 'commands', 'kodactCommands.ts'), 'utf8');
 
 const problems = [];
 
 // --- registry (source of truth) -------------------------------------------
-const registryBlock = source.match(/export const FORGE_COMMANDS = \[([\s\S]*?)\] as const;/)?.[1];
+const registryBlock = source.match(/export const KODACT_COMMANDS = \[([\s\S]*?)\] as const;/)?.[1];
 if (!registryBlock) {
-  console.error('check-commands: could not find FORGE_COMMANDS in src/commands/forgeCommands.ts');
+  console.error('check-commands: could not find KODACT_COMMANDS in src/commands/kodactCommands.ts');
   process.exit(1);
 }
 const registry = new Map(
@@ -38,11 +38,11 @@ const registry = new Map(
 // `(...args: unknown[]) => unknown` when the registration started forwarding
 // arguments, and a check that silently matches nothing reports every command
 // as unimplemented, which reads as 25 problems rather than as one stale regex.
-const implBlock = source.match(/const impls: Record<ForgeCommandId, \([^)]*\) => unknown> = \{([\s\S]*?)\n    \};/)?.[1] ?? '';
+const implBlock = source.match(/const impls: Record<KodActCommandId, \([^)]*\) => unknown> = \{([\s\S]*?)\n    \};/)?.[1] ?? '';
 if (!implBlock) {
-  problems.push('could not find the impls map in forgeCommands.ts -- has its declaration changed?');
+  problems.push('could not find the impls map in kodactCommands.ts -- has its declaration changed?');
 }
-const implemented = new Set([...implBlock.matchAll(/'(forge\.[a-zA-Z.]+)':/g)].map((m) => m[1]));
+const implemented = new Set([...implBlock.matchAll(/'(kodact\.[a-zA-Z.]+)':/g)].map((m) => m[1]));
 
 // --- manifest --------------------------------------------------------------
 const declared = new Map((manifest.contributes?.commands ?? []).map((c) => [c.command, c.title]));
@@ -54,7 +54,7 @@ for (const [id, title] of registry) {
     problems.push(`title mismatch for ${id}\n      registry: ${title}\n      manifest: ${declared.get(id)}`);
   }
   if (!implemented.has(id)) {
-    problems.push(`declared in FORGE_COMMANDS but has no entry in the impls map: ${id}`);
+    problems.push(`declared in KODACT_COMMANDS but has no entry in the impls map: ${id}`);
   }
 }
 for (const id of declared.keys()) {
@@ -73,8 +73,8 @@ for (const [where, command, when] of refs) {
   if (command && !declared.has(command)) {
     problems.push(`${where} refers to an undeclared command: ${command}`);
   }
-  // `config.forge.x` in a when-clause only resolves if the setting is contributed.
-  for (const m of String(when ?? '').matchAll(/config\.(forge\.[A-Za-z]+)/g)) {
+  // `config.kodact.x` in a when-clause only resolves if the setting is contributed.
+  for (const m of String(when ?? '').matchAll(/config\.(kodact\.[A-Za-z]+)/g)) {
     if (!manifest.contributes?.configuration?.properties?.[m[1]]) {
       problems.push(`${where} when-clause refers to an undeclared setting: ${m[1]}`);
     }
@@ -95,10 +95,10 @@ for (const w of manifest.contributes?.walkthroughs ?? []) {
 }
 
 if (problems.length) {
-  console.error(`\nForge command check: ${problems.length} problem(s)\n`);
+  console.error(`\nKodAct command check: ${problems.length} problem(s)\n`);
   for (const p of problems) console.error(`  - ${p}`);
-  console.error('\nsrc/commands/forgeCommands.ts is the source of truth; package.json mirrors it.\n');
+  console.error('\nsrc/commands/kodactCommands.ts is the source of truth; package.json mirrors it.\n');
   process.exit(1);
 }
 
-console.log(`Forge command check: clean (${registry.size} commands, ${refs.length} references)`);
+console.log(`KodAct command check: clean (${registry.size} commands, ${refs.length} references)`);

@@ -18,7 +18,7 @@ that uses [report-template.md](report-template.md).
 | transport | `src/webview/src/transport/BaseTransport.ts` |
 | dispatcher | `src/services/claude/ClaudeAgentService.ts` (the `switch` on `request.type`, ~L660–810) |
 | handlers | `src/services/claude/handlers/handlers.ts` |
-| SDK launch | `src/services/claude/ClaudeSdkService.ts` (`--settings ~/.claude/forge.json`, probes) |
+| SDK launch | `src/services/claude/ClaudeSdkService.ts` (`--settings ~/.claude/kodact.json`, probes) |
 | CLI flag gate | `src/services/claude/cliArgs.ts` + `test/cliArgs.spec.ts` |
 | "/" rows | `src/webview/src/components/ButtonArea.vue` (`menuCommands`, `runCommand`) |
 | mock host | `.claude/skills/ui-parity/harness/mock-host.js` |
@@ -104,7 +104,7 @@ that uses [report-template.md](report-template.md).
   endpoint from the UI, and the mark in VS Code's chrome](42-vsix-install-defects.md)
 - [43: The activity bar opens your history, not a second chat](43-sidebar-arrangement.md)
 - [44: Paste the token, not an environment variable name](44-endpoint-token-in-keychain.md)
-- 45: The endpoint setup card, and the welcome page's cube in the chrome — recorded as divergences #13-#15 in [forge-design.md](../forge-design.md)
+- 45: The endpoint setup card, and the welcome page's cube in the chrome — recorded as divergences #13-#15 in [kodact-design.md](../kodact-design.md)
 - [46: The "/" rows finally land, and setup starts from what is running](46-command-args-and-endpoint-discovery.md)
 
 ### Group 8: small models
@@ -112,7 +112,7 @@ that uses [report-template.md](report-template.md).
 - [48: Alpha mode (48b), and cut-off tool calls that are never run (48a)](48-alpha-mode.md) — added to scope by the user on 2026-10-06
 
 ## Constraints on every step
-- Every colour goes through `styles/forge-tokens.css`. Fonts are Anthropic Sans
+- Every colour goes through `styles/kodact-tokens.css`. Fonts are Anthropic Sans
   and GitLab Mono only.
 - No global preflight. No scoped `<style>` overrides on ported official classes.
   New CSS modules go in `scripts/port-official-css.mjs` `MODULES`.

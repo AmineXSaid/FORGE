@@ -1,5 +1,5 @@
 /**
- * Forge's tasks pane model (core/backgroundTasks.ts): every task type the CLI
+ * KodAct's tasks pane model (core/backgroundTasks.ts): every task type the CLI
  * reports, not only `local_agent` (sdk.d.ts 0.3.274, L5671/L5646/L5707/L5616).
  */
 import { describe, expect, it } from 'vitest';

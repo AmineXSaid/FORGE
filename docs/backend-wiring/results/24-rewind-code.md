@@ -33,15 +33,15 @@ and ports the two surfaces the flow needs: the `mo` confirm dialog and the `yH0`
 3. **"`userMessageId` belongs to this channel's transcript."** The official
    validates nothing — it destructures and passes through, and the CLI answers
    `canRewind:false` for an id it does not know. The host has no copy of the
-   transcript to check against. Forge validates the **shape** instead (B3): the
+   transcript to check against. KodAct validates the **shape** instead (B3): the
    same `SD0` uuid regex the session-id validator uses, since both sides mint
    message uuids with `crypto.randomUUID()`.
 4. **"Official error mapping."** There is no mapping: `if(z.error)throw Error(z.error)`.
    The response type therefore carries five fields, not six — `error` never
-   reaches the wire. Forge throws in the same place, and the existing
+   reaches the wire. KodAct throws in the same place, and the existing
    `handleRequest` → `{type:"error",error}` → `case "response"` → `reject` chain
    reproduces the official webview's view of a failure exactly. **This was
-   raised as a question before building; reading Forge's own transport answered
+   raised as a question before building; reading KodAct's own transport answered
    it, so no user decision was needed.**
 5. **The step file never mentions the picker.** "/" → Rewind opens `yH0`, a list
    of past user prompts; choosing one opens `mo` with `willForkAfter: true`, and
@@ -53,12 +53,12 @@ and ports the two surfaces the flow needs: the `mo` confirm dialog and the `yH0`
 but `VZ` has no `messageHovered` key and `index.css` has no such rule — checked
 both: one occurrence in `index.js`, zero in `index.css`, zero in the module map.
 The official therefore renders the literal class `undefined` while a user message
-is hovered. Forge omits it. Noted here because step 25 ports that element.
+is hovered. KodAct omits it. Noted here because step 25 ports that element.
 
-## The blocker found mid-step: Forge had no user-message uuids
+## The blocker found mid-step: KodAct had no user-message uuids
 
 `rewind_code` and `fork_conversation` both key off a **user message uuid**, and
-Forge produced none. Two independent causes, found by trying to seed a transcript
+KodAct produced none. Two independent causes, found by trying to seed a transcript
 in the harness:
 
 1. **Loading a conversation lost every uuid.** `convertMessage`
@@ -66,24 +66,24 @@ in the harness:
    `session_id`, and for an assistant row overwrote `uuid` with the API message
    id — which `Message.fromRaw` already derives into `betaMessageId` by itself.
    So a reopened conversation arrived with `uuid: undefined` on every row.
-2. **A live turn never got one.** Forge's `buildUserMessage` built the row
-   without a uuid, and Forge did not pass `--replay-user-messages`, so the CLI
+2. **A live turn never got one.** KodAct's `buildUserMessage` built the row
+   without a uuid, and KodAct did not pass `--replay-user-messages`, so the CLI
    never echoed one back either.
 
 Put to the user as a scope question with three options; the user chose **fix
 both**. What that took, and why it is smaller than it sounds:
 
-| Change | Official | Forge |
+| Change | Official | KodAct |
 | --- | --- | --- |
 | Mint the uuid client-side | `q=crypto.randomUUID(), U={type:"user",uuid:q,session_id:"",parent_tool_use_id:null,message:{…}}` (`index.js` @3497850) | `buildUserMessage` now returns the same shape. The CLI stores the uuid the client supplied — which is why the official's own replay guard matches on it. |
-| Pass the flag | `extraArgs:{debug:null,"debug-to-stderr":null,"enable-auth-status":null,"no-chrome":null,"replay-user-messages":null}` (`extension.js` @3309667) | `forgeBaseCliArgs()` in `cliArgs.ts`, used by `ClaudeSdkService.query()`. Not a PROTOCOL flag; Forge leaves out the two account/browser ones (out of scope, and step 28). |
+| Pass the flag | `extraArgs:{debug:null,"debug-to-stderr":null,"enable-auth-status":null,"no-chrome":null,"replay-user-messages":null}` (`extension.js` @3309667) | `kodactBaseCliArgs()` in `cliArgs.ts`, used by `ClaudeSdkService.query()`. Not a PROTOCOL flag; KodAct leaves out the two account/browser ones (out of scope, and step 28). |
 | Drop the echo of a prompt already on screen | `if("uuid"in $&&$.uuid&&J.some((Q)=>Q.uuid===$.uuid)){…}else{…insert…}` (`index.js` @3532789) | the same uuid match in `processAndAttachMessage`, before the append. |
 | Fix the loader | — | `convertMessage` carries `uuid: msg.uuid` and `session_id: msg.sessionId` on both row types. |
 
 **Not ported, and why:** the official's `replayInsertIndex` / `localTurnStarted`
 / `turnHadToolRound` bookkeeping, which decides *where* a replayed message the
 webview never sent (hook-injected, queued input, a compaction summary) lands
-relative to the running turn. Forge appends it. The duplicate-prompt risk — the
+relative to the running turn. KodAct appends it. The duplicate-prompt risk — the
 thing that made this a scope question — is handled entirely by the uuid guard,
 which is the official's own test. Placement is a refinement, and a separate step
 if the user wants it.
@@ -115,13 +115,13 @@ follows is exactly what was verified, and nothing is rounded up.
 > the Browser-pane tool was built (see "Oracle"). The clicks this step deferred
 > to step 25 — the `rewind` row and both dialogs — have now been made. Every row
 > marked **works** below was clicked, with its request read back out of
-> `__forgeSent`.
+> `__kodactSent`.
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
 | Dry run (dialog opens) | `{type:"rewind_code",userMessageId:U1,dryRun:true}` on the channel | `query.rewindFiles(id,{dryRun:true})`; five fields forwarded | the dialog lists 3 cwd-relative files, 42 insertions, 17 deletions | works |
 | Real run (confirm) | `{type:"rewind_code",userMessageId:U1}` — **the `dryRun` key absent, not `false`** | `rewindFiles(id,{dryRun:undefined})` | a `meta` row appended, `fg-chat__metaMessage fg-chat__metaMessageLines` / "Code rewind successful" | works — **but the files-on-disk effect is CLI-side and no harness can prove it**; checklist items 7–9 |
-| "Never mind" | nothing after the dry run | — | the dialog closes and `__forgeSent` still holds only the dry run | works |
+| "Never mind" | nothing after the dry run | — | the dialog closes and `__kodactSent` still holds only the dry run | works |
 | Nothing to restore | `dryRun:true` answering `filesChanged:[]` | — | "The code **has not changed**, so no code will be restored.", and the primary button **disabled** | works |
 | Checkpoint error | `rewind_code` | the host **throws** `result.error` | `.fg-changes__error` reads "No file checkpoint found"; primary disabled | works |
 | Closed channel | same, unknown `channelId` | `requireChannel` throws `Channel not found: …` | the request rejects | spec-verified |
@@ -143,7 +143,7 @@ official uses.
 
 ### `RewindFilesResult` (sdk.d.ts:3124) — all six fields
 
-| Field | SDK line | Official forwards | Forge surfaces | Where / why not |
+| Field | SDK line | Official forwards | KodAct surfaces | Where / why not |
 | --- | --- | --- | --- | --- |
 | `canRewind: boolean` | 3125 | yes | **yes** | gates the dialog's primary button (`rewindConfirmEnabled`), and a `false` from the confirm path becomes "Failed to rewind code" |
 | `error?: string` | 3126 | **no — thrown** | **yes, as a rejection** | `if (result.error) throw new Error(result.error)`, then the dialog's `.catch` puts it in `.fg-changes__error`. Adding it to the response instead would have been a protocol change, so it stays thrown. |
@@ -154,33 +154,33 @@ official uses.
 
 ### `Query.rewindFiles` (sdk.d.ts:2915) — the whole signature
 
-| Part | Forge surfaces | Note |
+| Part | KodAct surfaces | Note |
 | --- | --- | --- |
 | `userMessageId: string` | **yes** | validated as a uuid first (B3) |
-| `options?.dryRun?: boolean` | **yes, all three states** | `true` (preview), `false` and `undefined` (both real runs). The official only ever sends `true` and `undefined`; Forge accepts an explicit `false` too, because the type allows it and the transport can produce it. |
+| `options?.dryRun?: boolean` | **yes, all three states** | `true` (preview), `false` and `undefined` (both real runs). The official only ever sends `true` and `undefined`; KodAct accepts an explicit `false` too, because the type allows it and the transport can produce it. |
 
 There are no other options on `rewindFiles` — the object type is
 `{dryRun?: boolean}` and nothing else.
 
 ### `SDKUserMessageReplay` (sdk.d.ts:5923) — the type `--replay-user-messages` produces
 
-| Field | Forge surfaces | Where / why not |
+| Field | KodAct surfaces | Where / why not |
 | --- | --- | --- |
 | `type: 'user'` | yes | routed like any user row |
 | `message: MessageParam` | yes | the row's content |
 | `uuid: UUID` (**required** here, optional on `SDKUserMessage`) | **yes** | the replay guard's match key, and the rewind/fork target |
 | `isReplay: true` | **yes** | the guard only applies to replays; a plain stream row is untouched |
-| `session_id: string` | no | Forge tracks the session on `Session`, from `system/init`; a per-row copy adds nothing |
+| `session_id: string` | no | KodAct tracks the session on `Session`, from `system/init`; a per-row copy adds nothing |
 | `parent_tool_use_id: string \| null` | **yes** | already read by `rewindTargets` to skip a subagent's messages |
-| `tool_use_result?: unknown` | partly | Forge reads `toolUseResult` (the loader's name) when attaching a tool result; the SDK's snake_case twin on a replay row is not read. Recorded as a gap, not built: no in-scope row needs it. |
-| `priority?: 'now' \| 'next' \| 'later'` | no | queued-input ordering; Forge appends replays rather than placing them (see "Not ported" above) |
+| `tool_use_result?: unknown` | partly | KodAct reads `toolUseResult` (the loader's name) when attaching a tool result; the SDK's snake_case twin on a replay row is not read. Recorded as a gap, not built: no in-scope row needs it. |
+| `priority?: 'now' \| 'next' \| 'later'` | no | queued-input ordering; KodAct appends replays rather than placing them (see "Not ported" above) |
 | `origin?: SDKMessageOrigin` | no | peer / remote origins; Remote Control is out of scope |
 | `timestamp?: string` | yes | `Message.fromRaw` reads it for the picker's relative time |
-| `file_attachments?: unknown[]` | no | untyped in the SDK (`unknown[]`); Forge renders attachments from the message content blocks instead |
+| `file_attachments?: unknown[]` | no | untyped in the SDK (`unknown[]`); KodAct renders attachments from the message content blocks instead |
 
 ### `enableFileCheckpointing` (sdk.d.ts:1605) and what sits around it
 
-| Option | Forge surfaces | Why |
+| Option | KodAct surfaces | Why |
 | --- | --- | --- |
 | `enableFileCheckpointing?: boolean` | **yes — `true`, always** | `ClaudeSdkService.query()`. `rewindFiles` is a no-op without it, and the official has no toggle for it. |
 | `fallbackModel?: string` (1596, the option immediately before) | no | model selection, group 4, and not part of this feature |
@@ -192,7 +192,7 @@ There are no other options on `rewindFiles` — the object type is
 - `pnpm test`: `Test Files 26 passed (26) · Tests 631 passed (631)` (no unhandled errors)
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both clean, exit 0
 - `pnpm run build`: exit 0 — output tail in the commit's run; `build` is
-  `lint:forge && build:webview && build:extension`, `&&`-chained, so exit 0
+  `lint:kodact && build:webview && build:extension`, `&&`-chained, so exit 0
   already implies `lint:brand`, `lint:tokens` and `lint:commands`.
 
 ## Oracle
@@ -248,12 +248,12 @@ first.
 
 ### Requests recorded
 
-| Click | `__forgeSent` |
+| Click | `__kodactSent` |
 | --- | --- |
 | Open the dialog | `{type:"rewind_code",userMessageId:"1111…0001",dryRun:true}` |
 | Confirm | `{type:"rewind_code",userMessageId:"1111…0001"}` — **no `dryRun` key at all**, which is the step file's "`dryRun:false`" claim disproved in the harness as well as in the spec |
 | "Never mind" | nothing further |
-| Bad uuid / non-boolean `dryRun`, driven at the host | `{type:"rewind_code_response",canRewind:false}`, `refused:true` in `__forgeRewindLog`, `rewindFiles` never reached |
+| Bad uuid / non-boolean `dryRun`, driven at the host | `{type:"rewind_code_response",canRewind:false}`, `refused:true` in `__kodactRewindLog`, `rewindFiles` never reached |
 
 
 ## Specs added
@@ -287,7 +287,7 @@ first.
   keeping a replay the webview never sent, keeping a uuid-less replay, leaving
   non-replay rows alone, and still attaching a `tool_result` carried by a dropped
   echo; `convertMessage` on both row types, through `Message.fromRaw`, with the
-  meta / system / attachment drops intact; and `forgeBaseCliArgs` asserted
+  meta / system / attachment drops intact; and `kodactBaseCliArgs` asserted
   **as exported** (so deleting the flag in `ClaudeSdkService` fails the spec),
   plus the flag surviving the gate and still being disableable.
 
@@ -316,9 +316,9 @@ id; `replay-user-messages` dropped from the base map.
 | --- | --- |
 | The `rewind` registry row | Moved to step 25 by the user's decision: the official row rewinds **and forks**, so its backend is not complete until `fork_conversation` exists. B4. |
 | `message_rated` / the thumbs (`WU0`) | `out-of-scope.md`. It is the next function after `HU0` in the bundle, so it was read past while extracting this step; not built. |
-| A Forge setting for file checkpointing | The official has none, and the user chose "always on". A setting would also have to hide the Rewind row when off (B4), which is more surface than the feature. |
-| The composer's inline error line | The official routes `onRewindError` to `setInputError`, which renders in a composer error surface Forge has not ported (`.fg-chat__errorMessage` / `.fg-chat__errorDismiss` exist in the ported CSS but nothing renders them). Forge routes it to `showNotification` instead — a **deviation**, recorded here rather than hidden, and revertible by porting that surface in a later step. |
-| The official's replay **placement** (`replayInsertIndex`, `localTurnStarted`, `turnHadToolRound`, `foldedIntoTurn`) | Ported the uuid guard, not the placement. Forge appends a replayed message the webview never sent; the official inserts it at the replay index unless the local turn has started. Nothing duplicates either way — that is what the uuid guard prevents — so this is ordering, not correctness. A scope note the user can turn into its own step. |
+| A KodAct setting for file checkpointing | The official has none, and the user chose "always on". A setting would also have to hide the Rewind row when off (B4), which is more surface than the feature. |
+| The composer's inline error line | The official routes `onRewindError` to `setInputError`, which renders in a composer error surface KodAct has not ported (`.fg-chat__errorMessage` / `.fg-chat__errorDismiss` exist in the ported CSS but nothing renders them). KodAct routes it to `showNotification` instead — a **deviation**, recorded here rather than hidden, and revertible by porting that surface in a later step. |
+| The official's replay **placement** (`replayInsertIndex`, `localTurnStarted`, `turnHadToolRound`, `foldedIntoTurn`) | Ported the uuid guard, not the placement. KodAct appends a replayed message the webview never sent; the official inserts it at the replay index unless the local turn has started. Nothing duplicates either way — that is what the uuid guard prevents — so this is ordering, not correctness. A scope note the user can turn into its own step. |
 
 ## Pre-existing issues found (not fixed here)
 
@@ -356,4 +356,4 @@ proves the webview↔host contract only. Nothing below has been observed.
    hook, or queue a second prompt while a turn runs). **Expected:** that message
    now appears in the transcript. It was invisible before the flag. Its
    **position** may differ from the official's, which inserts it at the replay
-   index while Forge appends it — that is the one piece deliberately not ported.
+   index while KodAct appends it — that is the one piece deliberately not ported.

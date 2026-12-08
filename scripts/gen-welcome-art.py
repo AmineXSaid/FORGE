@@ -8,10 +8,10 @@ hammer), either on a solid black background or already cut out with
 transparency. The current source is the cut-out kind, kept in `assets/` (not
 shipped in the VSIX). The page needs two
 transparent cuts of it, as the official ships `welcome-art-dark.svg` and
-`welcome-art-light.svg` (see ForgeWelcomeArt.vue):
+`welcome-art-light.svg` (see KodActWelcomeArt.vue):
 
-- resources/forge-welcome-dark.png:  white ink, for a dark panel;
-- resources/forge-welcome-light.png: black ink, for a light one.
+- resources/kodact-welcome-dark.png:  white ink, for a dark panel;
+- resources/kodact-welcome-light.png: black ink, for a light one.
 
 The coloured objects are the same opaque pixels in both cuts, dark shading
 included, so the cube and the hammer look identical on either theme. Every other
@@ -112,11 +112,11 @@ def main() -> None:
     height = round(source.height * WIDTH / source.width)
     source = source.resize((WIDTH, height), Image.Resampling.LANCZOS)
     if is_cut_out(source):
-        cuts = {"forge-welcome-dark.png": source, "forge-welcome-light.png": source}
+        cuts = {"kodact-welcome-dark.png": source, "kodact-welcome-light.png": source}
     else:
         opaque = source.convert("RGB")
         whole, interior = object_masks(opaque)
-        cuts = {name: cut(opaque, whole, interior, ink) for name, ink in (("forge-welcome-dark.png", 255), ("forge-welcome-light.png", 0))}
+        cuts = {name: cut(opaque, whole, interior, ink) for name, ink in (("kodact-welcome-dark.png", 255), ("kodact-welcome-light.png", 0))}
     for name, art in cuts.items():
         path = OUT / name
         # A 256-colour palette with alpha: about a quarter of the size, and a

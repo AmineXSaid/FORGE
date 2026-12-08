@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import CloseIcon from '../../forge/icons/CloseIcon.vue';
+import CloseIcon from '../../kodact/icons/CloseIcon.vue';
 
 defineProps<{ label: string; dataUrl: string }>();
 

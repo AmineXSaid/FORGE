@@ -67,7 +67,7 @@ for the stream to end. Pinned by three regression specs.
 
 ## Validate
 - [x] Gates pass: `vitest` 701 passed / 5 skipped, `typecheck:all`,
-      `lint:forge`, `build`.
+      `lint:kodact`, `build`.
 - [x] Live E2E against omniroute (`http://localhost:20128/v1`, model
       `auto/best-fast` → `qwen3.8-omni-flash`): 5/5 — `count_tokens`, a
       non-streamed turn, a streamed turn with non-zero `input_tokens` **and**
@@ -80,7 +80,7 @@ Unverified against the real CLI — the agent cannot observe VS Code, and these
 steps exercise the spawned `claude` binary rather than the relay alone.
 
 1. Put a profile in `settings.json` pointing at your gateway, set
-   `forge.endpointProfile` to its name, and start a conversation.
+   `kodact.endpointProfile` to its name, and start a conversation.
    **Expected:** the output channel shows `[relay] <name>: http://127.0.0.1:<port> -> <baseUrl>`.
 2. Ask "list the files here". **Expected:** the Read/Bash tool actually runs, the
    loop continues, and the turn ends normally. This is the tool-call translation
@@ -92,5 +92,5 @@ steps exercise the spawned `claude` binary rather than the relay alone.
    which proves the `usage` passthrough, since compaction is driven by it.
 5. Point a profile at a wrong port. **Expected:** the error names
    `ECONNREFUSED` and says nothing is listening, rather than a generic failure.
-6. Unset `forge.endpointProfile`. **Expected:** the full existing
+6. Unset `kodact.endpointProfile`. **Expected:** the full existing
    `docs/backend-wiring/` checklist still passes unchanged.

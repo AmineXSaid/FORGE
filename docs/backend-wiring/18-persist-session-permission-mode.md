@@ -27,10 +27,10 @@ What the bundle says (read 2026-09-19; the original checklist below was wrong):
   (`adoptPersistedSessionMode`), else `initialPermissionMode`; the launch then
   starts the CLI in it, and the CLI's init overrules a restore it did not take.
 
-**Forge's choices** (see `results/18-persist-session-permission-mode.md`):
-Auto is kept out of Forge (user decision, step 17), so it is neither stored nor
+**KodAct's choices** (see `results/18-persist-session-permission-mode.md`):
+Auto is kept out of KodAct (user decision, step 17), so it is neither stored nor
 restored. The initial mode is Settings > General > "Default Permission Mode", the
-Forge equivalent of `claudeCode.initialPermissionMode`; because Forge's setting
+KodAct equivalent of `claudeCode.initialPermissionMode`; because KodAct's setting
 always has a value, the official's second layer (`persistDefaultPermissionMode`,
 the last mode picked) would never be read, and is not ported.
 

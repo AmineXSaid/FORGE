@@ -5,7 +5,7 @@ import { AppContext } from '../core/AppContext';
 import { SessionStore } from '../core/SessionStore';
 import { EventEmitter } from '../utils/events';
 import { transport, atMentionEvents, selectionEvents } from '../core/runtimeTransport';
-import { slashCommandRows } from '../components/forge/slashCommands';
+import { slashCommandRows } from '../components/kodact/slashCommands';
 import { openPlanPreviewFor } from '../core/planPreview';
 
 export interface RuntimeInstance {

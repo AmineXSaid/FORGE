@@ -1,6 +1,6 @@
 # Results, step 04: Assistant status dot follows `p85`
 
-Harness `--port 8735`, started from this build (checked: `window.__forgeSent` is
+Harness `--port 8735`, started from this build (checked: `window.__kodactSent` is
 an array; stylesheets `[1, 5, 9819]`; the served `main.js` has the step 03
 assembler). Each turn began with a real composer send (`io_message` user text
 "Run the build and read two files" and "Now stream a reply with a tool"), so
@@ -47,9 +47,9 @@ attaching through `processAndAttachMessage`, and `statusDotClass` for all four.
 ## Gates
 - `pnpm test`: 6 files, **69 tests** passed (10 new).
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc` clean (exit 0).
-- `pnpm run build`: exit 0. `Forge brand guardrail: clean (284 files scanned)`,
-  `Forge token check: clean (180 tokens used, 344 defined)`,
-  `Forge command check: clean (20 commands, 13 references)`, webview and extension built.
+- `pnpm run build`: exit 0. `KodAct brand guardrail: clean (284 files scanned)`,
+  `KodAct token check: clean (180 tokens used, 344 defined)`,
+  `KodAct command check: clean (20 commands, 13 references)`, webview and extension built.
 
 ## Oracle
 | Window (root) | Checked | Structural diffs | Note |
@@ -58,10 +58,10 @@ attaching through `processAndAttachMessage`, and `statusDotClass` for all four.
 | `Read package.json` row, class none / `dotSuccess` / `dotFailure` / `dotProgress` | 11 each | 8 rows each, identical output | the dot class changes nothing structural |
 | other tool rows (`Bash`, `Read` error, `Read` ok, mixed) | 8–23 | 6–11 rows | all inside the tool components (`fg-chat__message > > button/span/div`, `pre`), plus the row's size, which follows from them |
 
-The tool-row diffs already existed: they are Forge's tool components (not ported
+The tool-row diffs already existed: they are KodAct's tool components (not ported
 from official markup), and the oracle output is byte-identical whichever dot class
 the row carries. `probe-oracle.js` doesn't diff `::before`, so the dot itself was
-measured directly (table above). Colour differs by design (brand tokens `--forge-success`, `--forge-danger`).
+measured directly (table above). Colour differs by design (brand tokens `--kodact-success`, `--kodact-danger`).
 
 ## Rows deliberately left out and why
 None. `dotWarning` exists in the official CSS but `p85` never returns it.
@@ -69,7 +69,7 @@ None. `dotWarning` exists in the official CSS but `p85` never returns it.
 ## Issues that already existed, found but not fixed
 - The tool components inside assistant rows (`Bash`, `Read`, …) differ structurally
   from the official tool rows (oracle rows above). Not in group 1's scope.
-- A whole-turn oracle also flags `h3.fg-chat__screenReaderTurnHeading` (Forge
+- A whole-turn oracle also flags `h3.fg-chat__screenReaderTurnHeading` (KodAct
   visually-hidden styles vs official static). Not touched here.
 
 ## VS Code checklist for the user (unverified)

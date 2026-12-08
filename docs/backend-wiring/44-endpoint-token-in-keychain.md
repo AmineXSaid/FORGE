@@ -33,13 +33,13 @@ value.replace(/\$\{(env|file|secret):([^}]+)\}/g, (_m, kind, key) => {
 but every caller passed `secrets: (key) => process.env[key]`. So `${secret:K}`
 was an alias for `${env:K}` and nothing was stored anywhere. Five call sites did
 this: `endpointService`, and the diagnostics ladder, capability probe and model
-list in `forgeCommands`.
+list in `kodactCommands`.
 
 ## What changed
 
 **`services/endpoints/secretStore.ts`** — the plumbing:
 
-- `secretKeyFor(name)` → `forge.endpoint.<name>.token`, so two profiles cannot
+- `secretKeyFor(name)` → `kodact.endpoint.<name>.token`, so two profiles cannot
   collide on one token.
 - `collectSecretKeys(profile)` → every `${secret:…}` the profile refers to,
   scanning **only** the strings `applyAuth` actually interpolates: `auth.value`,
@@ -81,14 +81,14 @@ endpoint" command would be the place to clean it up, and there isn't one yet.
 | Surface | Before | After | Verdict |
 | --- | --- | --- | --- |
 | Add endpoint ▸ auth | "name of an environment variable" | the token, in a password box | **works** (spec); unverified in real VS Code |
-| What `settings.json` holds | `${env:VAR}` | `${secret:forge.endpoint.<name>.token}` | **works** (spec) |
+| What `settings.json` holds | `${env:VAR}` | `${secret:kodact.endpoint.<name>.token}` | **works** (spec) |
 | Where the token lives | an env var you set up | VS Code SecretStorage | **works** (spec); unverified in real VS Code |
 | `${secret:…}` resolution | `process.env[key]` — an env alias | keychain first, env fallback | **works** (spec) |
 | Diagnostics / probe / model list | `process.env[key]` | the same lookup a request gets | **works** (spec); unverified against a real gateway |
 | Existing `${env:VAR}` profiles | — | unchanged | **works** (spec) |
 
 **Counts:** 1329 unit tests (47 files, up from 1314), `typecheck:all`,
-`lint:forge` and `build` clean.
+`lint:kodact` and `build` clean.
 
 ## VS Code checklist for the user
 
@@ -99,14 +99,14 @@ Unverified — the agent cannot observe real VS Code.
    paste any string as the token. Save to **All workspaces**.
    *Expect:* the token box masks what you type.
 2. Open `settings.json`.
-   *Expect:* `"auth": { "kind": "bearer", "value": "${secret:forge.endpoint.kc-test.token}" }`
+   *Expect:* `"auth": { "kind": "bearer", "value": "${secret:kodact.endpoint.kc-test.token}" }`
    — and **no trace of the token itself** anywhere in the file.
-3. Run **Forge: Run Endpoint Diagnostics** against `kc-test`.
+3. Run **KodAct: Run Endpoint Diagnostics** against `kc-test`.
    *Expect:* it fails at the network rung against the fake host, **not** at the
    authentication rung with an empty credential. That is what proves the
    keychain value reached the request.
 4. In the token box, paste `${env:SOMETHING}`.
-   *Expect:* "Paste the token itself — Forge stores it in the OS keychain for
+   *Expect:* "Paste the token itself — KodAct stores it in the OS keychain for
    you."; the flow does not continue.
 5. Check an existing profile that uses `${env:VAR}`.
    *Expect:* it still resolves from the environment exactly as before.

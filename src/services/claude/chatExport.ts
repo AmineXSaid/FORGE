@@ -18,7 +18,7 @@
  */
 import * as crypto from 'node:crypto';
 
-export const CHAT_EXPORT_FORMAT = 'forge-chat';
+export const CHAT_EXPORT_FORMAT = 'kodact-chat';
 export const CHAT_EXPORT_VERSION = 1;
 /** Bounds on an imported file. */
 export const MAX_IMPORT_BYTES = 200 * 1024 * 1024;
@@ -83,7 +83,7 @@ export function buildExport(sessionId: string, rows: Record<string, unknown>[], 
     };
 }
 
-/** A file name for the save dialog: the title, made safe, then `.forge-chat.json`. */
+/** A file name for the save dialog: the title, made safe, then `.kodact-chat.json`. */
 export function exportFileName(title: string | undefined, sessionId: string): string {
     const base = (title ?? '')
         .replace(/[<>:"/\\|?*]/g, ' ')
@@ -91,7 +91,7 @@ export function exportFileName(title: string | undefined, sessionId: string): st
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 60);
-    return `${base || `conversation-${sessionId.slice(0, 8)}`}.forge-chat.json`;
+    return `${base || `conversation-${sessionId.slice(0, 8)}`}.kodact-chat.json`;
 }
 
 /** Validate an imported file. Throws with a reason the user can act on. */
@@ -105,10 +105,10 @@ export function parseImport(text: string): ChatExport {
     }
     const d = doc as Partial<ChatExport>;
     if (!d || typeof d !== 'object' || d.format !== CHAT_EXPORT_FORMAT) {
-        throw new Error('the file is not a Forge chat export (format "forge-chat")');
+        throw new Error('the file is not a KodAct chat export (format "kodact-chat")');
     }
     if (typeof d.version !== 'number' || d.version > CHAT_EXPORT_VERSION) {
-        throw new Error(`unsupported export version ${String(d.version)}; update Forge`);
+        throw new Error(`unsupported export version ${String(d.version)}; update KodAct`);
     }
     if (!Array.isArray(d.transcript) || d.transcript.length === 0) throw new Error('the export has no messages');
     if (d.transcript.length > MAX_IMPORT_ROWS) throw new Error('the export has too many rows');

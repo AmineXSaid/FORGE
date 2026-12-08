@@ -20,8 +20,8 @@ Two details the step file did not have:
 
 1. **The row passes no search string.** The official's "General config…" calls
    `openConfig()` bare and leans on the host's `$ || "claudeCode"` fallback.
-   Forge's fallback is `"forge"`, which is the prefix on every Forge setting.
-   So there is no "Forge brand search string" to decide — the correct port is
+   KodAct's fallback is `"kodact"`, which is the prefix on every KodAct setting.
+   So there is no "KodAct brand search string" to decide — the correct port is
    to send nothing, exactly as the official does.
 2. **`focusFirstEditorGroup` comes first.** Without it the settings editor can
    open behind whatever has focus. It is one line and it is in the official.
@@ -41,21 +41,21 @@ export type EndpointAction =
 ```
 
 The webview names an **action**; `ENDPOINT_ACTION_COMMANDS` in `handlers.ts`
-owns the mapping to a `forge.*` command. An unknown action throws rather than
+owns the mapping to a `kodact.*` command. An unknown action throws rather than
 no-opping, because a silent no-op is how "the button does nothing" happens —
 the defect this branch started with. The lookup uses
 `Object.prototype.hasOwnProperty`, so `__proto__`, `constructor` and `toString`
 are rejected like any other unknown action rather than resolving to something
 on `Object.prototype`.
 
-`forge.showLogs` needed no replacement: its only caller was "Report a problem",
-which step 33 removes. `forge.newConversation` had no webview caller at all.
+`kodact.showLogs` needed no replacement: its only caller was "Report a problem",
+which step 33 removes. `kodact.newConversation` had no webview caller at all.
 
 ## Step 33: the version row
 
 The official row is `[Report a problem, version]` under `justify-content:
-space-between`. Forge drops the button — feedback is out of scope, and the
-button Forge had opened the log channel, which is not what the official one
+space-between`. KodAct drops the button — feedback is out of scope, and the
+button KodAct had opened the log channel, which is not what the official one
 does. The ported `versionRow` rule is **not** overridden to move the remaining
 text: with one child, `space-between` leaves it at the start, and overriding a
 ported rule to "fix" that is the trap rule 4 names.
@@ -64,20 +64,20 @@ ported rule to "fix" that is the trap rule 4 names.
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| "/" ▸ General config… | `open_config` (no searchString) | `focusFirstEditorGroup`, then `openSettings "forge"` | settings editor, filtered | **works** (harness: `__forgeConfigSearches = ["forge"]`); unverified in real VS Code |
+| "/" ▸ General config… | `open_config` (no searchString) | `focusFirstEditorGroup`, then `openSettings "kodact"` | settings editor, filtered | **works** (harness: `__kodactConfigSearches = ["kodact"]`); unverified in real VS Code |
 | "/" ▸ View help docs | `open_help` | `env.openExternal(HELP_URL)` | the docs | **works** (harness: the official URL); unverified in real VS Code |
-| Endpoints ▸ Select… | `run_endpoint_action {select}` | `forge.selectEndpoint` | picker | **works** (harness) |
-| Endpoints ▸ Add… | `run_endpoint_action {add}` | `forge.addEndpoint` | guided flow | **works** (harness) |
-| Endpoints ▸ Open | `run_endpoint_action {edit}` | `forge.editEndpoints` | settings.json | **works** (harness) |
-| Endpoints ▸ Run | `run_endpoint_action {diagnostics}` | `forge.runEndpointDiagnostics` | ladder report | **works** (harness) |
-| Endpoints ▸ Probe | `run_endpoint_action {capabilities}` | `forge.detectCapabilities` | proposed block | **works** (harness) |
-| Endpoints ▸ List | `run_endpoint_action {models}` | `forge.listEndpointModels` | model picker | **works** (harness) |
-| Endpoints ▸ Show | `run_endpoint_action {status}` | `forge.endpointStatus` | output channel | **works** (harness) |
+| Endpoints ▸ Select… | `run_endpoint_action {select}` | `kodact.selectEndpoint` | picker | **works** (harness) |
+| Endpoints ▸ Add… | `run_endpoint_action {add}` | `kodact.addEndpoint` | guided flow | **works** (harness) |
+| Endpoints ▸ Open | `run_endpoint_action {edit}` | `kodact.editEndpoints` | settings.json | **works** (harness) |
+| Endpoints ▸ Run | `run_endpoint_action {diagnostics}` | `kodact.runEndpointDiagnostics` | ladder report | **works** (harness) |
+| Endpoints ▸ Probe | `run_endpoint_action {capabilities}` | `kodact.detectCapabilities` | proposed block | **works** (harness) |
+| Endpoints ▸ List | `run_endpoint_action {models}` | `kodact.listEndpointModels` | model picker | **works** (harness) |
+| Endpoints ▸ Show | `run_endpoint_action {status}` | `kodact.endpointStatus` | output channel | **works** (harness) |
 | "/" ▸ Report a problem | — | — | **row removed** | **removed** (out of scope, CLAUDE.md) |
 | `open_config_file {configType:"command:…"}` | — | rejected | error | **works** (harness + spec) |
 
 **Counts:** 1267 unit tests (44 files, up from 1253), `typecheck:all`,
-`lint:forge` and `build` clean.
+`lint:kodact` and `build` clean.
 
 ## Measurements
 
@@ -89,9 +89,9 @@ Posted at the stub host directly, the way a hostile webview would:
 | Posted | Answer |
 | --- | --- |
 | `open_config_file {configType:"command:workbench.action.quit"}` | `error: open_config_file no longer runs commands…` |
-| `open_config_file {configType:"command:forge.openSettings"}` | same error — **deleted, not narrowed** |
+| `open_config_file {configType:"command:kodact.openSettings"}` | same error — **deleted, not narrowed** |
 | `open_config_file {configType:"mcp-global"}` | `open_config_file_response` (file types still work) |
-| `run_endpoint_action {action:"forge.runDoctor"}` | `error: Unknown endpoint action` |
+| `run_endpoint_action {action:"kodact.runDoctor"}` | `error: Unknown endpoint action` |
 | `run_endpoint_action {action:"__proto__"}` | `error: Unknown endpoint action` |
 | `run_endpoint_action {action:"status"}` | `run_endpoint_action_response` |
 | `open_config {searchString: "x"×5000}` | recorded search string length **200** |
@@ -109,7 +109,7 @@ step, which is exactly the removed button. The version row's own markup:
 Unverified — the agent cannot observe real VS Code.
 
 1. "/" ▸ **General config…**
-   *Expect:* VS Code's settings editor opens, filtered to `forge`, in the first
+   *Expect:* VS Code's settings editor opens, filtered to `kodact`, in the first
    editor group.
 2. "/" ▸ **View help docs**
    *Expect:* `https://code.claude.com/docs/en/vs-code` opens in your browser.
@@ -117,7 +117,7 @@ Unverified — the agent cannot observe real VS Code.
    *Expect:* the version text `v0.1.0` and **no** "Report a problem".
 4. Settings ▸ Endpoints, click each of the seven buttons.
    *Expect:* Select… a picker; Add… the five questions; Open settings.json at
-   `forge.endpoints`; Run the diagnostics ladder; Probe the capability sweep;
+   `kodact.endpoints`; Run the diagnostics ladder; Probe the capability sweep;
    List the model picker; Show the output channel.
 5. Settings ▸ MCP Servers ▸ the global/project config buttons.
    *Expect:* still open their JSON files — `open_config_file` kept its file

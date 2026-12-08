@@ -5,7 +5,7 @@
       <SettingsSubSection>
         <SettingsCell
           label="Permission Mode"
-          description="Default behavior when Forge requests permission for an operation"
+          description="Default behavior when KodAct requests permission for an operation"
         >
           <template #label>
             <div class="flex items-center gap-2">
@@ -133,7 +133,7 @@
 
     <!-- Section 3: Additional Directories -->
     <SettingsSection title="Additional Directories">
-      <SettingsSubSection caption="Extra directories to include in the permission scope, allowing Forge to access files outside the project root.">
+      <SettingsSubSection caption="Extra directories to include in the permission scope, allowing KodAct to access files outside the project root.">
         <SettingsCell label="Directories" description="Paths to additional allowed directories">
           <template #label>
             <div class="flex items-center gap-2">

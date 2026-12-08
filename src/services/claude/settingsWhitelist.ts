@@ -7,7 +7,7 @@
  * belongs to -- `effortLevel` cannot be smuggled into the flag layer by passing
  * `flagsOnly`, and `outputStyle` will not be writable to user settings.
  *
- * Forge carries only the in-scope keys: `effortLevel` (step 11) and `ultracode`
+ * KodAct carries only the in-scope keys: `effortLevel` (step 11) and `ultracode`
  * (step 13; in scope since 2026-09-18). The official list also has
  * `switchModelsOnFlag` (userSettings) and `remoteControlAtStartup`
  * (userSettings); both are out of scope per `CLAUDE.md`, so they are absent and
@@ -27,7 +27,7 @@ export interface WritableSetting {
 }
 
 /**
- * The official `tu$`, restricted to Forge's scope.
+ * The official `tu$`, restricted to KodAct's scope.
  *
  * `effortLevel`'s check is the official's own: any string. The CLI owns the
  * valid set (it is model-dependent, and it clamps to `maxEffortLevel`), so the
@@ -52,20 +52,20 @@ export const WEBVIEW_WRITABLE_SETTINGS: Readonly<Record<string, WritableSetting>
 
 /**
  * Keys `apply_settings` owns, which therefore must never be pinned by the flag
- * settings file Forge launches with (`--settings ~/.claude/forge.json`).
+ * settings file KodAct launches with (`--settings ~/.claude/kodact.json`).
  *
  * Flag settings outrank user settings, so a profile that carried `effortLevel`
- * into forge.json would silently beat the user's own choice on every launch --
+ * into kodact.json would silently beat the user's own choice on every launch --
  * `CLAUDE.md` B6. The official has no such file: `effortLevel` lives in user
  * settings and reaches a running session only through `applyFlagSettings`, which
- * is session-scoped. Forge matches that by stripping these keys on profile sync,
+ * is session-scoped. KodAct matches that by stripping these keys on profile sync,
  * so the flag layer is a live-apply channel and never a store.
  */
 export const FLAG_SETTINGS_RESERVED_KEYS: readonly string[] = Object.freeze(
   Object.keys(WEBVIEW_WRITABLE_SETTINGS)
 );
 
-/** The official error strings, with Forge's file in place of `hostComms.ts`. */
+/** The official error strings, with KodAct's file in place of `hostComms.ts`. */
 export const notWritableMessage = (key: string): string =>
   `apply_settings: ${JSON.stringify(key)} cannot be written from the webview; ` +
   'add it to WEBVIEW_WRITABLE_SETTINGS in settingsWhitelist.ts if a webview control needs it';
@@ -140,7 +140,7 @@ export function mergeSettings(
 }
 
 /**
- * Drop the keys `apply_settings` owns before a profile is written to forge.json.
+ * Drop the keys `apply_settings` owns before a profile is written to kodact.json.
  * Everything else a profile carries (env, permissions, mcpServers, model, …)
  * still overlays, because that is what a profile is for.
  */

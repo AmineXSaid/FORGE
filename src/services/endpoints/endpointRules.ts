@@ -1,5 +1,5 @@
 /**
- * Rules Forge adds to the system prompt of every session on a given gateway.
+ * Rules KodAct adds to the system prompt of every session on a given gateway.
  *
  * Asked for on 2026-09-25: every model served by the company gateway
  * (gpt.technica-engineering.net) must follow strict rules. A model there
@@ -7,7 +7,7 @@
  * length. The rules belong to the gateway, not to a profile: each user names
  * their profile differently ("TE-GW" for one, something else for the next),
  * and the base URL's path varies (`/v1`, `/api/v1`). So they are matched on the
- * host of the profile's `baseUrl`, and ship with Forge in
+ * host of the profile's `baseUrl`, and ship with KodAct in
  * `resources/endpoint-rules/<host>.md`, with nothing to configure.
  *
  * They are appended to Claude Code's own system prompt (the SDK's
@@ -38,7 +38,7 @@ export function rulesHost(baseUrl: string | undefined): string | undefined {
 }
 
 /**
- * The rules for the gateway a profile points at, or undefined when Forge ships
+ * The rules for the gateway a profile points at, or undefined when KodAct ships
  * none for it.
  *
  * @param resolve maps a path relative to the extension folder to an absolute
@@ -116,7 +116,7 @@ export function alphaRulesFor(
 /** The line that retracts the Alpha rules in a running conversation when the switch goes off. */
 export const ALPHA_RULES_OFF = 'Alpha mode is off: the Alpha working rules no longer apply.';
 
-/** The `systemPrompt.append` text: Forge's own, then an agent's, then the gateway's rules. */
+/** The `systemPrompt.append` text: KodAct's own, then an agent's, then the gateway's rules. */
 export function composeSystemPromptAppend(...parts: Array<string | undefined>): string {
     return parts.map((part) => part?.trim()).filter((part): part is string => !!part).join('\n\n');
 }

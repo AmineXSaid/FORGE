@@ -32,7 +32,7 @@
 What was built follows the bundle; see [results/14-thinking-toggle.md](results/14-thinking-toggle.md).
 
 1. **The official host does not validate `thinkingLevel`.** `m$$` treats every
-   value but `"off"` as on, and the value is persisted as is. Forge refuses
+   value but `"off"` as on, and the value is persisted as is. KodAct refuses
    anything but `"off"` / `"default_on"` (this file's first task, and B3: the
    level is stored and handed back to every window). The only difference is
    that a value the webview never sends is an error instead of "on".
@@ -44,10 +44,10 @@ What was built follows the bundle; see [results/14-thinking-toggle.md](results/1
    and the level is persisted **after** it, inside `withChannel` (an unknown
    channel persists nothing).
 3. **`showThinkingSummaries` source:** the official reads the CLI's merged
-   `effective` settings, then the user settings file. Forge reads its
+   `effective` settings, then the user settings file. KodAct reads its
    configuration service, which merges the same files (user, project, local,
-   forge.json, managed).
-4. **The webview's level is `override ?? config.thinkingLevel ?? "off"`.** Forge
+   kodact.json, managed).
+4. **The webview's level is `override ?? config.thinkingLevel ?? "off"`.** KodAct
    kept its own `'default_on'` default and never adopted the persisted level.
 5. **`supportsAdaptiveThinking` is not used by the official.** `m$$` always
    sends a fixed budget; on adaptive models the CLI treats it as on/off

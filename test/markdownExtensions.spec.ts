@@ -1,11 +1,11 @@
 /**
- * Forge's two deliberate additions to the assistant markdown renderer.
+ * KodAct's two deliberate additions to the assistant markdown renderer.
  *
  * Both diverge from the official webview on purpose, so the point of these
  * tests is that the divergence stays exactly as wide as intended:
  * - raw HTML renders for a short inline allowlist and for nothing else. The
  *   official passes `remarkPlugins:[remark-gfm]` with no `rehypePlugins`, so it
- *   shows every tag as text; Forge renders `<kbd>` and friends, and still shows
+ *   shows every tag as text; KodAct renders `<kbd>` and friends, and still shows
  *   the rest as text. Attributes never survive -- this is model output.
  * - a ```mermaid fence becomes a diagram placeholder instead of a code block.
  */

@@ -4,15 +4,15 @@
 
 ## History
 - The spec said the header used codicons. At `b6f21be` it didn't:
-  `forge/icons/HistoryIcon.vue` (`En`) and `NewSessionIcon.vue` (`fX0`) were
+  `kodact/icons/HistoryIcon.vue` (`En`) and `NewSessionIcon.vue` (`fX0`) were
   already extracted from the official bundle.
 - Commit `d496deb` ("fixing webview", by the user) **deliberately** replaced them
-  with stroked glyphs drawn to a reference image supplied for Forge, and swapped
+  with stroked glyphs drawn to a reference image supplied for KodAct, and swapped
   the order to **New session, then Session history**. The official `index.js`
   order is `Session history` (`En`), then `New session` (`fX0`).
 
 ## Decision
-The user's reference wins for the Forge header. Don't revert to `En` / `fX0`
+The user's reference wins for the KodAct header. Don't revert to `En` / `fX0`
 or to the official order.
 
 ## Measured on `d496deb` (harness, 460px)

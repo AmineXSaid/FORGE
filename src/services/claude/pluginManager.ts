@@ -5,13 +5,13 @@
  * Every request is one `claude plugin ...` subcommand. The argv is fixed; the
  * one value the webview supplies (a plugin id, a marketplace name or source)
  * goes last, after `--`, exactly as the official's `WJ.positional` puts it, so
- * a value that starts with `-` is an argument and never a flag. Forge adds the
+ * a value that starts with `-` is an argument and never a flag. KodAct adds the
  * validation the official leaves to the CLI (B3: the webview is untrusted), so
  * a malformed value is refused before any process starts.
  *
  * Nothing here consents on the user's behalf. A plugin whose marketplace
  * installs it by running a command needs `--accept-command` or `-y`; the
- * official passes neither, the CLI refuses, and the refusal is shown. Forge
+ * official passes neither, the CLI refuses, and the refusal is shown. KodAct
  * does the same.
  *
  * Kept free of `vscode` so the spec drives it with a stand-in `execFile`.

@@ -39,7 +39,7 @@ export const invalidThinkingLevelMessage = (level: unknown): string =>
 
 /**
  * Only the two levels the official webview ever sends are accepted. The
- * official host takes any value and treats everything but "off" as on; Forge is
+ * official host takes any value and treats everything but "off" as on; KodAct is
  * stricter because the value is persisted and handed back to every window (B3).
  */
 export function parseThinkingLevel(level: unknown): ThinkingLevel {

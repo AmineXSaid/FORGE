@@ -19,9 +19,9 @@ served `/main.js` was byte-compared with `dist/media/main.js` first (identical, 
 | Not run | Why | What it means |
 | --- | --- | --- |
 | The oracle (`probe-oracle.js`), all 23 windows | It needs the official `webview/index.css`. `../Real_Claude_Code_VSCODE_extension_files/` is not in this container. I tried the two public download hosts once each (`marketplace.visualstudio.com`, `open-vsx.org`); both answered 403 to CONNECT under this session's egress policy, and I did not try to route around that. | **"0 structural diffs" is not claimed for today's tree.** The table below gives the last recorded numbers, dated, and says whether the markup has changed since. |
-| 7 specs that read the official bundle (`OFFICIAL_DIR`): `browserIntegration` (1), `chatErrors` (1), `pluginHandlers` (1), `stubsWired` (4) | Same missing bundle. They skip themselves. | The one in this group is the check that Forge's `Oj0` instruction text equals the official text byte for byte. It passed when step 28 ran it; it did not run today. |
+| 7 specs that read the official bundle (`OFFICIAL_DIR`): `browserIntegration` (1), `chatErrors` (1), `pluginHandlers` (1), `stubsWired` (4) | Same missing bundle. They skip themselves. | The one in this group is the check that KodAct's `Oj0` instruction text equals the official text byte for byte. It passed when step 28 ran it; it did not run today. |
 | `drive-all.mjs` steps "plan preview" and "coverage" | They read the official bundle's template and stylesheet. | Not part of group 6. |
-| 20 live tests (`cliGuardsE2E`, `hermesAgentE2E`, `endpointE2E`, `hookRewriteProbe`) | They need a real CLI (`FORGE_CLI_E2E=1`) or a real gateway (`FORGE_E2E_BASE_URL`, `FORGE_E2E_API_KEY`). | Not part of group 6. |
+| 20 live tests (`cliGuardsE2E`, `hermesAgentE2E`, `endpointE2E`, `hookRewriteProbe`) | They need a real CLI (`KODACT_CLI_E2E=1`) or a real gateway (`KODACT_E2E_BASE_URL`, `KODACT_E2E_API_KEY`). | Not part of group 6. |
 | Real VS Code, the real CLI against an account, a real Chrome with the Claude in Chrome extension | Not available here. | Everything under "VS Code checklist" is **unverified**. |
 
 ## Three things found and changed while running it
@@ -46,7 +46,7 @@ None is feature code. Each is a test or harness defect.
    every row anyway and reports each oracle window `NOT RUN`, never `PASS`. `--no-oracle` with
    `--write-baseline` is refused, so it cannot overwrite `baselines/oracle.json`. Both refusals were run.
 3. **`drive-all.mjs` expected the pre-pause behaviour for the two terminal rows.** On 2026-09-28 (`a846d08`)
-   the user paused "Open Forge in Terminal" and "Toggle fast mode": greyed, "(soon)", `aria-disabled`, and
+   the user paused "Open KodAct in Terminal" and "Toggle fast mode": greyed, "(soon)", `aria-disabled`, and
    choosing them does nothing. That commit updated `drive-health.mjs` and the e2e scenarios but not
    `drive-all.mjs`, which still expected a request and a closed menu. Before the fix: `PASS 112 · FAIL 2 ·
    LEFT OUT 1`, the two FAILs being exactly those rows. **Change:** the drive reads each row's `aria-disabled`
@@ -60,9 +60,9 @@ These are statements in the step files that later commits changed. They are carr
 
 | Step report says | Now | Commit |
 | --- | --- | --- |
-| 32: `open_help` opens `https://code.claude.com/docs/en/vs-code` with `env.openExternal`; checklist item 2 expects the browser | `open_help` opens Forge Settings on the **Guide** tab (`FORGE_HELP_TAB`); `FORGE_HELP_URL` is gone; nothing leaves the machine. `test/openConfigHelp.spec.ts` asserts this and passes today. The row's label is still "View help docs". | `0004b2b`, 2026-09-27 |
-| 31: 13 Settings tab ids | 16 ids in `FORGE_SETTINGS_TABS` (adds `agents`, `endpoints`, `guide`). `openForgeSettings.spec.ts` still asserts that the list, the `switch` and the files agree, and passes. | endpoints line, `0004b2b` |
-| 32-33: "/" menu has 81 elements, version row alone | The menu now has 18 rows plus two filter-only rows. Up to two rows ("Open Forge in Terminal", and "Toggle fast mode" on a fast-capable model) carry a Forge-only "(soon)" element. | `a846d08` |
+| 32: `open_help` opens `https://code.claude.com/docs/en/vs-code` with `env.openExternal`; checklist item 2 expects the browser | `open_help` opens KodAct Settings on the **Guide** tab (`KODACT_HELP_TAB`); `KODACT_HELP_URL` is gone; nothing leaves the machine. `test/openConfigHelp.spec.ts` asserts this and passes today. The row's label is still "View help docs". | `0004b2b`, 2026-09-27 |
+| 31: 13 Settings tab ids | 16 ids in `KODACT_SETTINGS_TABS` (adds `agents`, `endpoints`, `guide`). `openKodActSettings.spec.ts` still asserts that the list, the `switch` and the files agree, and passes. | endpoints line, `0004b2b` |
+| 32-33: "/" menu has 81 elements, version row alone | The menu now has 18 rows plus two filter-only rows. Up to two rows ("Open KodAct in Terminal", and "Toggle fast mode" on a fast-capable model) carry a KodAct-only "(soon)" element. | `a846d08` |
 | 28, 31, 32: counts "20 commands, 13 references"; "355 files" | 31 commands, 11 references; 469 files scanned (final build, below) | various |
 
 ## Results
@@ -70,7 +70,7 @@ These are statements in the step files that later commits changed. They are carr
 ### A. Clicked today (`drive-all.mjs`, stub host, `--no-oracle`)
 
 "Host result" here is the stub host's answer: a handler of the stub, and for every row that checks it,
-not the stub's empty fallback (`__forgeFallbacks`). It is not the real extension host; the real handlers
+not the stub's empty fallback (`__kodactFallbacks`). It is not the real extension host; the real handlers
 are covered by the specs in section B and "Specs".
 
 | Row | Request | Host result | UI effect | Verdict |
@@ -86,13 +86,13 @@ are covered by the specs in section B and "Specs".
 | "/" → Toggle fast mode (default stub model) | — | — | not registered for this model, as the official | left out (by model) |
 | "/" → Toggle fast mode (`claude-opus-5`) | none | — | paused: greyed, "(soon)", `aria-disabled`, sends nothing | paused (left out) |
 | "/" → Output styles | `get_output_style` | stub answered | output style picker opens; menu closes | works |
-| "/" → MCP servers | `open_forge_settings {tab:"mcp-servers"}` | stub answered | menu closes | works |
-| "/" → Hooks | `open_forge_settings {tab:"hooks"}` | stub answered | menu closes | works |
+| "/" → MCP servers | `open_kodact_settings {tab:"mcp-servers"}` | stub answered | menu closes | works |
+| "/" → Hooks | `open_kodact_settings {tab:"hooks"}` | stub answered | menu closes | works |
 | "/" → Permissions | `list_permission_rules` | stub answered | "Permission rules" dialog opens; menu closes | works |
-| "/" → Endpoints | `open_forge_settings {tab:"endpoints"}` | stub answered | menu closes | works |
-| "/" → Slash commands | `open_forge_settings {tab:"slash-commands"}` | stub answered | menu closes | works |
-| "/" → Manage plugins | `open_forge_settings {tab:"plugins"}` | stub answered | menu closes | works |
-| "/" → Open Forge in Terminal | none | — | paused: greyed, "(soon)", `aria-disabled`, sends nothing; menu stays open | paused (left out) |
+| "/" → Endpoints | `open_kodact_settings {tab:"endpoints"}` | stub answered | menu closes | works |
+| "/" → Slash commands | `open_kodact_settings {tab:"slash-commands"}` | stub answered | menu closes | works |
+| "/" → Manage plugins | `open_kodact_settings {tab:"plugins"}` | stub answered | menu closes | works |
+| "/" → Open KodAct in Terminal | none | — | paused: greyed, "(soon)", `aria-disabled`, sends nothing; menu stays open | paused (left out) |
 | "/" → Focus view | `set_focus_view` | stub answered | menu stays open | works |
 | "/" → General config… | `open_config` | stub answered | menu closes | works |
 | "/" → View help docs | `open_help` | stub answered | menu closes. The Guide tab it lands on is not driven in the harness. | works (request and menu); landing not driven |
@@ -133,14 +133,14 @@ the measurements. "Also today" marks a row that section A re-clicked.
 | 30 · "/" → Focus view on / off | `set_focus_view {enabled}` | config written; `applyFlagSettings({viewMode:"focus"})` or `{viewMode:null}` to every open channel | toggle; **menu stays open**; transcript folds / unfolds | works (the click also today; the folding is carried) |
 | 30 · fold row, "Collapse" row | — | — | expands in place / collapses | works (2 rows) |
 | 30 · same value twice; non-boolean | `set_focus_view` | second sends no `applyFlagSettings`; `enabled must be a boolean` | none | works (2 rows) |
-| 31 · "/" → MCP servers, Hooks, Manage plugins, Slash commands | `open_forge_settings {tab}` | `{tab}`; `openEditorPage('settings', …, {tab})` | menu closes; Settings on that tab | works (4 rows, also today) |
-| 31 · unknown tab (`"nope"`, `"command:forge.openSettings"`, `"../../etc/passwd"`, `42`); no tab | `open_forge_settings` | `{tab:"general"}`, one warning for an unknown tab, **only** `openEditorPage` runs | Settings on General | works (2 rows) |
+| 31 · "/" → MCP servers, Hooks, Manage plugins, Slash commands | `open_kodact_settings {tab}` | `{tab}`; `openEditorPage('settings', …, {tab})` | menu closes; Settings on that tab | works (4 rows, also today) |
+| 31 · unknown tab (`"nope"`, `"command:kodact.openSettings"`, `"../../etc/passwd"`, `42`); no tab | `open_kodact_settings` | `{tab:"general"}`, one warning for an unknown tab, **only** `openEditorPage` runs | Settings on General | works (2 rows) |
 | 31 · Settings already open | — | `select_settings_tab` pushed | the page switches tab in place | works |
-| 32 · "/" → General config… | `open_config` | `focusFirstEditorGroup`, then `openSettings "forge"` | VS Code settings, filtered to `forge` | works (request also today) |
+| 32 · "/" → General config… | `open_config` | `focusFirstEditorGroup`, then `openSettings "kodact"` | VS Code settings, filtered to `kodact` | works (request also today) |
 | 32 · "/" → View help docs | `open_help` | **At the time:** `env.openExternal(docs URL)`. **Now:** Settings on the Guide tab (`0004b2b`). | menu closes | superseded (the host side is spec-verified today) |
 | 32 · search string accepted; non-string refused; 201 characters refused | `open_config` | `openSettings` with it / `searchString must be a string` / `longer than 200 characters` | — | works (3 rows) |
 | 32 · `open_config_file {configType:"command:…"}` ×2 | `open_config_file` | `Not a config file: command:…` | — | works (2 rows) |
-| 32/33 · Settings → Endpoints, the seven buttons | `run_endpoint_action {select, add, edit, status, diagnostics, capabilities, models}` | the mapped `forge.*` command; unknown action (`forge.runDoctor`, `__proto__`) rejected | picker, guided flow, settings.json, ladder report, probe, model list, output channel | works (7 rows) |
+| 32/33 · Settings → Endpoints, the seven buttons | `run_endpoint_action {select, add, edit, status, diagnostics, capabilities, models}` | the mapped `kodact.*` command; unknown action (`kodact.runDoctor`, `__proto__`) rejected | picker, guided flow, settings.json, ladder report, probe, model list, output channel | works (7 rows) |
 
 **Counts, B (as recorded):** works 42 · spec-verified 7 · superseded 1 (`open_help`) · partial 0 · broken 0.
 Per step: 28 works 9 · spec-verified 7; 29 works 7; 30 works 6; 31 works 7; 32 works 6 · superseded 1;
@@ -156,9 +156,9 @@ The final run, on the tree containing this checkpoint's changes:
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, exit 0.
 - `pnpm run build`: exit 0.
   - `eslint src --max-warnings 390`: `✖ 389 problems (0 errors, 389 warnings)`. One warning of budget remains.
-  - `Forge brand guardrail: clean (469 files scanned)`
-  - `Forge token check: clean (344 tokens used, 479 defined)`
-  - `Forge command check: clean (31 commands, 11 references)`
+  - `KodAct brand guardrail: clean (469 files scanned)`
+  - `KodAct token check: clean (344 tokens used, 479 defined)`
+  - `KodAct command check: clean (31 commands, 11 references)`
   - webview: `✓ 4200 modules transformed`, `✓ built in 7.05s`; extension: `[watch] build finished`.
 
 ## Oracle
@@ -168,7 +168,7 @@ changed since, from `git log`:
 
 | Window (root selector) | Last recorded structural diffs | Source | Component changed since? |
 | --- | --- | --- | --- |
-| `.fg-commandmenu__menuPopup`, the "/" menu | 0 (the two step 32 files say 85 and 81 elements, measured on different branches; the baseline file's last commit is `ada0d7e`, 2026-09-26, and its "/" entry is `[]`) | step 32; `baselines/oracle.json` | **Yes.** `a846d08` (2026-09-28) added a Forge-only `(soon)` element and `aria-disabled` to two rows, after the last baseline write. Whether the oracle still reports 0 is unmeasured. |
+| `.fg-commandmenu__menuPopup`, the "/" menu | 0 (the two step 32 files say 85 and 81 elements, measured on different branches; the baseline file's last commit is `ada0d7e`, 2026-09-26, and its "/" entry is `[]`) | step 32; `baselines/oracle.json` | **Yes.** `a846d08` (2026-09-28) added a KodAct-only `(soon)` element and `aria-disabled` to two rows, after the last baseline write. Whether the oracle still reports 0 is unmeasured. |
 | `.fg-addmenu__menuPopup`, 3 rows / 2 rows | 0 (16/16, 11/11) | step 28; baseline `[]` | `AddMenu.vue` last changed 2026-09-23, before the baseline writes of 09-24 and 09-26. Not re-measured. |
 | `.fg-outputstyle__menuPopup` (24), wizard steps 1, 3, 4 (15, 20, 30) | 0 on all four | step 29 | `OutputStylePicker.vue`, `OutputStyleWizard.vue`: no change since the merge (09-22). Ported CSS (`port-official-css.mjs`) changed on 09-23 and 09-24. Not re-measured. |
 | `.fg-chat__messagesContainer`, Focus view collapsed (35); fold row (4); collapse row (4) | 0 / 0 / 0 | step 30 | `FocusFoldRow.vue`: no change since 09-22. Not re-measured. |
@@ -190,7 +190,7 @@ Counts are today's, from `vitest --reporter=json`. The case lists are the step f
   run through both the webview's and the host's checks.
 - `test/focusView.spec.ts`: 33 passed. Persist, push to every channel, no re-push, non-boolean refused before
   writing, the filter, the folds, the expand rules.
-- `test/openForgeSettings.spec.ts`: 11 passed. Every tab id accepted, everything else rejected, the three tab
+- `test/openKodActSettings.spec.ts`: 11 passed. Every tab id accepted, everything else rejected, the three tab
   lists agreeing.
 - `test/openConfigHelp.spec.ts`: 59 passed (12 at step 32; the rest came with the endpoint-action and Guide work).
   `open_config` ordering and caps, `open_help` opening the Guide tab and calling `openExternal` zero times (also
@@ -213,10 +213,10 @@ Left out by this group:
 | `@terminal:` mentions | A parallel official branch behind an env flag; not named by step 28. |
 | "Browse the web" on a build with no Claude binary | B4: the backend cannot work, so the row is not registered. Proved with `?noBrowser`. |
 | "/" → Permissions as a Settings tab | Step 16 (the user's decision, 2026-09-18) made it open the "Permission rules" dialog. `CLAUDE.md`'s scope line still says Settings tab and is out of date. |
-| `forge.newConversation`, `forge.showLogs` as webview-triggered commands | Dropped with the `command:` branch (step 32). `forge.showLogs` remains a command-palette command. |
+| `kodact.newConversation`, `kodact.showLogs` as webview-triggered commands | Dropped with the `command:` branch (step 32). `kodact.showLogs` remains a command-palette command. |
 | "Report a problem" | Out of scope; the version text stays. |
-| Not ported from the official Focus view `DL1`: subagent spans, synthetic and origin-filtered messages, teleported messages, "Thought for Ns", `redacted_thinking` | Forge's transcript model has no field for them; inventing one would be guessing. |
-| **Paused 2026-09-28:** "Open Forge in Terminal", "Toggle fast mode" (which runs `claude /fast` in a terminal) | The user's decision (`a846d08`). One switch, `TERMINAL_AVAILABLE`, brings them back. The host request still works and is spec-verified. |
+| Not ported from the official Focus view `DL1`: subagent spans, synthetic and origin-filtered messages, teleported messages, "Thought for Ns", `redacted_thinking` | KodAct's transcript model has no field for them; inventing one would be guessing. |
+| **Paused 2026-09-28:** "Open KodAct in Terminal", "Toggle fast mode" (which runs `claude /fast` in a terminal) | The user's decision (`a846d08`). One switch, `TERMINAL_AVAILABLE`, brings them back. The host request still works and is spec-verified. |
 | "Toggle fast mode" for a model without fast mode | As the official. Not registered. |
 
 ## VS Code checklist for the user (unverified until you run it)
@@ -225,7 +225,7 @@ The harness proves the webview↔host contract against a stub. Nothing here was 
 against the real CLI, or with a real Chrome. Steps 1–8 need Chrome with the Claude in Chrome extension.
 
 **@browser tabs (step 28)**
-1. Open Forge in a workspace. **Expected:** "+" shows three rows, the third "Browse the web" with a globe icon.
+1. Open KodAct in a workspace. **Expected:** "+" shows three rows, the third "Browse the web" with a globe icon.
 2. Click it with **no** Claude in Chrome extension installed. **Expected:** a VS Code notification, *"Claude in
    Chrome: Install the browser extension to control Chrome from Claude Code"*, with **Install Extension** and
    **Don't Show Again**. Install Extension opens `https://claude.ai/chrome`.
@@ -236,10 +236,10 @@ against the real CLI, or with a real Chrome. Steps 1–8 need Chrome with the Cl
 5. Pick a tab, type "summarise this page" and send. **Expected:** the CLI gains the `mcp__claude-in-chrome__*`
    tools, and Claude reads that tab.
 6. Send `@browser:new_tab open example.com`. **Expected:** a **new Chrome tab** opens and Claude navigates it.
-7. Check the Forge output channel for `Chrome MCP: Connecting to server with command: <claude binary>
+7. Check the KodAct output channel for `Chrome MCP: Connecting to server with command: <claude binary>
    --claude-in-chrome-mcp` and `Chrome MCP: Successfully connected to server`. **Expected:** both lines, and the
-   binary path is the one Forge launches sessions with.
-8. If step 5 or 6 fails with a handshake error, the `forge-vscode-chrome-mcp-client` `clientInfo` is the thing to
+   binary path is the one KodAct launches sessions with.
+8. If step 5 or 6 fails with a handshake error, the `kodact-vscode-chrome-mcp-client` `clientInfo` is the thing to
    change back to the official's (step 28's scope table). **Expected:** no handshake error.
 
 **Output styles (step 29)**
@@ -261,9 +261,9 @@ against the real CLI, or with a real Chrome. Steps 1–8 need Chrome with the Cl
 
 **Focus view (step 30)**
 15. "/" → **Focus view**. **Expected:** the toggle turns on and the menu stays open; the transcript immediately shows
-    only your prompts and Forge's replies, with a row like "3 tool calls" where the work was.
+    only your prompts and KodAct's replies, with a row like "3 tool calls" where the work was.
 16. Close and reopen the panel (or reload the window). **Expected:** focus view is still on, and `focusView: true`
-    is in Forge's extension config file.
+    is in KodAct's extension config file.
 17. With focus view on, ask for something that runs a tool. **Expected:** while it runs, the fold row reads
     "Running `<Tool>`…" in a pulsing label with a progress dot and is **open** so you can watch it; when it finishes
     it collapses to the summary. *(The harness could not hold this state; please check it.)*
@@ -275,27 +275,27 @@ against the real CLI, or with a real Chrome. Steps 1–8 need Chrome with the Cl
     while the toggle is on and cleared when it is off (`'default' | 'verbose' | 'focus'`, `sdk.d.ts` L8167).
 
 **Settings tabs (step 31)**
-22. "/" → **MCP servers**. **Expected:** the menu closes and Forge Settings opens on the **MCP Servers** tab.
+22. "/" → **MCP servers**. **Expected:** the menu closes and KodAct Settings opens on the **MCP Servers** tab.
 23. Without closing Settings, go back to the chat and run "/" → **Hooks**. **Expected:** the *same* Settings tab is
     revealed and switches to **Hooks**, not a second panel.
 24. Repeat with **Manage plugins** and **Slash commands**. **Expected:** Plugins and Slash Commands respectively.
 25. "/" → **Permissions**. **Expected:** the "Permission rules" dialog, not Settings (step 16's behaviour).
-26. From the command palette, run **Forge: Open Settings**. **Expected:** Settings opens on **General**.
+26. From the command palette, run **KodAct: Open Settings**. **Expected:** Settings opens on **General**.
 
 **Typed config and help (steps 32, 33)**
-27. "/" → **General config…**. **Expected:** the menu closes and VS Code's Settings open, filtered to `forge`, in the
+27. "/" → **General config…**. **Expected:** the menu closes and VS Code's Settings open, filtered to `kodact`, in the
     first editor group.
-28. "/" → **View help docs**. **Expected (current behaviour, replacing step 32's):** the menu closes and **Forge
+28. "/" → **View help docs**. **Expected (current behaviour, replacing step 32's):** the menu closes and **KodAct
     Settings opens on the Guide tab**. No browser opens and nothing leaves the machine.
 29. Open "/" and look at the bottom row. **Expected:** the version (`v0.1.x`) and nothing else, with no "Report a
     problem".
-30. Command palette → **Forge: Show Logs**. **Expected:** the Forge output channel opens.
+30. Command palette → **KodAct: Show Logs**. **Expected:** the KodAct output channel opens.
 31. Settings → Endpoints, click each of the seven buttons. **Expected:** Select… a picker; Add… the five questions;
-    Open settings.json at `forge.endpoints`; Run the diagnostics ladder; Probe the capability sweep; List the model
+    Open settings.json at `kodact.endpoints`; Run the diagnostics ladder; Probe the capability sweep; List the model
     picker; Show the output channel.
 32. Settings → MCP Servers → the global and project config buttons. **Expected:** they still open their JSON files.
 
 **Paused rows**
-33. "/" → **Open Forge in Terminal** and **Toggle fast mode** (on a model with fast mode). **Expected:** both are
+33. "/" → **Open KodAct in Terminal** and **Toggle fast mode** (on a model with fast mode). **Expected:** both are
     greyed with "(soon)", choosing either does nothing, and no terminal opens. This replaces the old checklist
     items for opening a terminal; they apply again only after `TERMINAL_AVAILABLE` is set to `true`.

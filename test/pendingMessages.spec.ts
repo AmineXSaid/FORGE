@@ -3,7 +3,7 @@
  *
  * The official has no queue of its own: a message typed during a turn is sent
  * at once, and the CLI holds it -- folding it into the running turn between
- * tool rounds, or running it as the next turn. Forge diverted it to a
+ * tool rounds, or running it as the next turn. KodAct diverted it to a
  * `queueMessage` event nothing listened to, after clearing the box, so it was
  * lost; the send button was Stop for the whole turn; Escape did nothing; and
  * the host treated one `result` as "idle", so an endpoint switch could close a

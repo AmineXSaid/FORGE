@@ -12,7 +12,7 @@ declare global {
       getState(): any;
       setState(data: any): void;
     };
-    FORGE_BOOTSTRAP?: {
+    KODACT_BOOTSTRAP?: {
       host?: 'sidebar' | 'editor';
       page?: string;
       /** Step 31: the Settings tab a freshly opened panel starts on. */

@@ -80,7 +80,7 @@ describe('statusDotClass (official u85)', () => {
 	});
 });
 
-describe('firstToolName (Forge: which rows wait on the user)', () => {
+describe('firstToolName (KodAct: which rows wait on the user)', () => {
 	it('names the first tool_use, the one the dot reads', () => {
 		const ask = new ContentBlockWrapper({ type: 'tool_use', id: 'q', name: 'AskUserQuestion', input: {} } as any);
 		expect(firstToolName(assistant(text(), ask, tool('b')))).toBe('AskUserQuestion');

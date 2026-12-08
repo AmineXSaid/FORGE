@@ -58,7 +58,7 @@ describe('the message loop survives a failed launch', () => {
         s.spawnClaude = async () => {
             throw new Error('Unsupported platform: darwin-arm64. No compatible Claude Code binary found.');
         };
-        post({ type: 'launch_claude', channelId: 'c1', webviewId: 'sidebar:chat:forge.chatView' });
+        post({ type: 'launch_claude', channelId: 'c1', webviewId: 'sidebar:chat:kodact.chatView' });
         post({ type: 'request', requestId: 'r1', request: { type: 'run_endpoint_action', action: 'add' } });
         post({ type: 'request', requestId: 'r2', request: { type: 'list_sessions_request' } });
         post({ type: 'request', requestId: 'r3', request: { type: 'init' } });
@@ -66,11 +66,11 @@ describe('the message loop survives a failed launch', () => {
         expect(responses().map((r) => r.requestId).sort()).toEqual(['r1', 'r2', 'r3']);
         // And the webview heard why the channel died, on the channel's own owner.
         const closed = sent.find((m) => m.type === 'close_channel');
-        expect(closed).toMatchObject({ channelId: 'c1', webviewId: 'sidebar:chat:forge.chatView' });
+        expect(closed).toMatchObject({ channelId: 'c1', webviewId: 'sidebar:chat:kodact.chatView' });
         // In words a user can act on (`describeLaunchError`), not the raw error.
-        // (`process.platform` decides the wording: the platforms Forge runs
+        // (`process.platform` decides the wording: the platforms KodAct runs
         // on, or, on one of them, a damaged install.)
-        expect(closed.error).toMatch(/^(Forge runs on Windows x64 and Linux x64 \(glibc\)\.|The Claude Code binary is missing from this Forge install)/);
+        expect(closed.error).toMatch(/^(KodAct runs on Windows x64 and Linux x64 \(glibc\)\.|The Claude Code binary is missing from this KodAct install)/);
     });
 
     it('survives input for a channel that never launched', async () => {
@@ -207,7 +207,7 @@ describe('the pushes the host sends', () => {
         });
         s.fromClient({ type: 'launch_claude', channelId: 'c1' });
         await until(() => sent.some((m) => m.type === 'io_message' && m.message?.type === 'result'));
-        const notice = sent.findIndex((m) => m.type === 'sdk_error' && m.errorType === 'forge_turn_cap');
+        const notice = sent.findIndex((m) => m.type === 'sdk_error' && m.errorType === 'kodact_turn_cap');
         const result = sent.findIndex((m) => m.type === 'io_message' && m.message?.type === 'result');
         expect(notice).toBeGreaterThan(-1);
         expect(notice).toBeLessThan(result);

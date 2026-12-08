@@ -1,6 +1,6 @@
-# Forge — working rules
+# KodAct — working rules
 
-Forge is Claude Code in VS Code: the **real Claude Code extension's UI**, the
+KodAct is Claude Code in VS Code: the **real Claude Code extension's UI**, the
 Pajamas brand, the Claude Code CLI as the backend, plus Hermes agents and custom
 endpoints. Claudix supplies the engine and two small marks (the brain icon, the
 agent avatar) — **not the look**.
@@ -51,7 +51,7 @@ Use the `ui-parity` skill. If a check was not run, say it was not run.
 Open each control in both and match its contents and behaviour: items, labels,
 descriptions, sections, order, toggles/sliders/trailing text, what each row does,
 whether the menu stays open. Read the list out of `index.js` (the "/" menu is a
-`registerAction(...)` registry). Wire every row to a real Forge action; if Forge
+`registerAction(...)` registry). Wire every row to a real KodAct action; if KodAct
 cannot do one, omit it -- as the official omits rows its host cannot serve --
 and say so. Then click every row in the harness to prove it.
 
@@ -60,7 +60,7 @@ and say so. Then click every row in the harness to prove it.
 The composer, its menus, the permission prompt, the sessions dropdown and the
 transcript already use the official DOM. The per-feature spec is
 `docs/prompts/backend-wiring.md`: for each surface it gives the official request,
-the official host handler, what Forge has today, and what to build. **Where that
+the official host handler, what KodAct has today, and what to build. **Where that
 spec and this file disagree, this file wins** (scope was decided after the spec
 was written).
 
@@ -133,8 +133,8 @@ was written).
     The button is live today (it opens logs, which is not what the official
     does), so remove it and keep the version text.
 - **Also out:** thumbs rating (`message_rated`), "Switch models when a message is
-  flagged" (gated by Anthropic experiment flags Forge never receives), and `/btw`
-  (`side_question`) -- moved into scope by the user on 2026-10-05: `/btw` opens a floating side-question card (docs/forge-design.md).
+  flagged" (gated by Anthropic experiment flags KodAct never receives), and `/btw`
+  (`side_question`) -- moved into scope by the user on 2026-10-05: `/btw` opens a floating side-question card (docs/kodact-design.md).
 
 **Order:** Part A, then the SDK upgrade, then the dispatcher, then Model &
 permissions, then Conversations, then Browser & views. Finish, verify and report
@@ -208,9 +208,9 @@ The official layers are:
 - `localSettings`: `.claude/settings.local.json`
 - flag settings
 
-Forge also launches the CLI with `--settings ~/.claude/forge.json` for profile
+KodAct also launches the CLI with `--settings ~/.claude/kodact.json` for profile
 hot-reload. Before persisting anything (e.g. `effortLevel`), confirm how the
-forge.json flag settings rank against user settings, so a profile doesn't
+kodact.json flag settings rank against user settings, so a profile doesn't
 silently override the user's choice. Test that case.
 
 **B7. Behaviour, not labels.**
@@ -246,15 +246,15 @@ partial result up to "works".
 | Webview → host calls | `src/webview/src/transport/BaseTransport.ts` |
 | Host dispatcher | `src/services/claude/ClaudeAgentService.ts` (the `switch` on `request.type`) |
 | Host handlers | `src/services/claude/handlers/handlers.ts` |
-| SDK launch, `--settings forge.json`, probes | `src/services/claude/ClaudeSdkService.ts` |
+| SDK launch, `--settings kodact.json`, probes | `src/services/claude/ClaudeSdkService.ts` |
 | CLI flag gate | `src/services/claude/cliArgs.ts` + `test/cliArgs.spec.ts` |
-| VS Code commands (source of truth) | `src/commands/forgeCommands.ts` |
+| VS Code commands (source of truth) | `src/commands/kodactCommands.ts` |
 | "/" menu rows and handlers | `src/webview/src/components/ButtonArea.vue` (`menuCommands`, `runCommand`) |
-| "/" menu, "+" menu, sessions dropdown | `src/webview/src/components/forge/{CommandMenu,AddMenu,SessionsDropdown}.vue` |
+| "/" menu, "+" menu, sessions dropdown | `src/webview/src/components/kodact/{CommandMenu,AddMenu,SessionsDropdown}.vue` |
 | Model picker, mode menu, permission prompt | `ModelSelect.vue`, `ModeSelect.vue`, `PermissionRequestModal.vue` |
 | Transcript | `components/Messages/{UserMessage,AssistantMessage,ContentBlock}.vue`, `blocks/TextBlock.vue` |
 | Harness stub host | `.claude/skills/ui-parity/harness/mock-host.js` |
-| Forge SDK layer (no `vscode`, no `src/services`): small-model guards, their CLI hook server | `src/forge-sdk/` (`index.ts`), rule in `test/forgeSdkLayer.spec.ts` |
+| KodAct SDK layer (no `vscode`, no `src/services`): small-model guards, their CLI hook server | `src/kodact-sdk/` (`index.ts`), rule in `test/kodactSdkLayer.spec.ts` |
 
 ## How to extract from the reference bundle
 
@@ -280,30 +280,30 @@ partial result up to "works".
 pnpm run lint:brand      # no raw colour or system font outside the token layer
 pnpm run lint:tokens     # no undefined design tokens
 pnpm run lint:commands   # package.json matches the command registry
-pnpm run lint:forge      # all three
+pnpm run lint:kodact      # all three
 pnpm test                # vitest (test/*.spec.ts)
 pnpm run typecheck:all   # extension host + webview
 ```
 
-- **Brand**: every colour resolves through `src/webview/src/styles/forge-tokens.css`.
+- **Brand**: every colour resolves through `src/webview/src/styles/kodact-tokens.css`.
   Components may not name a hex, `rgb()`, a named colour, or a `--pajamas-*`
-  primitive. Colour is the one intended difference from Claude Code: Forge is
+  primitive. Colour is the one intended difference from Claude Code: KodAct is
   Pajamas purple where Claude Code is orange.
-- **Fonts**: Forge bundles Anthropic Sans (text) and GitLab Mono (code) and must
+- **Fonts**: KodAct bundles Anthropic Sans (text) and GitLab Mono (code) and must
   **never** fall back to a system font. `--vscode-*font-family` and generic
   families are build errors. The sans cuts are generated from the upstream OTF
   release by `node scripts/gen-fonts.mjs --src <dir>`; there is no Anthropic Mono
   in that release, which is why code stays on GitLab Mono.
 - **No global CSS reset**: Tailwind is imported without preflight, because the
   official webview has none. Only the Settings page keeps a scoped copy.
-- **Commands**: `src/commands/forgeCommands.ts` is the source of truth;
+- **Commands**: `src/commands/kodactCommands.ts` is the source of truth;
   `node scripts/sync-commands.mjs` regenerates the manifest.
 
 ## Regenerating
 
 ```bash
 pnpm run tokens:pajamas                   # palette primitives from @gitlab/ui
-pnpm run ui:port                          # re-port the official CSS onto Forge tokens (add modules to MODULES)
+pnpm run ui:port                          # re-port the official CSS onto KodAct tokens (add modules to MODULES)
 pnpm run marks                            # logo SVG + PNG from the icon geometry
 node scripts/gen-settings-preflight.mjs   # Settings-only scoped Tailwind preflight
 ```

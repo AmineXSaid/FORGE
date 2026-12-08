@@ -65,12 +65,12 @@ describe('rename_tab', () => {
 
   it('WebViewService renames only the panel with that id', () => {
     const svc = new (WebViewService as any)({ subscriptions: [] }, log());
-    const panel = { webview: {}, title: 'Forge' };
+    const panel = { webview: {}, title: 'KodAct' };
     svc.editorPanels.set('chat-1', panel);
     svc.webviewConfigs.set(panel.webview, { host: 'editor', page: 'chat', id: 'chat-1' });
 
     expect(svc.renamePanel('editor:chat:chat-2', 'no')).toBe(false);
-    expect(panel.title).toBe('Forge');
+    expect(panel.title).toBe('KodAct');
     expect(svc.renamePanel('editor:chat:chat-1', 'Fix the login bug')).toBe(true);
     expect(panel.title).toBe('Fix the login bug');
   });
@@ -130,13 +130,13 @@ describe('get_asset_uris', () => {
     const asWebviewUri = vi.fn((uri: vscode.Uri) => ({ toString: () => `webview:${uri.fsPath}` }));
     const context = {
       webViewService: { getWebView: () => ({ asWebviewUri }) },
-      sdkService: { asAbsolutePath: (p: string) => join('/ext/forge', p) },
+      sdkService: { asAbsolutePath: (p: string) => join('/ext/kodact', p) },
     } as any;
 
     const response = await handleGetAssetUris({ type: 'get_asset_uris' }, context);
 
-    const expected = `webview:${join('/ext/forge', '.', 'resources', 'forge-logo-brand.svg')}`;
-    expect(response).toEqual({ type: 'asset_uris_response', assetUris: { forge: { light: expected, dark: expected } } });
+    const expected = `webview:${join('/ext/kodact', '.', 'resources', 'kodact-logo-brand.svg')}`;
+    expect(response).toEqual({ type: 'asset_uris_response', assetUris: { kodact: { light: expected, dark: expected } } });
     expect(expected.startsWith(`webview:${process.cwd()}`)).toBe(false);
   });
 
@@ -150,7 +150,7 @@ describe('openNewInTab', () => {
   it('is true for a chat in an editor tab, and only there', () => {
     expect(isEditorTabChat('editor:chat:chat-1')).toBe(true);
     expect(isEditorTabChat('editor:chat:chat-last')).toBe(true);
-    expect(isEditorTabChat('sidebar:chat:forge.chatView')).toBe(false);
+    expect(isEditorTabChat('sidebar:chat:kodact.chatView')).toBe(false);
     expect(isEditorTabChat('editor:settings:settings')).toBe(false);
     expect(isEditorTabChat(undefined)).toBe(false);
   });
@@ -170,7 +170,7 @@ describe('openNewInTab', () => {
       },
     } as any;
     expect((await handleInit({ type: 'init' }, context, 'editor:chat:chat-1')).state.openNewInTab).toBe(true);
-    expect((await handleInit({ type: 'init' }, context, 'sidebar:chat:forge.chatView')).state.openNewInTab).toBe(false);
+    expect((await handleInit({ type: 'init' }, context, 'sidebar:chat:kodact.chatView')).state.openNewInTab).toBe(false);
   });
 
   it('a broadcast update_state keeps the webview\'s own value', () => {
@@ -190,7 +190,7 @@ describe('new_conversation_tab', () => {
   it('opens a new chat tab, as the official editor.open does', async () => {
     const executeCommand = vi.spyOn(vscode.commands, 'executeCommand').mockResolvedValue(undefined);
     expect(await handleNewConversationTab({ type: 'new_conversation_tab' }, {} as any)).toEqual({ type: 'new_conversation_tab_response' });
-    expect(executeCommand).toHaveBeenCalledWith('forge.editor.open');
+    expect(executeCommand).toHaveBeenCalledWith('kodact.editor.open');
   });
 
   it('the "/" row and the header button reach it only through openNewInTab', () => {

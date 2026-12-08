@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module cKsPxg).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-composer__<local>.
  */
 .fg-composer__inputWrapper {
@@ -25,7 +25,7 @@
   min-width:0;
   margin:0;
   padding:0;
-  box-shadow:0 1px 2px var(--forge-shadow-soft);
+  box-shadow:0 1px 2px var(--kodact-shadow-soft);
 }
 
 .fg-composer__inputContainerBackground {
@@ -36,7 +36,7 @@
 }
 
 .fg-composer__inputContainer:focus-within {
-  --focus-ring-color:var(--forge-brand);
+  --focus-ring-color:var(--kodact-brand);
   border-color:var(--focus-ring-color);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--focus-ring-color)12%,transparent),0 1px 2px color-mix(in srgb,var(--focus-ring-color),transparent 80%);
 }
@@ -296,7 +296,7 @@
   font-size:.85em;
   bottom:calc(100% + 6px);
   right:4px;
-  box-shadow:0 2px 6px var(--forge-shadow-medium);
+  box-shadow:0 2px 6px var(--kodact-shadow-medium);
 }
 
 .fg-composer__micButtonWrapper:hover .fg-composer__micTooltip {

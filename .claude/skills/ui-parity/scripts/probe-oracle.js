@@ -10,25 +10,25 @@
  * size. In the clone every `fg-<module>__<local>` class is translated back to
  * the official `<local>_<hash>`, and the iframe loads only what the real
  * extension renders with: VS Code's host stylesheet, the host theme variables,
- * and the official `index.css`. Nothing from Forge's stylesheet is loaded --
+ * and the official `index.css`. Nothing from KodAct's stylesheet is loaded --
  * not the port, not Tailwind, not a scoped style. Then every element in a
  * ported subtree is compared, property by property, against its twin.
  *
  * What a difference means. The markup is identical on both sides by
- * construction, so any structural difference comes from Forge's CSS: a lossy
+ * construction, so any structural difference comes from KodAct's CSS: a lossy
  * port, a scoped or global override (Tailwind preflight is the usual one), or a
  * token whose value drifted. It does NOT check markup -- a <span> where the
  * official has a <button> looks "correct" here because both sides get the same
  * wrong element. Markup comes from reading index.js.
  *
  * Deliberately equalised, so they do not drown the report:
- *  - the typeface: the oracle maps the host font variables to Forge's bundled
+ *  - the typeface: the oracle maps the host font variables to KodAct's bundled
  *    faces, because the family is an intended difference but its metrics are
  *    not allowed to hide a line-height or size difference;
- *  - scaffolding above the ported tree (Forge's app wrappers, which have no
+ *  - scaffolding above the ported tree (KodAct's app wrappers, which have no
  *    official twin) is frozen to its live layout so heights resolve the same.
  *
- * Colour is reported separately: Forge is purple where Claude Code is orange by
+ * Colour is reported separately: KodAct is purple where Claude Code is orange by
  * design, so colour differences are listed but not counted as failures.
  *
  * Options (set before eval): window.__oracle = { root: '.fg-composer__inputWrapper',
@@ -79,7 +79,7 @@
     if (twin) twin.setAttribute('style', LAYOUT.map((p) => `${p}:${cs.getPropertyValue(p)}`).join(';'));
   }
 
-  // ---- 3. Translate Forge class names back to the official hashed ones. -----
+  // ---- 3. Translate KodAct class names back to the official hashed ones. -----
   const notInOfficial = new Set();
   const unmappedModules = new Set();
   for (const el of [cloneBody, ...cloneBody.querySelectorAll('*')]) {
@@ -117,7 +117,7 @@
 <style id="_defaultStyles">${vscodeDefault}</style>
 <style>${inlineHostCss}</style>
 <style>${fontFaces.join('\n')}</style>
-<style>:root{--vscode-chat-font-family:"Forge Sans", ui-sans-serif;--vscode-font-family:"Forge Sans", ui-sans-serif;--vscode-editor-font-family:"Forge Mono", ui-monospace;--monaco-monospace-font:"Forge Mono", ui-monospace}</style>
+<style>:root{--vscode-chat-font-family:"KodAct Sans", ui-sans-serif;--vscode-font-family:"KodAct Sans", ui-sans-serif;--vscode-editor-font-family:"KodAct Mono", ui-monospace;--monaco-monospace-font:"KodAct Mono", ui-monospace}</style>
 <link rel="stylesheet" href="${new URL('/oracle/official.css', location.href).href}">
 </head><body ${bodyAttrs}>${cloneBody.innerHTML}</body></html>`;
 
@@ -137,7 +137,7 @@
   // ...and then force them to their end state in the clone. While the Browser
   // pane is hidden Chromium does not advance animation clocks at all -- a bare
   // `@keyframes` element still reads currentTime 0 / opacity 0 after 400ms -- so
-  // waiting alone reported a false `opacity forge 1 | official 0` on every popup
+  // waiting alone reported a false `opacity kodact 1 | official 0` on every popup
   // (measured 2026-09-18). The oracle compares settled styles, and this only
   // touches the clone, never the live page.
   for (const animation of odoc.getAnimations()) {
@@ -180,7 +180,7 @@
   if (!scope) { frame.remove(); return { error: `root ${opts.root} not rendered` }; }
   const subjects = [scope, ...scope.querySelectorAll('*')].filter((el) => el !== frame && (hasFg(el) || insideFg(el)));
 
-  const structural = new Map();   // label -> { prop -> {forge, official, n} }
+  const structural = new Map();   // label -> { prop -> {kodact, official, n} }
   const colour = new Map();
   let clean = 0, missingTwin = 0;
   for (const el of subjects) {
@@ -196,7 +196,7 @@
         if (near(fv, ov, p)) continue;
         if (bucket === structural) dirty = true;
         const row = bucket.get(key) ?? {};
-        const cell = row[p] ?? { forge: fv, official: ov, n: 0 };
+        const cell = row[p] ?? { kodact: fv, official: ov, n: 0 };
         cell.n++;
         row[p] = cell;
         bucket.set(key, row);
@@ -208,7 +208,7 @@
 
   const flatten = (m) => [...m.entries()].map(([el, props]) => ({
     el,
-    diffs: Object.fromEntries(Object.entries(props).map(([p, c]) => [p, `forge ${c.forge} | official ${c.official}${c.n > 1 ? ` (x${c.n})` : ''}`])),
+    diffs: Object.fromEntries(Object.entries(props).map(([p, c]) => [p, `kodact ${c.kodact} | official ${c.official}${c.n > 1 ? ` (x${c.n})` : ''}`])),
   }));
   const rows = flatten(structural);
   return {

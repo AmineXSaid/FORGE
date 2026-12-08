@@ -1,6 +1,6 @@
 <template>
   <!--
-    A tool call's input and output on Forge's terminal surface.
+    A tool call's input and output on KodAct's terminal surface.
 
     The box is the official tool body (.toolBody) so it keeps the official
     geometry; inside, each row is drawn by ToolIORow instead of the official

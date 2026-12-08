@@ -3,9 +3,9 @@
  *
  * Opt-in, because it needs a live endpoint and a credential. Set:
  *
- *   FORGE_E2E_BASE_URL   e.g. http://localhost:20128/v1
- *   FORGE_E2E_API_KEY    the gateway credential
- *   FORGE_E2E_MODEL      optional; defaults to a small tool-capable model
+ *   KODACT_E2E_BASE_URL   e.g. http://localhost:20128/v1
+ *   KODACT_E2E_API_KEY    the gateway credential
+ *   KODACT_E2E_MODEL      optional; defaults to a small tool-capable model
  *
  * Without them the suite skips, so `pnpm test` stays hermetic on a machine with
  * no gateway.
@@ -23,9 +23,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startRelay, type RunningRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 
-const BASE_URL = process.env.FORGE_E2E_BASE_URL;
-const API_KEY = process.env.FORGE_E2E_API_KEY;
-const MODEL = process.env.FORGE_E2E_MODEL ?? 'cfp/qwen/qwen2.5-coder-32b-instruct';
+const BASE_URL = process.env.KODACT_E2E_BASE_URL;
+const API_KEY = process.env.KODACT_E2E_API_KEY;
+const MODEL = process.env.KODACT_E2E_MODEL ?? 'cfp/qwen/qwen2.5-coder-32b-instruct';
 
 const suite = BASE_URL && API_KEY ? describe : describe.skip;
 
@@ -49,7 +49,7 @@ suite('the bridge against a live OpenAI-compatible gateway', () => {
           wire: 'openai',
           baseUrl: BASE_URL,
           model: MODEL,
-          auth: { kind: 'bearer', value: '${env:FORGE_E2E_API_KEY}' },
+          auth: { kind: 'bearer', value: '${env:KODACT_E2E_API_KEY}' },
           timeoutMs: 120_000,
           capabilities: { tools: true, contextWindow: 128_000, maxOutputTokens: 1024 },
         },
@@ -178,7 +178,7 @@ suite('the bridge against a live OpenAI-compatible gateway', () => {
         wire: 'openai',
         baseUrl: BASE_URL,
         model: MODEL,
-        auth: { kind: 'bearer', value: '${env:FORGE_E2E_API_KEY}' },
+        auth: { kind: 'bearer', value: '${env:KODACT_E2E_API_KEY}' },
         timeoutMs: 120_000,
       },
       'e2e',

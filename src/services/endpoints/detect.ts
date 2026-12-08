@@ -166,7 +166,7 @@ export async function detectCapabilities(options: DetectOptions): Promise<Detect
         supported: true,
         detail:
           `The model called the tool but wrote the call as text (${format?.format ?? 'its own markup'}), ` +
-          `so the server is not parsing tool calls. Forge recovers these, but fix it on the server: ` +
+          `so the server is not parsing tool calls. KodAct recovers these, but fix it on the server: ` +
           (format?.vllmParser
             ? `vLLM: --enable-auto-tool-choice --tool-call-parser ${format.vllmParser}; `
             : 'vLLM: --enable-auto-tool-choice with the --tool-call-parser for this model; ') +

@@ -8,11 +8,11 @@ can refresh the model selection window to see what's available", and, mid-way,
 button and text".
 
 The official picker has none of this: its rows are the CLI's Claude tiers, and
-its greyed `unavailable_models` rows come from the CLI. So this is Forge's own,
+its greyed `unavailable_models` rows come from the CLI. So this is KodAct's own,
 built on the official markup (`aV0`, modules G8AMvA / G_S7FQ), the official bare
 icon button (`fg-iconbutton`, YKLzCw), and the existing `sync_endpoint_health`
 request. No new request type: the refresh is the same sweep **Settings →
-Endpoints → Sync** sends. Design record: `docs/forge-design.md` #54.
+Endpoints → Sync** sends. Design record: `docs/kodact-design.md` #54.
 
 Where it was run: linux-x64; the harness (`drive-all.mjs`, headless Chromium,
 stub host); code-server 4.105.1 with the bundled CLI 2.1.274 and the stub
@@ -25,8 +25,8 @@ the end is what to run there.
 | Piece | Before | Now | Where |
 | --- | --- | --- | --- |
 | Which pairs are listed | every endpoint, a dead one with "did not answer: …" in its description | the ones whose model answered its last check, plus the ones not checked yet ("not measured" is not "dead": right after adding an endpoint, or with the check off, hiding them would empty the picker). A pair that did not answer, or whose check could not be sent (refused key, DNS), goes to `unavailable_models` (`disabled`, the reason in the description); the chat picker shows that row only while it is the model in use | `shared/pairHealth.ts`, `handlers.ts` `endpointModelRows`, `ModelSelect.vue` |
-| Ping | "answered in 1.4s" at the end of the description | a chip after the name, as a Pajamas badge: success under 1 s, neutral under 3 s, warning above; tabular figures; tooltip "Answered a check in 1.4s 2 min ago" | `ModelSelect.vue`, `forge-design.css`, `forge-tokens.css` (`--forge-badge-*`) |
-| Refresh | none in the picker | the official bare icon button with Heroicons `16/solid/arrow-path`, beside "Select a model"; sends `sync_endpoint_health` (every endpoint), spins while checking (`aria-busy`), keeps the menu open, the rows re-render from the host's `update_state` push | `ModelSelect.vue`, `forge/icons/RefreshIcon.vue` |
+| Ping | "answered in 1.4s" at the end of the description | a chip after the name, as a Pajamas badge: success under 1 s, neutral under 3 s, warning above; tabular figures; tooltip "Answered a check in 1.4s 2 min ago" | `ModelSelect.vue`, `kodact-design.css`, `kodact-tokens.css` (`--kodact-badge-*`) |
+| Refresh | none in the picker | the official bare icon button with Heroicons `16/solid/arrow-path`, beside "Select a model"; sends `sync_endpoint_health` (every endpoint), spins while checking (`aria-busy`), keeps the menu open, the rows re-render from the host's `update_state` push | `ModelSelect.vue`, `kodact/icons/RefreshIcon.vue` |
 | Check interval | 60 min default, and a bug: a check is dated when it finishes, so on the next tick it was a few seconds short of one interval and was skipped; the real interval was twice the setting | 5 min default; a check is due `min(30 s, interval / 2)` early (`isSweepDue`) | `healthStore.ts`, `health.ts`, `package.json` |
 | Welcome gate's "healthy" count | counted old answers of an endpoint whose last check could not be sent | the picker's rule (`answeringModelCount`) | `handlers.ts` (`handleInit`), `ChatPage.vue` |
 | Settings → Models | every pair | still every pair (`sdk_probe`), in profile order | `handlers.ts` `allEndpointModelRows` |
@@ -35,7 +35,7 @@ Design system, per the user's second message:
 
 - **Button**: the official webview's own bare icon button, unchanged (24px box, 4px padding, 4px radius, `--app-secondary-foreground`, ghost hover). Measured 24x24, 16px glyph, 4px radius, centred on the header (±0.0px).
 - **Glyph**: the official icons are Heroicons micro (16px solid, `data-slot="icon"`); its search-clear glyph is byte-identical to Heroicons `16/solid/x-mark`. So the refresh is Heroicons 2.2.0 `16/solid/arrow-path`, copied from the npm package (jsDelivr was blocked by this container's egress policy; the npm registry was not).
-- **Colour**: Pajamas badge tokens, read from `@gitlab/ui` 137.2.2 `src/tokens/build/css/tokens.css`: `--gl-badge-success-*` green-100 fill and green-700 text, `--gl-badge-warning-*` orange-100 / orange-700, `--gl-badge-neutral-*` neutral-100 / neutral-700. That file ships light values only, so dark uses a 22% fill of the 500 stop with the 200 stop as text, and high contrast the host foreground. The spinner tints `--forge-brand` (Pajamas purple). No raw colour anywhere (`lint:brand`, `lint:tokens` clean).
+- **Colour**: Pajamas badge tokens, read from `@gitlab/ui` 137.2.2 `src/tokens/build/css/tokens.css`: `--gl-badge-success-*` green-100 fill and green-700 text, `--gl-badge-warning-*` orange-100 / orange-700, `--gl-badge-neutral-*` neutral-100 / neutral-700. That file ships light values only, so dark uses a 22% fill of the 500 stop with the 200 stop as text, and high contrast the host foreground. The spinner tints `--kodact-brand` (Pajamas purple). No raw colour anywhere (`lint:brand`, `lint:tokens` clean).
 - **Text**: the header, row name and description are the official classes, untouched; the chip text is Anthropic Sans at the chips' 0.78em, `tabular-nums`.
 
 ## B9 table
@@ -64,12 +64,12 @@ answering pairs (820ms, 1.4s, 3.2s) and one that did not answer
 | … Enter on the focused refresh | `sync_endpoint_health {}` | answered | checks again, no `set_model`; the row is no longer greyed and shows 640ms | works |
 | "/" menu: Toggle fast mode (claude-opus-5) | `open_claude_in_terminal` | answered | still found by name with the ping chip beside it (the drive now reads the label's own text node) | works |
 
-Oracle (`probe-oracle.js`), with Forge's chips and refresh taken out of the DOM
+Oracle (`probe-oracle.js`), with KodAct's chips and refresh taken out of the DOM
 while it measures:
 
 | Window | Checked | Clean | Structural | Verdict |
 | --- | --- | --- | --- | --- |
-| model menu | 39 | 38 | 1: the current model's name at weight 600 (Forge's existing rule for the ticked row, unchanged) | 0 new vs baseline |
+| model menu | 39 | 38 | 1: the current model's name at weight 600 (KodAct's existing rule for the ticked row, unchanged) | 0 new vs baseline |
 | model menu (in use, not answering) | 28 | 27 | 1: the same | new window, baselined |
 
 Whole harness run: **115 pass, 0 fail, 1 left out** (Toggle fast mode for a
@@ -135,11 +135,11 @@ pair, `sdk_probe` listing every pair in order, `handleInit`'s healthy count.
 `test/endpointHealth.spec.ts` and `test/endpointModelList.spec.ts`: the older
 tests that asserted a dead pair stays listed now assert the new rule.
 
-Gates: `pnpm test` 2565 passed (8 skipped), `typecheck:all`, `lint` (0 errors), `lint:forge` (brand, tokens, commands), `build`, and `pnpm run package` (all of the above, then the universal VSIX: `check-dist --universal` clean, `forge.vsix` 208 MB).
+Gates: `pnpm test` 2565 passed (8 skipped), `typecheck:all`, `lint` (0 errors), `lint:kodact` (brand, tokens, commands), `build`, and `pnpm run package` (all of the above, then the universal VSIX: `check-dist --universal` clean, `kodact.vsix` 208 MB).
 
 ## Checklist (VS Code on Windows, your gateway) — unverified here
 
-1. Settings → `forge.endpointHealth.syncIntervalMinutes`: the default reads 5,
+1. Settings → `kodact.endpointHealth.syncIntervalMinutes`: the default reads 5,
    and the description says twelve 4-token requests an hour per endpoint.
 2. With omniroute running, open the model picker: every endpoint whose model
    answers is listed with a ping chip after its name (green under 1 s, grey
@@ -149,7 +149,7 @@ Gates: `pnpm test` 2565 passed (8 skipped), `typecheck:all`, `lint` (0 errors), 
    it leaves the picker. **Settings → Models** still lists it.
 4. Click the refresh (the circular arrows beside "Select a model"): it spins,
    the menu stays open, and the list updates when the check ends. The
-   **Forge** output channel shows `[sync_endpoint_health] sweeping every
+   **KodAct** output channel shows `[sync_endpoint_health] sweeping every
    profile` and one `[health] sweeping "<name>"` line per endpoint.
 5. Select an endpoint, then make it fail (stop omniroute). Refresh: the pill
    still names the model; the picker shows it greyed with "did not answer: …"
@@ -157,12 +157,12 @@ Gates: `pnpm test` 2565 passed (8 skipped), `typecheck:all`, `lint` (0 errors), 
    its ping.
 6. Tab to the refresh and press Enter: it checks again and does not pick the
    highlighted model.
-7. Leave VS Code open 11 minutes with the Forge output channel visible: a
+7. Leave VS Code open 11 minutes with the KodAct output channel visible: a
    `[health] sweeping` line about every 5 minutes, not every 10.
 8. Dark, light and high-contrast themes: the ping chips and the refresh stay
    legible (the slow chip is Pajamas orange; high contrast draws all three in
    the theme's foreground).
 9. **New conversation**: pick another model in the picker before typing
    anything, then send a message. The reply comes from the model you picked,
-   with no "No conversation found with session ID" error; the Forge output
+   with no "No conversation found with session ID" error; the KodAct output
    channel shows `has no transcript (no message was sent); starting it fresh`.

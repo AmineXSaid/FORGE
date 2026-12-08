@@ -1,5 +1,5 @@
 /**
- * "Forge: Add Endpoint Profile": an endpoint and its model, set up together.
+ * "KodAct: Add Endpoint Profile": an endpoint and its model, set up together.
  *
  * The user asked for Genesis's model on 2026-09-23 -- a profile is one endpoint
  * *with* the model it runs -- and confirmed four failures of the old flow:
@@ -62,7 +62,7 @@ export interface SetupUi {
 }
 
 /**
- * Where a profile is saved. Always the user's settings: `forge.endpoints` is
+ * Where a profile is saved. Always the user's settings: `kodact.endpoints` is
  * application-scoped (a repository must not be able to define an endpoint, its
  * auth command or its transform), so VS Code would refuse a workspace write.
  */
@@ -195,7 +195,7 @@ export async function runEndpointSetup(ui: SetupUi, deps: SetupDeps): Promise<Se
         title: start.runtime ? `Add ${start.runtime.label}: address` : 'Add endpoint: base URL',
         prompt: start.runtime
           ? `Not detected at its default address. Change the port if it runs elsewhere.`
-          : 'The address Forge talks to, e.g. https://gateway.example.com/v1.',
+          : 'The address KodAct talks to, e.g. https://gateway.example.com/v1.',
         value: start.runtime?.baseUrl,
         placeHolder: 'https://gateway.example.com/v1',
         validate: validateBaseUrl,
@@ -229,7 +229,7 @@ export async function runEndpointSetup(ui: SetupUi, deps: SetupDeps): Promise<Se
       if (kind.value !== 'none') {
         const token = await ui.input({
           title: 'Add endpoint: key',
-          prompt: 'Paste the key. Forge keeps it in the OS keychain, never in settings.json.',
+          prompt: 'Paste the key. KodAct keeps it in the OS keychain, never in settings.json.',
           password: true,
           validate: validateToken,
         });

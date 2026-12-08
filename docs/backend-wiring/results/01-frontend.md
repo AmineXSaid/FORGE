@@ -1,26 +1,26 @@
 # Group 1 report: frontend defects (steps 01–05)
 
 Checkpoint (step 06), 2026-09-17. No code changed. Everything below was
-re-measured on **one build** of `forge/backend-wiring` at `a74df01`. That tip
+re-measured on **one build** of `kodact/backend-wiring` at `a74df01`. That tip
 contains steps 01–05 **and** the user's merge `fe6833f` of
 `claude/ui-parity-code-chat-91c368` (the official transcript and tool rows, the
 Pajamas shell terminal). So this is also the first check that the merge didn't
 break steps 03–04.
 
 Harness: `node .claude/skills/ui-parity/scripts/harness.mjs --port 8735 --ref …/webview/index.css`,
-started after the build. Checked: `Array.isArray(window.__forgeSent)` is true;
+started after the build. Checked: `Array.isArray(window.__kodactSent)` is true;
 stylesheets `[1, 5, 9691]` after 3s (9819 before the merge); the served `/main.js`
 contains `content_block_start` (step 03), `dotProgress` (step 04), `Unsupported
 content type` and `Thought for ` (from the merge). The viewport was 460×900 unless a row says otherwise.
 Each busy turn began with a real composer send (the `Message input` ref, typed,
 Enter). Stream and transcript messages were posted as
-`{type:'from-extension', message:{type:'io_message', channelId: __forgeChannelId(), message}}`,
+`{type:'from-extension', message:{type:'io_message', channelId: __kodactChannelId(), message}}`,
 and a `result` ended each turn. The harness was stopped afterwards, and port 8735 was confirmed free.
 
 ## Results
 
 No request is added or changed in group 1, so the "request" column shows what
-the webview sent (`window.__forgeSent`) or the message the harness pushed in.
+the webview sent (`window.__kodactSent`) or the message the harness pushed in.
 
 ### Step 01: app fills the webview
 
@@ -69,13 +69,13 @@ the webview sent (`window.__forgeSent`) or the message the harness pushed in.
 | T5 last row plus `content_block_stop` | `stream_event` | — | `pre` 1, `table` 1, cells Name/Value/a/1/b/2; no dot class | works |
 | T6 final `assistant` (same `msg_A`) | `io_message` | — | 1 assistant row, 2 transcript rows (replaced, not duplicated) | works |
 | T7 thinking stream | `thinking_delta` ×2, `signature_delta`, stop, final | — | "Thinking..." and content grows (48 chars) → after stop **"Thinking"** (`details.fg-thinking__thinkingV2`); the final message doesn't add a row | works. The label changed: results/03 had "Thought process"; the merge ported the official `rf1`, which says "Thinking" when there is no duration |
-| T8 `tool_use` stream, `input_json_delta` split mid-string | `stream_event` | — | partial: hidden (still 2 rows); stop: row "Read forge-tokens.css", `dotProgress`; final message: still 3 rows; `tool_result`: `dotSuccess` | works |
+| T8 `tool_use` stream, `input_json_delta` split mid-string | `stream_event` | — | partial: hidden (still 2 rows); stop: row "Read kodact-tokens.css", `dotProgress`; final message: still 3 rows; `tool_result`: `dotSuccess` | works |
 | T9 abandoned stream (`msg_B`, then `message_start msg_C`) | `stream_event` | — | "STUCK attempt" shown, then removed; "Retry text" once after the final message | works |
 | T10 subagent stream (`parent_tool_use_id: toolu_task`) | `stream_event` | — | 1 row with "Subagent says hi" while streaming and after the final message | works |
 | T11 pinned at bottom, 40 paragraphs | `text_delta` ×40, final | — | gap to bottom 40 (before the first delta), then 0, 0, 0, 0, 0, 0, 0 | works |
 | T12 scrolled up mid-stream (`scrollTop` 200 after the row exists), 20 paragraphs | `text_delta` ×20, final | — | `scrollTop` 200 at every sample and after the final message; no `scrollIntoView` after the scroll | works |
 | T12 variant: scrolled to 200 **before** `message_start` | `stream_event` | — | held at 200 for 7 paragraphs, then jumped to the bottom. Traced: `scrollIntoView({block:'end'})` from ChatPage's row-count watcher (in a delayed `requestAnimationFrame`), then the 50px pin rule follows | issue that already existed (results/03: "the count watcher … scrolls on every new row") |
-| R2 `__forgeSeedTranscript` | `io_message` ×2 | — | +2 transcript rows | works |
+| R2 `__kodactSeedTranscript` | `io_message` ×2 | — | +2 transcript rows | works |
 | R3 copy button on a code block | none | — | not run (`navigator.clipboard` is denied in the pane, per results/03) | not verifiable |
 
 ### Step 04: status dot `p85`
@@ -129,9 +129,9 @@ T12 count-watcher variant) · rows left out 0.
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, no output, exit 0.
 - `pnpm run build`: exit 0.
   ```
-  Forge brand guardrail: clean (282 files scanned)
-  Forge token check: clean (222 tokens used, 374 defined)
-  Forge command check: clean (20 commands, 13 references)
+  KodAct brand guardrail: clean (282 files scanned)
+  KodAct token check: clean (222 tokens used, 374 defined)
+  KodAct command check: clean (20 commands, 13 references)
   dist/media/style.css   568.48 kB │ gzip:  93.25 kB
   dist/media/main.js   1,818.45 kB │ gzip: 495.57 kB
   ✓ built in 6m 32s
@@ -149,10 +149,10 @@ T12 count-watcher variant) · rows left out 0.
 | `.fg-commandmenu__menuPopup`, no filter | 82 | **0** | — |
 | `.fg-commandmenu__menuPopup`, filter `/` (Slash Commands) | 100 | **0** | 3 |
 | model picker (`.fg-commandmenu__menuPopup` opened by R1) | 51 | **0** | — |
-| streamed assistant message (code block + table) | 23 | 1: `pre` font-family `"Forge Mono", ui-monospace` vs `monospace` (brand rule, as in results/03) | — |
+| streamed assistant message (code block + table) | 23 | 1: `pre` font-family `"KodAct Mono", ui-monospace` vs `monospace` (brand rule, as in results/03) | — |
 | D1 text row / D8 streamed text row | 3 / 4 | **0** / **0** | — |
 | D3 `Read` error row / D4 `Read` ok row | 8 / 8 | **0** / **0** (results/04 had 8 rows; the merge's official tool rows fixed them) | — |
-| D2 `Bash` row / D6 mixed row | 17 / 26 | 9 / 9, all inside `fg-tool__toolBody` / `fg-bashtool__inputRow` (the merge's Pajamas shell terminal: Forge Mono 12px, flex input row). **Identical for none / `dotProgress` / `dotSuccess` / `dotFailure`** (class swapped and re-run), so not from the dot | — |
+| D2 `Bash` row / D6 mixed row | 17 / 26 | 9 / 9, all inside `fg-tool__toolBody` / `fg-bashtool__inputRow` (the merge's Pajamas shell terminal: KodAct Mono 12px, flex input row). **Identical for none / `dotProgress` / `dotSuccess` / `dotFailure`** (class swapped and re-run), so not from the dot | — |
 
 ## Specs added
 None. Step 06 changes no code. The group's specs are unchanged and pass:
@@ -171,16 +171,16 @@ The out-of-scope list, copied from `out-of-scope.md`:
 | Remote Control | `toggle_remote_control`, `remoteControlAtStartup`, `/remote-control` | the `remote-control-at-startup` row and the `/remote-control` row | out of scope: account and cloud |
 | Feedback | `submit_feedback`, `/feedback`, `/bug`, "Report a problem" | those rows; the live "Report a problem" button is **removed** in step 33, and the version text stays | out of scope: account and cloud |
 | Thumbs rating | `message_rated` (`WU0`) | the thumbs | out of scope |
-| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags Forge never receives |
+| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags KodAct never receives |
 | Side question | `/btw`, `side_question` | the `/btw` row | out of scope |
-| Ultracode | `ultracode` flag, the `xhigh`+flag mode | any Ultracode option; `ultracode` isn't in Forge's settings whitelist | out of scope |
+| Ultracode | `ultracode` flag, the `xhigh`+flag mode | any Ultracode option; `ultracode` isn't in KodAct's settings whitelist | out of scope |
 
 ## Issues that already existed, collected from results 01–05 (not fixed)
 From results/01:
 1. Composer oracle, 3 structural rows: `div.fg-composer__messageInput` `overflow-x` hidden vs auto;
    `.fg-footer__footerButton span` `display` flex vs block; `.fg-footer__footerButton > svg`
    `min-width`/`min-height` auto vs 0px. **Re-measured: still there.**
-2. Whole-page oracle, empty state: logo size (Forge wordmark), `fg-tip__container svg`
+2. Whole-page oracle, empty state: logo size (KodAct wordmark), `fg-tip__container svg`
    `flex-shrink`, `fg-emptystate__terminalBannerContainer` position/z-index. **Still there**, plus a new
    `div.fg-chat__emptyState` `opacity` row.
 3. `?page=settings` at 460px: the "General" heading overlaps the User / Workspace / Local tabs. **Still there** (screenshot).
@@ -190,14 +190,14 @@ From results/02:
 
 5. A send while a turn is running is dropped (`ChatPage` returns when busy, with no `queueMessage`). **Reproduced.**
 6. Shift+Tab in the "/" filter cycles the permission mode through ChatPage's capture-phase keybinding. **Reproduced** (R4).
-7. The filter ranking is Forge's own; the official uses Fuse (`o65`).
-8. The composer's inline `/` completion is a separate Forge dropdown; the official reuses `TV0` with `hasSlashQuery`.
+7. The filter ranking is KodAct's own; the official uses Fuse (`o65`).
+8. The composer's inline `/` completion is a separate KodAct dropdown; the official reuses `TV0` with `hasSlashQuery`.
 
 From results/03:
 
 9. ~~ThinkingBlock labels~~: **resolved by the merge** (`rf1` port: "Thinking...", "Thinking", "Thought for Ns").
 10. The empty state still carries Ultracode (`utils/announcements.ts`, `welcome/WelcomeCard.vue`), and
-    `forge/effort.ts` `EFFORT_LEVELS` still ends in `ultracode` (the slider notch). Ultracode is out of scope.
+    `kodact/effort.ts` `EFFORT_LEVELS` still ends in `ultracode` (the slider notch). Ultracode is out of scope.
 11. ChatPage's row-count watcher scrolls to the bottom on every new row, even when the user has scrolled up
     (the official only does that within 50px). **Reproduced** (T12 variant, traced to `scrollIntoView({block:'end'})`).
 12. ~~The dot stayed `dotProgress` after stop~~: fixed in step 04.
@@ -206,7 +206,7 @@ From results/04:
 
 13. Tool rows inside assistant messages: `Read` rows are now **0 structural** (merge). `Bash` rows have 9
     structural rows from the Pajamas shell terminal (`term`, `fg-bashtool__inputRow`). That looks like
-    intended Forge styling from the merge, but `CLAUDE.md` rule 4 would flag it; the user should decide.
+    intended KodAct styling from the merge, but `CLAUDE.md` rule 4 would flag it; the user should decide.
 14. `h3.fg-chat__screenReaderTurnHeading` differs in a whole-turn oracle (visually hidden vs static). Not re-run.
 
 From results/05:
@@ -222,12 +222,12 @@ New in this checkpoint:
     reverts the mode label in the harness. The real dispatcher returns `success: true`. B2 says the mock
     should answer with the real response shape; that belongs with step 18 (`persist_session_permission_mode`) or a harness fix.
 19. **Prompt vs repo:** the batch prompt says `CLAUDE.md`, `pnpm-lock.yaml` and `.claude\` are gitignored and
-    live under `…\Music\Claudix\…`. Since `a74df01` they are tracked on `forge/backend-wiring`, and the
-    Claudix path doesn't exist (the checkout is `…\Music\Forge\`). Nothing was copied; the tracked files were used.
+    live under `…\Music\Claudix\…`. Since `a74df01` they are tracked on `kodact/backend-wiring`, and the
+    Claudix path doesn't exist (the checkout is `…\Music\KodAct\`). Nothing was copied; the tracked files were used.
 
 ## VS Code checklist for the user (unverified: the agent can't observe VS Code)
 Step 01:
-1. Open Forge in the sidebar at about 460px wide. **Expected:** the chat fills the whole panel width, with no empty band on the right.
+1. Open KodAct in the sidebar at about 460px wide. **Expected:** the chat fills the whole panel width, with no empty band on the right.
 2. Open past conversations (the clock icon) at ~460px and at ~320px. **Expected:** the dropdown sits under the header, 16px from both edges, fully visible.
 
 Step 02:

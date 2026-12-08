@@ -1,7 +1,7 @@
 /**
  * Capture a real session against a live endpoint, for UI testing.
  *
- * Runs the actual `claude` binary through Forge's relay at a real gateway,
+ * Runs the actual `claude` binary through KodAct's relay at a real gateway,
  * then writes every SDK message the stream produced to a JSON file. The
  * ui-parity harness replays that file into the real webview, so the transcript
  * on screen is rendering genuine model output -- real text, real tool calls,
@@ -9,7 +9,7 @@
  * what someone remembered to put in it.
  *
  * Usage:
- *   FORGE_E2E_BASE_URL=... FORGE_E2E_API_KEY=... FORGE_E2E_MODEL=... \
+ *   KODACT_E2E_BASE_URL=... KODACT_E2E_API_KEY=... KODACT_E2E_MODEL=... \
  *     pnpm exec tsx scripts/capture-session.ts "your prompt"
  */
 import { writeFileSync } from 'node:fs';
@@ -21,13 +21,13 @@ import { parseProfile } from '../src/services/endpoints/profile';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '.claude/skills/ui-parity/.harness/session.json');
 
-const BASE_URL = process.env.FORGE_E2E_BASE_URL;
-const API_KEY = process.env.FORGE_E2E_API_KEY;
-const MODEL = process.env.FORGE_E2E_MODEL ?? 'auto/best-fast';
+const BASE_URL = process.env.KODACT_E2E_BASE_URL;
+const API_KEY = process.env.KODACT_E2E_API_KEY;
+const MODEL = process.env.KODACT_E2E_MODEL ?? 'auto/best-fast';
 const PROMPT = process.argv[2] ?? 'List the files in the current directory, then say how many there are.';
 
 if (!BASE_URL || !API_KEY) {
-  console.error('Set FORGE_E2E_BASE_URL and FORGE_E2E_API_KEY.');
+  console.error('Set KODACT_E2E_BASE_URL and KODACT_E2E_API_KEY.');
   process.exit(1);
 }
 
@@ -40,7 +40,7 @@ const relay = await startRelay({
       wire: 'openai',
       baseUrl: BASE_URL,
       model: MODEL,
-      auth: { kind: 'bearer', value: '${env:FORGE_E2E_API_KEY}' },
+      auth: { kind: 'bearer', value: '${env:KODACT_E2E_API_KEY}' },
       timeoutMs: 180_000,
       capabilities: { tools: true, contextWindow: 128_000, maxOutputTokens: 4096 },
     },
@@ -71,7 +71,7 @@ const stream = query({
       ANTHROPIC_BASE_URL: relay.baseUrl,
       ANTHROPIC_AUTH_TOKEN: relay.token,
       ANTHROPIC_API_KEY: relay.token,
-      CLAUDE_CODE_ENTRYPOINT: 'forge-capture',
+      CLAUDE_CODE_ENTRYPOINT: 'kodact-capture',
     },
   },
 });

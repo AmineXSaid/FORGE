@@ -9,7 +9,7 @@
  *   reveal that failed left it rejecting unobserved;
  * - the webview message loop, the stall notice and each channel's output loop
  *   were started without a catch;
- * - an unhandled rejection from Forge's own code reached only the extension
+ * - an unhandled rejection from KodAct's own code reached only the extension
  *   host's log.
  */
 import { readFileSync } from 'node:fs';
@@ -39,13 +39,13 @@ describe('a permission prompt whose panel closes', () => {
     s.transport = { send: (m: any) => sent.push(m) };
     // The owner map `launch_claude` fills from the webview id.
     s.channelOwners.set('c1', 'editor:chat:tab-1');
-    s.channelOwners.set('c2', 'sidebar:chat:forge.chatView');
+    s.channelOwners.set('c2', 'sidebar:chat:kodact.chatView');
     // Only the subscription part of start(): no message loop, no watchers.
     s.disposables.push(webViewService.onDidDisposeWebview((id: string) => s.onWebviewDisposed(id)));
     return { s, sent, dispose: (id: string) => fire?.(id) };
   }
 
-  // Found by the end-to-end soak (2026-09-24): 6 Forge tabs opened, used and
+  // Found by the end-to-end soak (2026-09-24): 6 KodAct tabs opened, used and
   // closed left 6 CLI processes running. The official shuts the webview's
   // host down on dispose, which closes all its channels.
   it("closes the disposed panel's conversations, and only those", () => {
@@ -150,7 +150,7 @@ describe('reveal_chat', () => {
     });
     const context = { logService: log(), agentService: { notifyClient: vi.fn(), setPendingGroup: vi.fn() } } as any;
 
-    await expect(handleRevealChat({ type: 'reveal_chat', fromView: true } as any, context)).rejects.toThrow('forge.sidebar.open failed');
+    await expect(handleRevealChat({ type: 'reveal_chat', fromView: true } as any, context)).rejects.toThrow('kodact.sidebar.open failed');
     await new Promise((r) => setTimeout(r, 80));
     expect(context.logService.warn).toHaveBeenCalledWith(expect.stringMatching(/could not close the side bar/));
   });
@@ -173,12 +173,12 @@ describe('the loops the host starts are caught', () => {
   });
 });
 
-describe('unhandled rejections from Forge reach its output channel', () => {
-  const EXT = 'C:\\Users\\me\\.vscode\\extensions\\msaid.forge-0.1.0';
+describe('unhandled rejections from KodAct reach its output channel', () => {
+  const EXT = 'C:\\Users\\me\\.vscode\\extensions\\msaid.kodact-0.1.0';
 
-  it("recognises Forge's own stack, whatever the slashes and case", () => {
+  it("recognises KodAct's own stack, whatever the slashes and case", () => {
     const error = new Error('x');
-    error.stack = 'Error: x\n    at run (c:/users/me/.vscode/extensions/msaid.forge-0.1.0/dist/extension.cjs:1:2)';
+    error.stack = 'Error: x\n    at run (c:/users/me/.vscode/extensions/msaid.kodact-0.1.0/dist/extension.cjs:1:2)';
     expect(isFromExtension(error, EXT)).toBe(true);
   });
 
@@ -190,7 +190,7 @@ describe('unhandled rejections from Forge reach its output channel', () => {
     expect(isFromExtension(new Error('x'), '')).toBe(false);
   });
 
-  it('logs only Forge rejections, and stops when disposed', () => {
+  it('logs only KodAct rejections, and stops when disposed', () => {
     const listeners = new Set<(reason: unknown) => void>();
     const target = { on: (_: string, l: any) => listeners.add(l), off: (_: string, l: any) => listeners.delete(l) };
     const lines: string[] = [];

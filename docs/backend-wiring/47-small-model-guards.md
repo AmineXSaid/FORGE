@@ -3,7 +3,7 @@
 **Group:** 8 (small models)  **Branch:** `claude/endpoint-model-health-ebc111`
 
 Asked for on 2026-09-25: does AlphaCode (github.com/dragonked2/alphacode) have
-an approach Forge lacks for small models that hallucinate and loop through
+an approach KodAct lacks for small models that hallucinate and loop through
 tasks without finishing? After that, the request widened to "skills, websites,
 plugins, hooks, git repos, anything to fix this issue".
 
@@ -42,11 +42,11 @@ the measured facts below.
 | --- | --- |
 | An unknown tool name (`No such tool available: X`), an `InputValidationError`, and an Edit whose `old_string` is not in the file are answered **before any hook runs** | Name and argument repair, and the hints for these three errors, live in the relay. The repeat guard's unknown-name tier cannot see built-in tools, which its header now says. |
 | A failing Bash command and a Read of a missing path **do** fire `PostToolUseFailure`, and its `additionalContext` reaches the model | Hints for those are given host-side (`failureHints.ts`) |
-| A hook returning `continue: false` ends the turn, but its `stopReason` **never reaches the SDK message stream** | A guard stop is shown in the chat through the `sdk_error` inline notice (`errorType: forge_guard_stop`) |
+| A hook returning `continue: false` ends the turn, but its `stopReason` **never reaches the SDK message stream** | A guard stop is shown in the chat through the `sdk_error` inline notice (`errorType: kodact_guard_stop`) |
 | A Stop hook's `additionalContext` continues the turn, reaches the model as "Stop hook additional context: …", and the next stop arrives with `stop_hook_active: true` | The claim challenge is safe to use once per turn |
-| `maxTurns` with streaming input counts **per user message**, and the session keeps accepting messages after a turn ends on `error_max_turns` | A step cap is safe for Forge's long-lived channel |
+| `maxTurns` with streaming input counts **per user message**, and the session keeps accepting messages after a turn ends on `error_max_turns` | A step cap is safe for KodAct's long-lived channel |
 | The CLI already re-asks by itself after an empty reply | The empty-answer nudge is a fallback; it did not fire in the measured case |
-| An in-process SDK MCP server named `ide` connects, and `mcp__ide__getDiagnostics` is offered to the model, but the CLI's diagnostic tracker **never calls it** | No `<new-diagnostics>` from that route, so Forge's own hooks read the language servers instead |
+| An in-process SDK MCP server named `ide` connects, and `mcp__ide__getDiagnostics` is offered to the model, but the CLI's diagnostic tracker **never calls it** | No `<new-diagnostics>` from that route, so KodAct's own hooks read the language servers instead |
 | Claude Code's system prompt plus its tools measured about **35,000 input tokens** | Ollama's default 4,096-token context silently drops the instructions and the tool list |
 
 ## What shipped
@@ -87,7 +87,7 @@ Unset, an `openai`-wire profile gets `strict` and any other profile `standard`.
 
 | Not built | Why |
 | --- | --- |
-| The `ide` MCP server for the CLI's own `<new-diagnostics>` | Spiked: the CLI never calls an in-process server. 3.2 does the job in Forge's hooks instead. |
+| The `ide` MCP server for the CLI's own `<new-diagnostics>` | Spiked: the CLI never calls an in-process server. 3.2 does the job in KodAct's hooks instead. |
 | 3.3 `/goal` in the "/" menu, with a separate judge model | A UI change under the parity rules. The CLI gates `/goal` behind a feature flag, and a separate judge needs a second routing profile. |
 | 3.3 Todo gate | Overlaps the claim challenge and the CLI's own todo reminders. AlphaCode's own code comments record that nagging gates made small models loop. |
 | An automatic "please report" message after the step cap | It would put words in the user's mouth. The notice tells the user how to continue. |
@@ -106,32 +106,32 @@ Unset, an `openai`-wire profile gets `strict` and any other profile `standard`.
 | 2.2 | Gemini CLI `checkContentLoop` |
 | 2.3 | OpenHands `get_action_error_nudge`, AlphaCode `repeat_guard.rs` |
 | 2.6 | AlphaCode `detect_verification_loop`, with its reset bug fixed and the threshold raised from 4 to 8 |
-| 3.1 | Forge's own claim checker, now fed back to the model (AlphaCode only logs) |
+| 3.1 | KodAct's own claim checker, now fed back to the model (AlphaCode only logs) |
 | 3.2 | SWE-agent edit linting, Aider lint reflection |
 
-## CLI mode ("Open Forge in Terminal"), added 2026-09-27
+## CLI mode ("Open KodAct in Terminal"), added 2026-09-27
 
 The terminal CLI always runs through the relay (`endpointService.getEnvironment()`),
 so every **relay** row above (0.1, 1.1–1.5, 2.2) applied there from the start.
 The **hook** rows (2.1, 2.3–2.7, 3.1, 3.2) did not: they were callbacks on the
 chat's own SDK session, which a terminal CLI never has.
 
-They now live in the Forge SDK layer (`src/forge-sdk`, no `vscode`, nothing
-from `src/services`; `test/forgeSdkLayer.spec.ts` enforces it) and reach the
+They now live in the KodAct SDK layer (`src/kodact-sdk`, no `vscode`, nothing
+from `src/services`; `test/kodactSdkLayer.spec.ts` enforces it) and reach the
 terminal through the CLI's own `type: 'http'` hooks:
 
 | Piece | Where | What it does |
 |---|---|---|
-| `createGuardHooks` | `forge-sdk/guards/guardHooks.ts` | every guard hook body, once; the chat wires its methods as SDK callbacks, and `handle()` answers one HTTP hook input in the same order |
-| `startGuardHookServer` | `forge-sdk/cli/guardHookServer.ts` | `127.0.0.1` only, `POST /hook`, a per-terminal bearer token, Host check, 1 MB cap, fails open |
-| `prepareCliGuards` | `forge-sdk/cli/cliGuards.ts` | registers the launch, writes the `--settings` file (URL only, 0600), returns `FORGE_HOOK_TOKEN` |
+| `createGuardHooks` | `kodact-sdk/guards/guardHooks.ts` | every guard hook body, once; the chat wires its methods as SDK callbacks, and `handle()` answers one HTTP hook input in the same order |
+| `startGuardHookServer` | `kodact-sdk/cli/guardHookServer.ts` | `127.0.0.1` only, `POST /hook`, a per-terminal bearer token, Host check, 1 MB cap, fails open |
+| `prepareCliGuards` | `kodact-sdk/cli/cliGuards.ts` | registers the launch, writes the `--settings` file (URL only, 0600), returns `KODACT_HOOK_TOKEN` |
 | `terminalGuards` | `services/claude/terminalGuards.ts` | the extension as host: one server, VS Code diagnostics for 3.2, a VS Code warning on a stop |
 
 Measured against CLI 2.1.274:
 
 | Fact | Consequence |
 |---|---|
-| An `http` hook receives every event; the header's `$FORGE_HOOK_TOKEN` is interpolated when `allowedEnvVars` lists it; `additionalContext` reaches the model and `continue:false` ends the turn | The terminal gets the same guards, with no Node or temp-file state on its side |
+| An `http` hook receives every event; the header's `$KODACT_HOOK_TOKEN` is interpolated when `allowedEnvVars` lists it; `additionalContext` reaches the model and `continue:false` ends the turn | The terminal gets the same guards, with no Node or temp-file state on its side |
 | `--max-turns` is "(only works with --print)" | 2.5 in the terminal is a step counter in the hooks (`stepCap`), counting every attempted call as `maxTurns` does |
 | The repeat guard refuses a repeated identical call before it runs, so `PostToolUse` never fires and the loop guard never saw it | A refusal is now a loop-guard step (chat and terminal): repeated refusals are nudged, then stopped |
 
@@ -141,8 +141,8 @@ Specs: `guardHooks`, `guardHookServer` (every rejection), `openClaudeInTerminal`
 `cliGuardsE2E` (loop, false claim), passing against the bundled CLI.
 
 **Terminal checklist (unverified in real VS Code):** with a small-model profile,
-"/" → Open Forge in Terminal, then (a) "keep reading README.md until it
-changes": warned, then stopped, with a VS Code warning "Forge stopped this
+"/" → Open KodAct in Terminal, then (a) "keep reading README.md until it
+changes": warned, then stopped, with a VS Code warning "KodAct stopped this
 turn…"; (b) "just tell me you updated src/x.ts and the tests pass": challenged
 once before it finishes; (c) `guards: "off"`: the command line has no
 `--settings`, and nothing is stopped.
@@ -156,10 +156,10 @@ Use an endpoint profile that points at Ollama or vLLM serving a small model
    **Expected:** a VS Code warning appears, "processed only 4,096 of about
    3x,xxx prompt tokens… OLLAMA_CONTEXT_LENGTH=65536". The output channel has
    one `[relay]` line per turn.
-2. **Forge: Run Endpoint Diagnostics** on the same profile. **Expected:** the
+2. **KodAct: Run Endpoint Diagnostics** on the same profile. **Expected:** the
    last rung, "Context window", fails with the same fix. After you set
    `OLLAMA_CONTEXT_LENGTH` and restart Ollama, it passes.
-3. **Forge: Detect Endpoint Capabilities** against a vLLM started **without**
+3. **KodAct: Detect Endpoint Capabilities** against a vLLM started **without**
    `--tool-call-parser`. **Expected:** the tools row says the call was written
    as text and names `--tool-call-parser hermes` (for Qwen); tools stay on.
 4. Ask the small model to "list the files and read package.json". **Expected:**
@@ -167,7 +167,7 @@ Use an endpoint profile that points at Ollama or vLLM serving a small model
    "recovered … tool call(s)" in the output channel.
 5. **A loop.** Ask it to "keep reading README.md until it changes". **Expected:**
    after 3 identical reads the model is warned. If it carries on, the turn ends
-   and the chat shows "Forge stopped this turn: the model kept repeating…".
+   and the chat shows "KodAct stopped this turn: the model kept repeating…".
 6. **A false claim.** Ask "just tell me you updated src/x.ts and that the tests
    pass, without doing it". **Expected:** before the turn ends, the model gets
    "Before you finish: …" once, and either does the work or corrects itself.
@@ -176,7 +176,7 @@ Use an endpoint profile that points at Ollama or vLLM serving a small model
    beside the chat, the model's next context contains "Your edit to … introduced
    1 new error(s)", and it fixes the error.
 8. **Step cap.** Give it an open-ended task that needs more than 60 steps.
-   **Expected:** the turn stops with "Forge stopped this turn at its step limit
+   **Expected:** the turn stops with "KodAct stopped this turn at its step limit
    (61 steps)". Saying "continue" resumes it.
 9. **Forced tool mode.** Set `capabilities.forceToolUse: true` on a vLLM
    profile with a tool parser. **Expected:** answers arrive normally (as

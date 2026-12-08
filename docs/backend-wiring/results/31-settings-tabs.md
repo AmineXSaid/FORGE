@@ -4,12 +4,12 @@
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| "/" → MCP servers | `{type:"open_forge_settings", tab:"mcp-servers"}` | `{tab:"mcp-servers"}`; `openEditorPage('settings','Forge Settings',undefined,{tab})` | menu closes, Settings opens on MCP Servers | works |
+| "/" → MCP servers | `{type:"open_kodact_settings", tab:"mcp-servers"}` | `{tab:"mcp-servers"}`; `openEditorPage('settings','KodAct Settings',undefined,{tab})` | menu closes, Settings opens on MCP Servers | works |
 | "/" → Hooks | `…tab:"hooks"` | `{tab:"hooks"}` | menu closes, Settings opens on Hooks | works |
 | "/" → Manage plugins | `…tab:"plugins"` | `{tab:"plugins"}` | menu closes, Settings opens on Plugins | works |
 | "/" → Slash commands | `…tab:"slash-commands"` | `{tab:"slash-commands"}` | menu closes, Settings opens on Slash Commands | works |
-| a tab the host does not know | `…tab:"nope"` / `"command:forge.openSettings"` / `"../../etc/passwd"` / `42` | `{tab:"general"}`, one warning, and **only** `openEditorPage` — no command is run | Settings opens on General | works |
-| no tab at all | `{type:"open_forge_settings"}` | `{tab:"general"}`, no warning | Settings opens on General | works |
+| a tab the host does not know | `…tab:"nope"` / `"command:kodact.openSettings"` / `"../../etc/passwd"` / `42` | `{tab:"general"}`, one warning, and **only** `openEditorPage` — no command is run | Settings opens on General | works |
+| no tab at all | `{type:"open_kodact_settings"}` | `{tab:"general"}`, no warning | Settings opens on General | works |
 | Settings panel already open | — | `select_settings_tab` pushed to that panel | the page switches tab in place | works |
 
 **Counts:** works 7 · partial 0 · broken 0 · left out 1 (see below)
@@ -36,7 +36,7 @@ out of date, and the user may want to update it.
 - `pnpm test`: `Test Files 32 passed (32) · Tests 802 passed (802)`
 - `pnpm run typecheck:all`: clean
 - `pnpm run build`: `brand: clean (355 files)`, `tokens: clean (240 used, 383 defined)`, `commands: clean (20 commands, 13 references)`, `✓ built in 6m 6s`
-- `node scripts/sync-commands.mjs`: `already in sync (20 commands)` — `forge.openSettings` gained an argument, not a new id, so the manifest is unchanged.
+- `node scripts/sync-commands.mjs`: `already in sync (20 commands)` — `kodact.openSettings` gained an argument, not a new id, so the manifest is unchanged.
 
 ## Oracle
 
@@ -62,19 +62,19 @@ the rewiring left the menu alone.
 
 ## What was built
 
-- `src/shared/messages.ts`: `FORGE_SETTINGS_TABS` (the 13 real ids),
-  `ForgeSettingsTab`, `isForgeSettingsTab`, and the request / response /
+- `src/shared/messages.ts`: `KODACT_SETTINGS_TABS` (the 13 real ids),
+  `KodActSettingsTab`, `isKodActSettingsTab`, and the request / response /
   `select_settings_tab` types. This is the **single source of truth** for tab
-  ids: `SettingsPage`'s `tabs` array is typed as `ForgeSettingsTab[]`, so a typo
+  ids: `SettingsPage`'s `tabs` array is typed as `KodActSettingsTab[]`, so a typo
   is a type error, and the spec asserts the rendered list, the `switch` and the
   shared list are the same set.
 - `webViewService.openEditorPage(page, title, instanceId?, {tab})`: a new panel
   gets the tab on its bootstrap; an existing one is **revealed and pushed**,
   because a bootstrap only runs once.
-- `forge.openSettings` takes an optional tab argument, validated the same way.
-- `handleOpenForgeSettings`: validate, warn on a fallback, open, answer with the
+- `kodact.openSettings` takes an optional tab argument, validated the same way.
+- `handleOpenKodActSettings`: validate, warn on a fallback, open, answer with the
   tab actually opened.
-- `SettingsPage`: reads `FORGE_BOOTSTRAP.tab` on mount and subscribes to
+- `SettingsPage`: reads `KODACT_BOOTSTRAP.tab` on mount and subscribes to
   `selectSettingsTab`; the sidebar's event is re-validated before it is taken.
 
 The `open_config_file` `command:` allow-list is **still there** — removing it is
@@ -82,16 +82,16 @@ step 32. What changed here is that no row uses it any more for Settings.
 
 ## Specs added
 
-`test/openForgeSettings.spec.ts` (11 cases): every tab id accepted and everything
+`test/openKodActSettings.spec.ts` (11 cases): every tab id accepted and everything
 else rejected; the handler opening each of the 13 tabs as a singleton; General
 for a missing tab (no warning) and for an unknown one (with a warning) while
 calling `openEditorPage` exactly once; the three tab lists agreeing with each
 other and with the files in `components/settings/tabs`; and the four rows wired
-to the tabs they name, with `command:forge.openSettings` gone from `ButtonArea`.
+to the tabs they name, with `command:kodact.openSettings` gone from `ButtonArea`.
 
 ## VS Code checklist for the user (unverified until the user runs it)
 
-1. "/" → **MCP servers**. **Expected:** the menu closes and Forge Settings opens
+1. "/" → **MCP servers**. **Expected:** the menu closes and KodAct Settings opens
    on the **MCP Servers** tab.
 2. Without closing Settings, go back to the chat and run "/" → **Hooks**.
    **Expected:** the *same* Settings tab is revealed and switches to **Hooks** —
@@ -100,5 +100,5 @@ to the tabs they name, with `command:forge.openSettings` gone from `ButtonArea`.
    **Expected:** Plugins and Slash Commands respectively.
 4. "/" → **Permissions**. **Expected:** the "Permission rules" dialog, not
    Settings (this is step 16's behaviour, unchanged).
-5. From the command palette, run **Forge: Open Settings**. **Expected:** Settings
+5. From the command palette, run **KodAct: Open Settings**. **Expected:** Settings
    opens on **General**, since the palette passes no tab.

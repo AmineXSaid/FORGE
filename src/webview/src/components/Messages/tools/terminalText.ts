@@ -1,6 +1,6 @@
 /**
- * Text for Forge's terminal surface: a tool's input or output turned into lines
- * of classed segments (see styles/forge-terminal.css). Pure functions, so the
+ * Text for KodAct's terminal surface: a tool's input or output turned into lines
+ * of classed segments (see styles/kodact-terminal.css). Pure functions, so the
  * rules are tested without a DOM (test/terminalRendering.spec.ts).
  */
 import type { VNodeChild } from 'vue';

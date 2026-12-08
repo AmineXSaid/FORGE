@@ -152,6 +152,6 @@ const updateEnvVar = (key: string, value: string) => {
 <style scoped>
 /* Inherited: the muted tone, not a faded (disabled-looking) row. */
 .network-inherited-cell :deep(.cursor-settings-cell-label) {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
 }
 </style>

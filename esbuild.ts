@@ -27,7 +27,7 @@ const target = process.argv.includes('--target') && targetArg ? parseTarget(targ
  * (the SDK's own package for that platform, at the SDK's exact version).
  */
 const universal = process.argv.includes('--universal');
-const NATIVE_CACHE = path.resolve('.forge-cache', 'native-binaries');
+const NATIVE_CACHE = path.resolve('.kodact-cache', 'native-binaries');
 
 function parseTarget(value: string): { platform: string; arch: string } {
 	const match = /^(win32|linux|darwin|alpine)-(x64|arm64)$/.exec(value);
@@ -233,8 +233,8 @@ async function main() {
 		// on the `createRequire` message itself. Three unrelated-looking failures,
 		// one missing define -- and none of them reproduce outside a bundle, which
 		// is why the specs never saw it.
-		banner: { js: 'const __forgeImportMetaUrl = require("url").pathToFileURL(__filename).href;' },
-		define: { 'import.meta.url': '__forgeImportMetaUrl' },
+		banner: { js: 'const __kodactImportMetaUrl = require("url").pathToFileURL(__filename).href;' },
+		define: { 'import.meta.url': '__kodactImportMetaUrl' },
 		logLevel: 'silent',
 		plugins: [
 			/* add to the end of plugins array */

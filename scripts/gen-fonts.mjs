@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Convert the Anthropic Sans OTF release into the woff2 faces Forge bundles.
+ * Convert the Anthropic Sans OTF release into the woff2 faces KodAct bundles.
  *
- * Forge ships its own typeface rather than inheriting the host's, so the same
- * build renders identically everywhere (see src/webview/src/styles/forge-fonts.css).
+ * KodAct ships its own typeface rather than inheriting the host's, so the same
+ * build renders identically everywhere (see src/webview/src/styles/kodact-fonts.css).
  * The upstream release is static OTF; woff2 is ~60% smaller and is what the
  * webview loads, so the OTFs are converted once and the results are committed.
  *

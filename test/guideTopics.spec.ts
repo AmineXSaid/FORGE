@@ -1,7 +1,7 @@
 /**
- * The Guide (Settings › Guide): Forge's help, local.
+ * The Guide (Settings › Guide): KodAct's help, local.
  *
- * Two properties are under test. First, **the guide says what Forge does**: its
+ * Two properties are under test. First, **the guide says what KodAct does**: its
  * worked examples are compared to the functions that write those files, and its
  * mode table to the mode picker, so the text cannot drift from the code.
  * Second, **help never leaves the machine**: the guide has no web links, and no
@@ -27,8 +27,8 @@ import {
 } from '../src/services/customizations/customizations';
 import { loadAgents } from '../src/services/agents/loader';
 import { claudeToolNames } from '../src/services/agents/scope';
-import { FORGE_ACTION_COMMANDS } from '../src/services/claude/handlers/handlers';
-import { FORGE_HELP_TAB, isForgeSettingsTab } from '../src/shared/messages';
+import { KODACT_ACTION_COMMANDS } from '../src/services/claude/handlers/handlers';
+import { KODACT_HELP_TAB, isKodActSettingsTab } from '../src/shared/messages';
 
 const ROOT = join(__dirname, '..');
 const blocks = (): GuideBlock[] => GUIDE_TOPICS.flatMap((t) => t.blocks);
@@ -67,13 +67,13 @@ describe('the five questions', () => {
         const actions = blocks().flatMap((b) => (b.kind === 'actions' ? b.items : []));
         expect(actions.length).toBeGreaterThan(0);
         for (const item of actions) {
-            if ('action' in item) expect(Object.keys(FORGE_ACTION_COMMANDS)).toContain(item.action);
-            else expect(isForgeSettingsTab(item.tab), item.tab).toBe(true);
+            if ('action' in item) expect(Object.keys(KODACT_ACTION_COMMANDS)).toContain(item.action);
+            else expect(isKodActSettingsTab(item.tab), item.tab).toBe(true);
         }
     });
 });
 
-describe('the guide says what Forge writes', () => {
+describe('the guide says what KodAct writes', () => {
     it('shows SKILL.md exactly as "Create skill" writes it', () => {
         expect(codeTitled('SKILL.md')).toBe(skillMarkdown(SKILL_EXAMPLE.name, SKILL_EXAMPLE.description));
     });
@@ -90,7 +90,7 @@ describe('the guide says what Forge writes', () => {
     });
 
     it('shows a Hermes agent the loader reads, with every key it names', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'forge-guide-'));
+        const dir = mkdtempSync(join(tmpdir(), 'kodact-guide-'));
         writeFileSync(join(dir, 'reviewer.md'), codeTitled('(Hermes agent)'));
         const { agents } = loadAgents(dir);
         expect(agents).toHaveLength(1);
@@ -106,7 +106,7 @@ describe('the guide says what Forge writes', () => {
         expect(agent.persona).toMatch(/^You are a careful reviewer/);
     });
 
-    it('puts skills where Forge puts them', () => {
+    it('puts skills where KodAct puts them', () => {
         const tree = codeTitled('Where skills live');
         expect(itemsDir('skills', 'user', undefined)).toMatch(/\.claude[\\/]skills$/);
         expect(tree).toContain('~/.claude/skills/');
@@ -129,8 +129,8 @@ describe('help is local', () => {
     });
 
     it('open_help lands on the Guide tab', () => {
-        expect(FORGE_HELP_TAB).toBe('guide');
-        expect(isForgeSettingsTab('guide')).toBe(true);
+        expect(KODACT_HELP_TAB).toBe('guide');
+        expect(isKodActSettingsTab('guide')).toBe(true);
         const page = readFileSync(join(ROOT, 'src/webview/src/pages/SettingsPage.vue'), 'utf8');
         expect(page).toMatch(/case 'guide':\s*return SettingsTabGuide;/);
         const sidebar = readFileSync(join(ROOT, 'src/webview/src/components/settings/SettingsSidebar.vue'), 'utf8');

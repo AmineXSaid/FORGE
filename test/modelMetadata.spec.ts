@@ -23,7 +23,7 @@ import {
   selectedModelLabel,
   servedModelOf,
   type ModelRow,
-} from '../src/webview/src/components/forge/modelCatalog';
+} from '../src/webview/src/components/kodact/modelCatalog';
 import { MALFORMED_SET_MODEL, modelSettingsPatch, parseSetModelRequest } from '../src/services/claude/setModel';
 import { OFFICIAL_CLI_ENTRYPOINT, withOfficialEntrypoint } from '../src/services/claude/cliLaunch';
 import { Session } from '../src/webview/src/core/Session';
@@ -267,7 +267,7 @@ describe('set_model (host): the official check and settings patch', () => {
   });
 
   it('does not check the value against the model list, as the official does not', () => {
-    // Full ids, [1m] variants and Forge custom models are all legitimate.
+    // Full ids, [1m] variants and KodAct custom models are all legitimate.
     expect(parseSetModelRequest({ value: 'claude-opus-5[1m]' })).toBe('claude-opus-5[1m]');
     expect(parseSetModelRequest({ value: 'my-custom-model' })).toBe('my-custom-model');
   });

@@ -21,29 +21,29 @@ function record(name, ok, detail) {
 
 /**
  * The welcome page's two actions, in DOM order: the filled pill, then the
- * square (divergence #55 in `docs/forge-design.md`). Both are Forge's own
+ * square (divergence #55 in `docs/kodact-design.md`). Both are KodAct's own
  * classes; the page keeps only the official `.fg-welcome__container`.
  */
-const ACTION_SELECTOR = '.forge-welcome__primary, .forge-welcome__secondary';
+const ACTION_SELECTOR = '.kodact-welcome__primary, .kodact-welcome__secondary';
 const WELCOME_BUTTONS =
   "return [...document.querySelectorAll('" + ACTION_SELECTOR + "')].map(b => b.textContent.trim())";
 
 /** One chip per endpoint: its name, what it says, and its dot's tone. */
 const CHIPS = `
-  return [...document.querySelectorAll('.forge-welcome__chip')].map(li => ({
+  return [...document.querySelectorAll('.kodact-welcome__chip')].map(li => ({
     text: li.textContent.trim().replace(/\\s+/g, ' '),
-    tone: li.querySelector('.forge-welcome__dot').dataset.tone,
+    tone: li.querySelector('.kodact-welcome__dot').dataset.tone,
   }))
 `;
 
 /** The large count, its unit and the line under it. */
 const COUNT = `
   return (() => {
-    const c = document.querySelector('.forge-welcome__count');
+    const c = document.querySelector('.kodact-welcome__count');
     return c && {
       text: c.textContent.trim().replace(/\\s+/g, ' '),
       tone: c.dataset.tone,
-      label: document.querySelector('.forge-welcome__countLabel').textContent.trim(),
+      label: document.querySelector('.kodact-welcome__countLabel').textContent.trim(),
     };
   })()
 `;
@@ -85,31 +85,31 @@ try {
   record('1 first run: "Set up an endpoint" and "Use the terminal"',
     JSON.stringify(a) === JSON.stringify(['Set up an endpoint', 'Use the terminal']), JSON.stringify(a));
   record('1 first run: no header, as the official login page', (await page.eval(HEADER)) === 0);
-  const headline = await page.eval(`return document.querySelector('.forge-welcome__headline').textContent.trim().replace(/\\s+/g, ' ')`);
+  const headline = await page.eval(`return document.querySelector('.kodact-welcome__headline').textContent.trim().replace(/\\s+/g, ' ')`);
   record('1 first run: the headline', headline === 'Claude Code, reforged,on the model you choose', JSON.stringify(headline));
-  const noSummary = await page.eval(`return document.querySelectorAll('.forge-welcome__summary, .forge-welcome__chip').length`);
+  const noSummary = await page.eval(`return document.querySelectorAll('.kodact-welcome__summary, .kodact-welcome__chip').length`);
   record('1 first run: no summary, only the statement', noSummary === 0, `summary nodes=${noSummary}`);
 
   // "Use the terminal" opens a terminal, with nothing the webview may not pass.
-  const term = await centreOf('.forge-welcome__secondary', 'Use the terminal');
+  const term = await centreOf('.kodact-welcome__secondary', 'Use the terminal');
   await page.click(term.x, term.y);
   await new Promise((r) => setTimeout(r, 400));
-  const opens = await page.eval(`return window.__forgeTerminalOpens ?? []`);
+  const opens = await page.eval(`return window.__kodactTerminalOpens ?? []`);
   record('1 "Use the terminal" sends open_claude_in_terminal, no prompt, no args',
     opens.length === 1 && opens[0].prompt === undefined && opens[0].args === undefined, JSON.stringify(opens));
 
   // -- 2. Setting up: the add flow is open ------------------------------------
   await boot(page, '?endpoints=0');
-  await page.eval(`window.__forgeAddDelayMs = 60000; return true`);
-  const setUp = await centreOf('.forge-welcome__primary', 'Set up an endpoint');
+  await page.eval(`window.__kodactAddDelayMs = 60000; return true`);
+  const setUp = await centreOf('.kodact-welcome__primary', 'Set up an endpoint');
   await page.click(setUp.x, setUp.y);
   await new Promise((r) => setTimeout(r, 300));
   const adding = await page.eval(`
     return (() => {
-      const b = document.querySelector('.forge-welcome__primary');
+      const b = document.querySelector('.kodact-welcome__primary');
       return { label: b.textContent.trim(), disabled: b.disabled, busy: b.getAttribute('aria-busy'),
-               spinner: !!b.querySelector('.forge-welcome__spinner'),
-               hint: document.querySelector('.forge-welcome__caption--hint')?.textContent.trim() ?? null,
+               spinner: !!b.querySelector('.kodact-welcome__spinner'),
+               hint: document.querySelector('.kodact-welcome__caption--hint')?.textContent.trim() ?? null,
                overflow: document.scrollingElement.scrollWidth > innerWidth };
     })()
   `);
@@ -129,20 +129,20 @@ try {
   const bChips = await page.eval(CHIPS);
   record('3 unchecked: one chip per endpoint, "not checked"',
     bChips.length === 2 && bChips.every((c) => c.text.endsWith('· not checked') && c.tone === 'plain'), JSON.stringify(bChips));
-  const hollow = await page.eval(`return [...document.querySelectorAll('.forge-welcome__segment')].map(s => s.dataset.kind)`);
+  const hollow = await page.eval(`return [...document.querySelectorAll('.kodact-welcome__segment')].map(s => s.dataset.kind)`);
   record('3 unchecked: the bar is hollow', JSON.stringify(hollow) === '["hollow","hollow"]', JSON.stringify(hollow));
   record('3 unchecked: no header', (await page.eval(HEADER)) === 0);
 
   // -- 4. Checking: press "Check models" --------------------------------------
-  const check = await centreOf('.forge-welcome__primary', 'Check models');
+  const check = await centreOf('.kodact-welcome__primary', 'Check models');
   await page.click(check.x, check.y);
   await new Promise((r) => setTimeout(r, 120));
   const during = await page.eval(`
     return (() => {
-      const b = document.querySelector('.forge-welcome__primary');
+      const b = document.querySelector('.kodact-welcome__primary');
       return { label: b.textContent.trim(), disabled: b.disabled,
-               ticks: document.querySelectorAll('.forge-welcome__segment[data-kind="live"] .forge-welcome__tick').length,
-               chips: [...document.querySelectorAll('.forge-welcome__chip')].map(c => c.textContent.trim().replace(/\\s+/g, ' ')) };
+               ticks: document.querySelectorAll('.kodact-welcome__segment[data-kind="live"] .kodact-welcome__tick').length,
+               chips: [...document.querySelectorAll('.kodact-welcome__chip')].map(c => c.textContent.trim().replace(/\\s+/g, ' ')) };
     })()
   `);
   const duringCount = await page.eval(COUNT);
@@ -166,8 +166,8 @@ try {
     cChips.length === 2 && cChips.every((x) => /· 0 of 5$/.test(x.text) && x.tone === 'dead'), JSON.stringify(cChips));
   const loud = await page.eval(`
     return (() => {
-      const count = document.querySelector('.forge-welcome__count');
-      const dot = document.querySelector('.forge-welcome__dot[data-tone="dead"]');
+      const count = document.querySelector('.kodact-welcome__count');
+      const dot = document.querySelector('.kodact-welcome__dot[data-tone="dead"]');
       return { count: getComputedStyle(count).color, figures: getComputedStyle(count).fontVariantNumeric,
                dot: getComputedStyle(dot).backgroundColor };
     })()
@@ -182,7 +182,7 @@ try {
 
   const skipMark = await page.eval(`
     return (() => {
-      const b = document.querySelector('.forge-welcome__secondary');
+      const b = document.querySelector('.kodact-welcome__secondary');
       const nodes = [...b.childNodes];
       const svg = b.querySelector('svg');
       const svgAt = nodes.findIndex(n => n === svg || (n.contains && n.contains(svg)));
@@ -200,37 +200,37 @@ try {
 
   // -- Click "Check again" ----------------------------------------------------
   await boot(page, '?endpoints=2&health=none');
-  const box = await centreOf('.forge-welcome__primary', 'Check again');
+  const box = await centreOf('.kodact-welcome__primary', 'Check again');
   await page.click(box.x, box.y);
   await new Promise((r) => setTimeout(r, 1200));
-  const syncs = await page.eval(`return JSON.stringify(window.__forgeEndpointHealthSyncs)`);
+  const syncs = await page.eval(`return JSON.stringify(window.__kodactEndpointHealthSyncs)`);
   record('"Check again" sends sync_endpoint_health', String(syncs).includes('"cancel":false'), String(syncs));
   // The gate lifts itself: one model answering is the whole condition, and the
   // pushed verdict is what tells the page so -- no reload, no second handshake.
   const afterSync = await page.eval(`return document.querySelectorAll('.fg-welcome__container').length`);
-  const healthyNow = await page.eval(`return window.__forgeEndpointHealth[0].models.filter(m => m.servable).length`);
+  const healthyNow = await page.eval(`return window.__kodactEndpointHealth[0].models.filter(m => m.servable).length`);
   record('a sweep that finds a live model lifts the gate, from the push alone',
     afterSync === 0 && healthyNow === 1, `containers=${afterSync} healthy=${healthyNow}`);
 
   // -- Click "Skip to chat" ---------------------------------------------------
   await boot(page, '?endpoints=2&health=none');
-  const skipBox = await centreOf('.forge-welcome__secondary', 'Skip to chat');
+  const skipBox = await centreOf('.kodact-welcome__secondary', 'Skip to chat');
   await page.click(skipBox.x, skipBox.y);
   await new Promise((r) => setTimeout(r, 600));
   const gone = await page.eval(`return document.querySelectorAll('.fg-welcome__container').length`);
   const composer = await page.eval(`return document.querySelectorAll('.fg-chat__inputContainer').length`);
   record('"Skip to chat" puts the gate away and shows the composer', gone === 0 && composer > 0,
     `containers=${gone} composers=${composer}`);
-  const persisted = await page.eval(`return localStorage.getItem('forge.endpointWelcomeSkipped')`);
+  const persisted = await page.eval(`return localStorage.getItem('kodact.endpointWelcomeSkipped')`);
   record('the skip is remembered', persisted === '1', String(persisted));
 
   // -- The failure path: an out-of-date host ----------------------------------
   await boot(page, '?endpoints=2&health=none');
-  await page.eval(`window.__forgeRejectRequests.add('sync_endpoint_health'); return true`);
-  const box2 = await centreOf('.forge-welcome__primary', 'Check again');
+  await page.eval(`window.__kodactRejectRequests.add('sync_endpoint_health'); return true`);
+  const box2 = await centreOf('.kodact-welcome__primary', 'Check again');
   await page.click(box2.x, box2.y);
   await new Promise((r) => setTimeout(r, 800));
-  const notes = await page.eval(`return JSON.stringify(window.__forgeNotifications)`);
+  const notes = await page.eval(`return JSON.stringify(window.__kodactNotifications)`);
   record('a rejected sweep reports the failure rather than looking dead',
     String(notes).includes('could not check the endpoints'), String(notes).slice(0, 220));
 
@@ -241,8 +241,8 @@ try {
   await boot(page, '?page=settings&tab=endpoints&endpoints=2&health=none');
   const table = await page.eval(`
     return (() => {
-      const rows = [...document.querySelectorAll('.forge-health__table tbody tr.forge-health__row')];
-      return rows.filter(r => !r.classList.contains('forge-health__row--detail')).map(r =>
+      const rows = [...document.querySelectorAll('.kodact-health__table tbody tr.kodact-health__row')];
+      return rows.filter(r => !r.classList.contains('kodact-health__row--detail')).map(r =>
         [...r.querySelectorAll('td')].map(td => td.textContent.trim()));
     })()
   `);
@@ -250,7 +250,7 @@ try {
     Array.isArray(table) && table.length >= 2 && table[0][1] === 'unreachable', JSON.stringify(table));
 
   const headers = await page.eval(
-    `return [...document.querySelectorAll('.forge-health__table thead th')].map(th => th.textContent.trim())`,
+    `return [...document.querySelectorAll('.kodact-health__table thead th')].map(th => th.textContent.trim())`,
   );
   record('its columns are the ones specified',
     JSON.stringify(headers) === JSON.stringify(['Endpoint', 'Status', 'Healthy', 'Median ping', 'Last checked', '']),
@@ -259,7 +259,7 @@ try {
   // Expand a row: this is where "60 returned 404" becomes visible.
   const caret = await page.eval(`
     return (() => {
-      const b = document.querySelector('.forge-health__disclosure');
+      const b = document.querySelector('.kodact-health__disclosure');
       // Below the fold on a 1000px page: laid out, but a click there misses.
       b.scrollIntoView({ block: 'center' });
       const r = b.getBoundingClientRect();
@@ -270,11 +270,11 @@ try {
   await new Promise((r) => setTimeout(r, 400));
   const detail = await page.eval(`
     return (() => {
-      const rows = [...document.querySelectorAll('.forge-health__models tbody tr')];
+      const rows = [...document.querySelectorAll('.kodact-health__models tbody tr')];
       return {
         count: rows.length,
-        details: rows.map(r => r.querySelector('.forge-health__detail').textContent.trim()).filter(Boolean),
-        alarm: document.querySelector('.forge-health__alarm-why')?.textContent.trim() ?? null,
+        details: rows.map(r => r.querySelector('.kodact-health__detail').textContent.trim()).filter(Boolean),
+        alarm: document.querySelector('.kodact-health__alarm-why')?.textContent.trim() ?? null,
       };
     })()
   `);
@@ -287,7 +287,7 @@ try {
   // Per-row Sync, through `runHostAction`.
   const rowSync = await page.eval(`
     return (() => {
-      const b = [...document.querySelectorAll('.forge-health__col-action button')][0];
+      const b = [...document.querySelectorAll('.kodact-health__col-action button')][0];
       b.scrollIntoView({ block: 'center' });
       const r = b.getBoundingClientRect();
       return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
@@ -295,11 +295,11 @@ try {
   `);
   await page.click(rowSync.x, rowSync.y);
   await new Promise((r) => setTimeout(r, 1200));
-  const rowSyncs = await page.eval(`return JSON.stringify(window.__forgeEndpointHealthSyncs)`);
+  const rowSyncs = await page.eval(`return JSON.stringify(window.__kodactEndpointHealthSyncs)`);
   record('the row Sync button names its own profile',
     String(rowSyncs).includes('"profileName":"nvidia-nim"'), String(rowSyncs));
   const afterRow = await page.eval(
-    `return document.querySelector('.forge-health__table tbody tr td:nth-child(2)').textContent.trim()`,
+    `return document.querySelector('.kodact-health__table tbody tr td:nth-child(2)').textContent.trim()`,
   );
   record('a swept endpoint turns alive in the table', afterRow === 'alive', String(afterRow));
 

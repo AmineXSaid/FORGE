@@ -4,12 +4,12 @@
 
 ### Small models: fewer invented tools, no endless loops
 
-On an endpoint profile Forge now guards small self-hosted models (the
+On an endpoint profile KodAct now guards small self-hosted models (the
 `guards` setting: `strict` by default on OpenAI-wire profiles, `standard` or
 `off` to relax it). See `docs/backend-wiring/47-small-model-guards.md`.
 
 - A gateway that silently cuts the start of the prompt (Ollama's default
-  context) is detected, and Forge says how to fix it. Endpoint Diagnostics
+  context) is detected, and KodAct says how to fix it. Endpoint Diagnostics
   gains a "Context window" check.
 - Tool calls a small model gets slightly wrong are repaired before Claude Code
   rejects them: misspelled tool names, malformed or misnamed arguments, and
@@ -26,32 +26,32 @@ On an endpoint profile Forge now guards small self-hosted models (the
   language servers.
 - Opt-in `capabilities.forceToolUse`: the model can only answer through tools,
   on servers that enforce `tool_choice`.
-- **The same guards in the terminal.** "Open Forge in Terminal" now gets them
+- **The same guards in the terminal.** "Open KodAct in Terminal" now gets them
   too: the CLI reaches them through its own HTTP hooks, answered by the
   extension (a loopback server, one token per terminal). The step cap counts
   every attempted call there, since the CLI's `--max-turns` works only with
   `--print`. A guard that stops a turn in the terminal shows a VS Code warning.
 - A model that keeps retrying a call the repeat guard refused is now warned and
   stopped like any other loop, instead of running until the step cap.
-- The guards moved into `src/forge-sdk`, a layer with no VS Code in it that the
+- The guards moved into `src/kodact-sdk`, a layer with no VS Code in it that the
   chat and the terminal both build on.
 
 ### Fixes
 
-- A Forge panel whose files cannot be read no longer stays blank. On Windows,
+- A KodAct panel whose files cannot be read no longer stays blank. On Windows,
   both the side bar and the editor tab were empty. VS Code could not read
   `dist/media/main.js` and `style.css` from the installed folder, although the
   VSIX carries both. Now:
   - the host checks for the two files before it builds a panel; when they are
-    missing, the panel lists them and says how to reinstall, and the Forge
+    missing, the panel lists them and says how to reinstall, and the KodAct
     output log records the same;
   - a file that fails to load after that is reported in the page, as is a
     startup error, in the official `#claude-error` sentinel.
 - The version is now 0.1.1, so this build installs into a new
-  `msaid.forge-0.1.1` folder and never reuses a damaged `0.1.0` one.
+  `msaid.kodact-0.1.1` folder and never reuses a damaged `0.1.0` one.
 - Every model behind `gpt.technica-engineering.net` follows strict rules,
   whatever the profile is called and whatever the URL's path. The rules ship
-  with Forge (`resources/endpoint-rules/gpt.technica-engineering.net.md`) and
+  with KodAct (`resources/endpoint-rules/gpt.technica-engineering.net.md`) and
   are added to Claude Code's system prompt for sessions on that host:
   - answer directly and briefly, and stop when done;
   - use Read, Grep and Glob, not `cat`/`grep`/`find` in Bash;
@@ -63,43 +63,43 @@ On an endpoint profile Forge now guards small self-hosted models (the
   model is told to use the result it already has. A file edit resets the
   count, because reading again after a change is right. Polling and `sleep`
   commands are never counted.
-- New, opt-in: `forge.autoApproveSafeCommands`. When it's on, in Edit
-  automatically, shell commands that Forge's risk check finds harmless run
+- New, opt-in: `kodact.autoApproveSafeCommands`. When it's on, in Edit
+  automatically, shell commands that KodAct's risk check finds harmless run
   without asking: reads, searches, `git log`, `git diff`, `git show`, alone or
   chained. Anything that deletes or overwrites, uses `sudo`, rewrites or
   pushes git history, publishes a package or pipes a download into a shell
-  still asks. Manual always asks, and Plan is unchanged. Forge also follows
+  still asks. Manual always asks, and Plan is unchanged. KodAct also follows
   the session's current mode for this, not the mode it launched in. Editing
   gets a green pass, deleting never does: a redirect into a project file
   (`> file`, `sed -i`) runs, while `rm`, `git rm`, `mv`, `truncate` and
   `find -delete` always ask.
 - In Edit automatically, deleting a file now asks first, whatever
-  `forge.autoApproveSafeCommands` says. Claude Code itself runs `rm` on a
+  `kodact.autoApproveSafeCommands` says. Claude Code itself runs `rm` on a
   project file without asking in this mode, because it auto-accepts file
   commands inside the project. So the rule above only held for commands the CLI
-  asked about. Forge now answers the CLI's PreToolUse hook with `ask` for any
+  asked about. KodAct now answers the CLI's PreToolUse hook with `ask` for any
   command that deletes or moves files (`rm`, `rmdir`, `git rm`, `mv`,
   `truncate`, `find -delete`, `git clean`), or that rewrites or pushes git
   history. Reads and edits run as before.
-- New welcome artwork: the block figure swinging the hammer at the Forge cube,
+- New welcome artwork: the block figure swinging the hammer at the KodAct cube,
   at night. The drawing has black outlines and white fill, so the same image
   reads on dark and light themes. Its source is `assets/welcome-art-source.png`,
   and `scripts/gen-welcome-art.py` now also takes a transparent source.
-- Forge opens like Claude Code. The chat now opens as an editor tab in a
+- KodAct opens like Claude Code. The chat now opens as an editor tab in a
   column of its own, beside your code, at half the editor's width, instead of
   in the narrow right-hand side bar. Opening a conversation from Past
-  Conversations (the Forge icon in the activity bar) opens it in that tab and
+  Conversations (the KodAct icon in the activity bar) opens it in that tab and
   leaves the history on the left. The tab is reused for the next conversation,
   so moving from the history to the chat takes about 30 ms once the tab is
   open (it was 0.7–0.8 s, a new tab each time); only the first open, which
   builds the tab, takes about half a second. This is Claude Code's default
-  (`claudeCode.preferredLocation: "panel"`), and it is now Forge's:
-  `forge.preferredLocation` gains `panel`, its new default. Set it to
+  (`claudeCode.preferredLocation: "panel"`), and it is now KodAct's:
+  `kodact.preferredLocation` gains `panel`, its new default. Set it to
   `secondary` to keep the chat in the right-hand side bar.
 - A new welcome page. The chat's header is gone from it, as the official
   login page has none, and the page follows one design in all five states:
   the art on its panel, a card with the headline, and two actions at the
-  foot (a filled pill and a square). On first run it says what Forge adds and
+  foot (a filled pill and a square). On first run it says what KodAct adds and
   which local runtimes it finds; once endpoints exist it shows one large
   count (endpoints before a check, models checked while one runs, models
   that answered after), a bar with one tick per model, and a chip per
@@ -113,18 +113,18 @@ On an endpoint profile Forge now guards small self-hosted models (the
   host). When you press the check, a remote model has 10 seconds to answer
   instead of 20; local runtimes keep 20, since they load the model on the
   first request, and scheduled checks are unchanged.
-- New: edits show as they happen (`forge.followEdits`, on by default). When
+- New: edits show as they happen (`kodact.followEdits`, on by default). When
   Claude edits or writes a file, the file opens beside the chat, or comes to
   the front if it is already open, without taking focus from the chat. The
   changed lines scroll into view and are highlighted for a moment; a new file
   opens at its top. It works in every mode, and only for edits that were
-  applied, so a refused or failed edit opens nothing. This is Forge's own: the
+  applied, so a refused or failed edit opens nothing. This is KodAct's own: the
   official extension shows a diff only for an edit it asks you about.
 - In a Dev Container that runs as root, bypass permissions no longer stops
   every session from launching. Claude Code refuses bypass as root unless
   `IS_SANDBOX=1`, and it refuses the "allow bypass" option alone, in any mode.
-  Forge now applies the same rule (ported from the CLI). There it ignores
-  `forge.allowDangerouslySkipPermissions`, leaves the Bypass row out, and
+  KodAct now applies the same rule (ported from the CLI). There it ignores
+  `kodact.allowDangerouslySkipPermissions`, leaves the Bypass row out, and
   explains why instead of turning the setting on.
 - A model that delegates to subagents no longer fills the chat with the
   prompts it wrote for them, drawn as if you had typed them. A message carries
@@ -145,9 +145,9 @@ carrying both platforms' Claude Code binary and ripgrep.
 
 ### Safety
 
-- Forge no longer writes `~/.claude/settings.json` at startup. Its defaults
+- KodAct no longer writes `~/.claude/settings.json` at startup. Its defaults
   (attribution off, `skipWebFetchPreflight`, three environment variables) reach
-  only the sessions Forge launches, through `~/.claude/forge.json` and the
+  only the sessions KodAct launches, through `~/.claude/kodact.json` and the
   launch environment, and only for keys none of your settings set.
 - A settings file that does not parse (a comment, a trailing comma) is left
   exactly as it is and the write is refused, instead of being replaced.
@@ -156,10 +156,10 @@ carrying both platforms' Claude Code binary and ripgrep.
   gone), web and mail links only, session ids and profile names checked before
   they become paths, the Settings page limited to the keys it owns, no network
   or device paths for file opens.
-- `forge.cliArgs`, `forge.endpoints`, `forge.environmentVariables` and
-  `forge.endpointProfilesDir` are machine settings a repository cannot set;
-  bypass permissions can only be turned on by `forge.allowDangerouslySkipPermissions`.
-  Forge does not run in Restricted Mode.
+- `kodact.cliArgs`, `kodact.endpoints`, `kodact.environmentVariables` and
+  `kodact.endpointProfilesDir` are machine settings a repository cannot set;
+  bypass permissions can only be turned on by `kodact.allowDangerouslySkipPermissions`.
+  KodAct does not run in Restricted Mode.
 
 ### Fixes
 
@@ -174,14 +174,14 @@ carrying both platforms' Claude Code binary and ripgrep.
 - Ctrl+Esc (blur) and Ctrl+N (new conversation) fire again, and Ctrl+Esc in
   the chat returns focus to the editor, as the official does.
 - A message sent while the chat is still starting is no longer lost.
-- Closing a Forge tab ends its conversations' Claude Code processes, as the
+- Closing a KodAct tab ends its conversations' Claude Code processes, as the
   official does; they used to keep running.
 - Alt+K ("Insert @-Mention Reference") puts the mention in the composer; a
   mention sent while the chat is hidden arrives when it shows (within 15 s).
 - A damaged install on Windows says the Claude Code binary is missing, not
   "Unsupported platform: win32-x64".
 - When Claude Code exits on launch, the chat says why, in the CLI's own last
-  line (an unknown `forge.cliArgs` flag, a refused bypass), not only the exit
+  line (an unknown `kodact.cliArgs` flag, a refused bypass), not only the exit
   code.
 - A message with an `@browser` tab that cannot be attached no longer vanishes:
   the chat says why (the browser server's own words, e.g. the Claude in Chrome
@@ -195,12 +195,12 @@ carrying both platforms' Claude Code binary and ripgrep.
 - Typing a full slash command and pressing Enter runs that command: the exact
   name ranks first ("/compact" no longer picks "/autocompact").
 - Slash command descriptions keep Anthropic's product names ("the Claude
-  API", not "the Forge API").
+  API", not "the KodAct API").
 - The chat view no longer shows three text-only title-bar actions over its
   header.
-- "Forge: Select Agent" works (its settings are declared).
+- "KodAct: Select Agent" works (its settings are declared).
 - A chat in an editor tab is retitled after its conversation and opens new
-  conversations as tabs; MCP server status and the Forge mark come from the
+  conversations as tabs; MCP server status and the KodAct mark come from the
   right place.
 - `@` file search finds the bundled ripgrep.
 
@@ -211,12 +211,12 @@ carrying both platforms' Claude Code binary and ripgrep.
   The model in use stays, greyed with the reason, when it stops answering. A
   refresh button beside "Select a model" checks every endpoint now and keeps
   the menu open while the list updates. The check runs every 5 minutes by
-  default (`forge.endpointHealth.syncIntervalMinutes`, was 60); it used to skip
+  default (`kodact.endpointHealth.syncIntervalMinutes`, was 60); it used to skip
   every other tick, so the interval was really twice the setting.
 - Bypass permissions shows in Pajamas deep red (the send button, the working
   indicator, the focus ring and the mode's glyph); `auto` keeps its colour.
 - An **Expert** mode, first in the mode menu and in the Shift+Tab cycle, in
-  gold: the `forge:Expert` output style for this conversation only (the
+  gold: the `kodact:Expert` output style for this conversation only (the
   session's flag layer; no settings file changes), re-applied when the CLI
   relaunches. It asks before each edit, as Manual does.
 - The left window is the official session manager: a collapsible "Session

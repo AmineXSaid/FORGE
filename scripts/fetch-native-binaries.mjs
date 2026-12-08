@@ -7,7 +7,7 @@
  * (`@anthropic-ai/claude-agent-sdk-<platform>-<arch>`), and pnpm installs only
  * the build machine's. For each other release target this downloads that
  * package at the exact version the installed SDK names (`npm pack`), and puts
- * its binary in `.forge-cache/native-binaries/<target>/claude[.exe]`, where
+ * its binary in `.kodact-cache/native-binaries/<target>/claude[.exe]`, where
  * `esbuild.ts --universal` looks after the SDK's own packages.
  *
  * Nothing is fetched for a target the SDK already resolves, or whose cached
@@ -25,7 +25,7 @@ const IS_WIN = process.platform === 'win32';
 
 /** Must match `RELEASE_TARGETS` in src/services/claude/cliLaunch.ts (a spec checks it). */
 export const RELEASE_TARGETS = ['win32-x64', 'linux-x64'];
-export const CACHE = path.join(ROOT, '.forge-cache', 'native-binaries');
+export const CACHE = path.join(ROOT, '.kodact-cache', 'native-binaries');
 const PREFIX = '@anthropic-ai/claude-agent-sdk';
 const binaryName = (target) => (target.startsWith('win32-') ? 'claude.exe' : 'claude');
 
@@ -52,7 +52,7 @@ function main() {
       continue;
     }
 
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-native-'));
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-native-'));
     try {
       console.log(`${target}: fetching ${pkg}@${version}`);
       const pack = spawnSync('npm', ['pack', `${pkg}@${version}`, '--pack-destination', work, '--silent'], {

@@ -62,7 +62,7 @@ describe('the stream stops at the repetition', () => {
       .map((f) => JSON.parse(f.split('\n').find((l) => l.startsWith('data: '))!.slice(6)))
       .filter((f) => f.delta?.type === 'text_delta').map((f) => f.delta.text).join('');
     expect(stream.repeating).toBe(true);
-    expect(text).toMatch(/\[Forge stopped this reply because it kept repeating the same text\.\]$/);
+    expect(text).toMatch(/\[KodAct stopped this reply because it kept repeating the same text\.\]$/);
     expect(text.split(LOOP).length - 1).toBeLessThan(20);
     expect(notes).toEqual(['stopped a reply that kept repeating the same text']);
   });

@@ -3,7 +3,7 @@
  *
  * `Session.ts` already derives every gate from `currentModelInfo`, which comes
  * from `sdk_probe {capabilities:["supportedModels"]}`. The gating mechanism
- * therefore needs no change — only a different source when Forge is pointed at
+ * therefore needs no change — only a different source when KodAct is pointed at
  * someone else's gateway, where the CLI's built-in table describes Anthropic
  * tiers that are not being served.
  *
@@ -182,7 +182,7 @@ describe('contextWindowFor', () => {
 });
 
 describe('package.json declares the models block', () => {
-  const profileSchema = (pkg as any).contributes.configuration.properties['forge.endpoints'].additionalProperties;
+  const profileSchema = (pkg as any).contributes.configuration.properties['kodact.endpoints'].additionalProperties;
 
   it('requires only an id per entry', () => {
     expect(profileSchema.properties.models.items.required).toEqual(['id']);

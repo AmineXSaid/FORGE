@@ -15,7 +15,7 @@
       <SelectionIcon v-else-if="card.icon === 'selection'" class="fg-notice__headerIcon" :class="toneClass" />
       <!--
         The same codicon the Settings ▸ Endpoints tab uses, so one glyph means
-        "endpoint" everywhere in Forge. There is nothing to extract from the
+        "endpoint" everywhere in KodAct. There is nothing to extract from the
         official bundle here: it has no endpoint concept.
       -->
       <span
@@ -50,13 +50,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import BoltIcon from '../forge/icons/BoltIcon.vue';
-import CloseIcon from '../forge/icons/CloseIcon.vue';
-import ModePlanIcon from '../forge/icons/ModePlanIcon.vue';
-import ModeEditIcon from '../forge/icons/ModeEditIcon.vue';
-import AddContextIcon from '../forge/icons/AddContextIcon.vue';
-import CommandMenuIcon from '../forge/icons/CommandMenuIcon.vue';
-import SelectionIcon from '../forge/icons/SelectionIcon.vue';
+import BoltIcon from '../kodact/icons/BoltIcon.vue';
+import CloseIcon from '../kodact/icons/CloseIcon.vue';
+import ModePlanIcon from '../kodact/icons/ModePlanIcon.vue';
+import ModeEditIcon from '../kodact/icons/ModeEditIcon.vue';
+import AddContextIcon from '../kodact/icons/AddContextIcon.vue';
+import CommandMenuIcon from '../kodact/icons/CommandMenuIcon.vue';
+import SelectionIcon from '../kodact/icons/SelectionIcon.vue';
 import type { WelcomeCard } from '../../utils/announcements';
 import { isMacPlatform } from '../../utils/firstRun';
 
@@ -72,27 +72,27 @@ const description = computed(() =>
 
 <style scoped>
 .fg-welcomecard--pink {
-  color: var(--forge-ultracode-pink);
+  color: var(--kodact-ultracode-pink);
 }
 
 .fg-welcomecard--blue {
-  color: var(--forge-info);
+  color: var(--kodact-info);
 }
 
 .fg-welcomecard--green {
-  color: var(--forge-success);
+  color: var(--kodact-success);
 }
 
 .fg-welcomecard--orange {
-  color: var(--forge-warning);
+  color: var(--kodact-warning);
 }
 
 .fg-welcomecard--purple {
-  color: var(--forge-brand);
+  color: var(--kodact-brand);
 }
 
 .fg-welcomecard--amber {
-  color: var(--forge-card-amber);
+  color: var(--kodact-card-amber);
 }
 
 .fg-welcomecard--neutral {

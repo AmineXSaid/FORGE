@@ -12,7 +12,7 @@
  * …because its store validates for it (`if(!sY($))throw Error("invalid session id")`,
  * then `Session ${'$'} not found`, then `Message ${'Q'} not found in session ${'$'}`).
  *
- * Forge forks through the **SDK** instead of porting that store — the user's
+ * KodAct forks through the **SDK** instead of porting that store — the user's
  * decision, and consistent with step 20, which already put the lister and the
  * rename on the SDK. The two signatures differ and that is the whole reason it
  * was a question:
@@ -25,7 +25,7 @@
  * way `sessionListOptions(cwd)` does for the lister, and the result is unwrapped
  * to the bare `sessionId` string the official's response field holds.
  *
- * The id checks are Forge's (B3: the webview is untrusted). They are the same
+ * The id checks are KodAct's (B3: the webview is untrusted). They are the same
  * `SD0` uuid shape the session-permission store uses, because the official's own
  * store gate (`sY`) is a session-id check too.
  */

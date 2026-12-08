@@ -2,11 +2,11 @@
   <div class="cursor-settings-sidebar">
     <div class="cursor-settings-sidebar-header">
       <div class="cursor-settings-sidebar-avatar">
-        <ForgeMark :size="18" />
+        <KodActMark :size="18" />
       </div>
       <div class="cursor-settings-sidebar-header-content">
-        <p class="cursor-settings-sidebar-header-email">Forge</p>
-        <p class="cursor-settings-sidebar-header-plan">Forge CLI</p>
+        <p class="cursor-settings-sidebar-header-email">KodAct</p>
+        <p class="cursor-settings-sidebar-header-plan">KodAct CLI</p>
       </div>
     </div>
 
@@ -32,7 +32,7 @@
           ref="searchEl"
           v-model="query"
           type="search"
-          class="forge-field cursor-settings-search-input"
+          class="kodact-field cursor-settings-search-input"
           :placeholder="`Search settings ${isMac ? '⌘' : 'Ctrl+'}F`"
           aria-label="Search settings"
           @keydown.enter.prevent="openFirstMatch"
@@ -64,7 +64,7 @@
       <Separator class="sidebar-divider" />
       <!--
         Footer tabs (the Guide): tabs like the others rather than links out,
-        set apart at the foot because they are where you learn Forge rather
+        set apart at the foot because they are where you learn KodAct rather
         than something you configure.
       -->
       <div class="cursor-settings-sidebar-footer" role="tablist" aria-orientation="vertical">
@@ -91,7 +91,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import ForgeMark from '../forge/ForgeMark.vue';
+import KodActMark from '../kodact/KodActMark.vue';
 import { searchSettings } from './settingsSearch';
 import ProfileSelector from './SettingsProfileSelector.vue';
 import Separator from '../Common/Separator.vue';
@@ -266,7 +266,7 @@ const getIconClass = (icon: string): string[] => {
 }
 
 .cursor-settings-sidebar-cell:focus-visible {
-    outline: 2px solid var(--forge-focus-ring);
+    outline: 2px solid var(--kodact-focus-ring);
     outline-offset: -2px;
 }
 
@@ -309,7 +309,7 @@ const getIconClass = (icon: string): string[] => {
 }
 
 .cursor-settings-search-icon {
-    color: var(--forge-field-placeholder);
+    color: var(--kodact-field-placeholder);
     font-size: 13px;
     left: 9px;
     pointer-events: none;
@@ -341,19 +341,19 @@ const getIconClass = (icon: string): string[] => {
 
 /* The current tab: the text colour and a tonal step, not the accent. */
 .cursor-settings-sidebar-cell-active {
-    background-color: var(--forge-surface);
-    box-shadow: inset 0 0 0 1px var(--forge-hairline);
-    color: var(--forge-text);
+    background-color: var(--kodact-surface);
+    box-shadow: inset 0 0 0 1px var(--kodact-hairline);
+    color: var(--kodact-text);
     font-weight: 500;
 }
 
 .cursor-settings-sidebar-cell:hover {
-    background-color: var(--forge-surface-hover);
-    color: var(--forge-text);
+    background-color: var(--kodact-surface-hover);
+    color: var(--kodact-text);
 }
 
 .cursor-settings-sidebar-cell-active:hover {
-    background-color: var(--forge-surface);
+    background-color: var(--kodact-surface);
 }
 
 .cursor-settings-sidebar-cell-notification-badge {

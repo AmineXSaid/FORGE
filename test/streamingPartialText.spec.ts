@@ -198,7 +198,7 @@ describe('StreamAssembler (official y51 / pR1)', () => {
 		expect((wrappersOf(messages[0])[0].content as any).input).toEqual({ file_path: 'x.ts' });
 	});
 
-	it('does not build a row for a block type Forge renders only from the final message, but keeps indexes aligned', () => {
+	it('does not build a row for a block type KodAct renders only from the final message, but keeps indexes aligned', () => {
 		const { messages, send } = makeStream();
 		send(messageStart('msg_1'));
 		send(blockStart(0, { type: 'redacted_thinking', data: 'opaque' }));

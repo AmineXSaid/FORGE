@@ -1,6 +1,6 @@
 /**
- * The small-model guards for "Open Forge in Terminal": the extension as a host
- * of the Forge SDK's CLI guards. It owns the one hook server (started on the
+ * The small-model guards for "Open KodAct in Terminal": the extension as a host
+ * of the KodAct SDK's CLI guards. It owns the one hook server (started on the
  * first terminal, never keeping VS Code alive), and supplies what only VS Code
  * has: the language servers' diagnostics and a warning when a guard stops a
  * turn, since a terminal has no chat to show it in.
@@ -15,7 +15,7 @@ import {
     type CliGuardLaunch,
     type GuardHookServer,
     type GuardLevel,
-} from '../../forge-sdk';
+} from '../../kodact-sdk';
 import { vscodeDiagnostics } from './editDiagnosticsVscode';
 
 let server: Promise<GuardHookServer> | undefined;
@@ -39,7 +39,7 @@ export async function terminalGuards(
         server: await server,
         level,
         alpha,
-        dir: path.join(os.tmpdir(), `forge-guards-${process.pid}`),
+        dir: path.join(os.tmpdir(), `kodact-guards-${process.pid}`),
         log,
         onStop: (message) => void vscode.window.showWarningMessage(message),
         editDiagnostics,

@@ -15,7 +15,7 @@
 
 ## Tasks
 - [ ] Check the level list against `REF/claude-code-settings.schema.json` and the
-      upgraded SDK types. `components/forge/effort.ts` has `max`; remove it
+      upgraded SDK types. `components/kodact/effort.ts` has `max`; remove it
       unless the schema or SDK has it.
 - [ ] Webview: add an `effortLevel` state, separate from `thinkingLevel`. It
       starts from settings. Selecting a level sends `apply_settings {effortLevel}` (step 11).
@@ -71,10 +71,10 @@ What was built follows the bundle; see [results/13-effort.md](results/13-effort.
 4. **Levels:** `supportedEffortLevels ?? ["low","medium","high"]` (the official
    fallback), read with `bK` on the selected model.
 5. **The model menu's effort row is `QF1`**: the "effort-level" command's own
-   label, suffix and slider, and nothing else. Forge's copy had a divider and an
+   label, suffix and slider, and nothing else. KodAct's copy had a divider and an
    effort icon that the official model menu does not have; both are gone.
 6. **The official Modes menu has an effort row too** (`$H0`, `effortRow`, with
-   the `iV0` icon), shown for any model with effort. Forge's `ModeSelect.vue`
+   the `iV0` icon), shown for any model with effort. KodAct's `ModeSelect.vue`
    leaves it out on purpose ("Effort lives in the model menu"), and this step's
    brief puts the control in the model menu, so it was **not** added. Raised
    with the user.

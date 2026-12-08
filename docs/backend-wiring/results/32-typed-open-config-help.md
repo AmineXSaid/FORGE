@@ -4,32 +4,32 @@
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| "/" → General config… | `{type:"open_config"}` | `focusFirstEditorGroup`, then `openSettings` with `"forge"` | menu closes, VS Code settings open filtered to Forge | works |
+| "/" → General config… | `{type:"open_config"}` | `focusFirstEditorGroup`, then `openSettings` with `"kodact"` | menu closes, VS Code settings open filtered to KodAct | works |
 | "/" → View help docs | `{type:"open_help"}` | `env.openExternal(https://code.claude.com/docs/en/vs-code)`; **no** command run | menu closes, the docs open | works |
-| a search string | `{type:"open_config", searchString:"forge.cliArgs"}` | `openSettings` with that string | — | works |
+| a search string | `{type:"open_config", searchString:"kodact.cliArgs"}` | `openSettings` with that string | — | works |
 | a search that is not a string | `…searchString:42` | `open_config: searchString must be a string`, nothing run | — | works |
 | a search over the cap | `…searchString:"x".repeat(201)` | `open_config: searchString is longer than 200 characters`, nothing run | — | works |
 | a `command:` config type | `{type:"open_config_file", configType:"command:workbench.action.quit"}` | `Failed to open config file: Not a config file: command:workbench.action.quit` | — | works |
-| the same for a Forge command | `…configType:"command:forge.showLogs"` | the same rejection | — | works |
+| the same for a KodAct command | `…configType:"command:kodact.showLogs"` | the same rejection | — | works |
 
 **Counts:** works 7 · partial 0 · broken 0 · left out 2 (below)
 
 The property this step buys, and the allow-list never could: **there is no path
 from the webview to a VS Code command of its choosing.** `open_config` runs one
 fixed pair of commands and puts the webview's string in a search box;
-`open_help` takes no payload at all; `open_forge_settings` (step 31) takes a tab
+`open_help` takes no payload at all; `open_kodact_settings` (step 31) takes a tab
 id from a closed set; and `open_config_file`'s `command:` branch is gone.
 
 ## Decisions written down, as the step file asks
 
 - **The config search string.** The official's default is `"claudeCode"`
-  (`$||"claudeCode"`). Forge's is **`forge`**, its settings prefix — which is
+  (`$||"claudeCode"`). KodAct's is **`kodact`**, its settings prefix — which is
   what `open_config_file {configType:"vscode"}` already searched for, so the row
   behaves as it did. It lives in `src/shared/messages.ts` as
-  `FORGE_CONFIG_SEARCH`.
+  `KODACT_CONFIG_SEARCH`.
 - **The help URL.** Kept as the official's,
-  `https://code.claude.com/docs/en/vs-code` (`FORGE_HELP_URL`), and **not**
-  rebranded: Forge runs the Claude Code CLI, and that page documents what it
+  `https://code.claude.com/docs/en/vs-code` (`KODACT_HELP_URL`), and **not**
+  rebranded: KodAct runs the Claude Code CLI, and that page documents what it
   actually does. The row's label stays "View help docs".
 - **The length cap.** The official caps nothing. B3 says the webview is
   untrusted, and this is a search box query, so `CONFIG_SEARCH_MAX_LENGTH` is
@@ -37,13 +37,13 @@ id from a closed set; and `open_config_file`'s `command:` branch is gone.
 
 ## The other `command:` users
 
-The step file asks for `forge.showLogs` and `forge.newConversation` to get typed
+The step file asks for `kodact.showLogs` and `kodact.newConversation` to get typed
 requests **or be removed if nothing in scope uses them**.
 
 | Command | In-scope user? | What happened |
 | --- | --- | --- |
-| `forge.newConversation` | none — no webview file referenced it | dropped with the branch |
-| `forge.showLogs` | only **"Report a problem"**, which `CLAUDE.md` puts out of scope and step 33 removes | dropped with the branch, and the button removed with it |
+| `kodact.newConversation` | none — no webview file referenced it | dropped with the branch |
+| `kodact.showLogs` | only **"Report a problem"**, which `CLAUDE.md` puts out of scope and step 33 removes | dropped with the branch, and the button removed with it |
 
 **This removed the "Report a problem" button, which is step 33's task.** It was
 not optional: the button's only implementation was the `command:` branch this
@@ -51,7 +51,7 @@ step deletes, and leaving a button that throws is worse than either state. The
 version row keeps the version text alone, which is what step 33 asks for, so
 **step 33 is now a no-op to confirm** rather than work to do. The official's own
 button opens its feedback dialog (`openFeedbackDialog("command_menu")`), which
-is out of scope for Forge.
+is out of scope for KodAct.
 
 ## Gates
 
@@ -71,12 +71,12 @@ is out of scope for Forge.
 
 ## Harness runs
 
-- "/" → General config… sent `open_config` and the host searched `forge`; the
+- "/" → General config… sent `open_config` and the host searched `kodact`; the
   menu closed.
 - "/" → View help docs sent `open_help` and the host opened
   `https://code.claude.com/docs/en/vs-code`; the menu closed.
 - Posted straight down the transport: `command:workbench.action.quit` and
-  `command:forge.showLogs` both answered
+  `command:kodact.showLogs` both answered
   `Failed to open config file: Not a config file: …`; a 201-character search and
   a numeric search were both refused with the host's own messages; a real search
   string went through.
@@ -99,11 +99,11 @@ docs URL.
 ## VS Code checklist for the user (unverified until the user runs it)
 
 1. "/" → **General config…**. **Expected:** the menu closes and VS Code's
-   Settings open, filtered to `forge`.
+   Settings open, filtered to `kodact`.
 2. "/" → **View help docs**. **Expected:** the browser opens
    `https://code.claude.com/docs/en/vs-code`.
 3. Open the "/" menu and look at the bottom row. **Expected:** the version
    (`v0.1.0`) and nothing else — no "Report a problem".
-4. Check that the logs are still reachable: command palette → **Forge: Show
-   Logs**. **Expected:** the Forge output channel opens. The command still
+4. Check that the logs are still reachable: command palette → **KodAct: Show
+   Logs**. **Expected:** the KodAct output channel opens. The command still
    exists; only the webview's way of triggering it is gone.

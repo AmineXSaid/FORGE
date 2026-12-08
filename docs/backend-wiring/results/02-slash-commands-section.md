@@ -1,7 +1,7 @@
 # Results, step 02: Slash Commands section
 
 Harness `--port 8735`, freshly started from this worktree's build (checked:
-`window.__forgeSent` exists; stylesheets `[1, 5, 9819]`). Mock `commands`:
+`window.__kodactSent` exists; stylesheets `[1, 5, 9819]`). Mock `commands`:
 `compact`, `context`, `usage`, `init`, `review`, `review` (alias `team-tools:review`), `security-review`.
 
 ## Row checks

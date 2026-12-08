@@ -1,10 +1,10 @@
 <template>
   <SettingsTab title="Slash Commands">
-    <ForgeItemsList
+    <KodActItemsList
       kind="commands"
       intro="A slash command is a saved prompt. Type /name in the chat and the prompt is sent, with anything after the name in place of $ARGUMENTS. Each one is a Markdown file the CLI reads."
       empty-title="No custom commands yet"
-      empty-text="Give it a name and a sentence about what it does. Forge writes the file and opens it for the prompt."
+      empty-text="Give it a name and a sentence about what it does. KodAct writes the file and opens it for the prompt."
       empty-icon="codicon-symbol-event"
       :actions="[{ id: 'create-command', label: 'Create command', icon: 'codicon-add' }]"
     />
@@ -48,7 +48,7 @@ import { computed, ref } from 'vue';
 import SettingsTab from '../SettingsTab.vue';
 import SettingsSection from '../SettingsSection.vue';
 import SettingsSubSection from '../SettingsSubSection.vue';
-import ForgeItemsList from '../ForgeItemsList.vue';
+import KodActItemsList from '../KodActItemsList.vue';
 import TextInput from '../../Common/TextInput.vue';
 import Button from '../../Common/Button.vue';
 import { useSettingsStore } from '../../../composables/useSettingsStore';
@@ -77,7 +77,7 @@ const shown = computed(() => {
 }
 
 .commands__filterIcon {
-  color: var(--forge-field-placeholder);
+  color: var(--kodact-field-placeholder);
   font-size: 13px;
   left: 23px;
   pointer-events: none;
@@ -111,7 +111,7 @@ const shown = computed(() => {
 }
 
 .commands__row {
-  border-top: 1px solid var(--forge-hairline);
+  border-top: 1px solid var(--kodact-hairline);
   display: grid;
   gap: 2px 16px;
   grid-template-columns: minmax(120px, 34%) 1fr;
@@ -123,7 +123,7 @@ const shown = computed(() => {
 }
 
 .commands__name {
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-family: var(--app-monospace-font-family);
   font-size: 12px;
   font-weight: 500;
@@ -133,13 +133,13 @@ const shown = computed(() => {
 }
 
 .commands__hint {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-weight: 400;
   margin-left: 6px;
 }
 
 .commands__description {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   line-height: 17px;
 }

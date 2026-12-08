@@ -72,25 +72,25 @@ onUnmounted(() => {
   font-size: 12px;
   line-height: 1.4;
   max-width: 480px;
-  box-shadow: var(--forge-elevation-2);
+  box-shadow: var(--kodact-elevation-2);
   pointer-events: auto;
 }
 
 .toast-error {
-  background-color: var(--vscode-inputValidation-errorBackground, var(--forge-danger-surface));
-  border: 1px solid var(--vscode-inputValidation-errorBorder, var(--forge-danger-border));
+  background-color: var(--vscode-inputValidation-errorBackground, var(--kodact-danger-surface));
+  border: 1px solid var(--vscode-inputValidation-errorBorder, var(--kodact-danger-border));
   color: var(--app-error-foreground);
 }
 
 .toast-warning {
-  background-color: var(--vscode-inputValidation-warningBackground, var(--forge-warning-surface));
-  border: 1px solid var(--vscode-inputValidation-warningBorder, var(--forge-warning-border));
+  background-color: var(--vscode-inputValidation-warningBackground, var(--kodact-warning-surface));
+  border: 1px solid var(--vscode-inputValidation-warningBorder, var(--kodact-warning-border));
   color: var(--vscode-foreground);
 }
 
 .toast-info {
-  background-color: var(--vscode-inputValidation-infoBackground, var(--forge-info-surface));
-  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--forge-info-border));
+  background-color: var(--vscode-inputValidation-infoBackground, var(--kodact-info-surface));
+  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--kodact-info-border));
   color: var(--vscode-foreground);
 }
 
@@ -104,11 +104,11 @@ onUnmounted(() => {
 }
 
 .toast-warning .toast-icon {
-  color: var(--vscode-editorWarning-foreground, var(--forge-warning));
+  color: var(--vscode-editorWarning-foreground, var(--kodact-warning));
 }
 
 .toast-info .toast-icon {
-  color: var(--vscode-editorInfo-foreground, var(--forge-info));
+  color: var(--vscode-editorInfo-foreground, var(--kodact-info));
 }
 
 .toast-message {

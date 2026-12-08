@@ -1,12 +1,12 @@
 /**
  * Attachments the model cannot take inline: put them where its tools can.
  *
- * Reported 2026-10-03: "eth_spy.pcapng can't be attached. Forge takes images,
+ * Reported 2026-10-03: "eth_spy.pcapng can't be attached. KodAct takes images,
  * PDFs and text files", "chatbox can accept uploaded zip files and unzip it by
  * itself whatever is the model", "accepts pdfs and excels".
  *
  * A model's message can only carry text, images and PDFs. Everything else is
- * staged on disk inside the workspace, under `.forge/attachments/<id>/`, and
+ * staged on disk inside the workspace, under `.kodact/attachments/<id>/`, and
  * the message tells the model the path -- every model, whatever it can see,
  * can then open it with its own tools (Read, Bash `tshark`, `unzip -l` ...):
  *   - a `.zip` is extracted next to itself, so its files can be read at once;
@@ -36,7 +36,7 @@ export const MAX_ARCHIVE_BYTES = 512 * 1024 * 1024;
 export const MAX_SHEET_TEXT = 200_000;
 
 /** Where staged files go, relative to the workspace. */
-export const STAGING_DIR = path.join('.forge', 'attachments');
+export const STAGING_DIR = path.join('.kodact', 'attachments');
 
 /** A file name reduced to something safe to create: no directories, no control characters. */
 export function safeFileName(name: unknown): string {
@@ -307,7 +307,7 @@ export async function extractArchive(
     await fs.writeFile(path.join(dest, name), out, { flag: 'wx' });
     return { files: [name], skipped: [] };
   }
-  // rar, 7z, xz, bz2, zstd ...: Forge's built-in 7-Zip (sevenZip.ts) first.
+  // rar, 7z, xz, bz2, zstd ...: KodAct's built-in 7-Zip (sevenZip.ts) first.
   // Only if it is missing from the build does an installed tool get a turn;
   // an archive it reads and refuses (password, damage) is not retried.
   try {
@@ -458,7 +458,7 @@ export function kindOf(fileName: string): StagedKind {
   return 'file';
 }
 
-/** Stage one attachment under `workspaceRoot/.forge/attachments/<id>/`. */
+/** Stage one attachment under `workspaceRoot/.kodact/attachments/<id>/`. */
 export async function stageAttachment(
   workspaceRoot: string,
   fileName: unknown,

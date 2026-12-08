@@ -8,7 +8,7 @@
  * tool rounds (or runs it as the next turn). Its echo (`isReplay`, same uuid)
  * is then dropped by the replay guard in `processAndAttachMessage`.
  *
- * Forge used to divert such a message to a `queueMessage` event nothing
+ * KodAct used to divert such a message to a `queueMessage` event nothing
  * listened to, after clearing the box, so it was lost.
  */
 
@@ -68,7 +68,7 @@ export function isInterruptKey(event: Pick<KeyboardEvent,
  *
  *   function wo($){return $.permissionRequests.value.length>0&&!$.promptInputActive.value}
  *
- * Forge has no `promptInputActive` (the official's flag for typing into the
+ * KodAct has no `promptInputActive` (the official's flag for typing into the
  * prompt's own feedback field), so it is taken as false: with a prompt up,
  * Escape always belongs to the prompt.
  */

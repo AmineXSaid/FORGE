@@ -97,7 +97,7 @@ If the architecture includes a symbol (lockup, symbol-only, letterform-as-symbol
 - **Letterform-derived.** The symbol is built from the name's letterforms. The "M" of McDonald's, the "b" of Beats, a custom "A" rendered as a mountain peak for a hypothetical Atlas Coffee. Strong wordmark-symbol coherence. Risks reading as wordmark-only if the letterform isn't emphasized enough. Saved by exaggerated character: the letter must read as both the letter AND the visual metaphor.
 - **Monogram.** Multiple initials combined. The symbol IS the initials, often with ligature treatment, tight kerning, or geometric framing (ring, shield, diamond). Common in legal, financial, hospitality. Risks reading as old-fashioned if the type treatment is too conservative. Saved by modern execution within traditional architecture.
 
-**How to choose:** What does the brand name already do? Descriptive names (Atlas, Forge, Pulse, Anchor) invite literal symbols and letterform-as-symbol approaches. Abstract names (Stripe, Anthropic, Linear) demand abstract or geometric-reduction symbols. Heritage names (a founder's surname, a place name) often use monograms. The wrong approach disconnects symbol from name.
+**How to choose:** What does the brand name already do? Descriptive names (Atlas, KodAct, Pulse, Anchor) invite literal symbols and letterform-as-symbol approaches. Abstract names (Stripe, Anthropic, Linear) demand abstract or geometric-reduction symbols. Heritage names (a founder's surname, a place name) often use monograms. The wrong approach disconnects symbol from name.
 
 ### 4. Application context discipline
 

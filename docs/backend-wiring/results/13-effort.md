@@ -85,7 +85,7 @@ the same checks as `settingsWhitelist.ts`; the real validator is covered by
 | --- | --- | --- |
 | `EffortLevel` `low…max` | yes | the slider shows the model's own list; `max` is sent like any level |
 | `Settings.effortLevel` (L8472, excludes `max`) | yes | written by `apply_settings` to user settings. `"max"` lands there too, as in the official; the CLI's schema drops it on the next launch (`.catch(void 0)`, read from the CLI binary) while the running session keeps it |
-| `Settings.ultracode` (L8496) | yes | flag layer only (`applyFlagSettings`), never a file; stripped from forge.json profile sync |
+| `Settings.ultracode` (L8496) | yes | flag layer only (`applyFlagSettings`), never a file; stripped from kodact.json profile sync |
 | `Settings.maxEffortLevel` (L8476) | via the CLI | the official webview never reads it (0 matches); the CLI clamps and reports `applied.effort`, which the label adopts |
 | `Settings.modelSettings.<model>.effortLevel / maxEffortLevel` (L8480) | via the CLI | same: applied by the CLI, visible as `applied.effort`; no official control |
 | `Settings.disableWorkflows` (L6797) | yes | gates Ultracode (`claudeSettings.effective.disableWorkflows`) |
@@ -99,7 +99,7 @@ the same checks as `settingsWhitelist.ts`; the real validator is covered by
 | `get_settings` → `applied.advisor` | typed, not shown | no official control for the advisor model (`advisorModel`: 0 matches in `index.js`) |
 | `get_settings` → `effective` | 3 keys | `disableWorkflows`, `ultracode`, `effortLevel` — the ones the official webview reads for effort; the rest of the merged settings are not sent to the webview |
 | `SDKSystemMessage.effort` (L5598) | no | "Present on Remote Control bridge init frames … absent on hosts that do not publish it" — a local session never carries it; `get_settings` is the local equivalent |
-| `BaseHookInput.effort.level` (L191) | output channel | logged on Forge's existing `PreToolUse` / `PostToolUse` hook lines, so the real-CLI checklist has a place to read the effort a turn actually ran at |
+| `BaseHookInput.effort.level` (L191) | output channel | logged on KodAct's existing `PreToolUse` / `PostToolUse` hook lines, so the real-CLI checklist has a place to read the effort a turn actually ran at |
 
 ### `Query` / `Options`
 
@@ -132,7 +132,7 @@ the same checks as `settingsWhitelist.ts`; the real validator is covered by
 - `ModelSelect.vue`: the pill is the official `HF1` (`label`, `" "`, effort — the
   space was missing before, see step 12's report); the effort section is shown
   only with `supportsEffort` and is the official `QF1` (the divider and the effort
-  icon Forge had added are gone); the effort row is in the popup's keyboard order.
+  icon KodAct had added are gone); the effort row is in the popup's keyboard order.
 - `ButtonArea.vue` / `CommandMenu.vue`: the "/" Effort row only with
   `supportsEffort`, with the model's levels, the Ultracode notch and the official
   cycle.
@@ -159,7 +159,7 @@ the same checks as `settingsWhitelist.ts`; the real validator is covered by
 ## B6
 
 `ultracode` joins `FLAG_SETTINGS_RESERVED_KEYS` automatically (derived from the
-whitelist), so profile sync strips it from forge.json — otherwise a profile
+whitelist), so profile sync strips it from kodact.json — otherwise a profile
 could pin Ultracode on and the slider could never turn it off. Written up in
 [settings-precedence.md](../settings-precedence.md).
 
@@ -167,8 +167,8 @@ could pin Ultracode on and the slider could never turn it off. Written up in
 
 - `pnpm test`: `Test Files 15 passed (15) · Tests 305 passed (305)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
-- `pnpm run build`: `✓ built in 5m 46s`, exit 0. `Forge brand guardrail: clean (301 files scanned)` ·
-  `Forge token check: clean (235 tokens used, 382 defined)` · `Forge command check: clean (20 commands, 13 references)`
+- `pnpm run build`: `✓ built in 5m 46s`, exit 0. `KodAct brand guardrail: clean (301 files scanned)` ·
+  `KodAct token check: clean (235 tokens used, 382 defined)` · `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -208,7 +208,7 @@ Colour diffs are the brand only (purple focus ring and send button).
 
 | Row | Official | Why left out |
 | --- | --- | --- |
-| **Effort row in the Modes menu** | `$H0` `effortRow` (icon `iV0`, "Effort (Level)", slider, click to cycle), shown for any model with effort | Forge's `ModeSelect.vue` omits it on purpose ("Effort lives in the model menu"), and this batch's brief says "the effort control is in the model menu, not the mode menu". **Needs your decision**; `EffortIcon.vue` (the official `iV0`) is kept for it |
+| **Effort row in the Modes menu** | `$H0` `effortRow` (icon `iV0`, "Effort (Level)", slider, click to cycle), shown for any model with effort | KodAct's `ModeSelect.vue` omits it on purpose ("Effort lives in the model menu"), and this batch's brief says "the effort control is in the model menu, not the mode menu". **Needs your decision**; `EffortIcon.vue` (the official `iV0`) is kept for it |
 | Composer spark legend (effort dots, fast-mode spark) | `sparkLegend`, `q85`, `U85` | `00-index.md`: "Don't bring back the composer's star/effort legend" |
 | Advisor model | `applied.advisor` | no official control |
 
@@ -218,12 +218,12 @@ Out-of-scope features are unchanged from [out-of-scope.md](../out-of-scope.md).
 
 1. Carried forward: `handleGetAssetUris` derives `extensionPath` from `process.cwd()`.
 2. Carried forward: the mock host acks unknown requests without a `success` field.
-3. Forge does not pass `--replay-user-messages`, so the slash-command reread
+3. KodAct does not pass `--replay-user-messages`, so the slash-command reread
    fires on the next `result` after any `/…` send, rather than on the CLI's
    replay of that exact message (the official's trigger). Adding a stream flag
    goes through `cliArgs.ts` and is outside this step.
 4. During the harness run a `/effort high` message appeared in the transcript
-   that no Forge code path builds (only the composer's Send and the "/" slash
+   that no KodAct code path builds (only the composer's Send and the "/" slash
    rows create user messages, and the draft was empty) — most likely typed into
    the shared Browser pane. It is not counted in any row above; every result in
    the table was captured before it.

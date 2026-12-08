@@ -66,7 +66,7 @@ reload the way `globalState` survives a window reload).
 | `Settings.permissions.disableBypassPermissionsMode` (`sdk.d.ts` L6416) | yes | `claudeSettings` snapshot: the host bypass gate, the list filter, and the webview's `restorableSessionMode` |
 | `Query.getSettings()` (runtime only) | yes | kept on the host as `cachedClaudeSettings` (config probe, and after settings writes), as the official |
 | `PermissionMode` `plan`, `dontAsk` | sent, not kept | the host clears the entry (official) |
-| `PermissionMode` `auto` | no | Forge keeps Auto out (user decision, step 17): neither stored nor an initial mode |
+| `PermissionMode` `auto` | no | KodAct keeps Auto out (user decision, step 17): neither stored nor an initial mode |
 | init `initialPermissionMode`, `allowDangerouslySkipPermissions` | yes | new sessions start in the first; a kept bypass is restored only with the second |
 | `list_sessions` row `permissionMode` | yes | restore on open; reconcile on a refresh for sessions not yet launched |
 
@@ -96,16 +96,16 @@ reload the way `globalState` survives a window reload).
   Permission Mode" changes.
 - Harness mock host: `?mockSessions` (two listed sessions, a stub CLI that answers the
   first message with `system/init`), the store in `localStorage`, the request with
-  the host's checks, `__forgePersisted`, `__forgeSessionModes`,
-  `__forgeResetSessionModes`, `__forgeSetDefaultPermissionMode`. Without
+  the host's checks, `__kodactPersisted`, `__kodactSessionModes`,
+  `__kodactResetSessionModes`, `__kodactSetDefaultPermissionMode`. Without
   `?mockSessions` the list stays empty, so every other window's baseline is unchanged.
 
 ## Gates
 
 - `pnpm test`: `Test Files 21 passed (21) · Tests 472 passed (472)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
-- `pnpm run build`: `✓ built in 5m 35s` · exit 0. `Forge brand guardrail: clean (320 files scanned)` ·
-  `Forge token check: clean (238 tokens used, 383 defined)` · `Forge command check: clean (20 commands, 13 references)`
+- `pnpm run build`: `✓ built in 5m 35s` · exit 0. `KodAct brand guardrail: clean (320 files scanned)` ·
+  `KodAct token check: clean (238 tokens used, 383 defined)` · `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -113,7 +113,7 @@ No markup changed in this step; the affected windows were re-measured with sessi
 
 | Window (root selector) | Structural diffs | Note |
 | --- | --- | --- |
-| `.fg-composer__inputWrapper` (idle) | 3, **30/33** | = the design baseline (the sparks' opacity, `docs/forge-design.md`) |
+| `.fg-composer__inputWrapper` (idle) | 3, **30/33** | = the design baseline (the sparks' opacity, `docs/kodact-design.md`) |
 | `.fg-menu__menuPopup` (Modes menu, session restored in Edit automatically) | **0**, 41/41 | = baseline (a first read mid-entrance showed the popup's `opacity: 0`; re-read after the animation: clean) |
 | `.fg-shell__header` | **0**, 15/15 | = baseline |
 
@@ -155,38 +155,38 @@ dispatcher case, the `pushResolved` call, the restore on the list, the
 
 ## Deviations from the official, deliberate
 
-1. **Auto is neither stored nor restored**, nor accepted as an initial mode: Forge
+1. **Auto is neither stored nor restored**, nor accepted as an initial mode: KodAct
    keeps Auto out (the user's decision in step 17).
 2. **The host is stricter with the webview (B3)**: a `mode` that is not a permission
    mode at all is ignored, where the official would clear the entry, and
    `carriedFromStore` must be exactly `true`, where the official moves on any truthy value.
 3. **The initial mode's source.** The official reads `claudeCode.initialPermissionMode`
    (unset by default), then the last mode the user picked (`persistDefaultPermissionMode`
-   in `globalState`). Forge's equivalent setting is Settings › General › "Default
-   Permission Mode" (`~/.forge.json`), which always has a value (the extension
+   in `globalState`). KodAct's equivalent setting is Settings › General › "Default
+   Permission Mode" (`~/.kodact.json`), which always has a value (the extension
    config merges its defaults, and any settings write saves them). With the setting
-   set, the official never reads the remembered pick, so Forge doesn't port that
-   layer. As a result, "unset = the CLI decides" doesn't exist in Forge: new sessions
+   set, the official never reads the remembered pick, so KodAct doesn't port that
+   layer. As a result, "unset = the CLI decides" doesn't exist in KodAct: new sessions
    start in the setting's mode (Manual by default), as before this step.
-4. Forge's session mode is never unset, so where the official's `reconcilePersistedSessionMode`
-   would clear the shown mode, Forge shows Manual.
+4. KodAct's session mode is never unset, so where the official's `reconcilePersistedSessionMode`
+   would clear the shown mode, KodAct shows Manual.
 
 ## Left out, and why
 
 1. **`persistDefaultPermissionMode`** (the official remembers a user-picked Manual,
-   Edit automatically or Auto as the default for new sessions): unreachable in Forge,
+   Edit automatically or Auto as the default for new sessions): unreachable in KodAct,
    see deviation 3.
 2. **The heuristic session-id adoption** (`adoptHeuristicSessionId`,
    `seedRestoredModeForHeuristicAdoption`, `sessionIdHeuristic`): the official uses
    it for panel tabs restored across a window reload before the CLI confirms the id.
-   Forge has no such tab restore. Its session ids always come from the list or from
+   KodAct has no such tab restore. Its session ids always come from the list or from
    the CLI.
 
 Out of scope, unchanged: see the table in [16-permission-destination.md](16-permission-destination.md#rows-deliberately-left-out).
 
 ## Open issue
 
-`~/.forge.json` gains every default key on the first settings write, so Forge can't
+`~/.kodact.json` gains every default key on the first settings write, so KodAct can't
 tell "never set" from "set to Default". A Settings option for "unset" (let the CLI
 decide, as the official's default) would need a Settings-page change, so it belongs
 with step 31 (Settings tabs).
@@ -197,7 +197,7 @@ with step 31 (Settings tabs).
    **Plan**. Reload the window (Developer: Reload Window) and reopen each from the
    sessions menu. **Expected:** A opens in Edit automatically and its first edit is
    applied without a prompt; B opens in Manual.
-2. **Expected on disk:** Forge's `globalState` (VS Code's `state.vscdb` for the
+2. **Expected on disk:** KodAct's `globalState` (VS Code's `state.vscdb` for the
    extension) holds `sessionPermissionMode:<A's id>` = `{"mode":"acceptEdits", …}`
    and no entry for B.
 3. Settings › General › Default Permission Mode → **Accept Edits**, then New

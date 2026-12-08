@@ -12,7 +12,7 @@ Commits: `f2e5059` (step 09).
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| "/" → Open Forge in Terminal | `{type:"open_claude_in_terminal", location:"bottom"}` | `open_claude_in_terminal_response`; host builds the command line from Forge's bundled binary and creates the terminal | exactly one request; menu closes | works |
+| "/" → Open KodAct in Terminal | `{type:"open_claude_in_terminal", location:"bottom"}` | `open_claude_in_terminal_response`; host builds the command line from KodAct's bundled binary and creates the terminal | exactly one request; menu closes | works |
 | (payload) empty | `{type:"open_claude_in_terminal"}` | `open_claude_in_terminal_response` | — | works |
 | (payload) bare slash command | `{prompt:"/fast"}` | `open_claude_in_terminal_response` | — | works |
 | (payload) resume | `{args:["--resume","3f2504e0-…-0305e82c3301"]}` | `open_claude_in_terminal_response` | — | works |
@@ -33,7 +33,7 @@ Every rejection returns the official string verbatim:
 
 | Row | Request | Menu | Verdict |
 | --- | --- | --- | --- |
-| Permissions | `{type:"open_config_file", configType:"command:forge.openSettings"}` | closes | no regression |
+| Permissions | `{type:"open_config_file", configType:"command:kodact.openSettings"}` | closes | no regression |
 | Thinking | `set_thinking_level` | **stays open** (`keepMenuOpen`) | no regression |
 
 The "/" menu still registers 14 rows, in the same order as before the change.
@@ -57,9 +57,9 @@ Exactly the three out-of-scope authentication cases, and nothing else. 38 live
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
 - `pnpm run build`:
   ```
-  Forge brand guardrail: clean (297 files scanned)
-  Forge token check: clean (235 tokens used, 382 defined)
-  Forge command check: clean (20 commands, 13 references)
+  KodAct brand guardrail: clean (297 files scanned)
+  KodAct token check: clean (235 tokens used, 382 defined)
+  KodAct command check: clean (20 commands, 13 references)
   ✓ built in 5m 41s
   ```
 
@@ -67,7 +67,7 @@ Exactly the three out-of-scope authentication cases, and nothing else. 38 live
 
 Measured on the built webview in the harness, started with
 `--ref C:/Users/med-a/Music/Real_Claude_Code_VSCODE_extension_files/webview/index.css`
-(`cssRules` = 9720, `__forgeSent` present, the new strings in `/main.js`).
+(`cssRules` = 9720, `__kodactSent` present, the new strings in `/main.js`).
 
 | Window (root selector) | Structural diffs | Colour diffs (expected, brand) |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Measured on the built webview in the harness, started with
 
 All four baselines held. The single markdown diff is the documented harness
 artifact: `codeBlockWrapper pre` reports
-`forge "Forge Mono", ui-monospace | official monospace`, because the oracle
+`kodact "KodAct Mono", ui-monospace | official monospace`, because the oracle
 iframe has no `--vscode-editor-font-family` to resolve. The recorded baseline
 reads 57/59 with two such rows; this transcript carried one code block instead of
 two, so the same artifact appears once. Same element, same property, same cause —
@@ -109,19 +109,19 @@ which is a superset of the idle baseline rather than a change to it.
 ## What changed, and the one deliberate divergence
 
 The previous handler ran `terminal.sendText("claude")` — a bare name resolved off
-`PATH`. Forge ships its own native binary and the SDK's flags follow its own CLI
+`PATH`. KodAct ships its own native binary and the SDK's flags follow its own CLI
 release, so that could launch a different Claude than the session uses, or
 nothing at all. The terminal now launches
 `ClaudeSdkService.resolveClaudeExecutablePath()`, the same binary a session runs.
 
 That forces one divergence from the official. The official's `Ja$` falls back to
 the bare name `claude` for every shell except PowerShell, because it *is* on
-`PATH`; Forge has no such fallback, so it always quotes the absolute path for the
+`PATH`; KodAct has no such fallback, so it always quotes the absolute path for the
 detected shell — `& '<path>'` for PowerShell (a quoted path without the call
 operator is printed, not run), `"<path>"` for Command Prompt and for a shell that
 could not be identified, POSIX quoting for bash and for every non-Windows shell.
 Where the official falls back to `claude` for a cmd path containing `%` or `!`,
-Forge refuses the launch instead, because `%` is expanded inside double quotes and
+KodAct refuses the launch instead, because `%` is expanded inside double quotes and
 has no escape on an interactive command line.
 
 Everything else is ported literally: the terminal name
@@ -153,7 +153,7 @@ with a 3-second `sendText` fallback, and the dispose-on-clean-exit rule.
 | Remote Control | `toggle_remote_control`, `remoteControlAtStartup`, `/remote-control` | the `remote-control-at-startup` and `/remote-control` rows | out of scope: account and cloud |
 | Feedback | `submit_feedback`, `/feedback`, `/bug`, "Report a problem" | those rows; the button is removed in step 33, version text stays | out of scope: account and cloud |
 | Thumbs rating | `message_rated` (`WU0`) | the thumbs | out of scope |
-| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags Forge never receives |
+| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags KodAct never receives |
 | Side question | `/btw`, `side_question` | the `/btw` row | out of scope |
 | Ultracode | `ultracode` flag, the `xhigh`+flag mode | any Ultracode option | out of scope |
 
@@ -161,7 +161,7 @@ Also not built (in the spec, but not in `CLAUDE.md`'s in-scope list): the
 worktree pill (`open_folder_in_new_window`) and `generate_session_title`.
 
 The official also registers `terminal-kickback-<id>` rows, which send
-`{prompt:"/<command>", args:[], location:"window"}`. Forge's handler accepts that
+`{prompt:"/<command>", args:[], location:"window"}`. KodAct's handler accepts that
 payload — it is tested — but no row sends it yet, because the kickback registry is
 not part of this group.
 
@@ -170,9 +170,9 @@ not part of this group.
 The harness proves the webview↔host contract. None of the following was observed;
 the agent cannot run real VS Code.
 
-1. Open the Forge panel, press "/", choose **Open Forge in Terminal**.
+1. Open the KodAct panel, press "/", choose **Open KodAct in Terminal**.
    **Expected:** a terminal appears in the **bottom panel** (not beside the
-   editor), named **Forge**, with the Forge logo as its icon, and an interactive
+   editor), named **KodAct**, with the KodAct logo as its icon, and an interactive
    `claude` session starts in it.
 2. In that terminal, look at the command line that ran.
    **Expected:** the **absolute path** to

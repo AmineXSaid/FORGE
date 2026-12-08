@@ -27,7 +27,7 @@ const variantClass = computed(() => `cursor-badge-${props.variant}`)
  * Badge styles are intentionally NOT scoped: consumed via class in several
  * components.
  *
- * A badge is weighted text, not a box (forge-style skill): 11px semibold, in
+ * A badge is weighted text, not a box (kodact-style skill): 11px semibold, in
  * the muted tone or a status hue, no fill and no radius, so a row's label
  * stays the loudest thing in it and a status still reads at a glance.
  */
@@ -58,22 +58,22 @@ const variantClass = computed(() => `cursor-badge-${props.variant}`)
 
 .cursor-badge-default,
 .cursor-badge-primary {
-  color: var(--forge-text);
+  color: var(--kodact-text);
 }
 
 .cursor-badge-subtle {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
 }
 
 .cursor-badge-success {
-  color: var(--forge-success);
+  color: var(--kodact-success);
 }
 
 .cursor-badge-warning {
-  color: var(--forge-warning);
+  color: var(--kodact-warning);
 }
 
 .cursor-badge-danger {
-  color: var(--forge-danger);
+  color: var(--kodact-danger);
 }
 </style>

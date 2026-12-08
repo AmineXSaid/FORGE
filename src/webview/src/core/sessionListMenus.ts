@@ -68,7 +68,7 @@ export function filterIsOn(filter: StatusFilter): boolean {
   return filter.activeOnly || filter.statuses.size > 0 || filter.tabStates.size > 0;
 }
 
-/** `pF1`: a row's status. Forge has no remote status, so only the open state speaks. */
+/** `pF1`: a row's status. KodAct has no remote status, so only the open state speaks. */
 export function statusOf(openState: SessionOpenState | undefined): SessionStatus {
   if (openState === 'waiting') return 'needs_input';
   if (openState === 'running') return 'working';

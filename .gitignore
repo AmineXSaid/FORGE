@@ -6,7 +6,7 @@
 /resources/native-binary/
 # The release build's per-platform binaries, and the ones fetched for it.
 /resources/native-binaries/
-/.forge-cache/
+/.kodact-cache/
 
 # Dependencies
 /node_modules

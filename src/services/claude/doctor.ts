@@ -1,7 +1,7 @@
 /**
  * `claude doctor` health probe.
  *
- * Forge drives the real CLI, and CLI flags drift between versions -- a flag that
+ * KodAct drives the real CLI, and CLI flags drift between versions -- a flag that
  * works today can vanish or change shape in the next release, and the failure
  * shows up as an opaque spawn error mid-conversation. Running the CLI's own
  * doctor at activation surfaces the version and any environment problems up
@@ -46,7 +46,7 @@ function run(cliPath: string, args: string[]): Promise<{ code: number; out: stri
 }
 
 /**
- * Probe the CLI that Forge will spawn.
+ * Probe the CLI that KodAct will spawn.
  *
  * @param cliPath path to the `claude` executable or cli.js the SDK will run
  */

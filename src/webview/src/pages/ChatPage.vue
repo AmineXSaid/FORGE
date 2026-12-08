@@ -42,7 +42,7 @@
       <div class="fg-shell__headerSpacer" />
 
       <!-- The official header's icon buttons, in the official order: history, then
-           new session (restored at the user's request, 2026-09-19). Forge
+           new session (restored at the user's request, 2026-09-19). KodAct
            Desktop lists sessions in its sidebar, so it has no history button. -->
       <button
         v-if="!desktop"
@@ -83,8 +83,8 @@
 
             `$8` is an `<a href="#">` that swallows the click, `xF1` is
             "View output logs" (`open_output_panel`) and `sV` the troubleshooting
-            link. Forge drops `sV`: it points at a documentation website, and
-            Forge's help is local (the Settings Guide). It shows a launch that
+            link. KodAct drops `sV`: it points at a documentation website, and
+            KodAct's help is local (the Settings Guide). It shows a launch that
             failed, a CLI that stopped mid-turn (the host's `close_channel`
             error, `describeLaunchError`) and a conversation that could not be
             read.
@@ -146,7 +146,7 @@
                 with the panel (wordmarkSize).
               -->
               <div class="fg-emptystate__logo">
-                <div><ForgeWordmark :size="wordmarkSize" /></div>
+                <div><KodActWordmark :size="wordmarkSize" /></div>
               </div>
               <div class="fg-emptystate__main">
                 <RandomTip :platform="platform" :show-message="!welcomeCard" :rotate="conversationKey > 0" />
@@ -178,7 +178,7 @@
             key="transcript"
             ref="containerEl"
             role="region"
-            aria-label="Forge conversation"
+            aria-label="KodAct conversation"
             tabindex="0"
             :class="`fg-chat__messagesContainer fg-chat__stickyMode ${dimmed ? 'fg-chat__dimmed' : ''}`"
           >
@@ -272,7 +272,7 @@
                 :fork-conversation="forkConversation"
               />
             </div>
-            <!-- Forge: copy everything the model wrote, under the last reply once the turn has ended. -->
+            <!-- KodAct: copy everything the model wrote, under the last reply once the turn has ended. -->
             <CopyResponses v-if="!isBusy && hasResponses" :text="allResponsesText" />
             <!-- `c.tail`: running subagents no fold holds, in a turn of their own,
                  after the turns (the official `c.tail.length>0?F("div",{className:u0.turn},…)`). -->
@@ -370,7 +370,7 @@
               @focus-view-toggle="handleFocusViewToggle"
               @alpha-toggle="handleToggleAlpha"
             >
-              <!-- Forge: the session's background tasks, nested in the composer's frame. -->
+              <!-- KodAct: the session's background tasks, nested in the composer's frame. -->
               <template #top>
                 <TasksTray v-if="activeSessionRaw" :session="activeSessionRaw" :context="toolContext" @open-agent="openAgentFromTray" />
               </template>
@@ -389,7 +389,7 @@
       :composer-height="inputHeight"
     />
     <!-- The agents pill opens the Agent map (the official `cz0`, @5130100). -->
-    <Transition name="forge-dialog">
+    <Transition name="kodact-dialog">
       <AgentMapDialog
         v-if="agentMapOpen && activeSessionRaw"
         :session="activeSessionRaw"
@@ -399,7 +399,7 @@
       />
     </Transition>
     <!-- "/" → Permissions: the official renders `kU0` here, after the chat. -->
-    <Transition name="forge-dialog">
+    <Transition name="kodact-dialog">
       <PermissionRulesDialog
         v-if="permissionRulesOpen && session"
         :session="session"
@@ -418,7 +418,7 @@
       mounts `jU0` beside the picker, with the list it already has so a name
       that is taken is caught before the host is asked.
     -->
-    <Transition name="forge-dialog">
+    <Transition name="kodact-dialog">
       <OutputStyleWizard
         v-if="outputStyleWizardOpen && activeSessionRaw"
         :session="activeSessionRaw"
@@ -427,7 +427,7 @@
         :on-saved="() => (outputStyleWizardOpen = false)"
       />
     </Transition>
-    <Transition name="forge-dialog">
+    <Transition name="kodact-dialog">
       <RewindPicker
         v-if="rewindPickerOpen && activeSessionRaw"
         :session="activeSessionRaw"
@@ -443,7 +443,7 @@
 <script setup lang="ts">
   import { ref, computed, inject, provide, onMounted, onUnmounted, nextTick, watch } from 'vue';
 
-  /** `desktop`: inside Forge Desktop's shell (desktop/DesktopShell.vue). */
+  /** `desktop`: inside KodAct Desktop's shell (desktop/DesktopShell.vue). */
   defineProps<{ desktop?: boolean }>();
   import { RuntimeKey } from '../composables/runtimeContext';
   import {
@@ -457,7 +457,7 @@
     type EndpointWelcomeState,
   } from '../utils/endpointWelcome';
   import { useSession } from '../composables/useSession';
-  import SideChat from '../components/forge/btw/SideChat.vue';
+  import SideChat from '../components/kodact/btw/SideChat.vue';
   import { cliHasBtw, parseBtw, withSideQuestionCommand } from '../core/sideQuestions';
   import { useStickToBottom } from '../composables/useStickToBottom';
   import type { Session } from '../core/Session';
@@ -467,10 +467,10 @@
   import ChatInputBox from '../components/ChatInputBox.vue';
   import PermissionRequestModal from '../components/PermissionRequestModal.vue';
   import PermissionRulesDialog from '../components/PermissionRulesDialog.vue';
-  import RewindPicker from '../components/forge/RewindPicker.vue';
-  import OutputStyleWizard from '../components/forge/OutputStyleWizard.vue';
-  import FocusFoldRow from '../components/forge/FocusFoldRow.vue';
-  import FocusSubagentRows from '../components/forge/FocusSubagentRows.vue';
+  import RewindPicker from '../components/kodact/RewindPicker.vue';
+  import OutputStyleWizard from '../components/kodact/OutputStyleWizard.vue';
+  import FocusFoldRow from '../components/kodact/FocusFoldRow.vue';
+  import FocusSubagentRows from '../components/kodact/FocusSubagentRows.vue';
   import ContentBlock from '../components/Messages/ContentBlock.vue';
   import type { ContentBlockWrapper } from '../models/ContentBlockWrapper';
   import {
@@ -483,16 +483,16 @@
     type FocusRow,
   } from '../core/focusView';
   import { getToolRenderer } from '../components/Messages/tools/toolRegistry';
-  import SessionsDropdown from '../components/forge/SessionsDropdown.vue';
-  import HistoryIcon from '../components/forge/icons/HistoryIcon.vue';
-  import NewSessionIcon from '../components/forge/icons/NewSessionIcon.vue';
+  import SessionsDropdown from '../components/kodact/SessionsDropdown.vue';
+  import HistoryIcon from '../components/kodact/icons/HistoryIcon.vue';
+  import NewSessionIcon from '../components/kodact/icons/NewSessionIcon.vue';
   import Spinner from '../components/Messages/WaitingIndicator.vue';
-  import AgentMapDialog from '../components/forge/agentmap/AgentMapDialog.vue';
-  import TasksTray from '../components/forge/tasks/TasksTray.vue';
-  import CopyResponses from '../components/forge/CopyResponses.vue';
+  import AgentMapDialog from '../components/kodact/agentmap/AgentMapDialog.vue';
+  import TasksTray from '../components/kodact/tasks/TasksTray.vue';
+  import CopyResponses from '../components/kodact/CopyResponses.vue';
   import { responsesText } from '../core/copyResponses';
   import { isLive, paneRows } from '../core/backgroundTasks';
-  import ForgeWordmark from '../components/ForgeWordmark.vue';
+  import KodActWordmark from '../components/KodActWordmark.vue';
   import RandomTip from '../components/RandomTip.vue';
   import WelcomeCard from '../components/welcome/WelcomeCard.vue';
   import EndpointWelcome from '../components/welcome/EndpointWelcome.vue';
@@ -514,8 +514,8 @@
   import { useKeybinding } from '../utils/useKeybinding';
   import { useSignal } from '@gn8/alien-signals-vue';
   import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
-  import type { ModeId } from '../components/forge/modeId';
-  import type { ModelRow } from '../components/forge/modelCatalog';
+  import type { ModeId } from '../components/kodact/modeId';
+  import type { ModelRow } from '../components/kodact/modelCatalog';
   import { answeringModelCount } from '../../../shared/pairHealth';
   import { EMPTY_AGENT_MAP, agentsAwaitingPermission, agentsPillDot, isTaskNotificationText, type SubagentTask } from '../core/agentMap';
 
@@ -763,7 +763,7 @@
    * mid-turn would flag work that has not happened yet, and checking every
    * message would put a badge on rows that were never claiming anything.
    *
-   * Forge-only: the official host has no equivalent. See docs/forge-design.md.
+   * KodAct-only: the official host has no equivalent. See docs/kodact-design.md.
    */
   const claimCheckedIndex = computed<number | undefined>(() => {
     // While busy, the model may still be about to do what it just described.
@@ -994,7 +994,7 @@
    * Whether the full welcome holds the surface.
    *
    * Keyed on the model list, not on whether an endpoint is configured. The
-   * question the page answers is "where should Forge send your work", and the
+   * question the page answers is "where should KodAct send your work", and the
    * moment that matters is when there is nothing to send it to: no endpoint, an
    * endpoint that serves nothing, or one that cannot be reached. A profile that
    * exists but offers no model is exactly as unusable as no profile at all.
@@ -1266,7 +1266,7 @@
     scrollToBottom();
   });
 
-  // VS Code commands and keybindings (forge.focus, forge.newConversation, ...)
+  // VS Code commands and keybindings (kodact.focus, kodact.newConversation, ...)
   // arrive as one-way ui_command notifications. The webview is the only place
   // that knows how to carry them out, so they are handled here rather than in
   // the extension host.
@@ -1295,7 +1295,7 @@
     // A tab the history opened on a conversation (the official
     // `createPanel(sessionId)`): it is told which one in its bootstrap, since
     // it is not listening yet when the host creates it.
-    const bootSession = window.FORGE_BOOTSTRAP?.sessionId;
+    const bootSession = window.KODACT_BOOTSTRAP?.sessionId;
     if (bootSession) openSession(bootSession);
 
     // Alt+K / "Insert @-Mention Reference". The official composer subscribes
@@ -1420,7 +1420,7 @@
       // The official `W5`:
       //   let n=!t; …; await $.send(q1,W,n,{kind:"human"})
       // Typed by the user, and with the editor selection unless it is a slash
-      // command. Forge passed neither, so the "N lines selected" chip in the
+      // command. KodAct passed neither, so the "N lines selected" chip in the
       // composer never reached the model.
       await s.send(trimmed || ' ', attachments.value, !trimmed.startsWith('/'), { kind: 'human' });
 
@@ -1500,8 +1500,8 @@
     const s = session.value;
     if (!s) return;
 
-    // Forge's Expert row (production audit, Phase 6): Manual permissions plus
-    // the `forge:Expert` output style. Exclusive with the other rows, so any
+    // KodAct's Expert row (production audit, Phase 6): Manual permissions plus
+    // the `kodact:Expert` output style. Exclusive with the other rows, so any
     // other choice turns Expert off first.
     if (mode === 'expert') {
       try {
@@ -1521,7 +1521,7 @@
       }
     }
 
-    // Forge divergence (the user asked for the row to be selectable): the
+    // KodAct divergence (the user asked for the row to be selectable): the
     // official offers bypass only once its setting is on. Here choosing it asks
     // the host, which confirms with a warning and turns the setting on. The
     // running CLI was launched without the allow option, so the setting change
@@ -1533,7 +1533,7 @@
         enabled = await transport.enableBypassPermissions();
       } catch (error) {
         void transport.showNotification(
-          `Forge could not turn on bypass permissions. ${error instanceof Error ? error.message : String(error)}`,
+          `KodAct could not turn on bypass permissions. ${error instanceof Error ? error.message : String(error)}`,
           'error'
         ).catch(() => {});
         return;
@@ -1551,7 +1551,7 @@
     const s = session.value;
     if (!s) return;
     // The official `Z5`: bypass joins the cycle only when it is allowed and no
-    // managed policy disables it. Forge's Expert row leads it, as it leads the menu.
+    // managed policy disables it. KodAct's Expert row leads it, as it leads the menu.
     const order: ModeId[] = [
       'expert',
       'default',
@@ -1612,7 +1612,7 @@
    *
    * A plain Escape nothing else took stops the running turn, unless a
    * permission prompt owns the key; then `T` hands focus back to the composer
-   * if it was nowhere (or on the transcript). Forge's overlays listen on their
+   * if it was nowhere (or on the transcript). KodAct's overlays listen on their
    * own elements, on `document` and on `window`, so `defaultPrevented` is read
    * once the event has been through every one of them rather than on `body`,
    * where some would not have run yet.

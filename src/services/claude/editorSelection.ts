@@ -18,7 +18,7 @@ import type { SelectionRange } from '../../shared/messages';
  * and answers `get_current_selection` with `FK`, never with
  * `window.activeTextEditor`.
  *
- * Forge used to clear the selection whenever the active editor became
+ * KodAct used to clear the selection whenever the active editor became
  * `undefined` or an ignored one, and to answer `get_current_selection` from
  * `activeTextEditor`. Both are exactly the moment the user clicks into a chat
  * opened as an editor tab: the file and the lines they had just selected were
@@ -32,17 +32,17 @@ import type { SelectionRange } from '../../shared/messages';
  * cosmetic: an allowlist of `file` also throws away untitled buffers and
  * virtual documents the user is genuinely working in, while letting nothing
  * else through. What actually needs excluding is the editors that are not the
- * user's document at all -- diff panes Forge itself opened, output channels,
+ * user's document at all -- diff panes KodAct itself opened, output channels,
  * comment editors.
  */
 export const IGNORED_EDITOR_SCHEMES = new Set([
     'comment',
     'output',
-    // The official lists its own diff-view schemes here. Forge's equivalents go
+    // The official lists its own diff-view schemes here. KodAct's equivalents go
     // beside them, so a proposed-diff pane never reads as the open file.
-    'forge-diff',
-    'forge-diff-left',
-    'forge-diff-right',
+    'kodact-diff',
+    'kodact-diff-left',
+    'kodact-diff-right',
 ]);
 
 /** The official `MV(scheme)`. */
@@ -55,7 +55,7 @@ export function isIgnoredEditorScheme(scheme: string): boolean {
  *
  * The empty-selection branch is the whole point: with only a cursor in the
  * file, the official still returns the file -- same `startLine` and `endLine`,
- * and **no `selectedText`** -- where Forge used to return `null` and tell the
+ * and **no `selectedText`** -- where KodAct used to return `null` and tell the
  * model nothing. That is why "what file am I seeing rn?" got
  * "I don't have visibility into what file you're currently viewing".
  */

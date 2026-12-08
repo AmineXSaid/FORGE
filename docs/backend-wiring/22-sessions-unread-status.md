@@ -30,7 +30,7 @@
 ## Today
 
 `SessionsPage.vue` tracks unread locally (`loadUnread` / `toggleUnread`) in
-`~/.forge.json` under `unreadSessionIds`.
+`~/.kodact.json` under `unreadSessionIds`.
 
 ## Six places (B2)
 
@@ -69,16 +69,16 @@ There are two, and neither is "opening a session clears it" on its own:
    while `unreadSessionKeys` is still undefined.
 2. **Manual**: a "Mark as unread" / "Mark as read" row in the row **context
    menu** (`mH0`) — a menu that also carries multi-select, groups and "Add to
-   group", all out of scope. Forge has no context menu, so by the user's
+   group", all out of scope. KodAct has no context menu, so by the user's
    decision this became a row action button beside Rename and Archive.
 
 ## Validate
 
 - [x] Gates pass.
 - [x] Harness: seed each state. ~~All four dots render.~~ **Four states are
-      reachable in Forge** (`unread`, `idle`, `running`, `waiting`); `failed` is
+      reachable in KodAct** (`unread`, `idle`, `running`, `waiting`); `failed` is
       in the official's class map but `lH0` never returns it, and the
-      `statusDotElsewhere` ring needs a second surface Forge does not have.
+      `statusDotElsewhere` ring needs a second surface KodAct does not have.
       Opening an unread session clears it and sends the request. Oracle: 0
       structural diffs.
 
@@ -86,6 +86,6 @@ There are two, and neither is "opening a session clears it" on its own:
 
 1. Run a turn in tab A while viewing tab B. **Expected:** A shows working, then
    unread. Opening A clears it.
-   *(Forge is a single webview, so the equivalent is: start a turn, hide the
-   Forge view, let the turn finish, reopen — the row shows the unread dot until
+   *(KodAct is a single webview, so the equivalent is: start a turn, hide the
+   KodAct view, let the turn finish, reopen — the row shows the unread dot until
    the view becomes visible.)*

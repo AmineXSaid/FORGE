@@ -1,15 +1,15 @@
 /**
- * The guard hooks as one module (Forge SDK): the methods the chat wires as SDK
+ * The guard hooks as one module (KodAct SDK): the methods the chat wires as SDK
  * callbacks, and `handle()`, which a terminal CLI reaches over HTTP.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { createGuardHooks, merge, stepCapMessage } from '../src/forge-sdk/guards/guardHooks';
-import { LoopGuard, STRICT_MAX_TURNS } from '../src/forge-sdk/guards/loopGuard';
-import { RepeatGuard } from '../src/forge-sdk/guards/repeatGuard';
-import { FailureHints } from '../src/forge-sdk/guards/failureHints';
-import { StopGate } from '../src/forge-sdk/guards/stopGate';
-import type { GuardLevel } from '../src/forge-sdk/guards/levels';
-import { resolveGuardLevel } from '../src/forge-sdk/guards/levels';
+import { createGuardHooks, merge, stepCapMessage } from '../src/kodact-sdk/guards/guardHooks';
+import { LoopGuard, STRICT_MAX_TURNS } from '../src/kodact-sdk/guards/loopGuard';
+import { RepeatGuard } from '../src/kodact-sdk/guards/repeatGuard';
+import { FailureHints } from '../src/kodact-sdk/guards/failureHints';
+import { StopGate } from '../src/kodact-sdk/guards/stopGate';
+import type { GuardLevel } from '../src/kodact-sdk/guards/levels';
+import { resolveGuardLevel } from '../src/kodact-sdk/guards/levels';
 
 function setup(level: GuardLevel = 'strict', stepCap = false) {
     const onStop = vi.fn();
@@ -213,7 +213,7 @@ describe('48b: Alpha mode runs the strict checks on any profile', () => {
         const over = await hooks.handle(pre(999));
         expect(over.continue).toBe(false);
         expect(over.stopReason).toBe(stepCapMessage(61, true));
-        expect(onStop).toHaveBeenCalledWith(expect.stringMatching(/^Forge stopped this turn at Alpha mode's step limit \(61 steps\)/));
+        expect(onStop).toHaveBeenCalledWith(expect.stringMatching(/^KodAct stopped this turn at Alpha mode's step limit \(61 steps\)/));
     });
 
     it('the wrap-up nudge fires once a turn at turnsUsed 50', async () => {
@@ -325,18 +325,18 @@ describe('48b: every send-back is marked and noted once', () => {
     it('claim and empty answer', async () => {
         const { hooks, onNote } = noteSetup();
         const claim = await hooks.stop({ hook_event_name: 'Stop', session_id: 'c', last_assistant_message: 'I updated `src/x.ts`.' });
-        expect(ctx(claim)).toMatch(/^\[Forge check: claim — not a user message\] Before you finish/);
+        expect(ctx(claim)).toMatch(/^\[KodAct check: claim — not a user message\] Before you finish/);
         expect(onNote).toHaveBeenLastCalledWith('claim', undefined);
         await hooks.postToolUseRecord({ ...read, session_id: 'e' });
         const empty = await hooks.stop({ hook_event_name: 'Stop', session_id: 'e', last_assistant_message: '' });
-        expect(ctx(empty)).toMatch(/^\[Forge check: empty-answer — not a user message\]/);
+        expect(ctx(empty)).toMatch(/^\[KodAct check: empty-answer — not a user message\]/);
         expect(onNote).toHaveBeenLastCalledWith('empty-answer', undefined);
     });
 
     it('edit errors carry the count', async () => {
         const { hooks, onNote } = noteSetup();
         const out = await hooks.postEdit({ hook_event_name: 'PostToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/a.ts' }, tool_use_id: 'e1' });
-        expect(ctx(out)).toMatch(/^\[Forge check: edit-errors — not a user message\] Your edit/);
+        expect(ctx(out)).toMatch(/^\[KodAct check: edit-errors — not a user message\] Your edit/);
         expect(onNote).toHaveBeenCalledWith('edit-errors', '2');
     });
 
@@ -346,11 +346,11 @@ describe('48b: every send-back is marked and noted once', () => {
         for (let i = 0; i < 3; i++) last = await hooks.postToolUseLoop({ ...read, session_id: 'l' });
         const text = ctx(last);
         // The step budget (turnsUsed 50) rides on the first result; the loop nudge on the third.
-        expect(text).toMatch(/\[Forge check: loop — not a user message\] Potential loop detected/);
+        expect(text).toMatch(/\[KodAct check: loop — not a user message\] Potential loop detected/);
         expect(onNote.mock.calls.map((c) => c[0])).toEqual(['step-budget', 'loop']);
         const { hooks: h2, onNote: n2 } = noteSetup();
         for (let i = 0; i < 8; i++) last = await h2.postToolUseLoop({ ...read, session_id: 'r', tool_input: { file_path: `/f${i}` }, tool_response: `t${i}` });
-        expect(ctx(last)).toMatch(/\[Forge check: read-only — not a user message\]/);
+        expect(ctx(last)).toMatch(/\[KodAct check: read-only — not a user message\]/);
         expect(n2.mock.calls.map((c) => c[0])).toEqual(['step-budget', 'read-only']);
         expect(n2.mock.calls[0][1]).toBe('10');
     });

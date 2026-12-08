@@ -15,11 +15,11 @@ import { SDK_DERIVED_FLAGS, SDK_INITIALIZE_FLAGS, buildExtraArgs, describeBuild 
 const BASE = {
   debug: null,
   'debug-to-stderr': null,
-  settings: '/home/u/.claude/forge.json',
+  settings: '/home/u/.claude/kodact.json',
 } as Record<string, string | null>;
 
 /** The Options ClaudeSdkService passes on a normal launch (without the callbacks). */
-const FORGE_LAUNCH = {
+const KODACT_LAUNCH = {
   cwd: '/work',
   model: 'default',
   permissionMode: 'default',
@@ -44,7 +44,7 @@ describe('buildExtraArgs', () => {
       '--add-dir': '../shared',
       allowedTools: 'Read,Grep',
       ide: true,
-    }, FORGE_LAUNCH);
+    }, KODACT_LAUNCH);
     expect(extraArgs['add-dir']).toBe('../shared');
     expect(extraArgs['allowedTools']).toBe('Read,Grep');
     expect(extraArgs['ide']).toBeNull();
@@ -52,8 +52,8 @@ describe('buildExtraArgs', () => {
     expect(accepted.map((a) => a.flag).sort()).toEqual(['add-dir', 'allowedTools', 'ide']);
   });
 
-  it('names the SDK option behind a derived flag that Forge does not set', () => {
-    const { accepted } = buildExtraArgs(BASE, { effort: 'high', 'fallback-model': 'sonnet', ide: null }, FORGE_LAUNCH);
+  it('names the SDK option behind a derived flag that KodAct does not set', () => {
+    const { accepted } = buildExtraArgs(BASE, { effort: 'high', 'fallback-model': 'sonnet', ide: null }, KODACT_LAUNCH);
     expect(accepted).toEqual([
       { flag: 'effort', value: 'high', reason: 'passthrough (SDK option effort is not set)' },
       { flag: 'fallback-model', value: 'sonnet', reason: 'passthrough (SDK option fallbackModel is not set)' },
@@ -67,7 +67,7 @@ describe('buildExtraArgs', () => {
     expect(extraArgs['verbose']).toBeNull();
   });
 
-  it('lets false switch off a flag Forge sets by default', () => {
+  it('lets false switch off a flag KodAct sets by default', () => {
     const { extraArgs } = buildExtraArgs(BASE, { debug: false });
     expect('debug' in extraArgs).toBe(false);
     expect(extraArgs['settings']).toBe(BASE.settings);
@@ -84,7 +84,7 @@ describe('buildExtraArgs', () => {
     const { extraArgs, rejected } = buildExtraArgs(
       BASE,
       Object.fromEntries(protocolFlags.map((f) => [f, 'text'])),
-      FORGE_LAUNCH,
+      KODACT_LAUNCH,
     );
     for (const f of protocolFlags) {
       expect(extraArgs[f], `${f} must never reach the command line`).toBeUndefined();
@@ -112,7 +112,7 @@ describe('buildExtraArgs', () => {
   });
 
   it('warns when the SDK emits the same flag from an option set on this launch', () => {
-    const { extraArgs, warned } = buildExtraArgs(BASE, { model: 'claude-opus-5' }, FORGE_LAUNCH);
+    const { extraArgs, warned } = buildExtraArgs(BASE, { model: 'claude-opus-5' }, KODACT_LAUNCH);
     expect(extraArgs['model']).toBe('claude-opus-5');
     expect(warned).toEqual([
       { flag: 'model', value: 'claude-opus-5', reason: 'the SDK also emits it from model on this launch; the CLI decides which wins' },
@@ -126,10 +126,10 @@ describe('buildExtraArgs', () => {
   });
 
   it('warns about --thinking and --max-thinking-tokens, which 0.3.x derives from maxThinkingTokens', () => {
-    const { warned } = buildExtraArgs(BASE, { 'setting-sources': 'user', 'max-thinking-tokens': 1024, '--thinking': 'adaptive' }, FORGE_LAUNCH);
+    const { warned } = buildExtraArgs(BASE, { 'setting-sources': 'user', 'max-thinking-tokens': 1024, '--thinking': 'adaptive' }, KODACT_LAUNCH);
     expect(warned.map((w) => w.flag)).toEqual(['setting-sources', 'max-thinking-tokens', 'thinking']);
     // maxThinkingTokens: 0 is emitted too (as --thinking disabled).
-    const off = buildExtraArgs(BASE, { thinking: 'adaptive' }, { ...FORGE_LAUNCH, maxThinkingTokens: 0 });
+    const off = buildExtraArgs(BASE, { thinking: 'adaptive' }, { ...KODACT_LAUNCH, maxThinkingTokens: 0 });
     expect(off.warned.map((w) => w.flag)).toEqual(['thinking']);
   });
 
@@ -151,15 +151,15 @@ describe('buildExtraArgs', () => {
   });
 
   it('warns about --append-system-prompt, which overlaps the systemPrompt the SDK sends in initialize', () => {
-    const { warned } = buildExtraArgs(BASE, { 'append-system-prompt': 'be brief' }, FORGE_LAUNCH);
+    const { warned } = buildExtraArgs(BASE, { 'append-system-prompt': 'be brief' }, KODACT_LAUNCH);
     expect(warned[0].reason).toContain('systemPrompt (sent in initialize)');
   });
 
-  it("warns when a configured value replaces one of Forge's own flags", () => {
-    const { extraArgs, warned } = buildExtraArgs(BASE, { settings: '/tmp/other.json' }, FORGE_LAUNCH);
+  it("warns when a configured value replaces one of KodAct's own flags", () => {
+    const { extraArgs, warned } = buildExtraArgs(BASE, { settings: '/tmp/other.json' }, KODACT_LAUNCH);
     expect(extraArgs['settings']).toBe('/tmp/other.json');
     expect(warned).toEqual([
-      { flag: 'settings', value: '/tmp/other.json', reason: "replaces Forge's own --settings /home/u/.claude/forge.json" },
+      { flag: 'settings', value: '/tmp/other.json', reason: "replaces KodAct's own --settings /home/u/.claude/kodact.json" },
     ]);
   });
 
@@ -210,7 +210,7 @@ describe('describeBuild', () => {
       'add-dir': '../shared',
       model: 'claude-opus-5',
       print: true,
-    }, FORGE_LAUNCH);
+    }, KODACT_LAUNCH);
     const lines = describeBuild(build).join('\n');
     expect(lines).toContain('+ --add-dir ../shared');
     expect(lines).toContain('! --model claude-opus-5');

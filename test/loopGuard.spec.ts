@@ -8,7 +8,7 @@
  * files never looks like a cycle.
  */
 import { describe, expect, it } from 'vitest';
-import { findCycle, LoopGuard, stepKey, thresholdsFor } from '../src/forge-sdk/guards/loopGuard';
+import { findCycle, LoopGuard, stepKey, thresholdsFor } from '../src/kodact-sdk/guards/loopGuard';
 
 const S = 'session-1';
 
@@ -109,7 +109,7 @@ describe('two strikes', () => {
     expect(feed(guard, [read('a'), read('a')]).every((v) => v.action === 'none')).toBe(true);
     const third = guard.record(S, 'strict', 'Read', { file_path: 'a' }, 'contents');
     expect(third.action).toBe('stop');
-    expect((third as any).message).toMatch(/^Forge stopped this turn/);
+    expect((third as any).message).toMatch(/^KodAct stopped this turn/);
   });
 
   it('the nudge tells the model what it is repeating and what to do instead', () => {

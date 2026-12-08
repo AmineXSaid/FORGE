@@ -1,5 +1,5 @@
 /**
- * Tests for the Claude Code binary Forge spawns (the official host's `xh0` /
+ * Tests for the Claude Code binary KodAct spawns (the official host's `xh0` /
  * `o1$`) and the environment defaults it copies from `l3`.
  *
  * Agent SDK 0.3.x has no cli.js and passes flags only its own CLI release knows,
@@ -176,7 +176,7 @@ describe('the launch environment on an endpoint', () => {
       { ANTHROPIC_BASE_URL: 'http://127.0.0.1:5555', ANTHROPIC_API_KEY: 'relay-token', ANTHROPIC_MODEL: 'qwen3-coder' },
       { ANTHROPIC_API_KEY: 'sk-ant-old', ANTHROPIC_MODEL: 'claude-opus-5', MY_FLAG: '1' },
     );
-    // A relay token replaced by an old key was "Forge relay: bad token" on every message.
+    // A relay token replaced by an old key was "KodAct relay: bad token" on every message.
     expect(env.ANTHROPIC_API_KEY).toBe('relay-token');
     expect(env.ANTHROPIC_MODEL).toBe('qwen3-coder');
     expect(env.MY_FLAG).toBe('1');

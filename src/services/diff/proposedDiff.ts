@@ -1,7 +1,7 @@
 /**
  * Interactive review for a proposed diff.
  *
- * When Claude proposes an edit, Forge opens a diff editor and waits for the user
+ * When Claude proposes an edit, KodAct opens a diff editor and waits for the user
  * to accept or reject it from the editor title bar, mirroring the official
  * extension. The decision is communicated back through the `open_diff` response:
  * accepting returns the proposed edits, rejecting returns none, and the CLI
@@ -14,7 +14,7 @@
  * first, which resolves as rejected so its caller is never left hanging.
  */
 import * as vscode from 'vscode';
-import { setProposedDiffHandler } from '../../commands/forgeCommands';
+import { setProposedDiffHandler } from '../../commands/kodactCommands';
 import type { ILogService } from '../logService';
 
 export type DiffDecision = 'accept' | 'reject';
@@ -68,7 +68,7 @@ export async function reviewProposedDiff(
 
     pending = { settle: (d) => settle(d, 'superseded by a newer proposal'), rightUri };
 
-    // Title-bar buttons, surfaced by the forge.viewingProposedDiff context key.
+    // Title-bar buttons, surfaced by the kodact.viewingProposedDiff context key.
     setProposedDiffHandler({
       accept: () => settle('accept', 'accepted'),
       reject: () => settle('reject', 'rejected'),

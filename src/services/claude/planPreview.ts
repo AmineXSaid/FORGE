@@ -14,9 +14,9 @@
  * `{type:"removeComment", commentId}`. The markdown is rendered here, as the
  * official does with `marked` (`Yh0`), and sanitised by the page.
  *
- * One difference, forced by Forge's brand gate: the official page is inline HTML
- * with VS Code's fonts and hard-coded shadows. Forge's page is its own webview
- * bundle (`page: "plan-preview"`), so it uses Forge's fonts and colour tokens.
+ * One difference, forced by KodAct's brand gate: the official page is inline HTML
+ * with VS Code's fonts and hard-coded shadows. KodAct's page is its own webview
+ * bundle (`page: "plan-preview"`), so it uses KodAct's fonts and colour tokens.
  * Markup, copy and behaviour are the official's.
  *
  * Kept free of `vscode` so the specs can import it.
@@ -26,8 +26,8 @@ import type { PlanComment } from '../../shared/messages';
 
 export type { PlanComment };
 
-/** The official `qv` ("Claude’s Plan"), in Forge's voice as its plan header already is. */
-export const DEFAULT_PLAN_TITLE = 'Forge’s Plan';
+/** The official `qv` ("Claude’s Plan"), in KodAct's voice as its plan header already is. */
+export const DEFAULT_PLAN_TITLE = 'KodAct’s Plan';
 
 /** The official panel view type. */
 export const PLAN_PREVIEW_VIEW_TYPE = 'claudePlanPreview';
@@ -40,7 +40,7 @@ export function renderPlanHtml(markdown: string): string {
 
 /**
  * The official check on a page message: a comment needs an id, the selected
- * text and the comment; the heading defaults to "". Forge also insists they are
+ * text and the comment; the heading defaults to "". KodAct also insists they are
  * strings, since the text ends up in the prompt's answer.
  */
 export function commentFromPageMessage(message: unknown): PlanComment | undefined {

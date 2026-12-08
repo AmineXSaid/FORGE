@@ -20,8 +20,8 @@
 
     `containerRef` is the **outer** row's ref (`ref:H` on
     `div.message.userMessageContainer.stickyHeader`), which is what the hover
-    listens on. `!V` is `!readOnly`; Forge renders the button only when it has a
-    session to act on, which is the same condition in practice. Forge's old
+    listens on. `!V` is `!readOnly`; KodAct renders the button only when it has a
+    session to act on, which is the same condition in practice. KodAct's old
     click-to-edit and its "Restore checkpoint" button (an unimplemented TODO)
     stay gone: neither exists in the official transcript.
   -->
@@ -65,7 +65,7 @@
         </form>
         <ExpandableText v-else :max-height="60">{{ displayContent }}</ExpandableText>
       </div>
-      <!-- Forge: Edit and Retry (2026-10-03). Both fork just before this
+      <!-- KodAct: Edit and Retry (2026-10-03). Both fork just before this
            message and send -- the edited text, or the same text again. -->
       <div v-if="canResend && !editing" class="fg-resend__actions">
         <button type="button" class="fg-resend__button" title="Edit and resend (in a fork of this conversation)" aria-label="Edit and resend" @click="startEdit">
@@ -111,7 +111,7 @@ import type { Message } from '../../models/Message';
 import type { Session } from '../../core/Session';
 import type { ToolContext } from '../../types/tool';
 import ContentBlock from './ContentBlock.vue';
-import ExpandableText from '../forge/ExpandableText.vue';
+import ExpandableText from '../kodact/ExpandableText.vue';
 import MessageActions from './MessageActions.vue';
 import { isTaskNotificationText, taskNotificationSummary } from '../../core/agentMap';
 
@@ -243,7 +243,7 @@ const attachmentBlocks = computed(() =>
 </script>
 
 <style scoped>
-/* Forge: Edit and Retry on a user message. Quiet until the row is hovered. */
+/* KodAct: Edit and Retry on a user message. Quiet until the row is hovered. */
 .fg-resend__actions {
   display: flex;
   justify-content: flex-end;
@@ -270,11 +270,11 @@ const attachmentBlocks = computed(() =>
   cursor: pointer;
 }
 .fg-resend__button:hover {
-  background: var(--app-list-hover-background, var(--forge-accent-subtle));
+  background: var(--app-list-hover-background, var(--kodact-accent-subtle));
   color: var(--app-primary-foreground);
 }
 .fg-resend__button:focus-visible {
-  outline: 1px solid var(--forge-accent);
+  outline: 1px solid var(--kodact-accent);
   outline-offset: 1px;
 }
 .fg-resend__editor {
@@ -290,7 +290,7 @@ const attachmentBlocks = computed(() =>
   line-height: 1.5;
   padding: 6px 8px;
   border-radius: 4px;
-  border: 1px solid var(--forge-accent);
+  border: 1px solid var(--kodact-accent);
   background: var(--app-input-background);
   color: var(--app-input-foreground);
   outline: none;
@@ -315,8 +315,8 @@ const attachmentBlocks = computed(() =>
   cursor: pointer;
 }
 .fg-resend__primary {
-  background: var(--forge-accent);
-  border-color: var(--forge-accent);
+  background: var(--kodact-accent);
+  border-color: var(--kodact-accent);
   color: var(--app-button-foreground, var(--app-primary-background));
 }
 .fg-resend__primary:disabled {

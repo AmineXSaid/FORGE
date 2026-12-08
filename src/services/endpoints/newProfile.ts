@@ -1,8 +1,8 @@
 /**
- * The pure half of "Forge: Add Endpoint Profile".
+ * The pure half of "KodAct: Add Endpoint Profile".
  *
  * Reported from a real install: "endpoints were settings.json-only; nothing in
- * the UI led there." The command that fixes that lives in `forgeCommands.ts`,
+ * the UI led there." The command that fixes that lives in `kodactCommands.ts`,
  * because it is a sequence of VS Code prompts -- but what it *validates* and
  * what it *writes* are decisions, not UI, so they live here where a test can
  * reach them without a workbench.
@@ -33,8 +33,8 @@ export type DraftAuth =
   | { kind: 'header'; header: string; secretKey: string };
 
 /**
- * A name is both a `forge.endpoints` key and the value of
- * `forge.endpointProfile`, so it has to be typeable and unambiguous.
+ * A name is both a `kodact.endpoints` key and the value of
+ * `kodact.endpointProfile`, so it has to be typeable and unambiguous.
  */
 export function validateProfileName(value: string, taken: Iterable<string>): string | undefined {
   const name = value.trim();
@@ -48,7 +48,7 @@ export function validateProfileName(value: string, taken: Iterable<string>): str
   return undefined;
 }
 
-/** The origin Forge will POST to. Anything that is not http(s) is a typo. */
+/** The origin KodAct will POST to. Anything that is not http(s) is a typo. */
 export function validateBaseUrl(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return 'A base URL is required.';
@@ -75,7 +75,7 @@ export function validateToken(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return 'A token is required.';
   if (/^\$\{(env|file|secret):/.test(trimmed)) {
-    return 'Paste the token itself. Forge stores it in the OS keychain for you.';
+    return 'Paste the token itself. KodAct stores it in the OS keychain for you.';
   }
   if (/\s/.test(trimmed)) return 'A token has no spaces. Check for a stray copy.';
   return undefined;
@@ -94,16 +94,16 @@ export function validateHeaderName(value: string): string | undefined {
 }
 
 /**
- * The value written under `forge.endpoints[name]`.
+ * The value written under `kodact.endpoints[name]`.
  *
  * `name` is deliberately absent: `parseProfileMap` fills it in from the map
- * key, and the key is what `forge.endpointProfile` selects, so repeating it
+ * key, and the key is what `kodact.endpointProfile` selects, so repeating it
  * inside the value only creates something that can disagree with itself.
  *
  * Nothing else is written either. `capabilities`, `timeoutMs` and `retries`
  * all have defaults `parseProfile` merges in, and a capability block guessed
  * before the endpoint has ever answered would be a guess the UI then trusts --
- * `forge.detectCapabilities` measures it instead.
+ * `kodact.detectCapabilities` measures it instead.
  */
 export function buildProfileValue(draft: ProfileDraft): Record<string, unknown> {
   return {

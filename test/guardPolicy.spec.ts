@@ -3,9 +3,9 @@
  * and the Alpha switch. Alpha off must equal what each level did before Alpha.
  */
 import { describe, expect, it } from 'vitest';
-import { ALPHA_THRESHOLDS, guardPolicy } from '../src/forge-sdk/guards/policy';
-import { STRICT_MAX_TURNS, thresholdsFor } from '../src/forge-sdk/guards/loopGuard';
-import type { GuardLevel } from '../src/forge-sdk/guards/levels';
+import { ALPHA_THRESHOLDS, guardPolicy } from '../src/kodact-sdk/guards/policy';
+import { STRICT_MAX_TURNS, thresholdsFor } from '../src/kodact-sdk/guards/loopGuard';
+import type { GuardLevel } from '../src/kodact-sdk/guards/levels';
 
 describe('guardPolicy: the full level x alpha matrix', () => {
   it.each<[GuardLevel, boolean, ReturnType<typeof guardPolicy>]>([

@@ -19,7 +19,7 @@
 >    `_61` text.
 
 ## Today
-Forge relabels to "Yes, and auto-accept" / "No, keep planning" whenever the **session** is in plan mode.
+KodAct relabels to "Yes, and auto-accept" / "No, keep planning" whenever the **session** is in plan mode.
 
 ## Official (`EU0`, `dT`, `MW0`)
 - `G = toolName === "ExitPlanMode"`: the labels belong to the request.
@@ -45,7 +45,7 @@ Forge relabels to "Yes, and auto-accept" / "No, keep planning" whenever the **se
 
 ## VS Code checklist for the user
 1. In plan mode, let Claude finish a plan. **Expected:** the plan opens in a
-   "Forge’s Plan" (or the plan's heading) tab beside the chat, with "Ready for review".
+   "KodAct’s Plan" (or the plan's heading) tab beside the chat, with "Ready for review".
 2. Choose each option in turn (on three plans). **Expected:** "Yes, and
    auto-accept" → mode Edit automatically; "Yes, and manually approve edits" →
    Manual; "No, keep planning" → stays in Plan.

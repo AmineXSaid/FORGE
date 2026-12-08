@@ -1,6 +1,6 @@
 <template>
   <!--
-    The Guide: Forge's help, local. It is what "View help docs" and the sidebar's
+    The Guide: KodAct's help, local. It is what "View help docs" and the sidebar's
     Guide open; nothing on it leaves the machine.
 
     It opens light on purpose: a header, a map of the five questions, and the
@@ -9,14 +9,14 @@
     mermaid is only loaded once someone asks for a diagram. After that the
     answer is kept and only hidden, so reopening it does not redraw anything.
 
-    A Forge surface (forge-style): flat cards, hairlines, sans hierarchy. The
+    A KodAct surface (kodact-style): flat cards, hairlines, sans hierarchy. The
     action buttons are outlined; the page has no one decisive action.
   -->
   <SettingsTab title="Guide">
     <div class="fg-guide">
       <header class="fg-guide__intro">
         <p class="fg-guide__lead">
-          How Forge works and how to extend it, in five questions. Everything here is on your machine; open a
+          How KodAct works and how to extend it, in five questions. Everything here is on your machine; open a
           question to see its answer.
         </p>
         <nav class="fg-guide__map" aria-label="Questions">
@@ -143,11 +143,11 @@ import GuideDiagram from '../guide/GuideDiagram.vue';
 import GuideInline from '../guide/GuideInline.vue';
 import { GUIDE_TOPICS, type GuideAction } from '../guide/guideTopics';
 import { runHostAction, transport } from '../../../core/runtimeTransport';
-import type { ForgeSettingsTab } from '../../../../../shared/messages';
+import type { KodActSettingsTab } from '../../../../../shared/messages';
 
 const emit = defineEmits<{
   /** Another Settings tab, for "Open Skills" and its kin: switched in place. */
-  (e: 'select-tab', tab: ForgeSettingsTab): void;
+  (e: 'select-tab', tab: KodActSettingsTab): void;
 }>();
 
 const topics = GUIDE_TOPICS;
@@ -180,7 +180,7 @@ function act(item: GuideAction): void {
     emit('select-tab', item.tab);
     return;
   }
-  runHostAction(item.label.toLowerCase().replace(/…$/, ''), () => transport.runForgeAction(item.action));
+  runHostAction(item.label.toLowerCase().replace(/…$/, ''), () => transport.runKodActAction(item.action));
 }
 
 async function copy(text: string, key: string): Promise<void> {
@@ -214,7 +214,7 @@ async function copy(text: string, key: string): Promise<void> {
 .fg-guide__lead {
   margin: 0;
   max-width: 62ch;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -231,10 +231,10 @@ async function copy(text: string, key: string): Promise<void> {
   gap: 6px;
   height: 28px;
   padding: 0 10px 0 4px;
-  border: 1px solid var(--forge-hairline);
+  border: 1px solid var(--kodact-hairline);
   border-radius: 8px;
-  background: var(--forge-surface);
-  color: var(--forge-text);
+  background: var(--kodact-surface);
+  color: var(--kodact-text);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -243,17 +243,17 @@ async function copy(text: string, key: string): Promise<void> {
 }
 
 .fg-guide__mapItem:hover {
-  border-color: var(--forge-outline);
-  background: var(--forge-surface-hover);
+  border-color: var(--kodact-outline);
+  background: var(--kodact-surface-hover);
 }
 
 .fg-guide__mapItem--open {
-  border-color: var(--forge-outline);
+  border-color: var(--kodact-outline);
 }
 
 .fg-guide__mapItem .codicon {
   font-size: 14px;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
 }
 
 .fg-guide__mapNumber {
@@ -262,23 +262,23 @@ async function copy(text: string, key: string): Promise<void> {
   min-width: 20px;
   height: 20px;
   border-radius: 6px;
-  background: var(--forge-surface-deep);
-  color: var(--forge-text-muted);
+  background: var(--kodact-surface-deep);
+  color: var(--kodact-text-muted);
   font-size: 11px;
   font-weight: 600;
 }
 
 /* One question: a flat card, a hairline, no shadow. */
 .fg-guide__item {
-  border: 1px solid var(--forge-hairline);
+  border: 1px solid var(--kodact-hairline);
   border-radius: 12px;
-  background: var(--forge-surface);
+  background: var(--kodact-surface);
   overflow: hidden;
   scroll-margin-top: 16px;
 }
 
 .fg-guide__item--open {
-  border-color: var(--forge-outline);
+  border-color: var(--kodact-outline);
 }
 
 .fg-guide__heading {
@@ -294,20 +294,20 @@ async function copy(text: string, key: string): Promise<void> {
   padding: 14px 16px;
   border: 0;
   background: transparent;
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .fg-guide__question:hover {
-  background: var(--forge-surface-hover);
+  background: var(--kodact-surface-hover);
 }
 
 .fg-guide__question:focus-visible,
 .fg-guide__mapItem:focus-visible,
 .fg-guide__copy:focus-visible {
-  outline: 1px solid var(--forge-focus-ring);
+  outline: 1px solid var(--kodact-focus-ring);
   outline-offset: -1px;
 }
 
@@ -318,8 +318,8 @@ async function copy(text: string, key: string): Promise<void> {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--forge-surface-deep);
-  color: var(--forge-text);
+  background: var(--kodact-surface-deep);
+  color: var(--kodact-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -339,13 +339,13 @@ async function copy(text: string, key: string): Promise<void> {
 }
 
 .fg-guide__summary {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
 }
 
 .fg-guide__chevron {
   flex: none;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   transition: transform 0.16s ease-out;
 }
 
@@ -379,7 +379,7 @@ async function copy(text: string, key: string): Promise<void> {
 .fg-guide__text {
   margin: 0;
   max-width: 70ch;
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -409,7 +409,7 @@ async function copy(text: string, key: string): Promise<void> {
   bottom: 0;
   left: 11px;
   width: 1px;
-  background: var(--forge-hairline);
+  background: var(--kodact-hairline);
 }
 
 .fg-guide__stepNumber {
@@ -418,17 +418,17 @@ async function copy(text: string, key: string): Promise<void> {
   place-items: center;
   width: 23px;
   height: 23px;
-  border: 1px solid var(--forge-outline);
+  border: 1px solid var(--kodact-outline);
   border-radius: 50%;
-  background: var(--forge-surface);
-  color: var(--forge-text);
+  background: var(--kodact-surface);
+  color: var(--kodact-text);
   font-size: 11px;
   font-weight: 600;
 }
 
 .fg-guide__stepText {
   padding-top: 2px;
-  color: var(--forge-text);
+  color: var(--kodact-text);
 }
 
 .fg-guide__figure {
@@ -439,14 +439,14 @@ async function copy(text: string, key: string): Promise<void> {
 }
 
 .fg-guide__caption {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
 }
 
 .fg-guide__code {
-  border: 1px solid var(--forge-hairline);
+  border: 1px solid var(--kodact-hairline);
   border-radius: 8px;
-  background: var(--forge-surface-sunken);
+  background: var(--kodact-surface-sunken);
   overflow: hidden;
 }
 
@@ -456,11 +456,11 @@ async function copy(text: string, key: string): Promise<void> {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px 6px 12px;
-  border-bottom: 1px solid var(--forge-hairline);
+  border-bottom: 1px solid var(--kodact-hairline);
 }
 
 .fg-guide__codeTitle {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-family: var(--app-monospace-font-family);
   font-size: 11px;
 }
@@ -474,15 +474,15 @@ async function copy(text: string, key: string): Promise<void> {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .fg-guide__copy:hover {
-  background: var(--forge-surface-hover);
-  color: var(--forge-text);
+  background: var(--kodact-surface-hover);
+  color: var(--kodact-text);
 }
 
 .fg-guide__copy .codicon {
@@ -493,7 +493,7 @@ async function copy(text: string, key: string): Promise<void> {
   margin: 0;
   padding: 12px;
   overflow-x: auto;
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-family: var(--app-monospace-font-family);
   font-size: 12px;
   line-height: 1.55;
@@ -512,7 +512,7 @@ async function copy(text: string, key: string): Promise<void> {
 
 .fg-guide__tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--forge-hairline);
+  border: 1px solid var(--kodact-hairline);
   border-radius: 8px;
 }
 
@@ -525,8 +525,8 @@ async function copy(text: string, key: string): Promise<void> {
 
 .fg-guide__table th {
   padding: 8px 12px;
-  background: var(--forge-surface-deep);
-  color: var(--forge-text-muted);
+  background: var(--kodact-surface-deep);
+  color: var(--kodact-text-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -536,8 +536,8 @@ async function copy(text: string, key: string): Promise<void> {
 
 .fg-guide__table td {
   padding: 8px 12px;
-  border-top: 1px solid var(--forge-hairline);
-  color: var(--forge-text);
+  border-top: 1px solid var(--kodact-hairline);
+  color: var(--kodact-text);
   vertical-align: top;
 }
 
@@ -552,8 +552,8 @@ async function copy(text: string, key: string): Promise<void> {
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--forge-surface-deep);
-  color: var(--forge-text);
+  background: var(--kodact-surface-deep);
+  color: var(--kodact-text);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -561,7 +561,7 @@ async function copy(text: string, key: string): Promise<void> {
 .fg-guide__noteIcon {
   flex: none;
   margin-top: 1px;
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 14px;
 }
 

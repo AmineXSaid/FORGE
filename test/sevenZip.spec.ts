@@ -1,5 +1,5 @@
 /**
- * rar / 7z / xz ... through Forge's built-in 7-Zip (7z-wasm), 2026-10-03.
+ * rar / 7z / xz ... through KodAct's built-in 7-Zip (7z-wasm), 2026-10-03.
  */
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -30,7 +30,7 @@ async function make7z(files: Record<string, string>, extra: string[] = []): Prom
 }
 
 let dir: string;
-beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-7z-')); });
+beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-7z-')); });
 afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 
 describe('built-in 7-Zip', () => {

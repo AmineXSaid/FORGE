@@ -6,7 +6,7 @@
     directories (`x45`), the remove confirmation (`C45`) and the add form
     (`S45`). Styles come from styles/official/permissionrules.css only.
   -->
-  <ForgeDialog title="Permission rules" :on-close="onClose">
+  <KodActDialog title="Permission rules" :on-close="onClose">
     <div v-if="!state && !loadError" class="fg-permissionrules__loadingText">Loading permission rules…</div>
     <div v-if="loadError" class="fg-permissionrules__errorMessage">Couldn’t load permission rules from this session:{{ ' ' }}{{ escapeRuleText(loadError) }}</div>
 
@@ -122,7 +122,7 @@
     </template>
 
     <p class="fg-permissionrules__scopeNote">Rules and workspace directories come from the running session, including approvals made for this session only and rules set when the session started.{{ ' ' }}{{ canEdit ? 'Rules you add or remove here are written to the settings file you choose. ' : '' }}Workspace directories are listed here for reference.</p>
-  </ForgeDialog>
+  </KodActDialog>
 </template>
 
 <script setup lang="ts">
@@ -134,7 +134,7 @@ import type {
   ListPermissionRulesResponse,
   RemovePermissionRuleResponse,
 } from '../../../shared/messages';
-import ForgeDialog from './forge/ForgeDialog.vue';
+import KodActDialog from './kodact/KodActDialog.vue';
 import { DESTINATION_LABELS, DESTINATION_TITLES, rememberDestination } from '../core/permissionPrompt';
 import {
   ADD_RULE_DESTINATIONS,
@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
   closed = true;
 });
 
-/** The session is always local in Forge (`isRemote` is the official's other case). */
+/** The session is always local in KodAct (`isRemote` is the official's other case). */
 const canEdit = computed(() => state.value !== null && !state.value.managedOnly);
 
 const groups = computed(() =>

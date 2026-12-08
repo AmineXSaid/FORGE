@@ -23,20 +23,20 @@ import { IConfigurationService } from '../configurationService';
 import { IFileSystemService } from '../fileSystemService';
 import { IEndpointService, resolveProfile } from '../endpoints/endpointService';
 import { ALPHA_RULES_OFF, alphaRulesFor, composeSystemPromptAppend, defaultRulesFor, endpointRulesFor } from '../endpoints/endpointRules';
-import { guardPolicy } from '../../forge-sdk/guards/policy';
+import { guardPolicy } from '../../kodact-sdk/guards/policy';
 import type { GuardNoteKind } from '../../shared/guardNotes';
-import { createGuardHooks } from '../../forge-sdk/guards/guardHooks';
-import { resolveGuardLevel } from '../../forge-sdk/guards/levels';
+import { createGuardHooks } from '../../kodact-sdk/guards/guardHooks';
+import { resolveGuardLevel } from '../../kodact-sdk/guards/levels';
 import type { GuardLevel } from '../endpoints/profile';
 import { editModeAsks } from './autoApprove';
 import { editFollower } from '../editor/followEdits';
-import { EditDiagnostics } from '../../forge-sdk/guards/editDiagnostics';
+import { EditDiagnostics } from '../../kodact-sdk/guards/editDiagnostics';
 import { vscodeDiagnostics } from './editDiagnosticsVscode';
 import { withSpawnRetry } from './spawnRetry';
-import { budgetFor, filterToolResponse, fullOutputStore, toolResponseText } from '../../forge-sdk/guards/smartStream';
+import { budgetFor, filterToolResponse, fullOutputStore, toolResponseText } from '../../kodact-sdk/guards/smartStream';
 import { IAgentService } from '../agents/agentService';
 import { AsyncStream } from './transport';
-import { buildExtraArgs, describeBuild, forgeBaseCliArgs } from './cliArgs';
+import { buildExtraArgs, describeBuild, kodactBaseCliArgs } from './cliArgs';
 import type { ClaudeBinary } from './permissionRules';
 import { ensureExecutable, isMuslLinux, mergeLaunchEnvironment, resolveClaudeExecutable } from './cliLaunch';
 import { runDoctor, type DoctorResult } from './doctor';
@@ -151,9 +151,9 @@ export interface IClaudeSdkService {
     checkCliHealth(): Promise<DoctorResult>;
 
     /**
-     * Forge 会话实际启动的原生 `claude` 二进制路径
+     * KodAct 会话实际启动的原生 `claude` 二进制路径
      *
-     * "Open Forge in Terminal" launches this, never a `claude` from PATH.
+     * "Open KodAct in Terminal" launches this, never a `claude` from PATH.
      */
     resolveClaudeExecutablePath(): string;
 
@@ -174,7 +174,7 @@ export interface IClaudeSdkService {
 
     /**
      * The official `getAllowDangerouslySkipPermissions()`, read from
-     * `forge.allowDangerouslySkipPermissions` and nothing else -- except that
+     * `kodact.allowDangerouslySkipPermissions` and nothing else -- except that
      * it is false wherever the CLI would refuse bypass (see `bypassGate.ts`).
      */
     getAllowDangerouslySkipPermissions(): boolean;
@@ -186,9 +186,9 @@ export interface IClaudeSdkService {
      * The official `isBrowserIntegrationSupported()` (extension.js @3310292),
      * which reads `authManager.getAuthStatus()?.authMethod==="claudeai"`.
      *
-     * Forge keeps login out of scope, so there is no auth status to read. What
+     * KodAct keeps login out of scope, so there is no auth status to read. What
      * the feature actually needs is the Claude binary: the browser MCP server
-     * *is* that binary run with `--claude-in-chrome-mcp`. So Forge answers
+     * *is* that binary run with `--claude-in-chrome-mcp`. So KodAct answers
      * "does that binary resolve", which is observable and honest -- a build
      * without a bundled CLI leaves the "Browse the web" row out (B4) rather
      * than offering a row that cannot connect. Step 28.
@@ -229,33 +229,33 @@ export interface IClaudeSdkService {
     getSessionGroupStore(): SessionGroupStore;
 }
 
-/** Forge's bundled plugin, relative to the extension root (it ships: `.vscodeignore` keeps `resources/`). */
-export const FORGE_PLUGIN_DIR = 'resources/forge-plugin';
+/** KodAct's bundled plugin, relative to the extension root (it ships: `.vscodeignore` keeps `resources/`). */
+export const KODACT_PLUGIN_DIR = 'resources/kodact-plugin';
 
 /**
  * The Expert mode's output style. The CLI names a plugin's styles
  * `<plugin>:<name>` (the native CLI's plugin output-style loader:
- * `L=\`${n}:${M}\``), and the plugin is `forge`.
+ * `L=\`${n}:${M}\``), and the plugin is `kodact`.
  */
-export const EXPERT_OUTPUT_STYLE = 'forge:Expert';
+export const EXPERT_OUTPUT_STYLE = 'kodact:Expert';
 
 export const VS_CODE_APPEND_PROMPT = `
   # Identity
 
-  You are **Forge**, a coding agent made by **Lemino**, running inside Visual
+  You are **KodAct**, a coding agent made by **Lemino**, running inside Visual
   Studio Code.
 
-  When someone greets you or asks who you are, answer as Forge in one short line
-  and get straight to the work -- in the spirit of "I'm Forge, made by Lemino.
+  When someone greets you or asks who you are, answer as KodAct in one short line
+  and get straight to the work -- in the spirit of "I'm KodAct, made by Lemino.
   What are we forging today?". Vary the wording naturally; it is an
   introduction, not a script to recite.
 
   Do not introduce yourself as Claude, as Claude Code, or as an assistant made
-  by Anthropic. "Forge" is the product you are; if someone asks directly which
+  by Anthropic. "KodAct" is the product you are; if someone asks directly which
   underlying model you run on, answer that honestly rather than dodging.
 
   Lemino is Mohamed Amine Said, who works at KPIT Tunisia. Lemino created
-  Forge, the coding agent you are, which runs inside Visual Studio Code to help
+  KodAct, the coding agent you are, which runs inside Visual Studio Code to help
   with software engineering tasks. When asked who Lemino is, say so.
 
   # VSCode Extension Context
@@ -356,10 +356,10 @@ export class ClaudeSdkService implements IClaudeSdkService {
         }
 
         // 记录 CLI 路径
-        const forgePath = path.join(os.homedir(), '.claude', 'forge.json');
+        const kodactPath = path.join(os.homedir(), '.claude', 'kodact.json');
         this.logService.info(`📂 CLI binary and settings:`);
         this.logService.info(`  - CLI Path: ${cliPath}`);
-        this.logService.info(`  - Settings Path: ${forgePath}`);
+        this.logService.info(`  - Settings Path: ${kodactPath}`);
 
         // 检查 CLI 是否存在
         if (!(await this.fileSystemService.pathExists(cliPath))) {
@@ -390,7 +390,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // report. `relayEnvironment` put the profile's model in the env.
         const endpointModel = env.ANTHROPIC_BASE_URL && env.ANTHROPIC_MODEL ? env.ANTHROPIC_MODEL : undefined;
 
-        // The rules Forge ships for the gateway this session runs on, matched
+        // The rules KodAct ships for the gateway this session runs on, matched
         // on the host of the profile's baseUrl whatever the profile is called
         // (`endpointRules.ts`). Only when an endpoint is in use.
         const rulesProfile = env.ANTHROPIC_BASE_URL
@@ -403,7 +403,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         if (endpointRules) {
             this.logService.info(`📏 Endpoint rules for ${endpointRules.host}: ${endpointRules.text.length} characters, added to the system prompt`);
         }
-        // Every strict-guard model also gets Forge's default working rules
+        // Every strict-guard model also gets KodAct's default working rules
         // (truthful reports, one-line progress updates), on any gateway.
         const defaultRules = rulesProfile
             ? defaultRulesFor(resolveGuardLevel(rulesProfile), (relative) => this.context.asAbsolutePath(relative))
@@ -422,7 +422,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         const launchPolicy = guardPolicy(this.activeGuardLevel(), alphaAtLaunch);
 
         // 构建 SDK Options
-        // The small-model guards (Forge SDK layer): the same hooks the
+        // The small-model guards (KodAct SDK layer): the same hooks the
         // terminal CLI reaches over HTTP, here as SDK callbacks.
         const guards = createGuardHooks({
             level: () => this.activeGuardLevel(),
@@ -467,7 +467,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
 
                     // `--debug-to-stderr` writes every CLI debug line here, as
                     // `<ISO time> [LEVEL] message`. Only its errors and warnings
-                    // belong in the Forge channel by default; the rest is trace,
+                    // belong in the KodAct channel by default; the rest is trace,
                     // visible when the channel's level is set to Trace.
                     logStderrLine(this.logService, line);
 
@@ -519,10 +519,10 @@ export class ClaudeSdkService implements IClaudeSdkService {
             // Alpha: per user message, measured; unset otherwise.
             ...(launchPolicy.stepCap ? { maxTurns: launchPolicy.stepCap } : {}),
 
-            // Forge's own plugin (`sdk.d.ts` `plugins`): it carries the Expert
-            // output style, which the CLI names `forge:Expert` and the mode
+            // KodAct's own plugin (`sdk.d.ts` `plugins`): it carries the Expert
+            // output style, which the CLI names `kodact:Expert` and the mode
             // menu switches on per session through the flag layer.
-            plugins: [{ type: 'local', path: this.context.asAbsolutePath(FORGE_PLUGIN_DIR) }],
+            plugins: [{ type: 'local', path: this.context.asAbsolutePath(KODACT_PLUGIN_DIR) }],
 
             // A Hermes agent's scope (`agents/scope.ts`): `tools` is the set of
             // built-ins the session has, `skills` the skills it may load. Only
@@ -713,7 +713,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
             // 'user': ~/.claude/settings.json, ~/.claude/CLAUDE.md
             // 'project': .claude/settings.json, .claude/CLAUDE.md
             // 'local': .claude/settings.local.json, CLAUDE.local.md
-            // 注意: forge.json 通过 extraArgs.settings 传入，作为 flagSettings 优先级最高
+            // 注意: kodact.json 通过 extraArgs.settings 传入，作为 flagSettings 优先级最高
             settingSources: ['user', 'project', 'local'],
 
             includePartialMessages: true,
@@ -721,23 +721,23 @@ export class ClaudeSdkService implements IClaudeSdkService {
             // File checkpointing (sdk.d.ts:1605). `Query.rewindFiles()` has
             // nothing to restore unless the query that launched the session was
             // started with this on, and the official exposes no toggle for it,
-            // so Forge turns it on for every session (step 24, the user's
+            // so KodAct turns it on for every session (step 24, the user's
             // decision on 2026-09-19). It is an SDK-native option, so it does
             // not go through cliArgs.ts's PROTOCOL / MANAGED / FREE gate.
             // The cost is real: the CLI backs a file up before it edits it.
             enableFileCheckpointing: true
         };
 
-        // CLI 直通参数：Forge 的内置标志 + forge.cliArgs 用户配置
-        // --settings 指向 forge.json，Profile 切换通过 ConfigurationService 同步内容到此文件，
+        // CLI 直通参数：KodAct 的内置标志 + kodact.cliArgs 用户配置
+        // --settings 指向 kodact.json，Profile 切换通过 ConfigurationService 同步内容到此文件，
         // CLI 会监听此文件变化，实现热更新。
-        // The base map lives in cliArgs.ts (`forgeBaseCliArgs`) so a spec can
+        // The base map lives in cliArgs.ts (`kodactBaseCliArgs`) so a spec can
         // assert what actually ships -- including `--replay-user-messages`,
         // which the echo of a prompt the webview sent relies on being dropped by
         // the uuid guard in `messageUtils.processAndAttachMessage` (step 24).
         const cliArgs = buildExtraArgs(
-            forgeBaseCliArgs(path.join(os.homedir(), '.claude', 'forge.json')),
-            vscode.workspace.getConfiguration('forge').get('cliArgs'),
+            kodactBaseCliArgs(path.join(os.homedir(), '.claude', 'kodact.json')),
+            vscode.workspace.getConfiguration('kodact').get('cliArgs'),
             // The Options of this launch: a configured flag is reported as a
             // duplicate only when the SDK also derives it from one of them.
             options,
@@ -747,7 +747,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
             this.logService.info(line);
         }
         for (const d of cliArgs.rejected) {
-            this.logService.warn(`forge.cliArgs: --${d.flag} was not applied (${d.reason})`);
+            this.logService.warn(`kodact.cliArgs: --${d.flag} was not applied (${d.reason})`);
         }
 
         options.extraArgs = cliArgs.extraArgs;
@@ -989,15 +989,15 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // and the entrypoint is stamped last, as the official does. Setting it
         // here rather than on process.env is what makes the *first* launch
         // report it too.
-        // Forge's defaults (attribution header, non-essential traffic, install
-        // checks) reach its own launches here and through forge.json, never
+        // KodAct's defaults (attribution header, non-essential traffic, install
+        // checks) reach its own launches here and through kodact.json, never
         // through ~/.claude/settings.json, which the terminal CLI reads too.
         await this.configService.whenReady();
-        const launchDefaults = this.configService.forgeLaunchDefaults().env as Record<string, string> | undefined;
+        const launchDefaults = this.configService.kodactLaunchDefaults().env as Record<string, string> | undefined;
         const merged = mergeLaunchEnvironment(env, endpointEnv, customVars, launchDefaults ?? {});
         if (merged.shadowed.length) {
             this.logService.warn(
-                `[env] ${merged.shadowed.join(', ')} from Forge's environment variables ` +
+                `[env] ${merged.shadowed.join(', ')} from KodAct's environment variables ` +
                 `ignored: the endpoint in use sets ${merged.shadowed.length === 1 ? 'it' : 'them'}.`
             );
         }
@@ -1032,7 +1032,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
             this.logService.info(`  ${line}`);
         }
         if (!result.ok) {
-            this.logService.warn('  CLI health check reported a problem; Forge may not be able to start a session.');
+            this.logService.warn('  CLI health check reported a problem; KodAct may not be able to start a session.');
         }
         return result;
     }
@@ -1049,7 +1049,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
 
     /**
      * The same binary, synchronously, for callers outside the query path --
-     * "Open Forge in Terminal" must launch what a session would launch.
+     * "Open KodAct in Terminal" must launch what a session would launch.
      */
     resolveClaudeExecutablePath(): string {
         const binary = resolveClaudeExecutable({
@@ -1100,9 +1100,9 @@ export class ClaudeSdkService implements IClaudeSdkService {
 
     getAllowDangerouslySkipPermissions(): boolean {
         // The official `getAllowDangerouslySkipPermissions(){return W1("allowDangerouslySkipPermissions")||!1}`,
-        // as `forge.allowDangerouslySkipPermissions`, and nothing else: the
-        // bypass flags in `forge.cliArgs` are refused (`SETTING_OWNED_FLAGS`).
-        const config = vscode.workspace.getConfiguration('forge');
+        // as `kodact.allowDangerouslySkipPermissions`, and nothing else: the
+        // bypass flags in `kodact.cliArgs` are refused (`SETTING_OWNED_FLAGS`).
+        const config = vscode.workspace.getConfiguration('kodact');
         if (config.get<boolean>('allowDangerouslySkipPermissions', false) !== true) return false;
         // Where the CLI refuses bypass, passing the allow option kills every
         // launch, whatever the mode (`bypassGate.ts`). The setting is ignored.
@@ -1110,7 +1110,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         if (reason) {
             if (!this.bypassIgnoredLogged) {
                 this.bypassIgnoredLogged = true;
-                this.logService.warn(`[bypass] forge.allowDangerouslySkipPermissions is on but ignored: ${reason}`);
+                this.logService.warn(`[bypass] kodact.allowDangerouslySkipPermissions is on but ignored: ${reason}`);
             }
             return false;
         }
@@ -1120,10 +1120,10 @@ export class ClaudeSdkService implements IClaudeSdkService {
     private bypassIgnoredLogged = false;
 
     getBypassUnavailableReason(): string | undefined {
-        // The environment the CLI gets: Forge's own variables win over the
+        // The environment the CLI gets: KodAct's own variables win over the
         // host's (`mergeLaunchEnvironment`); the endpoint keys never set these two.
         const custom: Record<string, string> = {};
-        const vars = vscode.workspace.getConfiguration('forge').get<unknown>('environmentVariables', []);
+        const vars = vscode.workspace.getConfiguration('kodact').get<unknown>('environmentVariables', []);
         if (Array.isArray(vars)) {
             for (const v of vars) {
                 if (v && typeof v.name === 'string' && typeof v.value === 'string') custom[v.name] = v.value;

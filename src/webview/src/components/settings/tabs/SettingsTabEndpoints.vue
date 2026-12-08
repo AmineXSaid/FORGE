@@ -10,7 +10,7 @@
         <SettingsCell label="Add an endpoint or a model">
           <template #description>
             Pick a model server running here (Ollama, LM Studio, vLLM, llama.cpp, Jan),
-            a gateway, or another model from an endpoint you already have. Forge lists
+            a gateway, or another model from an endpoint you already have. KodAct lists
             the models, checks the one you choose really answers, then saves it and
             switches to it. Keys go to your OS keychain, never to
             <code>settings.json</code>.
@@ -35,7 +35,7 @@
 
         <SettingsCell label="Edit endpoints by hand" :divider="true">
           <template #description>
-            Opens <code>settings.json</code> at <code>forge.endpoints</code>, with completion
+            Opens <code>settings.json</code> at <code>kodact.endpoints</code>, with completion
             as you type. Everything the guided flow leaves out lives here: TLS, proxies,
             header maps, capability blocks.
           </template>
@@ -122,7 +122,7 @@ const LABELS: Record<EndpointAction, string> = {
 };
 
 /**
- * Every action here is an existing Forge command, so the page stays a surface
+ * Every action here is an existing KodAct command, so the page stays a surface
  * over the endpoint layer rather than a second implementation of it.
  *
  * The page names the *action*, never the command: the host owns that mapping,

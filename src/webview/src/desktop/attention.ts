@@ -33,7 +33,7 @@ export function watchAttention(store: SessionStore): { waiting: ComputedRef<Wait
   const stopBusy = effect(() => {
     for (const session of store.sessions()) {
       const busy = session.busy();
-      if (wasBusy.get(session) && !busy) notify('Forge', `${sessionTitle(session)} is done.`);
+      if (wasBusy.get(session) && !busy) notify('KodAct', `${sessionTitle(session)} is done.`);
       wasBusy.set(session, busy);
     }
   });
@@ -43,7 +43,7 @@ export function watchAttention(store: SessionStore): { waiting: ComputedRef<Wait
   });
 
   const stopPermission = store.onPermissionRequested(({ session, permissionRequest }) => {
-    notify('Forge needs your approval', `${permissionRequest.toolName} in ${sessionTitle(session)}`);
+    notify('KodAct needs your approval', `${permissionRequest.toolName} in ${sessionTitle(session)}`);
     const id = ++seq;
     open.value = [...open.value, { id, session, tool: permissionRequest.toolName }];
     permissionRequest.onResolved(() => {

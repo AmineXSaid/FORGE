@@ -215,7 +215,7 @@ function rowKey(row: HookRow): string {
 }
 
 .hooks__label {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 11px;
   font-weight: 500;
 }
@@ -230,7 +230,7 @@ function rowKey(row: HookRow): string {
 }
 
 .hooks__hint {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11.5px;
   line-height: 16px;
   margin: 0;
@@ -239,11 +239,11 @@ function rowKey(row: HookRow): string {
 }
 
 .hooks__hint--error {
-  color: var(--forge-field-invalid);
+  color: var(--kodact-field-invalid);
 }
 
 .hooks__empty {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-size: 12px;
   margin: 0;
   padding: 14px;
@@ -257,7 +257,7 @@ function rowKey(row: HookRow): string {
 
 .hooks__row {
   align-items: center;
-  border-top: 1px solid var(--forge-hairline);
+  border-top: 1px solid var(--kodact-hairline);
   display: flex;
   gap: 12px;
   padding: 10px 14px;
@@ -283,25 +283,25 @@ function rowKey(row: HookRow): string {
 }
 
 .hooks__event {
-  color: var(--forge-text);
+  color: var(--kodact-text);
   font-size: 12px;
   font-weight: 600;
 }
 
 .hooks__matcher {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-family: var(--app-monospace-font-family);
   font-size: 11.5px;
 }
 
 .hooks__meta {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   font-size: 11px;
   font-weight: 600;
 }
 
 .hooks__command {
-  color: var(--forge-text-muted);
+  color: var(--kodact-text-muted);
   font-family: var(--app-monospace-font-family);
   font-size: 11.5px;
   overflow: hidden;
@@ -314,7 +314,7 @@ function rowKey(row: HookRow): string {
   background: transparent;
   border: none;
   border-radius: var(--corner-radius-small);
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   cursor: pointer;
   display: inline-flex;
   flex: none;
@@ -326,17 +326,17 @@ function rowKey(row: HookRow): string {
 }
 
 .hooks__remove:hover {
-  background: var(--forge-surface-hover);
-  color: var(--forge-danger);
+  background: var(--kodact-surface-hover);
+  color: var(--kodact-danger);
 }
 
 .hooks__remove:focus-visible {
-  outline: 2px solid var(--forge-focus-ring);
+  outline: 2px solid var(--kodact-focus-ring);
   outline-offset: 1px;
 }
 
 .hooks__lock {
-  color: var(--forge-text-subtle);
+  color: var(--kodact-text-subtle);
   flex: none;
   font-size: 12px;
 }

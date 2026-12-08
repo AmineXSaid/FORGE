@@ -1,6 +1,6 @@
-## Chat with Forge
+## Chat with KodAct
 
-**Type a message and press Enter.** Forge can explain code, fix bugs, write
+**Type a message and press Enter.** KodAct can explain code, fix bugs, write
 features, refactor, and run terminal commands.
 
 **Pull files into context with `@`.** Type `@` in the input to search your

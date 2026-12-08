@@ -19,7 +19,7 @@ import {
 } from '../src/services/claude/handlers/handlers';
 import { OFFICIAL_DIR, readOfficial } from './helpers/officialBundle';
 
-const BINARY = { pathToClaudeCodeExecutable: 'C:/forge/claude.exe', executableArgs: [], env: {} };
+const BINARY = { pathToClaudeCodeExecutable: 'C:/kodact/claude.exe', executableArgs: [], env: {} };
 
 function cli(fail?: { code: number; stderr: string }) {
   const calls: Array<{ args: string[]; cwd: string }> = [];

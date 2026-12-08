@@ -30,7 +30,7 @@ const ROWS = [
 describe('the export format', () => {
   it('wraps the transcript rows as they are, with a title', () => {
     const doc = buildExport(SID, ROWS, '/old', new Date('2026-10-03T00:00:00Z'));
-    expect(doc).toMatchObject({ format: 'forge-chat', version: 1, sessionId: SID, title: 'Fix the parser bug', transcript: ROWS });
+    expect(doc).toMatchObject({ format: 'kodact-chat', version: 1, sessionId: SID, title: 'Fix the parser bug', transcript: ROWS });
     expect(parseImport(JSON.stringify(doc)).transcript).toEqual(ROWS);
   });
 
@@ -42,16 +42,16 @@ describe('the export format', () => {
   });
 
   it('names the file after the title, safely', () => {
-    expect(exportFileName('Fix: the/parser?', SID)).toBe('Fix the parser.forge-chat.json');
-    expect(exportFileName(undefined, SID)).toBe('conversation-11111111.forge-chat.json');
+    expect(exportFileName('Fix: the/parser?', SID)).toBe('Fix the parser.kodact-chat.json');
+    expect(exportFileName(undefined, SID)).toBe('conversation-11111111.kodact-chat.json');
   });
 
-  it('rejects anything that is not a Forge export', () => {
+  it('rejects anything that is not a KodAct export', () => {
     expect(() => parseImport('nope')).toThrow(/not JSON/);
-    expect(() => parseImport('{"format":"other"}')).toThrow(/not a Forge chat export/);
-    expect(() => parseImport(JSON.stringify({ format: 'forge-chat', version: 99, transcript: ROWS }))).toThrow(/version/);
-    expect(() => parseImport(JSON.stringify({ format: 'forge-chat', version: 1, transcript: [] }))).toThrow(/no messages/);
-    expect(() => parseImport(JSON.stringify({ format: 'forge-chat', version: 1, transcript: [1] }))).toThrow(/malformed/);
+    expect(() => parseImport('{"format":"other"}')).toThrow(/not a KodAct chat export/);
+    expect(() => parseImport(JSON.stringify({ format: 'kodact-chat', version: 99, transcript: ROWS }))).toThrow(/version/);
+    expect(() => parseImport(JSON.stringify({ format: 'kodact-chat', version: 1, transcript: [] }))).toThrow(/no messages/);
+    expect(() => parseImport(JSON.stringify({ format: 'kodact-chat', version: 1, transcript: [1] }))).toThrow(/malformed/);
   });
 });
 
@@ -78,8 +78,8 @@ describe('the handlers', () => {
   }) as any;
 
   beforeEach(() => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-claude-'));
-    work = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-work-'));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-claude-'));
+    work = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-work-'));
     process.env.CLAUDE_CONFIG_DIR = home;
     (vscode.window as any).showInformationMessage = vi.fn(async () => undefined);
   });
@@ -165,6 +165,6 @@ describe('the handlers', () => {
     const bad = path.join(work, 'bad.json');
     fs.writeFileSync(bad, '{"hello":1}');
     (vscode.window as any).showOpenDialog = vi.fn(async () => [{ fsPath: bad }]);
-    await expect(handleImportConversation({ type: 'import_conversation' }, context())).rejects.toThrow(/not a Forge chat export/);
+    await expect(handleImportConversation({ type: 'import_conversation' }, context())).rejects.toThrow(/not a KodAct chat export/);
   });
 });

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/stylelintrc.json",
   "rules": {
-    "color-no-hex": [true, { "message": "Raw hex is not allowed. Use a --forge-* token (see src/webview/src/styles/forge-tokens.css)." }],
-    "color-named": ["never", { "message": "Named CSS colours are not allowed. Use a --forge-* token." }],
+    "color-no-hex": [true, { "message": "Raw hex is not allowed. Use a --kodact-* token (see src/webview/src/styles/kodact-tokens.css)." }],
+    "color-named": ["never", { "message": "Named CSS colours are not allowed. Use a --kodact-* token." }],
     "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
     "declaration-property-value-disallowed-list": {
       "/.*/": [
@@ -19,7 +19,7 @@
     },
     {
       "comment": "Generated Pajamas primitives: the one file where raw colour may live.",
-      "files": ["**/styles/forge-pajamas.css"],
+      "files": ["**/styles/kodact-pajamas.css"],
       "rules": {
         "color-no-hex": null,
         "color-named": null,
@@ -29,15 +29,15 @@
     },
     {
       "comment": "The semantic layer maps primitives and host colours onto meaning, so it alone may name them.",
-      "files": ["**/styles/forge-tokens.css"],
+      "files": ["**/styles/kodact-tokens.css"],
       "rules": {
         "function-disallowed-list": null,
         "declaration-property-value-disallowed-list": null
       }
     },
     {
-      "comment": "Forge Desktop's token layer (body.forge-desktop only): the two design references' palette, named once and used through --fd-* tokens; spec in forge-desktop docs/DESIGN.md.",
-      "files": ["**/styles/forge-desktop-theme.css"],
+      "comment": "KodAct Desktop's token layer (body.kodact-desktop only): the two design references' palette, named once and used through --fd-* tokens; spec in kodact-desktop docs/DESIGN.md.",
+      "files": ["**/styles/kodact-desktop-theme.css"],
       "rules": {
         "color-no-hex": null,
         "function-disallowed-list": null,

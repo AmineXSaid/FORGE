@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Forge</title>
+<title>KodAct</title>
 <!-- VS Code prepends its host stylesheet to every webview head; mirror that. -->
 <link rel="stylesheet" href="./vscode-default.css">
 <style>
@@ -89,22 +89,22 @@
   // ?tab=<id> is step 31's Settings bootstrap: the tab a freshly opened panel
   // starts on, exactly as webViewService puts it there, so the harness can
   // prove a "/" menu row lands where it says it does.
-  window.FORGE_BOOTSTRAP = {
+  window.KODACT_BOOTSTRAP = {
     host: 'sidebar',
     page: new URLSearchParams(location.search).get('page') || 'chat',
     tab: new URLSearchParams(location.search).get('tab') || undefined,
     // The host resolves these to webview URIs; the harness serves the files
     // straight out of resources/ so the welcome page can be measured here.
     welcomeArt: {
-      light: '/resources/forge-welcome-light.png',
-      dark: '/resources/forge-welcome-dark.png',
+      light: '/resources/kodact-welcome-light.png',
+      dark: '/resources/kodact-welcome-dark.png',
     },
   };
 </script>
 <script type="module" crossorigin src="./main.js"></script>
 <link rel="stylesheet" crossorigin href="./style.css">
 </head>
-<!-- The theme class is on <body>, where VS Code puts it (forge-tokens.css). -->
+<!-- The theme class is on <body>, where VS Code puts it (kodact-tokens.css). -->
 <body class="vscode-dark">
   <div id="app"></div>
 </body>

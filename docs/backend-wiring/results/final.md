@@ -51,9 +51,9 @@ Found while running the gates (none is feature code; details in [06-browser-view
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, exit 0.
 - `pnpm run build`: exit 0.
   - `eslint src --max-warnings 390`: `✖ 389 problems (0 errors, 389 warnings)`. **One warning of budget remains.**
-  - `Forge brand guardrail: clean (469 files scanned)`
-  - `Forge token check: clean (344 tokens used, 479 defined)`
-  - `Forge command check: clean (31 commands, 11 references)`
+  - `KodAct brand guardrail: clean (469 files scanned)`
+  - `KodAct token check: clean (344 tokens used, 479 defined)`
+  - `KodAct command check: clean (31 commands, 11 references)`
   - webview `✓ 4200 modules transformed`, `✓ built in 7.05s`; extension `[watch] build finished`.
 - Observed: `resources/native-binary/claude --version` prints `2.1.274 (Claude Code)` (230,580,536 bytes, copied
   by the build from `@anthropic-ai/claude-agent-sdk-linux-x64@0.3.274`); `package.json` asks for
@@ -101,7 +101,7 @@ not marked **today**.
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| 09 · "/" → Open Forge in Terminal | `open_claude_in_terminal {location:"bottom"}` | validated (official `JI0`); launches Forge's bundled binary | at the time: one request, menu closes | **paused 2026-09-28.** The host handler is spec-verified today (`openClaudeInTerminal.spec.ts`, 62 tests). |
+| 09 · "/" → Open KodAct in Terminal | `open_claude_in_terminal {location:"bottom"}` | validated (official `JI0`); launches KodAct's bundled binary | at the time: one request, menu closes | **paused 2026-09-28.** The host handler is spec-verified today (`openClaudeInTerminal.spec.ts`, 62 tests). |
 | 09 · accepted payloads: empty, bare slash command, `--resume <uuid>`, kickback shape | same | `open_claude_in_terminal_response` | — | works (spec) |
 | 09 · rejected: `/x; rm`, `hello`, `--dangerously-skip-permissions`, `--resume ../x`, extra args, non-array args | same | the official error string, verbatim | — | works (spec) |
 | 10 · dispatcher audit | — | only `get_auth_status`, `login`, `submit_oauth_code` are commented out | — | works. **Today:** still exactly those three; 86 live cases. |
@@ -113,7 +113,7 @@ not marked **today**.
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
 | 11 · `apply_settings`: `effortLevel` to userSettings; `ultracode` only through the flag layer; wrong key, type or layer, and two layers in one patch, rejected before any write | `apply_settings` | written to `~/.claude/settings.json`, then `applyFlagSettings`; errors in-band | — | works (15), 4 keys left out; `applySettings.spec.ts`, 34 tests, passes today |
-| 11 · B6: a `forge.json` profile does not pin `effortLevel` | — | spec | — | works (spec) |
+| 11 · B6: a `kodact.json` profile does not pin `effortLevel` | — | spec | — | works (spec) |
 | 12 · model metadata: the CLI's order and every `ModelInfo` field, greyed unavailable rows, pick Opus or Default, served-model pill, 4 malformed `set_model` rejected | `get_claude_state`, `set_model` | `model` written or cleared, plus `applyFlagSettings` | pill follows | works (12) |
 | 13 · effort and Ultracode: slider, row cycle, notches (Sonnet 3, Opus 6), Max, none on Haiku, `/effort` re-read; the Ultracode notch sends `xhigh` then `{ultracode:true}` flags-only, and leaving clears it first | `apply_settings {effortLevel}`, `{ultracode}` | as 11 | menu stays open | works (23), 1 left out |
 | 14 · thinking toggle, separate from effort | `set_thinking_level` | `setMaxThinkingTokens(0)` or `setMaxThinkingTokens(31999)`, stored | stays open | works (10) |
@@ -147,10 +147,10 @@ not marked **today**.
 | 28 · `disable_chrome_mcp`; `channelId is required`; unopened channel; `setMcpServers` errors | same | rejected, or only `claude-in-chrome` removed | no UI row | spec-verified (7) |
 | 29 · output styles: picker, apply (`localSettings` only), locations, wizard save, name exists, replace, no-reload | `get_output_style`, `apply_settings`, `get_output_style_locations`, `create_output_style` | file written with `O_EXCL` and `O_NOFOLLOW` inside the chosen folder | picker, wizard | works (7). **Today:** opening the picker re-clicked. |
 | 30 · Focus view: toggle (menu stays open), `viewMode` to every channel, fold rows, same value twice, non-boolean | `set_focus_view` | config written; `applyFlagSettings({viewMode:"focus"})` or `null` | transcript folds | works (6). **Today:** the toggle re-clicked. |
-| 31 · "/" → MCP servers, Hooks, Manage plugins, Slash commands open that Settings tab; unknown tab goes to General and runs nothing else | `open_forge_settings {tab}` | `{tab}`; `openEditorPage` only | Settings on the tab | works (7). **Today:** the four rows re-clicked. |
-| 32 · General config…; a search string and its limits; `command:` config types refused | `open_config`, `open_config_file` | `focusFirstEditorGroup`, then `openSettings "forge"` | VS Code settings, filtered | works (6). **Today:** General config re-clicked. |
-| 32 · View help docs | `open_help` | **then:** `env.openExternal(docs URL)`. **Now:** Forge Settings on the Guide tab (`0004b2b`). | menu closes | superseded; the current host side is spec-verified. **Today:** request and menu behaviour re-clicked. |
-| 32/33 · Endpoints: the seven buttons | `run_endpoint_action` | the mapped `forge.*` command; unknown actions rejected | picker, flow, settings.json, report | works (7) |
+| 31 · "/" → MCP servers, Hooks, Manage plugins, Slash commands open that Settings tab; unknown tab goes to General and runs nothing else | `open_kodact_settings {tab}` | `{tab}`; `openEditorPage` only | Settings on the tab | works (7). **Today:** the four rows re-clicked. |
+| 32 · General config…; a search string and its limits; `command:` config types refused | `open_config`, `open_config_file` | `focusFirstEditorGroup`, then `openSettings "kodact"` | VS Code settings, filtered | works (6). **Today:** General config re-clicked. |
+| 32 · View help docs | `open_help` | **then:** `env.openExternal(docs URL)`. **Now:** KodAct Settings on the Guide tab (`0004b2b`). | menu closes | superseded; the current host side is spec-verified. **Today:** request and menu behaviour re-clicked. |
+| 32/33 · Endpoints: the seven buttons | `run_endpoint_action` | the mapped `kodact.*` command; unknown actions rejected | picker, flow, settings.json, report | works (7) |
 | 33 · "Report a problem" | — | — | row removed; version text stays | left out (out of scope) |
 | **Today** · every "/" and "+" row, filter-only rows and the Slash Commands section | as in [06-browser-views.md](06-browser-views.md) | stub host | as there | works 28 · paused 2 · left out by model 1 |
 
@@ -183,14 +183,14 @@ Opus" and "click" rows.
 | Window | Accepted structural rows at the baseline |
 | --- | --- |
 | 17 windows: "/" menu, "+" menu, mode menu, sessions dropdown, message actions, both rewind dialogs, permission prompt (input shown), error banner, header, sessions page (list), browser attach error, session manager, session manager (a group), session row menu, session group menu, status filter menu | none |
-| model menu (chips set aside); model menu (in use, not answering) | 1 each: `span.fg-modelmenu__modelLabel font-weight` (the ticked row's weight 600, Forge's own rule) |
+| model menu (chips set aside); model menu (in use, not answering) | 1 each: `span.fg-modelmenu__modelLabel font-weight` (the ticked row's weight 600, KodAct's own rule) |
 | composer (idle) | 1: `fg-footer__sendIcon > path opacity` (the send sparks, by design) |
-| transcript | 8: Forge's cube canvas and spinner (`fg-cube__*`, `fg-spinner__*`, `fg-chat__spinnerRow`) |
-| welcome: no endpoint; endpoints never checked; nothing answered | 15, 16 and 16: the Forge welcome page's own layout (it is Forge's design, not a port of the official login page) |
+| transcript | 8: KodAct's cube canvas and spinner (`fg-cube__*`, `fg-spinner__*`, `fg-chat__spinnerRow`) |
+| welcome: no endpoint; endpoints never checked; nothing answered | 15, 16 and 16: the KodAct welcome page's own layout (it is KodAct's design, not a port of the official login page) |
 
 Webview files changed **after** that baseline write (`git log ada0d7e..HEAD`): `CommandMenu.vue`, `ButtonArea.vue`,
 `ChatPage.vue`, `App.vue`, `ContentBlock.vue`, `TextBlock.vue`, `EndpointWelcome.vue`, `RandomTip.vue`,
-`ForgeWordmark.vue`, `ForgeMark.vue`, `forge-tokens.css`, the Settings Guide files, and `main.ts`. Windows built
+`KodActWordmark.vue`, `KodActMark.vue`, `kodact-tokens.css`, the Settings Guide files, and `main.ts`. Windows built
 from them may differ from their baseline: the "/" menu (`CommandMenu.vue`, which gained the `(soon)` element in
 `a846d08`), the header, error banner, browser-attach banner and transcript (`ChatPage.vue`, `ContentBlock.vue`,
 `TextBlock.vue`), the three welcome states (`EndpointWelcome.vue`), and possibly the composer's footer buttons
@@ -226,7 +226,7 @@ The script is a heuristic (it matches names, not behaviour); it shows presence, 
 // B2 audit: every live dispatcher request type against the six places it must live in.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-const ROOT = '/home/user/FORGE';
+const ROOT = '/home/user/KODACT';
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const dispatcher = read('src/services/claude/ClaudeAgentService.ts');
 const types = read('src/shared/messages.ts');
@@ -266,7 +266,7 @@ for (const r of gaps) console.log(`  ${r.name} (line ${r.line}): missing ${['typ
 | Remote Control | `toggle_remote_control`, `remoteControlAtStartup`, `/remote-control` | the `remote-control-at-startup` and `/remote-control` rows | out of scope: account and cloud |
 | Feedback | `submit_feedback`, `/feedback`, `/bug`, "Report a problem" | those rows; the "Report a problem" button was removed in step 33 and the version text stays | out of scope: account and cloud |
 | Thumbs rating | `message_rated` (`WU0`) | the thumbs | out of scope |
-| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags Forge never receives |
+| Switch models when flagged | `switchModelsOnFlag` (`NM1`) | the `switch-models-on-flag` row | gated by Anthropic experiment flags KodAct never receives |
 | Side question | `/btw`, `side_question` | the `/btw` row | out of scope |
 
 **Moved into scope:** Ultracode (`ultracode` flag plus `xhigh`), 2026-09-18, the user's decision, built in step 13.
@@ -280,20 +280,20 @@ The "left out" tables in group reports 1–3 still list Ultracode as out of scop
 | --- | --- | --- |
 | 4 · 11 | `switchModelsOnFlag`, `remoteControlAtStartup` settings keys | as above |
 | 4 · 13 | The Modes menu's effort row | the user decided effort lives in the model menu |
-| 4 · 17 | AskUserQuestion's branch of the permission prompt ("Submit answers") | Forge has no question form; switching the labels would make the prompt unanswerable |
+| 4 · 17 | AskUserQuestion's branch of the permission prompt ("Submit answers") | KodAct has no question form; switching the labels would make the prompt unanswerable |
 | 4 · 17 | `MW0`'s notification and Edit/Write diff branches | separate features |
 | 4 · 17, 18 | Auto mode (row, kept mode, initial mode) | the user decided to keep Auto out |
-| 4 · 18 | `persistDefaultPermissionMode`; heuristic session-id adoption | unreachable in Forge; Forge has no panel-tab restore across reloads |
+| 4 · 18 | `persistDefaultPermissionMode`; heuristic session-id adoption | unreachable in KodAct; KodAct has no panel-tab restore across reloads |
 | 5 | `liveElsewhereSessions` and the `statusDotElsewhere` ring, `statusDotFailed` | need a second surface, or have no producer |
 | 5 | The official's `messageHovered` class | inert upstream; omitted |
 | 5 | `AppContext.forkConversation`'s `openNewInTab` branch | needs a `sessionId` on `new_conversation_tab`; the host hardcodes `openNewInTab: false` |
 | 5 | A setting for file checkpointing | the official has none; the user chose "always on" |
-| 5 | The official's replay placement machinery | ordering, not correctness; Forge appends and dedupes by uuid |
+| 5 | The official's replay placement machinery | ordering, not correctness; KodAct appends and dedupes by uuid |
 | 6 · 28 | A browser status pill and disconnect control; `@terminal:` mentions | the surface is not in scope; not named by the step |
 | 6 · 28 | "Browse the web" on a build with no Claude binary | B4: the backend cannot work |
-| 6 · 30 | Official Focus view parts: subagent spans, synthetic and origin-filtered messages, teleported messages, "Thought for Ns", `redacted_thinking` | Forge's transcript model has no field for them |
+| 6 · 30 | Official Focus view parts: subagent spans, synthetic and origin-filtered messages, teleported messages, "Thought for Ns", `redacted_thinking` | KodAct's transcript model has no field for them |
 | 6 · 31 | "/" → Permissions as a Settings tab | step 16 (the user's decision) made it open the "Permission rules" dialog; `CLAUDE.md`'s scope line still says Settings tab and is out of date |
-| 6 · 32 | `forge.newConversation`, `forge.showLogs` as webview-triggered commands | dropped with the `command:` branch; `forge.showLogs` remains in the command palette |
+| 6 · 32 | `kodact.newConversation`, `kodact.showLogs` as webview-triggered commands | dropped with the `command:` branch; `kodact.showLogs` remains in the command palette |
 
 ### Hidden per model, session or environment (as the official)
 
@@ -312,7 +312,7 @@ The "left out" tables in group reports 1–3 still list Ultracode as out of scop
 
 ### Paused
 
-"Open Forge in Terminal" and "Toggle fast mode" (which runs `claude /fast` in a terminal), by the user's decision on
+"Open KodAct in Terminal" and "Toggle fast mode" (which runs `claude /fast` in a terminal), by the user's decision on
 2026-09-28 (`a846d08`): greyed, "(soon)", `aria-disabled`, and they do nothing. One switch, `TERMINAL_AVAILABLE`, brings
 them back. The host request still works and is spec-verified. Checklist items 26–33 and 53 are tagged *paused*; item
 122 checks the paused state.
@@ -321,11 +321,11 @@ them back. The host request still works and is spec-verified. Checklist items 26
 
 | Report says | Now | Commit |
 | --- | --- | --- |
-| Group 6 step 32: `open_help` opens the docs URL | opens Forge Settings on the Guide tab; `FORGE_HELP_URL` is gone | `0004b2b`, 2026-09-27 |
-| Groups 3 and 4: "Open Forge in Terminal" and "Toggle fast mode" launch a terminal | greyed and paused | `a846d08`, 2026-09-28 |
+| Group 6 step 32: `open_help` opens the docs URL | opens KodAct Settings on the Guide tab; `KODACT_HELP_URL` is gone | `0004b2b`, 2026-09-27 |
+| Groups 3 and 4: "Open KodAct in Terminal" and "Toggle fast mode" launch a terminal | greyed and paused | `a846d08`, 2026-09-28 |
 | Groups 1–3: Ultracode is out of scope | in scope since 2026-09-18 | `775dba3` |
 | Group 6 step 31: 13 Settings tab ids | 16 (`agents`, `endpoints`, `guide` added) | endpoints line, `0004b2b` |
-| Group 5: `handleNewConversationTab` is a stub | it runs `forge.editor.open` | — |
+| Group 5: `handleNewConversationTab` is a stub | it runs `kodact.editor.open` | — |
 | Counts "20 commands, 13 references", "355 files", "240 tokens used" | 31 commands, 11 references; 469 files; 344 tokens used | various |
 | Group 4 open issue 5: nothing from steps 12–18 is in the user's installed build | unknown today | — |
 
@@ -341,7 +341,7 @@ Recorded in the group reports. Marked **still true today** only where I re-check
 - The ESLint warning budget is 389 of 390. **New today.**
 - `handleGetAssetUris` derived `extensionPath` from `process.cwd()` (group 3). Not re-checked.
 - The mock host acks unknown requests without `success` (groups 1–3). Not re-checked.
-- The Settings page lists models through an `sdk_probe` spawn; `~/.forge.json` gains every default key on the first
+- The Settings page lists models through an `sdk_probe` spawn; `~/.kodact.json` gains every default key on the first
   settings write; the AskUserQuestion prompt is a generic Yes/No (groups 4–5). Not re-checked.
 - Composer oracle rows; empty-state oracle rows; Settings heading overlap at 460 px; relative time "刚刚"; Shift+Tab in
   the "/" filter cycling the mode; the filter ranking differing from the official's Fuse; the row-count watcher
@@ -378,7 +378,7 @@ Source: [`01-frontend.md`](01-frontend.md), section "VS Code checklist for the u
 
 **Step 01**
 
-1. [ ] [G1 #1] Open Forge in the sidebar at about 460px wide. **Expected:** the chat fills the whole panel width, with no empty band on the right.
+1. [ ] [G1 #1] Open KodAct in the sidebar at about 460px wide. **Expected:** the chat fills the whole panel width, with no empty band on the right.
 
 2. [ ] [G1 #2] Open past conversations (the clock icon) at ~460px and at ~320px. **Expected:** the dropdown sits under the header, 16px from both edges, fully visible.
 
@@ -429,13 +429,13 @@ Source: [`02-sdk.md`](02-sdk.md), section "VS Code checklist for the user (unver
 19. [ ] [G2 #1] `pnpm install`, then `pnpm run build`. **Expected:** `resources/native-binary/claude.exe` exists (233,691,808
     bytes), and running it with `--version` prints `2.1.274 (Claude Code)`.
 
-20. [ ] [G2 #2] Install or launch the build and open the Forge output channel. **Expected:**
+20. [ ] [G2 #2] Install or launch the build and open the KodAct output channel. **Expected:**
     `CLI Path: …\resources\native-binary\claude.exe`; `claude doctor` reports version 2.1.274; no
     `Claude CLI not found` or `Unsupported platform` line.
 
 21. [ ] [G2 #3] Send a message that uses a tool (e.g. "Read package.json and summarise it") and approve the permission.
     **Expected:** text streams, the tool row and its output render, the result arrives and the Stop button goes away.
-    No `unknown option` or `process exited with code` errors in the Forge log.
+    No `unknown option` or `process exited with code` errors in the KodAct log.
 
 22. [ ] [G2 #4] Resume an old session from the history dropdown. **Expected:** the history loads, and a new message continues it.
 
@@ -445,7 +445,7 @@ Source: [`02-sdk.md`](02-sdk.md), section "VS Code checklist for the user (unver
 24. [ ] [G2 #6] Ask for a 3-step todo list. **Expected:** if the model uses a todo tool, it's `TodoWrite` (a todo row), not
     `TaskCreate`.
 
-25. [ ] [G2 #7] Set `"forge.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
+25. [ ] [G2 #7] Set `"kodact.cliArgs": { "model": "opus", "effort": "high", "print": true }` and start a session. **Expected:**
     - the log shows `! --model opus -- the SDK also emits it from model on this launch…`;
     - `+ --effort high (passthrough (SDK option effort is not set))`;
     - `x --print REJECTED`;
@@ -455,15 +455,15 @@ Source: [`02-sdk.md`](02-sdk.md), section "VS Code checklist for the user (unver
 
 ### Group 3: the dispatcher, `open_claude_in_terminal` (steps 09–10)
 
-> **Items 26–33 are paused, not unverified.** On 2026-09-28 (`a846d08`) the user paused "Open Forge in Terminal": the row is greyed
+> **Items 26–33 are paused, not unverified.** On 2026-09-28 (`a846d08`) the user paused "Open KodAct in Terminal": the row is greyed
 > with "(soon)" and does nothing, so these eight items cannot be run. They apply again only after `TERMINAL_AVAILABLE` in
-> `src/webview/src/components/forge/terminalAvailability.ts` is set to `true`. Item 122 checks the paused state instead.
+> `src/webview/src/components/kodact/terminalAvailability.ts` is set to `true`. Item 122 checks the paused state instead.
 
 Source: [`03-dispatcher.md`](03-dispatcher.md), section "VS Code checklist for the user — **unverified**".
 
-26. [ ] [G3 #1, paused] Open the Forge panel, press "/", choose **Open Forge in Terminal**.
+26. [ ] [G3 #1, paused] Open the KodAct panel, press "/", choose **Open KodAct in Terminal**.
     **Expected:** a terminal appears in the **bottom panel** (not beside the
-    editor), named **Forge**, with the Forge logo as its icon, and an interactive
+    editor), named **KodAct**, with the KodAct logo as its icon, and an interactive
     `claude` session starts in it.
 
 27. [ ] [G3 #2, paused] In that terminal, look at the command line that ran.
@@ -508,7 +508,7 @@ Source: [`04-model-permissions.md`](04-model-permissions.md), section "VS Code c
     other key is untouched.
 
 35. [ ] [G4 #2] Create a profile with `"effortLevel": "low"` in `~/.claude/settings.<profile>.json`
-    and switch to it. **Expected:** `~/.claude/forge.json` has **no** `effortLevel`,
+    and switch to it. **Expected:** `~/.claude/kodact.json` has **no** `effortLevel`,
     and the profile's other keys (e.g. `model`) are there.
 
 36. [ ] [G4 #3] With that profile active, pick High and restart VS Code. **Expected:** effort is
@@ -571,7 +571,7 @@ Source: [`04-model-permissions.md`](04-model-permissions.md), section "VS Code c
 
 53. [ ] [G4 #20, paused] Opus on an account with fast mode, "/". **Expected:** "Toggle fast mode" after
     Thinking. Clicking it closes the menu and runs `claude /fast` in a bottom-panel
-    terminal (Forge's bundled binary). Sonnet or Haiku: no row.
+    terminal (KodAct's bundled binary). Sonnet or Haiku: no row.
     *Paused since 2026-09-28: the row is greyed "(soon)" and does nothing, so this cannot be run until
     `TERMINAL_AVAILABLE` is `true`. Item 122 checks the paused state.*
 
@@ -622,7 +622,7 @@ Source: [`04-model-permissions.md`](04-model-permissions.md), section "VS Code c
     and reopen each. **Expected:** A opens in Edit automatically and its edits aren't
     prompted. B opens in Manual (Plan is never kept).
 
-66. [ ] [G4 #33] **Expected on disk:** Forge's globalState holds
+66. [ ] [G4 #33] **Expected on disk:** KodAct's globalState holds
     `sessionPermissionMode:<A's id>` = `{"mode":"acceptEdits", …}` and nothing for B.
 
 67. [ ] [G4 #34] Settings › General › Default Permission Mode → Accept Edits, then New
@@ -643,7 +643,7 @@ Source: [`05-conversations.md`](05-conversations.md), section "VS Code checklist
 70. [ ] [G5 #2] Archive it, then unarchive it. **Expected:** it moves into and out of the
     Archived section, and survives a window reload both ways.
 
-71. [ ] [G5 #3] Send a prompt, hide the Forge view before the turn ends, then show it again.
+71. [ ] [G5 #3] Send a prompt, hide the KodAct view before the turn ends, then show it again.
     **Expected:** the row carried an unread dot, and showing the view cleared it.
 
 72. [ ] [G5 #4] Click the envelope on a row. **Expected:** a dot appears, the title flips to
@@ -676,7 +676,7 @@ Source: [`05-conversations.md`](05-conversations.md), section "VS Code checklist
 
 79. [ ] [G5 #11] Send a prompt in a live session. **Expected:** it appears **once**. If you
     ever see a prompt doubled, that is this change, and
-    `--replay-user-messages` in `forgeBaseCliArgs` is the thing to remove.
+    `--replay-user-messages` in `kodactBaseCliArgs` is the thing to remove.
 
 80. [ ] [G5 #12] Close a conversation, reopen it from "Past conversations", and run "/" →
     Rewind. **Expected:** every past prompt is listed. Before this group the
@@ -685,7 +685,7 @@ Source: [`05-conversations.md`](05-conversations.md), section "VS Code checklist
 81. [ ] [G5 #13] Trigger a message the webview did not send (a `UserPromptSubmit` hook, or
     queue a prompt while a turn runs). **Expected:** it now appears in the
     transcript. Its **position** may differ from the official's, which inserts
-    it at the replay index while Forge appends it — the one piece deliberately
+    it at the replay index while KodAct appends it — the one piece deliberately
     not ported.
 
 **Fork and Message actions (25)**
@@ -727,7 +727,7 @@ Source: [`06-browser-views.md`](06-browser-views.md), section "VS Code checklist
 
 **@browser tabs (step 28)**
 
-90. [ ] [G6 #1] Open Forge in a workspace. **Expected:** "+" shows three rows, the third "Browse the web" with a globe icon.
+90. [ ] [G6 #1] Open KodAct in a workspace. **Expected:** "+" shows three rows, the third "Browse the web" with a globe icon.
 
 91. [ ] [G6 #2] Click it with **no** Claude in Chrome extension installed. **Expected:** a VS Code notification, *"Claude in
     Chrome: Install the browser extension to control Chrome from Claude Code"*, with **Install Extension** and
@@ -744,11 +744,11 @@ Source: [`06-browser-views.md`](06-browser-views.md), section "VS Code checklist
 
 95. [ ] [G6 #6] Send `@browser:new_tab open example.com`. **Expected:** a **new Chrome tab** opens and Claude navigates it.
 
-96. [ ] [G6 #7] Check the Forge output channel for `Chrome MCP: Connecting to server with command: <claude binary>
+96. [ ] [G6 #7] Check the KodAct output channel for `Chrome MCP: Connecting to server with command: <claude binary>
     --claude-in-chrome-mcp` and `Chrome MCP: Successfully connected to server`. **Expected:** both lines, and the
-    binary path is the one Forge launches sessions with.
+    binary path is the one KodAct launches sessions with.
 
-97. [ ] [G6 #8] If item 94 or 95 fails with a handshake error, the `forge-vscode-chrome-mcp-client` `clientInfo` is the thing to
+97. [ ] [G6 #8] If item 94 or 95 fails with a handshake error, the `kodact-vscode-chrome-mcp-client` `clientInfo` is the thing to
     change back to the official's (step 28's scope table). **Expected:** no handshake error.
 
 **Output styles (step 29)**
@@ -777,10 +777,10 @@ Source: [`06-browser-views.md`](06-browser-views.md), section "VS Code checklist
 **Focus view (step 30)**
 
 104. [ ] [G6 #15] "/" → **Focus view**. **Expected:** the toggle turns on and the menu stays open; the transcript immediately shows
-     only your prompts and Forge's replies, with a row like "3 tool calls" where the work was.
+     only your prompts and KodAct's replies, with a row like "3 tool calls" where the work was.
 
 105. [ ] [G6 #16] Close and reopen the panel (or reload the window). **Expected:** focus view is still on, and `focusView: true`
-     is in Forge's extension config file.
+     is in KodAct's extension config file.
 
 106. [ ] [G6 #17] With focus view on, ask for something that runs a tool. **Expected:** while it runs, the fold row reads
      "Running `<Tool>`…" in a pulsing label with a progress dot and is **open** so you can watch it; when it finishes
@@ -798,7 +798,7 @@ Source: [`06-browser-views.md`](06-browser-views.md), section "VS Code checklist
 
 **Settings tabs (step 31)**
 
-111. [ ] [G6 #22] "/" → **MCP servers**. **Expected:** the menu closes and Forge Settings opens on the **MCP Servers** tab.
+111. [ ] [G6 #22] "/" → **MCP servers**. **Expected:** the menu closes and KodAct Settings opens on the **MCP Servers** tab.
 
 112. [ ] [G6 #23] Without closing Settings, go back to the chat and run "/" → **Hooks**. **Expected:** the *same* Settings tab is
      revealed and switches to **Hooks**, not a second panel.
@@ -807,30 +807,30 @@ Source: [`06-browser-views.md`](06-browser-views.md), section "VS Code checklist
 
 114. [ ] [G6 #25] "/" → **Permissions**. **Expected:** the "Permission rules" dialog, not Settings (step 16's behaviour).
 
-115. [ ] [G6 #26] From the command palette, run **Forge: Open Settings**. **Expected:** Settings opens on **General**.
+115. [ ] [G6 #26] From the command palette, run **KodAct: Open Settings**. **Expected:** Settings opens on **General**.
 
 **Typed config and help (steps 32, 33)**
 
-116. [ ] [G6 #27] "/" → **General config…**. **Expected:** the menu closes and VS Code's Settings open, filtered to `forge`, in the
+116. [ ] [G6 #27] "/" → **General config…**. **Expected:** the menu closes and VS Code's Settings open, filtered to `kodact`, in the
      first editor group.
 
-117. [ ] [G6 #28] "/" → **View help docs**. **Expected (current behaviour, replacing step 32's):** the menu closes and **Forge
+117. [ ] [G6 #28] "/" → **View help docs**. **Expected (current behaviour, replacing step 32's):** the menu closes and **KodAct
      Settings opens on the Guide tab**. No browser opens and nothing leaves the machine.
 
 118. [ ] [G6 #29] Open "/" and look at the bottom row. **Expected:** the version (`v0.1.x`) and nothing else, with no "Report a
      problem".
 
-119. [ ] [G6 #30] Command palette → **Forge: Show Logs**. **Expected:** the Forge output channel opens.
+119. [ ] [G6 #30] Command palette → **KodAct: Show Logs**. **Expected:** the KodAct output channel opens.
 
 120. [ ] [G6 #31] Settings → Endpoints, click each of the seven buttons. **Expected:** Select… a picker; Add… the five questions;
-     Open settings.json at `forge.endpoints`; Run the diagnostics ladder; Probe the capability sweep; List the model
+     Open settings.json at `kodact.endpoints`; Run the diagnostics ladder; Probe the capability sweep; List the model
      picker; Show the output channel.
 
 121. [ ] [G6 #32] Settings → MCP Servers → the global and project config buttons. **Expected:** they still open their JSON files.
 
 **Paused rows**
 
-122. [ ] [G6 #33] "/" → **Open Forge in Terminal** and **Toggle fast mode** (on a model with fast mode). **Expected:** both are
+122. [ ] [G6 #33] "/" → **Open KodAct in Terminal** and **Toggle fast mode** (on a model with fast mode). **Expected:** both are
      greyed with "(soon)", choosing either does nothing, and no terminal opens. This replaces the old checklist
      items for opening a terminal; they apply again only after `TERMINAL_AVAILABLE` is set to `true`.
 

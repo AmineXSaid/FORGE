@@ -110,7 +110,7 @@ export class SessionStore {
    * `pendingUnreadMirror` (step 22).
    *
    * `hasUnseenCompletion` is a signal in the official because its window badge
-   * renders it; Forge has no badge and nothing else reads it, so it is a plain
+   * renders it; KodAct has no badge and nothing else reads it, so it is a plain
    * field -- reading and writing a signal inside the effect that depends on it
    * would re-enter. Behaviour is unchanged.
    */
@@ -229,7 +229,7 @@ export class SessionStore {
     this.effectCleanups.push(
       effect(() => {
         const session = this.activeSession();
-        const defaultTitle = 'Forge';
+        const defaultTitle = 'KodAct';
 
         if (!session) {
           this.context.renameTab?.(defaultTitle);
@@ -353,7 +353,7 @@ export class SessionStore {
         const response = await withTimeout(
           connection.listSessions(),
           LIST_SESSIONS_TIMEOUT_MS,
-          'Forge did not answer. The extension host may still be starting.'
+          'KodAct did not answer. The extension host may still be starting.'
         );
         // The host answers a store it could not read with an error beside an
         // empty list. Surfaced, so the list offers a retry -- and so a failed
@@ -855,7 +855,7 @@ export class SessionStore {
     if (activate()) return true;
 
     // The list did not have it either. The official builds the session from the
-    // listed row; Forge's `listSessions` already turns every row into a Session,
+    // listed row; KodAct's `listSessions` already turns every row into a Session,
     // so there is nothing left to build -- the id is genuinely unknown.
     return false;
   }

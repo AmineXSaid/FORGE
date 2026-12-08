@@ -74,17 +74,17 @@ const forwarded = useForwardPropsEmits(computed(() => ({
 }
 
 /*
- * On is the accent, as it is on every other toggle in Forge (the "/" menu's,
+ * On is the accent, as it is on every other toggle in KodAct (the "/" menu's,
  * the effort slider's fill). It used to be the success green, which read as
  * "passed" rather than "enabled" and matched nothing else in the product.
  */
 .solid-switch[data-state="checked"] .solid-switch-toggle {
-    background-color: var(--forge-accent);
+    background-color: var(--kodact-accent);
     box-shadow: 0 0 0 1px var(--vscode-contrastBorder);
 }
 
 .solid-switch:focus-visible {
-    outline: 2px solid var(--forge-focus-ring);
+    outline: 2px solid var(--kodact-focus-ring);
     outline-offset: 2px;
     border-radius: 10px;
 }
@@ -94,7 +94,7 @@ const forwarded = useForwardPropsEmits(computed(() => ({
 }
 
 .solid-switch-toggle:before {
-    background-color: var(--forge-on-accent);
+    background-color: var(--kodact-on-accent);
     border-radius: 50%;
     bottom: 2px;
     content: "";
@@ -103,7 +103,7 @@ const forwarded = useForwardPropsEmits(computed(() => ({
     position: absolute;
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     width: 14px;
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--forge-cube-dark) 30%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--kodact-cube-dark) 30%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

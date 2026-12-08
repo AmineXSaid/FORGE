@@ -61,7 +61,7 @@ Also from `EU0`: `U` is **"the ExitPlanMode request has plan comments"**, not
 | `defaultToNo: true` | — | — | no shortcut numbers; `data-focused-index="2"` (reject); digit "1" does nothing | works |
 | Keys | — | — | "2" inside the 500 ms guard: nothing, after it: option 2; "4": focus the reject field (`data-focused-index="3"`); Escape: reject; held Enter: swallowed | works |
 | "/" → Permissions | `{type:"list_permission_rules"}` on the session's channel | `{type:"list_permission_rules_response", state}` | menu **closes**; dialog "Permission rules": Allow (5) / Ask (0) / Deny (2) / Workspace (2), scope note; session and startup rules read-only with the official reasons; focus on the dialog | works |
-| forge.json rule (B6) | (in the listing) | `{source:"flagSettings", editability:"readonly"}` | "From settings given at startup", reason "From a settings file given at startup.", no Remove | works (stub state) |
+| kodact.json rule (B6) | (in the listing) | `{source:"flagSettings", editability:"readonly"}` | "From settings given at startup", reason "From a settings file given at startup.", no Remove | works (stub state) |
 | Add rule… (Deny) | `{type:"add_permission_rules", rules:["WebFetch(domain:evil.example)"], behavior:"deny", destination:"userSettings"}` (trimmed, as `S45`) | `{…, state}` | form: "Add deny rule", the official note, input focused, "Save for" 3 options with titles, starts at the remembered destination; row appears "From user settings" + Remove; destination remembered | works |
 | Add `Bash(*)` (CLI warning, pending) | same shape | `{state, pending:true, warnings:[…tool-wide rule…]}` | yellow `warningMessage`: the CLI's note + "Saved to project local settings. Not listed yet: … (in auto permission mode, allow rules for risky commands are not applied)." | works (stub) |
 | Add a duplicate | same shape | `{error:"\"Bash\" is already in the allow rules in project local settings"}` | "Couldn’t add the rule: …" in the form; Cancel closes it | works (stub) |
@@ -69,7 +69,7 @@ Also from `EU0`: `U` is **"the ExitPlanMode request has plan comments"**, not
 | Rejections (raw requests) | 8 add + 4 remove bad shapes | all **in-band**: `{error:"invalid request"}`; `["   "]` passes the shape and the CLI says "rules must not be empty"; unknown rule "rule not found: …" | — | works |
 | Close | — | — | Escape: closes, focus back to the composer; click inside: stays; overlay click: closes | works |
 
-**Counts:** works 18 · partial 0 · broken 0 · left out 0 (see below for what the official has and Forge can't)
+**Counts:** works 18 · partial 0 · broken 0 · left out 0 (see below for what the official has and KodAct can't)
 
 The harness proves the webview↔host contract against the stub CLI. The real
 host's order (read → `claude edit-permission-rules` → re-read), its filter and
@@ -84,7 +84,7 @@ its errors are proven by specs. The real CLI side is the checklist.
 | `CanUseTool` `suppressAlwaysAllowRule` | yes | hides option 2 |
 | `CanUseTool` `toolUseID` / `agentID` | carried | forwarded as `toolUseId` / `agentId` and kept on the request, as the official does. Nothing in the official prompt shows them |
 | `CanUseTool` `title`, `displayName`, `description`, `decisionReason`, `blockedPath`, `mcpServer`, `matchedAskRule` | no | the official host doesn't forward them (`requestToolPermission(…, {defaultToNo, suppressAlwaysAllowRule, toolUseId, agentId})`), and the official prompt has no slot for them. Showing them would mean inventing markup |
-| `CanUseTool` `signal` | no | **pre-existing gap:** the official passes it to `sendRequest`, which cancels the prompt when the SDK aborts. Forge's host `sendRequest` has no cancel path. Reported below, not fixed |
+| `CanUseTool` `signal` | no | **pre-existing gap:** the official passes it to `sendRequest`, which cancels the prompt when the SDK aborts. KodAct's host `sendRequest` has no cancel path. Reported below, not fixed |
 | `CanUseTool` `requestId` | no | only for out-of-band answers; the answer goes back in-band |
 | `PermissionResult` allow: `updatedInput`, `updatedPermissions` | yes | every answer |
 | `PermissionResult` `toolUseID`, `decisionClassification` | no | the official never sets them; the CLI infers the classification |
@@ -104,12 +104,12 @@ its errors are proven by specs. The real CLI side is the checklist.
 | `Query.setPermissionMode` (L2675) | existing | steps 17, 18 |
 | `Query.setMcpPermissionModeOverride` (L2692) | no | tighten-only override for bypass/auto sessions; the official webview has no control for it, and Auto stays out of scope (the user's decision, 2026-09-18) |
 
-## B6: permission rules and forge.json
+## B6: permission rules and kodact.json
 
-The profile sync still copies a profile's `permissions` into forge.json (the
+The profile sync still copies a profile's `permissions` into kodact.json (the
 `--settings` flag layer). That's harmless here. The CLI keeps every rule with its
 own source: `SDKPermissionRuleEntry.source` includes `flagSettings`, and its
-`editability` marks `flagSettings` rules `readonly` (L5217–5240). So forge.json
+`editability` marks `flagSettings` rules `readonly` (L5217–5240). So kodact.json
 rules **add** to the user's rules and replace none of them. The dialog lists them
 as "From settings given at startup", with no Remove. A rule the dialog or the
 prompt writes lands in the chosen settings file, where the profile can't mask it.
@@ -128,8 +128,8 @@ with a `flagSettings` rule in the stub state; the real-CLI case is checklist ite
   `list_permission_rules` / `add_permission_rules` / `remove_permission_rule`
   handlers, all in-band; dispatcher cases.
 - `ClaudeSdkService`: `getClaudeBinary()` (the official's), and
-  `getAllowDangerouslySkipPermissions()`. Forge has no such setting, so this is
-  `forge.cliArgs` enabling `--allow-dangerously-skip-permissions` or
+  `getAllowDangerouslySkipPermissions()`. KodAct has no such setting, so this is
+  `kodact.cliArgs` enabling `--allow-dangerously-skip-permissions` or
   `--dangerously-skip-permissions`, read through the same gate
   (`cliArgs.allowsDangerouslySkipPermissions`).
 - `messages.ts` / `BaseTransport` / `Session` / `useSession`: the three requests
@@ -148,7 +148,7 @@ with a `flagSettings` rule in the stub state; the real-CLI case is checklist ite
 - `core/permissionRules.ts` (new) and `PermissionRulesDialog.vue` (new): `kU0`,
   `f45`, `y45`, `x45`, `C45`, `S45`, `IU0`, the copy (`b45`, `k45`, `h45`, `bU0`,
   `v45`) and the escaping (`E45`, `lK1`, `NQ`).
-- `forge/ForgeDialog.vue` (new): the official `i7`, using the already-ported
+- `kodact/KodActDialog.vue` (new): the official `i7`, using the already-ported
   `dialog.css` (`f3sAzg`).
 - `scripts/port-official-css.mjs`: two modules, `permissionrules` (`0Reg3g`) and
   `dialogbutton` (`GujgUQ`, the `_J` button). Regenerating changed no existing file.
@@ -156,15 +156,15 @@ with a `flagSettings` rule in the stub state; the real-CLI case is checklist ite
 - Mock host: the stub CLI's rules state (every source kind, including a
   `flagSettings` rule), the three answers with the official shapes and the CLI's
   own refusals, `rulesPending`, the prompt answers applied to the state
-  (`__forgeAnswers`), and `__forgeSeedPermission` taking the four options.
+  (`__kodactAnswers`), and `__kodactSeedPermission` taking the four options.
 
 ## Gates
 
 - `pnpm test`: `Test Files 18 passed (18) · Tests 393 passed (393)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
 - `pnpm run build`: `✓ 4065 modules transformed.` · `✓ built in 6m 17s` · exit 0.
-  `Forge brand guardrail: clean (310 files scanned)` · `Forge token check: clean (237 tokens used, 382 defined)` ·
-  `Forge command check: clean (20 commands, 13 references)`
+  `KodAct brand guardrail: clean (310 files scanned)` · `KodAct token check: clean (237 tokens used, 382 defined)` ·
+  `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -220,25 +220,25 @@ with a `flagSettings` rule in the stub state; the real-CLI case is checklist ite
 
 ## Deviations from the official, deliberate
 
-1. `getAllowDangerouslySkipPermissions()` reads `forge.cliArgs`, not a
-   `claudeCode.allowDangerouslySkipPermissions` setting Forge doesn't have.
+1. `getAllowDangerouslySkipPermissions()` reads `kodact.cliArgs`, not a
+   `claudeCode.allowDangerouslySkipPermissions` setting KodAct doesn't have.
    The bypass gate therefore means the same thing it does in the official: the
    session was launched able to run in `bypassPermissions`.
 2. The official announces a destination change to screen readers (`lP`, a
-   polite live region at the app root). Forge has no such announcer, so the arrow
+   polite live region at the app root). KodAct has no such announcer, so the arrow
    keys change the destination silently. The `aria-describedby` hint is there.
-3. `isRemote` is always false in Forge, so the dialog never shows the "runs on
+3. `isRemote` is always false in KodAct, so the dialog never shows the "runs on
    another machine" notice.
 
 ## Pre-existing issues found, not fixed here
 
 1. **The SDK's abort signal doesn't reach the prompt.** The official
    `requestToolPermission` passes `signal` to `sendRequest`, and an abort cancels
-   the webview prompt ("Aborted"). Forge's host `sendRequest` has no cancel path,
+   the webview prompt ("Aborted"). KodAct's host `sendRequest` has no cancel path,
    so an aborted tool call leaves its prompt up until answered.
 2. The official prompt renders tool-specific bodies (`BY(toolName).permissionRequest`:
    the plan for ExitPlanMode, the question form for AskUserQuestion, file edits).
-   Forge shows the generic "Do you want to proceed with X?" for every tool.
+   KodAct shows the generic "Do you want to proceed with X?" for every tool.
    Relevant to step 17.
 3. The mock host answers `set_permission_mode` without `success`, so a mode
    picked in the harness snaps back. Fixed in step 17, which covers that request.
@@ -276,7 +276,7 @@ None from this step. Out of scope, unchanged ([out-of-scope.md](../out-of-scope.
 4. Put `"permissions": {"deny": ["Bash(rm -rf:*)"]}` in the active profile
    (`~/.claude/settings.<profile>.json`), switch to it, and open the dialog.
    **Expected:** the rule is listed under Deny, "From settings given at startup",
-   with no Remove (the forge.json flag layer, B6).
+   with no Remove (the kodact.json flag layer, B6).
 5. In the dialog, "Add rule…" under Deny, type `WebFetch(domain:example.com)`,
    "Save for: all projects", "Add rule". **Expected:** `~/.claude/settings.json`
    gains it under `permissions.deny`, and the row appears "From user settings".

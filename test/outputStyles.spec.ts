@@ -4,7 +4,7 @@
  * Host: `src/services/claude/outputStyles.ts` (the ported `If$` / `Ef$` / `Cf$`
  * / `Pf$` / `userOutputStylesDir` and the hardened write) and
  * `ClaudeAgentService`'s three methods with their dispatcher cases.
- * Webview: `components/forge/outputStyle.ts`, whose three checks must stay the
+ * Webview: `components/kodact/outputStyle.ts`, whose three checks must stay the
  * same functions as the host's -- the table at the bottom is what enforces it.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -36,7 +36,7 @@ import {
     outputStyleLabel,
     outputStyleNameProblem as webviewNameProblem,
     OUTPUT_STYLE_STEPS,
-} from '../src/webview/src/components/forge/outputStyle';
+} from '../src/webview/src/components/kodact/outputStyle';
 import { validateSettingsWrite } from '../src/services/claude/settingsWhitelist';
 import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
 
@@ -228,7 +228,7 @@ describe('the hardened write', () => {
     let root: string;
 
     beforeAll(async () => {
-        root = await fsp.mkdtemp(path.join(os.tmpdir(), 'forge-styles-'));
+        root = await fsp.mkdtemp(path.join(os.tmpdir(), 'kodact-styles-'));
     });
 
     afterAll(async () => {
@@ -361,7 +361,7 @@ describe('create_output_style', () => {
     let root: string;
 
     beforeAll(async () => {
-        root = await fsp.mkdtemp(path.join(os.tmpdir(), 'forge-create-'));
+        root = await fsp.mkdtemp(path.join(os.tmpdir(), 'kodact-create-'));
     });
 
     afterAll(async () => {
@@ -552,7 +552,7 @@ describe('the wizard`s steps', () => {
 
 describe('symlinked folders', () => {
     it('refuses a .claude that is a link', async () => {
-        const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'forge-link-'));
+        const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'kodact-link-'));
         try {
             const cwd = path.join(root, 'proj');
             const real = path.join(root, 'elsewhere');

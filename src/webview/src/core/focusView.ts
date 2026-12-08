@@ -1,5 +1,5 @@
 /**
- * Step 30: Focus view -- the transcript with only your prompts and Forge's
+ * Step 30: Focus view -- the transcript with only your prompts and KodAct's
  * replies, and one fold row standing in for each run of hidden steps.
  *
  * Ported from the official `DL1` and its helpers (index.js @3465127) and the
@@ -19,16 +19,16 @@
  *
  * ## What is not ported, and why
  *
- * The official algorithm also threads four things Forge's transcript model has
+ * The official algorithm also threads four things KodAct's transcript model has
  * no counterpart for, so porting them would mean inventing fields (backend
  * parity rule 3):
  *
  * - **synthetic messages** (`isSynthetic`) and `origin`-based user filtering
- *   (`FL1` / `AL1`): Forge's `Message` carries neither, so the user-side test
+ *   (`FL1` / `AL1`): KodAct's `Message` carries neither, so the user-side test
  *   is `!isEmpty` plus the meta check;
  * - **teleported messages** (`teleportedMessageCount` and the branch banner);
  * - **thinking duration**: `ContentBlock` never receives `durationMillis` in
- *   Forge, so a thinking-only fold reads "Thinking" rather than "Thought for
+ *   KodAct, so a thinking-only fold reads "Thinking" rather than "Thought for
  *   Ns". The `thinkingMillis` field is kept and stays null.
  *
  * Subagent spans are ported (agents-and-workflows, phase 4): `uj0` finds each
@@ -66,7 +66,7 @@ export interface FocusFold {
   /** Messages that would have drawn something (the official `y`). */
   hiddenRenderableCount: number;
   thinkingOnly: boolean;
-  /** Always null in Forge; see the header. */
+  /** Always null in KodAct; see the header. */
   thinkingMillis: number | null;
   thinkingStreaming: boolean;
   /** The tool the run is waiting on, while it is live. */
@@ -96,14 +96,14 @@ export function hasVisibleText(msg: Message): boolean {
   return blocks(msg).some((w) => w.content.type === 'text' && !isBlankText(w.content as any));
 }
 
-/** The official `vj0`, restricted to the row types Forge builds. */
+/** The official `vj0`, restricted to the row types KodAct builds. */
 export function isMetaRow(msg: Message): boolean {
   return msg.type === 'meta';
 }
 
 /**
  * The official `BL1` (`!$.isEmpty&&!$.parentToolUseId&&!$.isSynthetic&&!pj0($)`),
- * minus the `isSynthetic` / origin tests Forge's model does not carry: a user
+ * minus the `isSynthetic` / origin tests KodAct's model does not carry: a user
  * row survives when it is not empty and not a subagent's. `isEmpty` is already
  * the official `_Z.isEmpty`, so a row of only tool results is excluded here
  * exactly as it is there.
@@ -164,7 +164,7 @@ export function insideSubagentSpan(spans: readonly SubagentSpan[], pos: number):
 }
 
 /**
- * The official `gj0` (`teleported` is always 0 in Forge): a row the stream
+ * The official `gj0` (`teleported` is always 0 in KodAct): a row the stream
  * assembler built (no `sdkParentToolUseId` yet) inside an open span.
  */
 function streamedInsideSpan(msg: Message, spans: readonly SubagentSpan[], pos: number): boolean {
@@ -380,7 +380,7 @@ function foldTurn(
       for (const w of blocks(msg)) {
         if (lifted !== undefined && w === lifted.content) continue;
         if (w.content.type !== 'tool_use') {
-          // The official also tests `redacted_thinking`; Forge's `ContentBlock`
+          // The official also tests `redacted_thinking`; KodAct's `ContentBlock`
           // union has no such member, so there is nothing to match.
           if (w.content.type === 'thinking') {
             drewSomething = true;
@@ -486,7 +486,7 @@ export function foldDotState(
   permissionPending: boolean,
 ): 'waiting' | 'progress' | 'failure' | 'success' {
   const running = foldRunningLabel(fold, permissionPending);
-  // Forge: a fold blocked on the user reads amber ("needs you"), as a CI job
+  // KodAct: a fold blocked on the user reads amber ("needs you"), as a CI job
   // waiting on a manual action does; the official keeps it on progress.
   if (running !== null && fold.pendingToolName !== undefined
     && (permissionPending || fold.pendingToolName === ASK_USER_QUESTION_TOOL)) return 'waiting';

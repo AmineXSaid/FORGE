@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Forge brand guardrail.
+ * KodAct brand guardrail.
  *
- * Every colour in Forge must resolve through a semantic --forge-* / --app-* token.
+ * Every colour in KodAct must resolve through a semantic --kodact-* / --app-* token.
  * This script fails the build if a source file names a colour directly, so the
  * brand cannot drift one component at a time.
  *
@@ -25,23 +25,23 @@ const SCAN_EXT = ['.vue', '.css', '.ts', '.tsx', '.html'];
 
 /** Files permitted to name raw colours, and why. */
 const ALLOW = {
-  'src/webview/src/styles/forge-pajamas.css': {
+  'src/webview/src/styles/kodact-pajamas.css': {
     reason: 'generated Pajamas primitive palette -- the one place raw hex may live',
     rules: ['hex', 'rgb', 'named', 'pajamas'],
   },
-  'src/webview/src/styles/forge-tokens.css': {
+  'src/webview/src/styles/kodact-tokens.css': {
     reason: 'the semantic token layer -- maps primitives and host colours onto meaning',
     rules: ['rgb', 'pajamas', 'legacy-claude', 'charts', 'host-font'],
   },
   'src/services/claude/terminalBrand.ts': {
-    reason: 'terminal ANSI colour cannot resolve a CSS token; test/terminalBrand.spec.ts pins each value to its --forge-mark-* token',
+    reason: 'terminal ANSI colour cannot resolve a CSS token; test/terminalBrand.spec.ts pins each value to its --kodact-mark-* token',
     rules: ['hex'],
   },
-  'src/webview/src/styles/forge-desktop-theme.css': {
-    reason: "Forge Desktop's token layer (body.forge-desktop only): the two references' palette, the light --vscode-* structure, and the brand re-pointed; the spec is forge-desktop docs/DESIGN.md",
+  'src/webview/src/styles/kodact-desktop-theme.css': {
+    reason: "KodAct Desktop's token layer (body.kodact-desktop only): the two references' palette, the light --vscode-* structure, and the brand re-pointed; the spec is kodact-desktop docs/DESIGN.md",
     rules: ['hex', 'rgb'],
   },
-  'src/webview/src/styles/forge-fonts.css': {
+  'src/webview/src/styles/kodact-fonts.css': {
     reason: 'the font layer -- the one place a typeface may be named',
     rules: ['system-font', 'host-font'],
   },
@@ -62,14 +62,14 @@ const RULES = [
     re: /(^|[\s:,(=])(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))(?![0-9a-zA-Z_-])/g,
     pick: 2,
     msg: 'raw hex colour',
-    fix: 'use a --forge-* token (add one to forge-tokens.css if none fits)',
+    fix: 'use a --kodact-* token (add one to kodact-tokens.css if none fits)',
   },
   {
     id: 'rgb',
     re: /\b(rgba?|hsla?)\s*\(/g,
     pick: 0,
     msg: 'raw colour function',
-    fix: 'use a --forge-* token, or color-mix() over one',
+    fix: 'use a --kodact-* token, or color-mix() over one',
   },
   {
     id: 'named',
@@ -78,21 +78,21 @@ const RULES = [
     re: /(?:^|[\s:,(])(?:white|black|red|green|blue|orange|purple|yellow|gray|grey|silver|maroon|olive|navy|teal|aqua|fuchsia|lime)(?=\s*[;,)}]|\s*$)/gim,
     pick: 0,
     msg: 'named CSS colour',
-    fix: 'use a --forge-* token',
+    fix: 'use a --kodact-* token',
   },
   {
     id: 'legacy-claude',
     re: /--app-claude-[a-z-]+/g,
     pick: 0,
     msg: 'legacy Claude brand token',
-    fix: 'use --forge-brand (these aliases exist only as a compatibility net)',
+    fix: 'use --kodact-brand (these aliases exist only as a compatibility net)',
   },
   {
     id: 'charts',
     re: /--vscode-charts-[a-z]+/g,
     pick: 0,
     msg: 'VS Code chart colour',
-    fix: 'use --app-chart-N, which is re-pointed onto the Forge palette',
+    fix: 'use --app-chart-N, which is re-pointed onto the KodAct palette',
   },
   {
     id: 'system-font',
@@ -109,7 +109,7 @@ const RULES = [
       while ((d = decl.exec(line)) !== null) {
         // A font-family value is a comma-separated list of family names, so
         // split it and compare whole names. Substring matching would flag
-        // "Forge Mono" for containing "Mono".
+        // "KodAct Mono" for containing "Mono".
         for (const raw of d[1].split(',')) {
           const family = raw.trim().replace(/^["']|["']$/g, '').toLowerCase();
           if (!family || family.startsWith('var(')) continue;
@@ -120,21 +120,21 @@ const RULES = [
       return hits;
     },
     msg: 'system or generic font family',
-    fix: 'use var(--forge-font-sans) or var(--app-monospace-font-family); Forge bundles its own fonts so type never changes per machine',
+    fix: 'use var(--kodact-font-sans) or var(--app-monospace-font-family); KodAct bundles its own fonts so type never changes per machine',
   },
   {
     id: 'host-font',
     re: /--vscode-(?:editor-)?font-family|--vscode-chat-font-family/g,
     pick: 0,
     msg: 'host font family',
-    fix: 'use var(--app-monospace-font-family) or var(--forge-font-sans); the host font is whatever that machine has installed',
+    fix: 'use var(--app-monospace-font-family) or var(--kodact-font-sans); the host font is whatever that machine has installed',
   },
   {
     id: 'pajamas',
     re: /--pajamas-[a-z0-9-]+/g,
     pick: 0,
     msg: 'Pajamas primitive referenced outside the token layer',
-    fix: 'primitives carry no meaning; use a semantic --forge-* token instead',
+    fix: 'primitives carry no meaning; use a semantic --kodact-* token instead',
   },
 ];
 
@@ -199,13 +199,13 @@ function scan(files) {
 
 function report(violations) {
   if (!violations.length) return 0;
-  console.error(`\nForge brand guardrail: ${violations.length} violation(s)\n`);
+  console.error(`\nKodAct brand guardrail: ${violations.length} violation(s)\n`);
   for (const v of violations) {
     console.error(`  ${v.file}:${v.line}`);
     console.error(`    ${v.msg}: ${v.token}`);
     console.error(`    -> ${v.fix}\n`);
   }
-  console.error('The brand is defined in one place: src/webview/src/styles/forge-tokens.css.');
+  console.error('The brand is defined in one place: src/webview/src/styles/kodact-tokens.css.');
   console.error('If you need a colour that does not exist yet, add a semantic token there.\n');
   return 1;
 }
@@ -241,12 +241,12 @@ if (process.argv.includes('--selftest')) {
   }
   // And prove it does not cry wolf over legitimate on-brand source.
   const clean = [
-    '.badge { color: var(--forge-tool-accent); }',
-    '.badge { background: var(--forge-brand-subtle); border: 1px solid transparent; }',
-    '<i fill="var(--forge-brand)" />',
-    '.x { background: color-mix(in srgb, var(--forge-accent) 14%, transparent); }',
+    '.badge { color: var(--kodact-tool-accent); }',
+    '.badge { background: var(--kodact-brand-subtle); border: 1px solid transparent; }',
+    '<i fill="var(--kodact-brand)" />',
+    '.x { background: color-mix(in srgb, var(--kodact-accent) 14%, transparent); }',
     '.code { font-family: var(--app-monospace-font-family); }',
-    '.ui { font-family: var(--forge-font-sans); }',
+    '.ui { font-family: var(--kodact-font-sans); }',
   ];
   for (const src of clean) {
     const text = stripComments(src, 'fake.vue');
@@ -265,5 +265,5 @@ if (process.argv.includes('--selftest')) {
 
 const violations = scan(files);
 const code = report(violations);
-if (!code) console.log(`Forge brand guardrail: clean (${files.length} files scanned)`);
+if (!code) console.log(`KodAct brand guardrail: clean (${files.length} files scanned)`);
 process.exit(code);

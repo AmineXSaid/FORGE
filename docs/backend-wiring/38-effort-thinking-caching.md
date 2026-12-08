@@ -49,7 +49,7 @@ step 39's probe measures rather than asks.
 
 ## Validate
 - [x] Gates pass: `vitest` 745 passed / 5 skipped, `typecheck:all`,
-      `lint:forge`.
+      `lint:kodact`.
 - [x] Live E2E still 5/5 after the change.
 - [x] Prefix stability: an identical request serialises byte-identically, and a
       follow-up turn's body still starts with the previous turn's prefix.

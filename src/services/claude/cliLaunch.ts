@@ -1,11 +1,11 @@
 /**
- * Which `claude` binary Forge spawns, and the environment it gets.
+ * Which `claude` binary KodAct spawns, and the environment it gets.
  *
  * Since @anthropic-ai/claude-agent-sdk 0.2.113 the SDK runs a native Claude Code
  * binary shipped in a per-platform optional dependency; there is no bundled
  * cli.js any more, and the SDK's arguments follow the CLI of its own release
  * (0.3.274 pairs with CLI 2.1.274 and emits flags such as `--thinking` that an
- * older cli.js rejects). So Forge resolves the binary exactly the way the
+ * older cli.js rejects). So KodAct resolves the binary exactly the way the
  * official extension host does, and never falls back to a script.
  *
  * Kept free of `vscode` so the build script and the specs can import it.
@@ -165,27 +165,27 @@ export function withOfficialEntrypoint(env: Record<string, string>): Record<stri
 }
 
 /**
- * The environment a CLI launch runs with: Forge's launch defaults, the host's,
+ * The environment a CLI launch runs with: KodAct's launch defaults, the host's,
  * the official defaults, the endpoint's, and the user's own variables.
  *
  * The user's variables win over the host's and the defaults, but not over the
  * endpoint's relay keys (address, token, model). Those are one choice the user
  * made in the endpoint setup, and a leftover `ANTHROPIC_API_KEY` from an
  * Anthropic-direct setup used to replace the relay token, so every message
- * came back "Forge relay: bad token". `shadowed` names the user variables that
+ * came back "KodAct relay: bad token". `shadowed` names the user variables that
  * lost, so the caller can say so in the log rather than drop them silently.
  */
 export function mergeLaunchEnvironment(
   base: Record<string, string>,
   endpointEnv: Record<string, string>,
   customVars: Record<string, string>,
-  forgeDefaults: Record<string, string> = {},
+  kodactDefaults: Record<string, string> = {},
 ): { env: Record<string, string>; shadowed: string[] } {
   const shadowed = Object.keys(customVars).filter((key) => key in endpointEnv && customVars[key] !== endpointEnv[key]);
   return {
-    // Forge's own defaults (`ConfigurationService.forgeLaunchDefaults`) are the
+    // KodAct's own defaults (`ConfigurationService.kodactLaunchDefaults`) are the
     // lowest layer: they are only the names nothing else sets.
-    env: withOfficialEntrypoint({ ...forgeDefaults, ...base, ...OFFICIAL_CLI_ENV_DEFAULTS, ...customVars, ...endpointEnv }),
+    env: withOfficialEntrypoint({ ...kodactDefaults, ...base, ...OFFICIAL_CLI_ENV_DEFAULTS, ...customVars, ...endpointEnv }),
     shadowed,
   };
 }
@@ -195,11 +195,11 @@ export function mergeLaunchEnvironment(
  *
  * The webview shows this in its error banner, so it has to make sense to
  * someone who has never seen the output channel: a missing binary and a
- * platform Forge does not ship for used to reach the chat as nothing at all
+ * platform KodAct does not ship for used to reach the chat as nothing at all
  * (production audit, 2026-09-24). Anything not recognised keeps its own text.
  */
 /**
- * The platforms the one Forge VSIX carries a Claude Code binary for, each in
+ * The platforms the one KodAct VSIX carries a Claude Code binary for, each in
  * `resources/native-binaries/<platform>-<arch>/` (the official layout, which
  * `findClaudeBinary` reads first). Linux is glibc: a musl Linux (Alpine) has
  * no binary here.
@@ -226,11 +226,11 @@ export function unsupportedPlatformMessage(
   // The Linux binary is glibc's: a musl Linux (Alpine) is not a release target.
   const onMusl = platform === 'linux' && (musl ?? isMuslLinux(platform));
   if (!onMusl && (RELEASE_TARGETS as readonly string[]).includes(`${platform}-${arch}`)) return undefined;
-  const base = `Forge runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}${onMusl ? ' on musl libc' : ''}`;
+  const base = `KodAct runs on Windows x64 and Linux x64 (glibc). This VS Code is ${platform}-${arch}${onMusl ? ' on musl libc' : ''}`;
   return binaryMissing ? `${base}, and this build has no Claude Code binary for it.` : `${base}, which is untested.`;
 }
 
-const MISSING_BINARY = 'The Claude Code binary is missing from this Forge install. Reinstall the Forge extension.';
+const MISSING_BINARY = 'The Claude Code binary is missing from this KodAct install. Reinstall the KodAct extension.';
 
 export function describeLaunchError(
   error: unknown,
@@ -248,19 +248,19 @@ export function describeLaunchError(
   const notFound = message.match(/^Claude CLI not found at:\s*(.+)$/);
   if (notFound || /\bspawn\b.*\bENOENT\b/.test(message)) {
     const where = notFound ? ` (${notFound[1].trim()})` : '';
-    return `The Claude Code binary is missing from this Forge install${where}. Reinstall the Forge extension.`;
+    return `The Claude Code binary is missing from this KodAct install${where}. Reinstall the KodAct extension.`;
   }
   const exited = message.match(/process exited with code (-?\d+)/i);
   if (exited) {
     const reason = stderrReason(message);
     const said = reason ? `: ${reason}${/[.!?]$/.test(reason) ? '' : '.'}` : '.';
-    return `Claude Code stopped unexpectedly (exit code ${exited[1]})${said} The Forge output channel has the details.`;
+    return `Claude Code stopped unexpectedly (exit code ${exited[1]})${said} The KodAct output channel has the details.`;
   }
   const killed = message.match(/process terminated by signal (\w+)/i);
   if (killed) {
-    return `Claude Code was stopped by the system (${killed[1]}). The Forge output channel has the details.`;
+    return `Claude Code was stopped by the system (${killed[1]}). The KodAct output channel has the details.`;
   }
-  return message || 'Claude Code stopped unexpectedly. The Forge output channel has the details.';
+  return message || 'Claude Code stopped unexpectedly. The KodAct output channel has the details.';
 }
 
 /** A `--debug-to-stderr` line (`2026-09-24T18:24:36.605Z [DEBUG] …`) or a stack frame. */
@@ -269,10 +269,10 @@ const STDERR_NOISE = /^(?:\d{4}-\d\d-\d\dT\S+\s+)?\[(?:DEBUG|INFO|WARN|WARNING|E
 /**
  * The CLI's own last word before it exited: the SDK appends the stderr tail to
  * its exit error (`… exited with code 1. stderr: <tail>`, `formatStderrTail`),
- * and the official shows that message whole. Forge's stderr is mostly debug
+ * and the official shows that message whole. KodAct's stderr is mostly debug
  * log, so only the last line that is not one is kept, e.g. "--dangerously-skip-
  * permissions cannot be used with root/sudo privileges for security reasons"
- * or "error: unknown option '--foo'" from `forge.cliArgs`. The tail's first
+ * or "error: unknown option '--foo'" from `kodact.cliArgs`. The tail's first
  * line can be cut mid-word (the SDK keeps the last N characters), so it is
  * only used when it is the only line.
  */
@@ -290,7 +290,7 @@ export function stderrReason(message: string): string | undefined {
 
 /**
  * An abort: the SDK's `AbortError` ("Claude Code process aborted by user",
- * "Operation aborted"), which is what closing a query Forge no longer needs
+ * "Operation aborted"), which is what closing a query KodAct no longer needs
  * ends with. Not a failure to report.
  */
 export function isAbortError(error: unknown): boolean {

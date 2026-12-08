@@ -1,9 +1,9 @@
 <template>
-  <label class="forge-number" :class="{ 'forge-number--suffixed': !!suffix }" :style="{ width }">
+  <label class="kodact-number" :class="{ 'kodact-number--suffixed': !!suffix }" :style="{ width }">
     <input
       type="number"
       inputmode="numeric"
-      class="forge-field forge-number__input"
+      class="kodact-field kodact-number__input"
       :value="shown"
       :placeholder="placeholder"
       :min="min"
@@ -12,7 +12,7 @@
       :aria-label="ariaLabel"
       @change="commit"
     />
-    <span v-if="suffix" class="forge-number__suffix" aria-hidden="true">{{ suffix }}</span>
+    <span v-if="suffix" class="kodact-number__suffix" aria-hidden="true">{{ suffix }}</span>
   </label>
 </template>
 
@@ -59,12 +59,12 @@ function commit(event: Event): void {
 </script>
 
 <style scoped>
-.forge-number {
+.kodact-number {
   display: inline-flex;
   position: relative;
 }
 
-.forge-number__input {
+.kodact-number__input {
   font-variant-numeric: tabular-nums;
   text-align: right;
   width: 100%;
@@ -72,19 +72,19 @@ function commit(event: Event): void {
   appearance: textfield;
 }
 
-.forge-number--suffixed .forge-number__input {
+.kodact-number--suffixed .kodact-number__input {
   padding-right: 42px;
 }
 
-.forge-number__input::-webkit-outer-spin-button,
-.forge-number__input::-webkit-inner-spin-button {
+.kodact-number__input::-webkit-outer-spin-button,
+.kodact-number__input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
 }
 
-.forge-number__suffix {
-  color: var(--forge-field-placeholder);
+.kodact-number__suffix {
+  color: var(--kodact-field-placeholder);
   font-size: 11px;
   pointer-events: none;
   position: absolute;

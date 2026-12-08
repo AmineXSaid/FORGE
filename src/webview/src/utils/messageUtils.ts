@@ -191,7 +191,7 @@ export function processAndAttachMessage(messages: Message[], rawEvent: any, hasS
     //
     //     Not ported: the official's `replayInsertIndex` / `localTurnStarted` /
     //     `turnHadToolRound` placement, which decides *where* such a message
-    //     lands relative to the running turn. Forge appends it. Recorded in
+    //     lands relative to the running turn. KodAct appends it. Recorded in
     //     docs/backend-wiring/results/24-rewind-code.md.
     if (rawEvent.type === 'user' && rawEvent.isReplay === true) {
         if (rawEvent.uuid && messages.some((m) => m.uuid === rawEvent.uuid)) return;

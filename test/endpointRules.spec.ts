@@ -4,7 +4,7 @@
  *
  * Asked for on 2026-09-25: "any model coming from this endpoint
  * https://gpt.technica-engineering.net/v1 must follow strict rules (the name of
- * the endpoint can be changed from user to user)". The rules ship with Forge
+ * the endpoint can be changed from user to user)". The rules ship with KodAct
  * and are matched on the host of the profile's baseUrl.
  */
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ describe('the host a profile is matched on', () => {
     });
 });
 
-describe('the rules Forge ships for the company gateway', () => {
+describe('the rules KodAct ships for the company gateway', () => {
     it('apply to any profile on that host, whatever the user named it', () => {
         for (const baseUrl of ['https://gpt.technica-engineering.net/api/v1', 'https://gpt.technica-engineering.net/v1']) {
             const rules = endpointRulesFor(baseUrl, resolve);
@@ -57,10 +57,10 @@ describe('the rules Forge ships for the company gateway', () => {
 });
 
 describe('the system prompt append', () => {
-    it('is Forge’s, then an agent’s, then the gateway’s rules, skipping what is absent', () => {
-        expect(composeSystemPromptAppend('forge', undefined, 'rules')).toBe('forge\n\nrules');
-        expect(composeSystemPromptAppend('forge', 'agent', 'rules')).toBe('forge\n\nagent\n\nrules');
-        expect(composeSystemPromptAppend('forge', undefined, undefined)).toBe('forge');
+    it('is KodAct’s, then an agent’s, then the gateway’s rules, skipping what is absent', () => {
+        expect(composeSystemPromptAppend('kodact', undefined, 'rules')).toBe('kodact\n\nrules');
+        expect(composeSystemPromptAppend('kodact', 'agent', 'rules')).toBe('kodact\n\nagent\n\nrules');
+        expect(composeSystemPromptAppend('kodact', undefined, undefined)).toBe('kodact');
     });
 });
 
@@ -84,7 +84,7 @@ describe('the default rules for strict-guard models (2026-10-04)', () => {
     });
 
     it('come before the gateway rules in the system prompt', () => {
-        const text = composeSystemPromptAppend('forge', undefined, 'DEFAULT', 'GATEWAY');
+        const text = composeSystemPromptAppend('kodact', undefined, 'DEFAULT', 'GATEWAY');
         expect(text.indexOf('DEFAULT')).toBeLessThan(text.indexOf('GATEWAY'));
     });
 

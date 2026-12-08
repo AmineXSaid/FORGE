@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Port the official Claude Code webview styles into Forge.
+ * Port the official Claude Code webview styles into KodAct.
  *
- * Forge's UI target is the real Claude Code VS Code UI, not a restyled Claudix.
+ * KodAct's UI target is the real Claude Code VS Code UI, not a restyled Claudix.
  * The official webview ships minified with CSS-module-hashed class names
  * (`.messageInput_cKsPxg`), where the hash suffix identifies the source module.
  * That makes the stylesheet a usable spec: grouping by hash recovers the original
@@ -10,12 +10,12 @@
  * states.
  *
  * This script extracts one file per module, de-hashes the class names into
- * `.fg-<module>__<local>`, and rewrites every colour onto Forge tokens. Structural
+ * `.fg-<module>__<local>`, and rewrites every colour onto KodAct tokens. Structural
  * rules come across 1:1; only colour is re-pointed.
  *
  * It works because Workstream 1 rebuilt the full official `--app-*` token set on
  * top of Pajamas -- so the vast majority of the official rules already resolve
- * against the Forge brand with no edit at all.
+ * against the KodAct brand with no edit at all.
  *
  * Usage: node scripts/port-official-css.mjs [path/to/official/index.css]
  */
@@ -28,7 +28,7 @@ const OUT_DIR = join(ROOT, 'src', 'webview', 'src', 'styles', 'official');
 const DEFAULT_SRC = join(ROOT, '..', 'Real_Claude_Code_VSCODE_extension_files', 'webview', 'index.css');
 
 /**
- * Module hash -> Forge component name. Hashes come from the official build; the
+ * Module hash -> KodAct component name. Hashes come from the official build; the
  * descriptions are what each module turned out to be once its class names were
  * read together.
  */
@@ -104,14 +104,14 @@ const MODULES = {
  * box-shadow declarations before the general map.
  */
 const SHADOW_MAP = [
-  [/#0000001a\b/gi, 'var(--forge-shadow-soft)'],
-  [/#00000012\b/gi, 'var(--forge-shadow-faint)'],
-  [/#00000026\b/gi, 'var(--forge-shadow-medium)'],
-  [/#0003\b/gi, 'var(--forge-shadow-strong)'],
+  [/#0000001a\b/gi, 'var(--kodact-shadow-soft)'],
+  [/#00000012\b/gi, 'var(--kodact-shadow-faint)'],
+  [/#00000026\b/gi, 'var(--kodact-shadow-medium)'],
+  [/#0003\b/gi, 'var(--kodact-shadow-strong)'],
 ];
 
 /**
- * Colour rewrites. The official palette is Claude's; Forge resolves the same
+ * Colour rewrites. The official palette is Claude's; KodAct resolves the same
  * roles through its own semantic tokens so the ported UI is on-brand by
  * construction rather than by later cleanup.
  */
@@ -121,65 +121,65 @@ const COLOR_MAP = [
   // other literal, so the port stays token-only and `check-brand` stays clean.
   // Here rather than in SHADOW_MAP, which only runs inside `box-shadow:`.
   [/#80808099\b/gi, 'var(--app-secondary-foreground)'],
-  // Claude brand -> Forge brand
+  // Claude brand -> KodAct brand
   // The official build has two brand steps: the brand orange, and a deeper clay
-  // for filled surfaces (send, primary buttons). Forge keeps the same split.
-  [/var\(--app-claude-clay-button-orange\)/g, 'var(--forge-brand-strong)'],
-  [/var\(--app-claude-orange\)/g, 'var(--forge-brand)'],
-  [/var\(--app-claude-ivory\)/g, 'var(--forge-on-brand)'],
-  [/var\(--app-claude-slate\)/g, 'var(--forge-brand-deep)'],
-  // VS Code chart hues -> Forge semantics
-  [/var\(--vscode-charts-red\)/g, 'var(--forge-danger)'],
-  [/var\(--vscode-charts-green\)/g, 'var(--forge-success)'],
-  [/var\(--vscode-charts-yellow\)/g, 'var(--forge-warning)'],
-  [/var\(--vscode-charts-blue\)/g, 'var(--forge-info)'],
-  [/var\(--vscode-charts-orange\)/g, 'var(--forge-tool-accent)'],
-  [/var\(--vscode-charts-purple\)/g, 'var(--forge-tool-accent-alt)'],
+  // for filled surfaces (send, primary buttons). KodAct keeps the same split.
+  [/var\(--app-claude-clay-button-orange\)/g, 'var(--kodact-brand-strong)'],
+  [/var\(--app-claude-orange\)/g, 'var(--kodact-brand)'],
+  [/var\(--app-claude-ivory\)/g, 'var(--kodact-on-brand)'],
+  [/var\(--app-claude-slate\)/g, 'var(--kodact-brand-deep)'],
+  // VS Code chart hues -> KodAct semantics
+  [/var\(--vscode-charts-red\)/g, 'var(--kodact-danger)'],
+  [/var\(--vscode-charts-green\)/g, 'var(--kodact-success)'],
+  [/var\(--vscode-charts-yellow\)/g, 'var(--kodact-warning)'],
+  [/var\(--vscode-charts-blue\)/g, 'var(--kodact-info)'],
+  [/var\(--vscode-charts-orange\)/g, 'var(--kodact-tool-accent)'],
+  [/var\(--vscode-charts-purple\)/g, 'var(--kodact-tool-accent-alt)'],
   [/var\(--vscode-charts-foreground\)/g, 'var(--app-chart-8)'],
-  [/var\(--vscode-errorForeground\)/g, 'var(--forge-danger)'],
-  // Typography. Forge bundles its own faces so type is identical in every
+  [/var\(--vscode-errorForeground\)/g, 'var(--kodact-danger)'],
+  // Typography. KodAct bundles its own faces so type is identical in every
   // environment; the official build inherits whatever the host has installed.
-  [/var\(--vscode-chat-font-family\)/g, 'var(--forge-font-sans)'],
-  [/var\(--vscode-chat-font-size,\s*13px\)/g, 'var(--forge-font-size)'],
-  [/var\(--vscode-chat-font-size\)/g, 'var(--forge-font-size)'],
+  [/var\(--vscode-chat-font-family\)/g, 'var(--kodact-font-sans)'],
+  [/var\(--vscode-chat-font-size,\s*13px\)/g, 'var(--kodact-font-size)'],
+  [/var\(--vscode-chat-font-size\)/g, 'var(--kodact-font-size)'],
   // Generic families would fall back to whatever the machine has installed.
-  [/font-family:\s*system-ui,[^;}]*/g, 'font-family:var(--forge-font-sans)'],
+  [/font-family:\s*system-ui,[^;}]*/g, 'font-family:var(--kodact-font-sans)'],
   [/font-family:\s*monospace(?=\s*[;}])/g, 'font-family:var(--app-monospace-font-family)'],
   // Claude brand orange, hardcoded with alpha in the official build. These are
   // the leaks that matter: left alone they would put Claude's orange straight
-  // into Forge's onboarding and banners.
-  [/#d97757cc\b/gi, 'color-mix(in srgb, var(--forge-brand) 80%, transparent)'],
-  [/#d9775733\b/gi, 'color-mix(in srgb, var(--forge-brand) 20%, transparent)'],
-  [/#d977571a\b/gi, 'var(--forge-brand-subtle)'],
-  [/#eda38a1a\b/gi, 'var(--forge-brand-subtle)'],
-  [/#d97757\b/gi, 'var(--forge-brand)'],
-  [/#e1c08d\b/gi, 'var(--forge-warning)'],
+  // into KodAct's onboarding and banners.
+  [/#d97757cc\b/gi, 'color-mix(in srgb, var(--kodact-brand) 80%, transparent)'],
+  [/#d9775733\b/gi, 'color-mix(in srgb, var(--kodact-brand) 20%, transparent)'],
+  [/#d977571a\b/gi, 'var(--kodact-brand-subtle)'],
+  [/#eda38a1a\b/gi, 'var(--kodact-brand-subtle)'],
+  [/#d97757\b/gi, 'var(--kodact-brand)'],
+  [/#e1c08d\b/gi, 'var(--kodact-warning)'],
   // Literal colours used by the official build
   [/#0000(?![0-9a-fA-F])/g, 'transparent'],
-  [/#0003\b/gi, 'var(--forge-scrim-soft)'],
+  [/#0003\b/gi, 'var(--kodact-scrim-soft)'],
   [/#999(?![0-9a-fA-F])/gi, 'var(--app-secondary-foreground)'],
-  [/#c74e3933\b/gi, 'var(--forge-danger-surface)'],
-  // The MCP dialog's tints (IHCQeQ, reused by the Agent map): same alpha, Forge hue.
-  [/#c74e391a\b/gi, 'color-mix(in srgb, var(--forge-danger) 10%, transparent)'],
-  [/#c74e394d\b/gi, 'color-mix(in srgb, var(--forge-danger) 30%, transparent)'],
-  [/#74c99133\b/gi, 'color-mix(in srgb, var(--forge-success) 20%, transparent)'],
-  [/#c74e39\b/gi, 'var(--forge-danger)'],
-  [/#74c991\b/gi, 'var(--forge-success)'],
-  [/#3b82f6\b/gi, 'var(--forge-info)'],
-  [/#fdff00cc\b/gi, 'var(--forge-warning)'],
-  [/#ffffff70\b/gi, 'color-mix(in srgb, var(--forge-on-brand) 44%, transparent)'],
+  [/#c74e3933\b/gi, 'var(--kodact-danger-surface)'],
+  // The MCP dialog's tints (IHCQeQ, reused by the Agent map): same alpha, KodAct hue.
+  [/#c74e391a\b/gi, 'color-mix(in srgb, var(--kodact-danger) 10%, transparent)'],
+  [/#c74e394d\b/gi, 'color-mix(in srgb, var(--kodact-danger) 30%, transparent)'],
+  [/#74c99133\b/gi, 'color-mix(in srgb, var(--kodact-success) 20%, transparent)'],
+  [/#c74e39\b/gi, 'var(--kodact-danger)'],
+  [/#74c991\b/gi, 'var(--kodact-success)'],
+  [/#3b82f6\b/gi, 'var(--kodact-info)'],
+  [/#fdff00cc\b/gi, 'var(--kodact-warning)'],
+  [/#ffffff70\b/gi, 'color-mix(in srgb, var(--kodact-on-brand) 44%, transparent)'],
   [/#ffffff1a\b/gi, 'var(--app-transparent-inner-border)'],
-  [/#00000026\b/gi, 'var(--forge-scrim-soft)'],
-  [/#0000001a\b/gi, 'var(--forge-scrim-soft)'],
-  [/#00000012\b/gi, 'var(--forge-scrim-faint)'],
+  [/#00000026\b/gi, 'var(--kodact-scrim-soft)'],
+  [/#0000001a\b/gi, 'var(--kodact-scrim-soft)'],
+  [/#00000012\b/gi, 'var(--kodact-scrim-faint)'],
   [/#000000bf\b/gi, 'var(--app-modal-background)'],
   // Tool rows: the diff's hover wash and expand-button border, the image preview scrim.
-  [/#0000000d\b/gi, 'var(--forge-shadow-faint)'],
-  [/#ffffff4d\b/gi, 'color-mix(in srgb, var(--forge-on-brand) 30%, transparent)'],
+  [/#0000000d\b/gi, 'var(--kodact-shadow-faint)'],
+  [/#ffffff4d\b/gi, 'color-mix(in srgb, var(--kodact-on-brand) 30%, transparent)'],
   [/#000000d9\b/gi, 'var(--app-modal-background)'],
   [/#00000080\b/gi, 'var(--app-modal-background)'],
-  [/#fff(?![0-9a-fA-F])/gi, 'var(--forge-on-brand)'],
-  [/#000(?![0-9a-fA-F])/gi, 'var(--forge-shadow-color)'],
+  [/#fff(?![0-9a-fA-F])/gi, 'var(--kodact-on-brand)'],
+  [/#000(?![0-9a-fA-F])/gi, 'var(--kodact-shadow-color)'],
 ];
 
 // ------------------------------------------------------------------ parsing ---
@@ -335,7 +335,7 @@ for (const [name, { hash, desc }] of Object.entries(MODULES)) {
  * Ported from the official Claude Code VS Code webview (module ${hash}).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-${name}__<local>.
  */
 `;
@@ -412,7 +412,7 @@ const ORDERED = Object.entries(MODULES)
   .sort((a, b) => a[1] - b[1])
   .map(([n]) => n);
 const index = `/*!
- * Official Claude Code UI, ported onto Forge tokens.
+ * Official Claude Code UI, ported onto KodAct tokens.
  * GENERATED by scripts/port-official-css.mjs -- do not edit by hand.
  */
 @import "./keyframes.css";

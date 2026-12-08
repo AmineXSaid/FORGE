@@ -1,6 +1,6 @@
 <template>
   <!--
-    The Changes pane (forge-desktop docs/DESIGN.md §4): the working tree
+    The Changes pane (kodact-desktop docs/DESIGN.md §4): the working tree
     against HEAD for the window's project.
     - The files, with a mono status letter and their line counts.
     - The selected file's diff as GI's framed figure, captioned "Fig. N".
@@ -485,11 +485,11 @@ async function discard(): Promise<void> {
 }
 
 .fd-changes__line--added {
-  background: var(--forge-diff-added-surface);
+  background: var(--kodact-diff-added-surface);
 }
 
 .fd-changes__line--removed {
-  background: var(--forge-diff-removed-surface);
+  background: var(--kodact-diff-removed-surface);
 }
 
 .fd-changes__line--commented {

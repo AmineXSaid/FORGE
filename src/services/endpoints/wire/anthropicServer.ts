@@ -183,7 +183,7 @@ export function toAnthropicMessage(
     text = split.text;
   }
   if (thinking) {
-    content.push({ type: 'thinking', thinking, signature: 'forge-bridge-unsigned' });
+    content.push({ type: 'thinking', thinking, signature: 'kodact-bridge-unsigned' });
   }
 
   const calls: { id?: string; name: string; args: string; signature?: string }[] = (message.tool_calls ?? [])
@@ -313,7 +313,7 @@ export async function serveAnthropic(
   } catch {
     sendJson(res, 400, {
       type: 'error',
-      error: { type: 'invalid_request_error', message: 'Forge relay: request body was not JSON.' },
+      error: { type: 'invalid_request_error', message: 'KodAct relay: request body was not JSON.' },
     });
     return;
   }

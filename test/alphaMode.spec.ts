@@ -1,12 +1,12 @@
 /**
  * 48b: the Alpha mode switch, in its six places.
  *
- * Host: `ClaudeAgentService.setAlphaMode` -- persist to `~/.forge.json`, cache
+ * Host: `ClaudeAgentService.setAlphaMode` -- persist to `~/.kodact.json`, cache
  * for the hooks' synchronous reads, broadcast, and close no channel. Config:
- * the key is whitelisted with its type, and lands in Forge's own file, never
- * the CLI's `~/.claude/forge.json`. Init: `alphaModeEnabled` is read back.
+ * the key is whitelisted with its type, and lands in KodAct's own file, never
+ * the CLI's `~/.claude/kodact.json`. Init: `alphaModeEnabled` is read back.
  * Webview: the transport patches its config, follows the broadcast, and turns
- * a `forge_guard_note` into one stream event only when the channel has one.
+ * a `kodact_guard_note` into one stream event only when the channel has one.
  */
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -80,11 +80,11 @@ describe('set_alpha_mode (host)', () => {
     });
 });
 
-describe('~/.forge.json, never the CLI settings', () => {
+describe('~/.kodact.json, never the CLI settings', () => {
     let home: string;
     let saved: Record<string, string | undefined>;
     beforeEach(() => {
-        home = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-alpha-'));
+        home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-alpha-'));
         saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
         process.env.HOME = home;
         process.env.USERPROFILE = home;
@@ -102,13 +102,13 @@ describe('~/.forge.json, never the CLI settings', () => {
         writeFile: async (uri: { fsPath: string }, data: Uint8Array) => fs.writeFileSync(uri.fsPath, data),
     } as any;
 
-    it('set -> ~/.forge.json -> read back at init; the CLI flag layer never sees it', async () => {
+    it('set -> ~/.kodact.json -> read back at init; the CLI flag layer never sees it', async () => {
         const config = new ConfigurationService(fileSystem);
         await (config as any)._ready;
         await config.updateExtensionConfig('alphaMode', true);
-        expect(JSON.parse(fs.readFileSync(path.join(home, '.forge.json'), 'utf8')).alphaMode).toBe(true);
+        expect(JSON.parse(fs.readFileSync(path.join(home, '.kodact.json'), 'utf8')).alphaMode).toBe(true);
         expect((await config.getExtensionConfig()).alphaMode).toBe(true);
-        const cliFlags = path.join(home, '.claude', 'forge.json');
+        const cliFlags = path.join(home, '.claude', 'kodact.json');
         if (fs.existsSync(cliFlags)) expect(fs.readFileSync(cliFlags, 'utf8')).not.toMatch(/alphaMode/);
         const settings = path.join(home, '.claude', 'settings.json');
         if (fs.existsSync(settings)) expect(fs.readFileSync(settings, 'utf8')).not.toMatch(/alphaMode/);

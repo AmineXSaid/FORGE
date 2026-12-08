@@ -1,11 +1,11 @@
 /**
- * The Forge output channel is readable (production audit, 2026-09-24).
+ * The KodAct output channel is readable (production audit, 2026-09-24).
  *
  * - Log lines and UI strings are English (80 log calls and two UI strings
  *   were Chinese). Source comments are left as they are.
  * - What happens once per message is trace: each stream event, each message
  *   either way, each request, each CLI debug line. The channel's own level
- *   decides whether they show; Forge no longer hides trace itself.
+ *   decides whether they show; KodAct no longer hides trace itself.
  * - The webview no longer `console.log`s every host message.
  * - The config probe logs a summary; the full object is trace.
  */

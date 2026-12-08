@@ -19,18 +19,18 @@ export const transport = new VSCodeTransport(atMentionEvents, selectionEvents);
  * threw `Unknown request type`, and the menu simply closed. A visible failure
  * would have named the cause in one click.
  *
- * @param label What the user asked for, used in the message: "Forge could not
+ * @param label What the user asked for, used in the message: "KodAct could not
  *              open Settings".
  */
 export function runHostAction(label: string, action: () => Promise<unknown>): void {
   void action().catch((error: unknown) => {
     const detail = error instanceof Error ? error.message : String(error);
-    console.error(`[Forge] ${label} failed:`, error);
+    console.error(`[KodAct] ${label} failed:`, error);
     // If even the notification cannot be delivered the host is gone, and the
     // console line above is all there is. Swallowing it here keeps that case
     // from becoming an unhandled rejection on top of the original failure.
     transport
-      .showNotification(`Forge could not ${label}. ${detail}`, 'error')
+      .showNotification(`KodAct could not ${label}. ${detail}`, 'error')
       .catch(() => {});
   });
 }

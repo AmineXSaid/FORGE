@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * An OpenAI-compatible gateway for the end-to-end runs: what Forge's relay
+ * An OpenAI-compatible gateway for the end-to-end runs: what KodAct's relay
  * talks to in place of the user's real gateway (omniroute, Ollama, ...).
  *
  *   node stub-gateway.mjs --port 11434
@@ -141,7 +141,7 @@ function plan(messages) {
   if (steps) {
     const done = messages.slice(lastPrompt + 1).filter((m) => m.role === 'tool').length;
     const step = steps[Math.min(done, steps.length - 1)];
-    // Realistic usage, so Forge's small-context warning stays out of the shots.
+    // Realistic usage, so KodAct's small-context warning stays out of the shots.
     return { ...(step.tool ? { tool: step.tool, say: step.say } : { text: step.text }), delayMs: 900, usage: { prompt_tokens: 18_000, completion_tokens: 160, total_tokens: 18_160 } };
   }
   const multi = lastPrompt >= 0 && EDITS.exec(promptOf(messages[lastPrompt]));

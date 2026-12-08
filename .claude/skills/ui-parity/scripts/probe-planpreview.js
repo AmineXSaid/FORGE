@@ -1,24 +1,24 @@
 /**
- * probe-planpreview.js -- measure Forge's plan preview page against the official one.
+ * probe-planpreview.js -- measure KodAct's plan preview page against the official one.
  *
  * The official plan preview is not built from index.css (so probe-oracle.js
  * cannot see it): the host fills its panel from an inline template (`zd$` in
  * extension.js). The harness serves that template at /oracle/plan-preview.html.
- * This probe renders it in an offscreen iframe the size of Forge's page, with
+ * This probe renders it in an offscreen iframe the size of KodAct's page, with
  * the same VS Code theme variables and the same content, then compares the
  * computed styles of each element pair.
  *
  * Run on `?page=plan-preview`, after the page received its content:
  *   const r = await eval(await (await fetch('/probes/probe-planpreview.js')).text())
  *
- * `font-family` is reported apart: Forge uses its own fonts by design.
+ * `font-family` is reported apart: KodAct uses its own fonts by design.
  * Options: window.__planProbe = { showCommentUi: true } also measures the
  * floating comment button and box (both shown for the measurement).
  */
 (async () => {
   const opts = window.__planProbe || {};
-  const root = document.querySelector('.forge-plan-preview');
-  if (!root) return { error: 'no .forge-plan-preview on this page' };
+  const root = document.querySelector('.kodact-plan-preview');
+  if (!root) return { error: 'no .kodact-plan-preview on this page' };
   const template = await (await fetch('/oracle/plan-preview.html')).text();
   const parsed = new DOMParser().parseFromString(template, 'text/html');
   const officialCss = [...parsed.querySelectorAll('style')].map((s) => s.textContent).join('\n');
@@ -27,8 +27,8 @@
 
   // The theme variables the harness page defines, and VS Code's host sheet.
   const themeCss = [...document.querySelectorAll('head style')].map((s) => s.textContent).join('\n');
-  // Forge's font faces, so the official side can be drawn in the same fonts:
-  // Forge never uses the host's fonts (by design), and comparing across fonts
+  // KodAct's font faces, so the official side can be drawn in the same fonts:
+  // KodAct never uses the host's fonts (by design), and comparing across fonts
   // would move every width and height that follows text.
   const fontFaces = [];
   for (const sheet of document.styleSheets) {
@@ -66,10 +66,10 @@
   iframe.style.width = `${frameWidth}px`;
   await new Promise((r) => setTimeout(r, 50));
 
-  // Same state on both sides: the same content, the banner as Forge shows it.
+  // Same state on both sides: the same content, the banner as KodAct shows it.
   doc.getElementById('content').innerHTML = root.querySelector('#content').innerHTML;
-  const forgeBanner = root.querySelector('#comment-banner');
-  doc.getElementById('comment-banner').style.display = getComputedStyle(forgeBanner).display;
+  const kodactBanner = root.querySelector('#comment-banner');
+  doc.getElementById('comment-banner').style.display = getComputedStyle(kodactBanner).display;
   const restore = [];
   if (opts.showCommentUi) {
     for (const id of ['comment-btn', 'comment-input']) {
@@ -91,11 +91,11 @@
     'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
     'width', 'height', 'min-height', 'max-height', 'box-shadow', 'z-index', 'vertical-align', 'cursor',
   ];
-  // The root is Forge's scroll container where the official scrolls the body.
+  // The root is KodAct's scroll container where the official scrolls the body.
   const ROOT_SKIP = new Set(['height', 'min-height', 'max-height', 'width']);
 
   const pairs = [
-    ['.forge-plan-preview', 'body'],
+    ['.kodact-plan-preview', 'body'],
     ['#comment-banner', '#comment-banner'],
     ['#comment-banner strong', '#comment-banner strong'],
     ['#comment-banner .banner-hint', '#comment-banner .banner-hint'],
@@ -111,7 +111,7 @@
     }
   }
 
-  // Colour is listed apart, as probe-oracle.js does: Forge's page gets its
+  // Colour is listed apart, as probe-oracle.js does: KodAct's page gets its
   // host defaults (code, blockquote) and buttons through its own tokens.
   const COLOUR = new Set([
     'color', 'background-color', 'border-top-color', 'border-bottom-color', 'border-left-color', 'box-shadow',
@@ -125,7 +125,7 @@
     const o = typeof os === 'string' ? (os === 'body' ? doc.body : doc.querySelector(os)) : os;
     const label = typeof fs === 'string' ? fs : `#content ${f.tagName.toLowerCase()}${f.className ? '.' + f.className : ''}`;
     if (!f || !o) {
-      rows.push({ el: label, missing: !f ? 'forge' : 'official' });
+      rows.push({ el: label, missing: !f ? 'kodact' : 'official' });
       continue;
     }
     const fc = getComputedStyle(f);
@@ -136,9 +136,9 @@
       if (f === root && ROOT_SKIP.has(p)) continue;
       const a = fc.getPropertyValue(p);
       const b = oc.getPropertyValue(p);
-      if (a !== b) (COLOUR.has(p) ? colours : diffs)[p] = `forge ${a} | official ${b}`;
+      if (a !== b) (COLOUR.has(p) ? colours : diffs)[p] = `kodact ${a} | official ${b}`;
     }
-    if (fc.fontFamily !== oc.fontFamily) fonts.push({ el: label, forge: fc.fontFamily, official: oc.fontFamily });
+    if (fc.fontFamily !== oc.fontFamily) fonts.push({ el: label, kodact: fc.fontFamily, official: oc.fontFamily });
     if (Object.keys(colours).length) colourRows.push({ el: label, diffs: colours });
     if (Object.keys(diffs).length) rows.push({ el: label, diffs });
     else clean++;

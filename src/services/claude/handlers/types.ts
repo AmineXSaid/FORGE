@@ -35,7 +35,7 @@ export interface HandlerContext {
     agentService: IClaudeAgentService;
     webViewService: IWebViewService;
     /**
-     * Present so handlers can tell whether Forge is pointed at someone else's
+     * Present so handlers can tell whether KodAct is pointed at someone else's
      * gateway. With no profile active it reports nothing and every handler
      * behaves exactly as before.
      */

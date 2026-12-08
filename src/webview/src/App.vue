@@ -1,12 +1,12 @@
 <template>
   <!-- The plan preview is a page of its own, in its own panel (step 17). -->
   <PlanPreviewPage v-if="currentPage === 'plan-preview'" />
-  <!-- Forge Desktop's window: sidebar, chat and Changes in one page. -->
+  <!-- KodAct Desktop's window: sidebar, chat and Changes in one page. -->
   <DesktopShell v-else-if="currentPage === 'desktop'" />
   <div
     v-else
     class="app-wrapper"
-    :class="{ 'forge-handoff': handingOff, 'forge-arrive-pending': arriving === 'pending', 'forge-arrive': arriving === 'playing' }"
+    :class="{ 'kodact-handoff': handingOff, 'kodact-arrive-pending': arriving === 'pending', 'kodact-arrive': arriving === 'playing' }"
   >
     <main class="app-main">
       <div class="page-container">
@@ -54,8 +54,8 @@ import ChatPage from './pages/ChatPage.vue';
 import SettingsPage from './pages/SettingsPage.vue';
 import PlanPreviewPage from './pages/PlanPreviewPage.vue';
 import DesktopShell from './desktop/DesktopShell.vue';
-import MermaidViewer from './components/forge/MermaidViewer.vue';
-import './styles/forge-theme.css';
+import MermaidViewer from './components/kodact/MermaidViewer.vue';
+import './styles/kodact-theme.css';
 import { useRuntime } from './composables/useRuntime';
 import { RuntimeKey } from './composables/runtimeContext';
 import { transport, runHostAction } from './core/runtimeTransport';
@@ -63,7 +63,7 @@ import { transport, runHostAction } from './core/runtimeTransport';
 
 type PageName = 'sessions' | 'chat' | 'settings' | 'plan-preview' | 'desktop';
 
-const bootstrap = window.FORGE_BOOTSTRAP;
+const bootstrap = window.KODACT_BOOTSTRAP;
 const initialPage = (bootstrap?.page as PageName | undefined) ?? 'chat';
 const currentPage = ref<PageName>(initialPage);
 const pageAnimation = ref({ opacity: 1, x: 0 });
@@ -129,7 +129,7 @@ const isSessionsView = initialPage === 'sessions';
 const handingOff = ref(false);
 
 /** Opened from the activity bar, not as an editor tab: its side bar may close. */
-const fromView = window.FORGE_BOOTSTRAP?.host === 'sidebar';
+const fromView = window.KODACT_BOOTSTRAP?.host === 'sidebar';
 
 function handOff(options: { newConversation?: boolean; sessionId?: string; groupId?: string }) {
   // Both in the same frame, deliberately: the request is what makes the chat

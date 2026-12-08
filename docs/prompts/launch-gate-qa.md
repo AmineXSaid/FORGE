@@ -1,13 +1,13 @@
-# Launch gate: the release QA prompt for Forge
+# Launch gate: the release QA prompt for KodAct
 
-Paste everything below the line into a fresh agent session opened on the Forge
+Paste everything below the line into a fresh agent session opened on the KodAct
 repository (Claude Code, with shell, file and browser tools). It is written to
 find what would become a bug report after launch, prove each finding, and end in
 a GO / NO-GO. It changes nothing in the product.
 
 ---
 
-You are the release gate for **Forge**, a VS Code extension that runs the real
+You are the release gate for **KodAct**, a VS Code extension that runs the real
 Claude Code CLI behind a clone of the official Claude Code UI, against endpoints
 the user sets up (Ollama, LM Studio, vLLM, llama.cpp, Jan, company gateways,
 Anthropic-compatible APIs). Your job is to decide whether this build can ship
@@ -22,7 +22,7 @@ to users without generating bug reports, and to prove every statement you make.
    screenshot you took. A claim without evidence is UNVERIFIED, never PASS.
 3. **Real product, isolated.** Test the packaged VSIX in an isolated VS Code:
    its own `--user-data-dir` and `--extensions-dir`, and `HOME`/`USERPROFILE`
-   set to a temp folder (Forge writes `~/.claude/forge.json` and the CLI reads
+   set to a temp folder (KodAct writes `~/.claude/kodact.json` and the CLI reads
    `~/.claude/projects`, so without it you test the developer's history, not a
    fresh install). Never touch or close the developer's own VS Code windows:
    close your instance by its exact window title only.
@@ -41,12 +41,12 @@ Run and record the output of each:
 
 ```
 pnpm install --frozen-lockfile
-pnpm run lint:forge
+pnpm run lint:kodact
 pnpm run typecheck:all
 pnpm test
 pnpm run build
 pnpm run lint:dist
-pnpm exec vsce package --no-dependencies -o <tmp>/forge.vsix
+pnpm exec vsce package --no-dependencies -o <tmp>/kodact.vsix
 ```
 
 Gate: all pass. Note the test count and any skipped specs, and read why each
@@ -64,23 +64,23 @@ Drive the workbench and the webviews over CDP (`--remote-debugging-port`,
 are out-of-process frames).
 
 Check, and capture evidence for each:
-1. The Forge chat opens on the welcome page with "Set up an endpoint". No
+1. The KodAct chat opens on the welcome page with "Set up an endpoint". No
    model menu offers Claude tiers anywhere.
 2. "Set up an endpoint": the local server is detected ("running now"); choosing
    it asks a name, then the model; no address, no key. The embedding model is
    not offered.
 3. After choosing the model: a check runs, the profile is saved in user
-   `settings.json` as `forge.endpoints.<name>` with `model`, and
-   `forge.endpointProfile` is set without clicking any toast.
+   `settings.json` as `kodact.endpoints.<name>` with `model`, and
+   `kodact.endpointProfile` is set without clicking any toast.
 4. The chat replaces the welcome page. Send "hi": an answer arrives, and the
    stub's log shows only the chosen model id (never `claude-*`).
 5. Reload the window: still on the chat, same pair selected, history listed.
 6. Remove all endpoints: the welcome page returns, sending is impossible, and
    nothing reaches `api.anthropic.com` (block it at the firewall or check the
    CLI log).
-7. Point `forge.endpointProfile` at a name that does not exist and send: a
+7. Point `kodact.endpointProfile` at a name that does not exist and send: a
    clear error in the chat, no silent fallback, no "Please run /login".
-8. "Open Forge in Terminal" (the "/" menu row and the `$ forge` banner): the
+8. "Open KodAct in Terminal" (the "/" menu row and the `$ kodact` banner): the
    terminal CLI answers on the same endpoint. It must never print
    "Not logged in · Please run /login". With no endpoint, it must refuse with a
    message instead of starting a CLI.
@@ -93,12 +93,12 @@ back, whether the menu stays open. Record a table
 `surface | row | action | expected | observed | verdict`.
 
 - Composer: "+" menu (Upload, Add context, Browse the web only when
-  supported), "/" menu (every `registerAction` row the official has and Forge
+  supported), "/" menu (every `registerAction` row the official has and KodAct
   keeps; the dynamic slash-command rows), model menu (endpoint + model pairs
   only; effort only for pairs that support it; Ultracode only with `xhigh`;
   fast mode only when supported), mode menu (Manual, Edit automatically, Plan,
   Bypass permissions).
-- Bypass permissions: with `forge.allowDangerouslySkipPermissions` off,
+- Bypass permissions: with `kodact.allowDangerouslySkipPermissions` off,
   choosing it shows a modal warning; declining changes nothing; accepting writes
   the setting to user settings and the conversation continues in bypass from
   the next message (a command runs with no prompt). A managed policy with
@@ -138,7 +138,7 @@ Start the harness (`node .claude/skills/ui-parity/scripts/harness.mjs --port
 8771 --ref <official index.css>`, run from the repository you are testing) and
 run `probe-oracle.js` on each ported surface: composer, "/" menu, model menu,
 mode menu, sessions dropdown, sessions view, permission prompt, transcript,
-welcome. Gate: 0 structural diffs, or each diff listed in `docs/forge-design.md`
+welcome. Gate: 0 structural diffs, or each diff listed in `docs/kodact-design.md`
 as an intended divergence. Colour differences are expected (Pajamas purple).
 
 ## Phase 4: security (the webview is untrusted input)
@@ -153,11 +153,11 @@ like `__proto__`) and confirm a refusal with no side effect. Specifically:
   command and arguments from the webview. Treat an unrestricted process spawn
   reachable from the webview as a **blocker** unless proven unreachable.
 - Workspace settings: a repository's `.vscode/settings.json` can set
-  `forge.endpoints` (including `exec` credential helpers and transform
-  modules), `forge.cliArgs` and `forge.environmentVariables`. Open such a
+  `kodact.endpoints` (including `exec` credential helpers and transform
+  modules), `kodact.cliArgs` and `kodact.environmentVariables`. Open such a
   repository in an untrusted window and report what runs.
 - Secrets: tokens are in the OS keychain, `settings.json` holds only
-  `${secret:…}` references, and no token appears in the Forge output channel
+  `${secret:…}` references, and no token appears in the KodAct output channel
   (custom environment variables included).
 - `open_config_file`, `open_file`, `reveal_chat`, `rename_session`,
   `rewind_code`, `fork_conversation`, `open_claude_in_terminal`, plugin and

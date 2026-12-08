@@ -18,7 +18,7 @@ const show = (lines: TermLine[]) => lines.map((line) => line.map((s) => (s.cls ?
 
 describe('jsonLines', () => {
 	it('colours keys, strings, numbers, literals and punctuation', () => {
-		expect(show(jsonLines('  "id": 42, "ok": true, "name": "forge", "x": null'))).toEqual([
+		expect(show(jsonLines('  "id": 42, "ok": true, "name": "kodact", "x": null'))).toEqual([
 			[
 				'  ',
 				'fterm-tok-key:"id"',
@@ -36,7 +36,7 @@ describe('jsonLines', () => {
 				'fterm-tok-key:"name"',
 				'fterm-tok-punct::',
 				' ',
-				'fterm-tok-string:"forge"',
+				'fterm-tok-string:"kodact"',
 				'fterm-tok-punct:,',
 				' ',
 				'fterm-tok-key:"x"',

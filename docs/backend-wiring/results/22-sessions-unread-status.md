@@ -1,7 +1,7 @@
 # Step 22: Unread and status dot — results
 
 Wires `set_session_unread` and the `session_states_update` feed, ports the
-official status dot (`vG`), and deletes Forge's own `~/.forge.json` unread.
+official status dot (`vG`), and deletes KodAct's own `~/.kodact.json` unread.
 
 ## What the bundle actually says
 
@@ -33,8 +33,8 @@ push — noted in the skill's limits below).
    "follow the bundle".
 2. **"All four dots render."** Five states exist in the class map
    (`running`, `waiting`, `idle`, `unread`, `failed`) but `lH0` never returns
-   `failed`, and the `statusDotElsewhere` ring needs a second surface Forge does
-   not have. Four are reachable in Forge.
+   `failed`, and the `statusDotElsewhere` ring needs a second surface KodAct does
+   not have. Four are reachable in KodAct.
 3. **"Opening an unread session clears it"** is only half the trigger set. The
    official's automatic rule is *visibility*-driven: a turn finishing while the
    webview is **hidden** marks the active conversation unread; the webview
@@ -46,13 +46,13 @@ push — noted in the skill's limits below).
 > on the step-23 tree built from `c4d34a2` (`dist/media/main.js` 1 905 183 bytes,
 > confirmed to contain `set_session_unread` and `gitBranch` and **not**
 > `rewind_code`). Every row below was either clicked in `?mockSessions` with its
-> request read back out of `__forgeSent`, or driven as an explicit payload; the
+> request read back out of `__kodactSent`, or driven as an explicit payload; the
 > two rows that cannot be clicked are labelled for what they are. The verdicts
 > are no longer provisional.
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| Mark as unread (row action) | `{type:"set_session_unread",sessionKey:"aaaaaaaa-0000-4000-8000-000000000001",unread:true}` | `__forgeUnreadLog` `changed:true`; key written to `forge.mock.unreadSessionKeys`; feed rebroadcast | row gains `fg-statusdot__statusDot fg-statusdot__statusDotUnread`, `title="Unread"`; title flips to "Mark as read"; **dropdown stays open** | works |
+| Mark as unread (row action) | `{type:"set_session_unread",sessionKey:"aaaaaaaa-0000-4000-8000-000000000001",unread:true}` | `__kodactUnreadLog` `changed:true`; key written to `kodact.mock.unreadSessionKeys`; feed rebroadcast | row gains `fg-statusdot__statusDot fg-statusdot__statusDotUnread`, `title="Unread"`; title flips to "Mark as read"; **dropdown stays open** | works |
 | Mark as read (row action) | `{type:"set_session_unread",…,unread:false}` | `changed:true`; key removed; feed rebroadcast | dot element gone; dropdown stays open | works |
 | Open an unread row | **none** | — | conversation opens, dropdown closes, **the dot stays** | works — *see the correction below; the earlier claim that this sends `unread:false` was wrong* |
 | Turn finishes while hidden | `{type:"set_session_unread",…,unread:true}` | key appended | row shows `unread` | spec-verified (`test/sessionUnread.spec.ts`); not clickable — the harness pane cannot be hidden while a stub turn runs |
@@ -74,7 +74,7 @@ four: the transport method (`@3322067`), `SessionStore.setSessionUnread`
 (`@3560470`), `reportActiveSessionUnread` (`@3560158`, the visibility effect),
 and the list's bulk callback `s=H0((Y0,d0)=>{for(let v0 of Y0)$.setSessionUnread(v0,d0)})`
 (`@5209046`, the manual mark). Nothing in the open path touches unread, and
-Forge's ported effect only clears on `visible && hasUnseenCompletion`. **Forge's
+KodAct's ported effect only clears on `visible && hasUnseenCompletion`. **KodAct's
 code was right and the results row was an untested assumption** — this is a docs
 fix, not a code change. The file's own "Three step-file claims corrected" §3
 already said as much; the table contradicted it.
@@ -90,7 +90,7 @@ Unread is **not an SDK concept**. `@anthropic-ai/claude-agent-sdk@0.3.274`
 exposes nothing for it: there is no unread field on `SDKSessionInfo`, no option
 on `ListSessionsOptions` / `GetSessionInfoOptions` / `SessionMutationOptions`,
 and nothing on `Query`. The official keeps it entirely in the extension's
-`globalState`, and so does Forge. Checked by `--sdk` search for `unread`,
+`globalState`, and so does KodAct. Checked by `--sdk` search for `unread`,
 `sessionKey` and `states`: no matches outside unrelated symbols.
 
 `SDKSessionInfo` fields as they stand after step 20 (which put the lister on the
@@ -123,7 +123,7 @@ SDK), with where each one surfaces:
   Note for later steps: the build takes ~17 minutes, and the profile says why —
   `vite:svg-icons load (99%, 1031.7s, 3927 calls)` and
   `@tailwindcss/vite:generate:build transform (90%, 938.2s, 63 calls)`. That is
-  a build-tooling problem, not a Forge one, but it dominates every gate run.
+  a build-tooling problem, not a KodAct one, but it dominates every gate run.
 
 ## Outstanding
 
@@ -148,10 +148,10 @@ Run with `harness.mjs --port 8735 --ref …/webview/index.css`, page
 | --- | --- | --- |
 | Sessions dropdown, rows listed, no dot (`.fg-sessionsdropdown__dropdown`) | **0** (43 checked / 43 clean) | 4 |
 | Sessions dropdown, one row unread (dot rendered) | **0** (44 / 44) | 5 |
-| Sessions dropdown, loading state (`__forgeListDelayMs=4000`, spinner + "Loading sessions…") | **0** (44 / 44) | 5 |
+| Sessions dropdown, loading state (`__kodactListDelayMs=4000`, spinner + "Loading sessions…") | **0** (44 / 44) | 5 |
 
 `classesNotInOfficialCss: []`, `missingTwin: 0`, `truncated: false` on all three.
-`modulesWithoutHash: ["wordmark"]` is the Forge logo module and is expected.
+`modulesWithoutHash: ["wordmark"]` is the KodAct logo module and is expected.
 
 **This is the sessions-dropdown-with-rows baseline** the later steps compare
 against: **43/43 plain, 44/44 with a status dot.**
@@ -197,14 +197,14 @@ unread while visible.
 
 | Row | Reason |
 | --- | --- |
-| `liveElsewhereSessions` / the `statusDotElsewhere` ring | Needs a second surface (another window, terminal, Claude Desktop). Forge is one webview; the official's own receiver ignores the field when absent, so this is the official's no-second-surface behaviour. |
-| `sessions` (the per-tab state list) and `activeSessionId` | The official's session **tabs**. Forge has no session tabs; `update_session_state` and the tab badge are the multi-surface half of this step. |
+| `liveElsewhereSessions` / the `statusDotElsewhere` ring | Needs a second surface (another window, terminal, Claude Desktop). KodAct is one webview; the official's own receiver ignores the field when absent, so this is the official's no-second-surface behaviour. |
+| `sessions` (the per-tab state list) and `activeSessionId` | The official's session **tabs**. KodAct has no session tabs; `update_session_state` and the tab badge are the multi-surface half of this step. |
 | `statusDotFailed` | In the official's class map, but `lH0` never returns `failed`. Shipping the class without a producer would be a row with no backend (rule 7). |
 | Session groups, multi-select, "Add to group" | `out-of-scope.md`; they are the rest of the context menu the unread row lives in. |
 
 ## Scope note the user can revert
 
-The official's manual toggle is a **context-menu row** (`mH0`). Forge's dropdown
+The official's manual toggle is a **context-menu row** (`mH0`). KodAct's dropdown
 has no context menu, and porting one would drag in multi-select and groups. On
 the user's decision the toggle is a **row action button** beside Rename and
 Archive, using `UnreadIcon.vue` — heroicons `envelope`, the same family and
@@ -221,13 +221,13 @@ untouched by that.
   and that spec's fake `agentService` had no such method. Fixed by completing
   the fake (one line), since the real service always has it.
 - Step 21 never wired the `session_archive_changed` push into the webview; a
-  single-window Forge updates its own store, so nothing is broken, but a second
+  single-window KodAct updates its own store, so nothing is broken, but a second
   surface would not see archives.
 - The other open items from steps 16–19 are unchanged.
 
 ## VS Code checklist for the user (unverified — the harness cannot prove the CLI side)
 
-1. Open a conversation, send a prompt, and hide the Forge view before the turn
+1. Open a conversation, send a prompt, and hide the KodAct view before the turn
    finishes. **Expected:** when you reopen the view, that row carried an unread
    dot, and showing the view clears it.
 2. In the dropdown, click the envelope on any row. **Expected:** the row gains
@@ -236,4 +236,4 @@ untouched by that.
    `globalState`, not in the webview.
 4. Open the same repo from a `.claude/worktrees/<name>` checkout. **Expected:**
    the same unread list, because `A7$` strips the worktree segment.
-5. Confirm `~/.forge.json` no longer gains an `unreadSessionIds` key.
+5. Confirm `~/.kodact.json` no longer gains an `unreadSessionIds` key.

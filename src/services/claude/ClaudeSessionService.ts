@@ -128,7 +128,7 @@ export function getProjectHistoryDir(cwd: string): string {
  *
  * A conversation that never carried a message has an id -- the CLI names it
  * in its first `system/init` -- but no transcript, and `--resume` of that id
- * fails with "No conversation found with session ID". Forge relaunches idle
+ * fails with "No conversation found with session ID". KodAct relaunches idle
  * channels when the endpoint changes (picking another model in a fresh
  * conversation does it), so this is checked before every resume. The id is
  * validated before it touches the filesystem (B3): anything but a UUID is
@@ -215,7 +215,7 @@ async function readJSONL(filePath: string): Promise<SessionMessage[]> {
 
 /**
  * 48b: the guard notes a transcript row carries, as one-line rows for the
- * chat -- the reload half of what `forge_guard_note` shows live, and the
+ * chat -- the reload half of what `kodact_guard_note` shows live, and the
  * equivalent of AlphaCode's `session/render.rs`.
  *
  * Measured on CLI 2.1.274 (`cliGuardsE2E`): a hook's `additionalContext` (the
@@ -227,7 +227,7 @@ async function readJSONL(filePath: string): Promise<SessionMessage[]> {
  */
 export interface GuardNoteRow {
     type: "user";
-    message: { role: "user"; content: [{ type: "forge_note"; kind: GuardNoteKind; text: string }] };
+    message: { role: "user"; content: [{ type: "kodact_note"; kind: GuardNoteKind; text: string }] };
     uuid: string;
     session_id: string;
     parent_tool_use_id: null;
@@ -253,7 +253,7 @@ export function guardNotesFrom(msg: SessionMessage): GuardNoteRow[] {
     const kinds = texts.flatMap((t) => guardMarkersIn(t));
     return kinds.map((kind, i) => ({
         type: "user" as const,
-        message: { role: "user" as const, content: [{ type: "forge_note" as const, kind, text: guardNoteText(kind) }] as [{ type: "forge_note"; kind: GuardNoteKind; text: string }] },
+        message: { role: "user" as const, content: [{ type: "kodact_note" as const, kind, text: guardNoteText(kind) }] as [{ type: "kodact_note"; kind: GuardNoteKind; text: string }] },
         uuid: `${msg.uuid}#note${i}`,
         session_id: msg.sessionId,
         parent_tool_use_id: null,
@@ -442,7 +442,7 @@ export class ClaudeSessionService implements IClaudeSessionService {
      * 列出指定工作目录的所有会话
      *
      * The official host reads the list through the SDK (`Lb$` is the bundled
-     * SDK's `listSessions`) and maps `SDKSessionInfo` onto the rows, so Forge
+     * SDK's `listSessions`) and maps `SDKSessionInfo` onto the rows, so KodAct
      * calls the same API rather than re-deriving `customTitle`, `gitBranch`,
      * `fileSize`, `tag` and `createdAt` from the transcript itself. The SDK
      * already prefers the latest `custom-title` line for `summary` and drops
@@ -529,7 +529,7 @@ export class ClaudeSessionService implements IClaudeSessionService {
     /**
      * The official reads the subagent's JSONL through its own store
      * (`X.readSessionForHost($,(z,W)=>Jf$(z,Q,W,void 0,J))`, extension.js
-     * @3049731). Forge reads it through the SDK, as fork and rename do:
+     * @3049731). KodAct reads it through the SDK, as fork and rename do:
      * `getSubagentMessages(sessionId, agentId, {dir})` (sdk.d.ts L866), with
      * `dir` the workspace -- the project the session was listed from.
      */

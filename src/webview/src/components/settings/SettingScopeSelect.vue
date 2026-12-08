@@ -139,9 +139,9 @@ const badgeClass = computed(() => {
 :deep(.scope-select-content) {
   z-index: 1000;
   min-width: 120px;
-  /* An overlay: one tonal step up and a hairline, no shadow (forge-style). */
-  background-color: var(--forge-overlay);
-  border: 1px solid var(--forge-outline);
+  /* An overlay: one tonal step up and a hairline, no shadow (kodact-style). */
+  background-color: var(--kodact-overlay);
+  border: 1px solid var(--kodact-outline);
   border-radius: 6px;
   padding: 4px;
 }

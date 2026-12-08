@@ -3,8 +3,8 @@
  *
  * AlphaCode shows each automatic follow-up as a one-line system notice and
  * hides the model-facing text, live and on reload (`auto_poke_display_summary`,
- * `todo.rs`; `session/render.rs`). Forge does the same: every guard message
- * to the model starts with a stable marker, `[Forge check: <kind> — not a user
+ * `todo.rs`; `session/render.rs`). KodAct does the same: every guard message
+ * to the model starts with a stable marker, `[KodAct check: <kind> — not a user
  * message]`, the host tells the chat which kind fired, and the session loader
  * finds the same marker in the transcript's `hook_additional_context`.
  *
@@ -20,15 +20,15 @@ export function isGuardNoteKind(value: unknown): value is GuardNoteKind {
   return typeof value === 'string' && (GUARD_NOTE_KINDS as readonly string[]).includes(value);
 }
 
-/** The prefix every guard send-back carries, so the model reads it as Forge's, not the user's. */
+/** The prefix every guard send-back carries, so the model reads it as KodAct's, not the user's. */
 export function guardMarker(kind: GuardNoteKind): string {
-  return `[Forge check: ${kind} — not a user message]`;
+  return `[KodAct check: ${kind} — not a user message]`;
 }
 
 /** Every marker in a text, in order: one hook result can carry several. */
 export function guardMarkersIn(text: string): GuardNoteKind[] {
   const kinds: GuardNoteKind[] = [];
-  for (const m of text.matchAll(/\[Forge check: ([a-z-]+) — not a user message\]/g)) {
+  for (const m of text.matchAll(/\[KodAct check: ([a-z-]+) — not a user message\]/g)) {
     if (isGuardNoteKind(m[1])) kinds.push(m[1]);
   }
   return kinds;

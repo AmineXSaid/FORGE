@@ -44,7 +44,7 @@
 - [x] Port `L45` into the modal (DOM, class, copy).
 - [x] Option 2 answers the request with the re-targeted `updatedPermissions`.
 - [x] Port the "Permission rules" dialog (`kU0`) and open it from "/" → Permissions.
-- [x] Mock host: `__forgeSeedPermission()` with suggestions; record the answers and the rules.
+- [x] Mock host: `__kodactSeedPermission()` with suggestions; record the answers and the rules.
 
 ## Validate
 - [x] Gates pass.

@@ -7,7 +7,7 @@
  * shape class for class, so a renderer here can be checked against its source:
  * the bundle name is on every class.
  *
- * Copy is the official's, with "Claude" read as "Forge" where it names the
+ * Copy is the official's, with "Claude" read as "KodAct" where it names the
  * assistant (the plan header); product names such as Claude in Chrome stay.
  */
 import { Fragment, h, type VNodeChild } from 'vue';
@@ -60,7 +60,7 @@ export abstract class ToolRenderer {
   }
 
   /**
-   * The official draws input and output as an IN / OUT grid of plain text; Forge
+   * The official draws input and output as an IN / OUT grid of plain text; KodAct
    * draws the same rows on its terminal surface (ToolIO.vue): JSON coloured,
    * ANSI kept, long text collapsed behind "Show N more lines".
    */
@@ -167,10 +167,10 @@ class ArtifactRenderer extends ToolRenderer {
 }
 
 /**
- * `cT` (module F2hEIg), with Forge's terminal as its body.
+ * `cT` (module F2hEIg), with KodAct's terminal as its body.
  *
  * The header and the rejection line are the official's. Where the official
- * prints an IN / OUT grid of plain text, Forge draws a terminal: a prompt and a
+ * prints an IN / OUT grid of plain text, KodAct draws a terminal: a prompt and a
  * syntax-coloured command, then the output with its ANSI colours, newest lines
  * in view (TerminalBlock.vue).
  */
@@ -417,11 +417,11 @@ class ExitPlanModeRenderer extends ToolRenderer {
   header(ctx: ToolRenderContext, input: Input): VNodeChild {
     if (input?.planFilePath) {
       return [
-        nameText('Forge’s Plan '),
+        nameText('KodAct’s Plan '),
         secondary([actionLink(() => ctx.fileOpener.open(input.planFilePath), basename(input.planFilePath))]),
       ];
     }
-    return nameText(input?.plan ? 'Forge’s Plan' : 'Plan Mode');
+    return nameText(input?.plan ? 'KodAct’s Plan' : 'Plan Mode');
   }
   body(_ctx: ToolRenderContext, _input: Input, result: Result): VNodeChild {
     const approved = result && !result.is_error;

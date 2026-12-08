@@ -1,5 +1,5 @@
 /**
- * "Open Forge in Terminal": the official `claude-vscode.terminal.open` command,
+ * "Open KodAct in Terminal": the official `claude-vscode.terminal.open` command,
  * ported.
  *
  * The official host answers `open_claude_in_terminal` by validating the webview's
@@ -11,7 +11,7 @@
  *
  * **One deliberate divergence.** The official resolves `claude` on PATH
  * (`PX("claude", true)`) and falls back to the bare name `claude` whenever the
- * shell can be trusted to find it. Forge ships its own native binary inside the
+ * shell can be trusted to find it. KodAct ships its own native binary inside the
  * extension (`cliLaunch.ts`), so there is nothing on PATH to fall back to and the
  * absolute path is always quoted for the detected shell. That is also the point:
  * the terminal must run the same binary the SDK session runs, not whatever a
@@ -40,18 +40,18 @@ export const INVALID_REQUEST_MESSAGE =
   'open_claude_in_terminal: only a bare slash command and --resume <session id> can be passed from the webview';
 
 /**
- * Forge's counterpart to the official `Xa$`. The official blocks a PowerShell
- * launch it cannot resolve; Forge blocks the one path shape Command Prompt
+ * KodAct's counterpart to the official `Xa$`. The official blocks a PowerShell
+ * launch it cannot resolve; KodAct blocks the one path shape Command Prompt
  * cannot be handed safely, because `%` is expanded even inside double quotes and
  * there is no escape for it on an interactive command line.
  */
 export const UNQUOTABLE_FOR_CMD_MESSAGE =
-  "Forge's Claude CLI sits at a path containing '%' or '!', which Command Prompt expands instead of passing through, so the launch was blocked. " +
+  "KodAct's Claude CLI sits at a path containing '%' or '!', which Command Prompt expands instead of passing through, so the launch was blocked. " +
   'Set `terminal.integrated.defaultProfile.windows` to PowerShell or Git Bash, or install the extension under a path without those characters.';
 
 /** The same refusal for a host-side argument, such as the settings file. */
 export const UNQUOTABLE_ARGUMENT_FOR_CMD_MESSAGE =
-  "Forge's terminal settings file sits at a path containing '%', '!' or '\"', which Command Prompt cannot be handed safely, so the launch was blocked. " +
+  "KodAct's terminal settings file sits at a path containing '%', '!' or '\"', which Command Prompt cannot be handed safely, so the launch was blocked. " +
   'Set `terminal.integrated.defaultProfile.windows` to PowerShell or Git Bash.';
 
 /** A launch refused before a terminal was created. */
@@ -226,7 +226,7 @@ export function detectWindowsShell(profile: WindowsTerminalProfile): WindowsShel
 }
 
 /**
- * The official `Ja$`, with Forge's bundled binary in place of the PATH lookup.
+ * The official `Ja$`, with KodAct's bundled binary in place of the PATH lookup.
  * Only PowerShell needs the call operator; Command Prompt and an unrecognised
  * shell share the double-quoted form, and bash takes POSIX quoting.
  */
@@ -239,7 +239,7 @@ export function quoteExecutable(platform: string, executable: string, shell: Win
 }
 
 /**
- * A host-side argument (a file path Forge chose, never webview input) quoted
+ * A host-side argument (a file path KodAct chose, never webview input) quoted
  * for the shell that will read it. `shellQuote` is enough for what `JI0`
  * accepts, which needs no quoting at all; a path can hold spaces, backslashes
  * and quotes, and Command Prompt does not understand single quotes.
@@ -253,17 +253,17 @@ export function quoteArgument(platform: string, value: string, shell: WindowsShe
 
 /**
  * The command sent to the shell to start the CLI, with the binary and the
- * settings file named by environment variable (`FORGE_CLAUDE`,
- * `FORGE_SETTINGS`, set on the terminal) rather than spelled out.
+ * settings file named by environment variable (`KODACT_CLAUDE`,
+ * `KODACT_SETTINGS`, set on the terminal) rather than spelled out.
  *
- * The shell echoes what it is sent, and Forge's binary lives deep in the
+ * The shell echoes what it is sent, and KodAct's binary lives deep in the
  * extension folder: the full command filled four lines of paths between the
  * banner and the CLI. The official runs `claude` off PATH; this is as short as
  * a bundled binary gets, and the shell expands the paths itself, so they need
  * no quoting. POSIX shells start with `command`, which also keeps the line
  * from opening with a quote (`shouldDisposeAfterExecution`).
  */
-export const LAUNCH_ENV = { cli: 'FORGE_CLAUDE', settings: 'FORGE_SETTINGS' } as const;
+export const LAUNCH_ENV = { cli: 'KODACT_CLAUDE', settings: 'KODACT_SETTINGS' } as const;
 
 export function launchCommand(platform: string, shell: WindowsShellKind): string {
   if (platform === 'win32' && shell === 'powershell') return `& $env:${LAUNCH_ENV.cli} --settings $env:${LAUNCH_ENV.settings}`;
@@ -306,7 +306,7 @@ export function terminalPlacement(location: TerminalLocation | undefined): Termi
 }
 
 /**
- * The environment "Open Forge in Terminal" starts the CLI with.
+ * The environment "Open KodAct in Terminal" starts the CLI with.
  *
  * The same endpoint the chat uses: the relay's address and token and the
  * pair's model (`relayEnvironment`), after the user's own variables so a
@@ -340,7 +340,7 @@ export function terminalEnvironment(
     ...endpointEnv,
     ...(endpointEnv.ANTHROPIC_AUTH_TOKEN ? { ANTHROPIC_API_KEY: null } : {}),
     ...(contextWindow && contextWindow > 0 ? { CLAUDE_CODE_MAX_CONTEXT_TOKENS: String(Math.floor(contextWindow)) } : {}),
-    // What Forge's status line shows (terminalBrand.ts).
+    // What KodAct's status line shows (terminalBrand.ts).
     ...brandEnv,
     // cmd.exe must not resolve an executable out of the working directory.
     NoDefaultCurrentDirectoryInExePath: '1',

@@ -9,7 +9,7 @@
         <content block>...
 
     The official also mounts a thumbs up / down rating row under text replies,
-    behind an experiment gate and a rating endpoint Forge does not have, so it is
+    behind an experiment gate and a rating endpoint KodAct does not have, so it is
     not rendered here.
   -->
   <div
@@ -31,7 +31,7 @@
     </template>
 
     <!--
-      Forge divergence #7 (docs/forge-design.md): the claim-check badge.
+      KodAct divergence #7 (docs/kodact-design.md): the claim-check badge.
 
       Shown only on the final message of a finished turn, and only when
       something it claimed has no matching tool call. A badge on every message
@@ -41,14 +41,14 @@
       Placed inside the message row so the timeline rail's sibling rules
       (.timelineMessage + .timelineMessage) are untouched.
     -->
-    <div v-if="claims" class="forge-claims" role="note" :title="claimsTooltip">
-      <svg class="forge-claims__glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <div v-if="claims" class="kodact-claims" role="note" :title="claimsTooltip">
+      <svg class="kodact-claims__glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" />
         <path d="M6 3.4v3.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
         <circle cx="6" cy="8.3" r="0.6" fill="currentColor" />
       </svg>
-      <span class="forge-claims__label">{{ claims.label }}</span>
-      <span class="forge-claims__detail">{{ claimsDetail }}</span>
+      <span class="kodact-claims__label">{{ claims.label }}</span>
+      <span class="kodact-claims__detail">{{ claimsDetail }}</span>
     </div>
   </div>
 </template>
@@ -89,7 +89,7 @@ watchEffect((onCleanup) => {
   );
 });
 
-// Forge: a row blocked on the user -- the one the permission prompt is
+// KodAct: a row blocked on the user -- the one the permission prompt is
 // waiting on, or a question waiting for an answer -- reads amber ("needs
 // you"), as a CI job waiting on a manual action does. Same rule as the
 // focus view's folds (`foldDotState`).

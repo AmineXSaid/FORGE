@@ -90,17 +90,17 @@
       </div>
 
       <!--
-        Forge divergence #6 (docs/forge-design.md): the risk reason.
+        KodAct divergence #6 (docs/kodact-design.md): the risk reason.
 
-        The official prompt says only *that* it is asking. Forge's classifier
+        The official prompt says only *that* it is asking. KodAct's classifier
         (A3) knows *why*, and "would remove ~/.ssh, a credential store" is
         actionable where a generic warning is not. Rendered as a sibling inside
         the existing description block so no ported selector's structure
         changes -- the stylesheet reaches for `> .permissionRequestHeader` and
         first-child chains, and an extra wrapper would quietly break them.
       -->
-      <div v-if="request.riskReason" class="forge-risk" role="note">
-        <svg class="forge-risk__glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <div v-if="request.riskReason" class="kodact-risk" role="note">
+        <svg class="kodact-risk__glyph" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path
             d="M6 1.2 11 10.2H1z"
             fill="none"
@@ -111,7 +111,7 @@
           <path d="M6 4.6v2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
           <circle cx="6" cy="8.7" r="0.6" fill="currentColor" />
         </svg>
-        <span class="forge-risk__text">{{ request.riskReason }}</span>
+        <span class="kodact-risk__text">{{ request.riskReason }}</span>
       </div>
 
       <div class="fg-permission__permissionRequestDescription">
@@ -190,7 +190,7 @@
         ref="inputRef"
         v-model="rejectMessage"
         wrapper-class="fg-permission__rejectMessageInput"
-        placeholder="Tell Forge what to do instead"
+        placeholder="Tell KodAct what to do instead"
         @keydown="handleKeyDown"
       />
     </div>
@@ -226,9 +226,9 @@ import {
   rejectAnswer,
 } from '../core/planPreview';
 import type { PlanComment } from '../../../shared/messages';
-import ContentEditableInput from './forge/ContentEditableInput.vue';
-import ChevronUpIcon from './forge/icons/ChevronUpIcon.vue';
-import ChevronDownIcon from './forge/icons/ChevronDownIcon.vue';
+import ContentEditableInput from './kodact/ContentEditableInput.vue';
+import ChevronUpIcon from './kodact/icons/ChevronUpIcon.vue';
+import ChevronDownIcon from './kodact/icons/ChevronDownIcon.vue';
 
 interface Props {
   request: PermissionRequest;
@@ -500,7 +500,7 @@ const handleContainerKeyDown = (e: KeyboardEvent): void => {
   ) {
     e.preventDefault();
     // The official also announces the new destination to screen readers (`lP`);
-    // Forge has no live-region announcer yet.
+    // KodAct has no live-region announcer yet.
     if (!e.repeat) changeDestination(cycleDestination(destination.value, e.key === 'ArrowRight' ? 1 : -1));
   } else if (e.key === 'ArrowDown') {
     if (inRejectField && rejectMessage.value.includes('\n')) return;

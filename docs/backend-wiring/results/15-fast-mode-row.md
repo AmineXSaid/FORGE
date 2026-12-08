@@ -1,7 +1,7 @@
 # Step 15: "Toggle fast mode" row
 
 Group 4, fifth step. The official "/" menu has a "Toggle fast mode" row for
-models that support fast mode; Forge had none (its `menuCommands` comment listed
+models that support fast mode; KodAct had none (its `menuCommands` comment listed
 fast mode among rows it could not serve). Step 12 exposed
 `currentModelSupportsFastMode` and step 09 re-enabled `open_claude_in_terminal`,
 so the row now exists, gated like the official's.
@@ -43,7 +43,7 @@ validator (`JI0`) accepts a bare slash command and an empty argument list.
 
 ## Changes
 
-- `src/webview/src/components/forge/fastMode.ts` (new): the registry entry,
+- `src/webview/src/components/kodact/fastMode.ts` (new): the registry entry,
   the launch it sends, and the gate.
 - `ButtonArea.vue`: the row after Thinking when `supportsFastMode`; its handler
   sends the official launch through `transport.openClaudeInTerminal`; the stale
@@ -56,8 +56,8 @@ No host or mock-host change: step 09 already wired and validates the request.
 
 - `pnpm test`: `Test Files 17 passed (17) · Tests 337 passed (337)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
-- `pnpm run build`: `✓ built in 6m 16s`, exit 0. `Forge brand guardrail: clean (303 files scanned)` ·
-  `Forge token check: clean (235 tokens used, 382 defined)` · `Forge command check: clean (20 commands, 13 references)`
+- `pnpm run build`: `✓ built in 6m 16s`, exit 0. `KodAct brand guardrail: clean (303 files scanned)` ·
+  `KodAct token check: clean (235 tokens used, 382 defined)` · `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -95,5 +95,5 @@ None for this step. The composer's fast-mode spark legend stays out
 1. Select a model that supports fast mode (Opus on an account that has it),
    open "/". **Expected:** "Toggle fast mode" under Model, after Thinking.
 2. Click it. **Expected:** the menu closes and a terminal in the bottom panel
-   runs `claude /fast` (the native binary Forge bundles, not a `claude` on PATH).
+   runs `claude /fast` (the native binary KodAct bundles, not a `claude` on PATH).
 3. Select Sonnet or Haiku, open "/". **Expected:** no "Toggle fast mode" row.

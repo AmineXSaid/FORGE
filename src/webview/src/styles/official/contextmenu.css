@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module _ozcbg).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-contextmenu__<local>.
  */
 .fg-contextmenu__contextMenu {
@@ -20,7 +20,7 @@
   min-width:140px;
   max-height:calc(100vh - 16px);
   padding:2px 0;
-  box-shadow:0 2px 8px var(--forge-shadow-medium);
+  box-shadow:0 2px 8px var(--kodact-shadow-medium);
 }
 
 .fg-contextmenu__menuItem {
@@ -31,8 +31,8 @@
   text-align:left;
   cursor:pointer;
   color:var(--app-menu-foreground);
-  font-size:var(--forge-font-size);
-  font-family:var(--forge-font-sans);
+  font-size:var(--kodact-font-size);
+  font-family:var(--kodact-font-sans);
   background:0 0;
   border:none;
   width:100%;

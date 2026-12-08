@@ -1,12 +1,12 @@
 /**
- * Forge's two kinds of agent, and the one way to create either.
+ * KodAct's two kinds of agent, and the one way to create either.
  *
  * - A **Claude Code agent** (`.claude/agents`) is a subagent the CLI hands
  *   tasks to.
- * - A **Hermes agent** (`.forge/agents`) is who the whole conversation runs
+ * - A **Hermes agent** (`.kodact/agents`) is who the whole conversation runs
  *   as: persona, model, memory, and a scope of tools that is enforced.
  *
- * "Forge: Create Agent" asks which kind first, from every way in. What is under
+ * "KodAct: Create Agent" asks which kind first, from every way in. What is under
  * test: the choice and both flows; that a Hermes agent's scope reaches the CLI
  * as a scope (`tools`, `skills`, `disallowedTools`, a PreToolUse deny) and never
  * as an approval (`allowedTools`); that Hermes tool names keep their meaning on
@@ -34,7 +34,7 @@ import {
   parseMcpToolName,
   scopeRefusal,
 } from '../src/services/agents/scope';
-import { FORGE_ACTION_COMMANDS, handleListForgeItems } from '../src/services/claude/handlers/handlers';
+import { KODACT_ACTION_COMMANDS, handleListKodActItems } from '../src/services/claude/handlers/handlers';
 
 const ROOT = path.join(__dirname, '..');
 
@@ -49,7 +49,7 @@ function agent(overrides: Partial<Agent> = {}): Agent {
     skills: [],
     mcp: [],
     allMcp: true,
-    file: '/repo/.forge/agents/reviewer.md',
+    file: '/repo/.kodact/agents/reviewer.md',
     ...overrides,
   };
 }
@@ -58,7 +58,7 @@ const log = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), trace: vi.fn(
 
 let tmp: string;
 beforeEach(() => {
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-agents-'));
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-agents-'));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -211,8 +211,8 @@ describe('the SDK options a Hermes agent contributes', () => {
 });
 
 describe('where Hermes agents live', () => {
-  it('in the workspace’s .forge/agents, or forge.agentsDir', () => {
-    expect(resolveAgentsDir('', '/repo')).toBe(path.join('/repo', '.forge', 'agents'));
+  it('in the workspace’s .kodact/agents, or kodact.agentsDir', () => {
+    expect(resolveAgentsDir('', '/repo')).toBe(path.join('/repo', '.kodact', 'agents'));
     expect(resolveAgentsDir('agents/team', '/repo')).toBe(path.join('/repo', 'agents/team'));
     expect(resolveAgentsDir('/shared/agents', undefined)).toBe('/shared/agents');
   });
@@ -228,7 +228,7 @@ describe('writing a Hermes agent', () => {
     (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: tmp } }];
     const service = new AgentService(log() as any);
     const file = await service.create({ name: 'reviewer', description: 'Reviews changes: bugs first.', tools: ['Read', 'Grep', 'Glob'] });
-    expect(file).toBe(path.join(tmp, '.forge', 'agents', 'reviewer.md'));
+    expect(file).toBe(path.join(tmp, '.kodact', 'agents', 'reviewer.md'));
     const [loaded] = loadAgents(path.dirname(file)).agents;
     expect(loaded.name).toBe('reviewer');
     expect(loaded.description).toBe('Reviews changes: bugs first.');
@@ -256,11 +256,11 @@ describe('writing a Hermes agent', () => {
   });
 });
 
-describe('"Forge: Create Agent" asks which kind', () => {
+describe('"KodAct: Create Agent" asks which kind', () => {
   const hermesDeps = (overrides: Partial<HermesAgentDeps> = {}): HermesAgentDeps => ({
-    agentsDir: () => path.join(tmp, '.forge', 'agents'),
+    agentsDir: () => path.join(tmp, '.kodact', 'agents'),
     existingNames: () => ['taken'],
-    create: vi.fn(async () => path.join(tmp, '.forge', 'agents', 'reviewer.md')),
+    create: vi.fn(async () => path.join(tmp, '.kodact', 'agents', 'reviewer.md')),
     use: vi.fn(async () => {}),
     ...overrides,
   });
@@ -270,7 +270,7 @@ describe('"Forge: Create Agent" asks which kind', () => {
     expect(AGENT_KINDS[0].label).toMatch(/Claude Code agent/);
     expect(AGENT_KINDS[0].description).toBe('.claude/agents');
     expect(AGENT_KINDS[1].label).toMatch(/Hermes agent/);
-    expect(AGENT_KINDS[1].description).toBe('.forge/agents');
+    expect(AGENT_KINDS[1].description).toBe('.kodact/agents');
   });
 
   it('Hermes: name, what it is for, what it may use; then it can be used at once', async () => {
@@ -354,22 +354,22 @@ describe('"Forge: Create Agent" asks which kind', () => {
 });
 
 describe('every way in reaches the choice', () => {
-  it('Settings › Agents and the Guide run "Forge: Create Agent"', () => {
-    expect(FORGE_ACTION_COMMANDS['create-agent']).toBe('forge.createAgent');
+  it('Settings › Agents and the Guide run "KodAct: Create Agent"', () => {
+    expect(KODACT_ACTION_COMMANDS['create-agent']).toBe('kodact.createAgent');
   });
 
   it('the palette shows "Create Agent" and hides the old straight-to-subagent command', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const palette = manifest.contributes.menus.commandPalette as Array<{ command: string; when?: string }>;
-    expect(palette).toContainEqual({ command: 'forge.createSubagent', when: 'false' });
-    expect(palette.find((e) => e.command === 'forge.createAgent')).toBeUndefined();
+    expect(palette).toContainEqual({ command: 'kodact.createSubagent', when: 'false' });
+    expect(palette.find((e) => e.command === 'kodact.createAgent')).toBeUndefined();
   });
 
   it('Select Agent’s "Create an agent…" lands on the same command', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/commands/forgeCommands.ts'), 'utf8');
-    const start = src.indexOf("'forge.selectAgent': async");
+    const src = fs.readFileSync(path.join(ROOT, 'src/commands/kodactCommands.ts'), 'utf8');
+    const start = src.indexOf("'kodact.selectAgent': async");
     const select = src.slice(start, start + 2500);
-    expect(select).toContain("executeCommand('forge.createAgent')");
+    expect(select).toContain("executeCommand('kodact.createAgent')");
   });
 });
 
@@ -382,31 +382,31 @@ describe('Settings › Agents lists both kinds', () => {
   it('Claude Code agents and Hermes agents, each marked, the one in use marked active', async () => {
     fs.mkdirSync(path.join(tmp, '.claude', 'agents'), { recursive: true });
     fs.writeFileSync(path.join(tmp, '.claude', 'agents', 'helper.md'), '---\nname: helper\ndescription: Helps with the work.\n---\n\nBody.\n');
-    fs.mkdirSync(path.join(tmp, '.forge', 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tmp, '.forge', 'agents', 'reviewer.md'), hermesAgentMarkdown({ name: 'reviewer', description: 'Reviews changes.', tools: ['Read'] }));
-    fs.writeFileSync(path.join(tmp, '.forge', 'agents', 'writer.md'), hermesAgentMarkdown({ name: 'writer', description: 'Writes docs.', tools: [] }));
+    fs.mkdirSync(path.join(tmp, '.kodact', 'agents'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.kodact', 'agents', 'reviewer.md'), hermesAgentMarkdown({ name: 'reviewer', description: 'Reviews changes.', tools: ['Read'] }));
+    fs.writeFileSync(path.join(tmp, '.kodact', 'agents', 'writer.md'), hermesAgentMarkdown({ name: 'writer', description: 'Writes docs.', tools: [] }));
     vi.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue({
       get: (key: string, fallback?: unknown) => (key === 'activeAgent' ? 'reviewer' : fallback),
       update: () => Promise.resolve(),
     } as any);
 
-    const out = await handleListForgeItems({ type: 'list_forge_items', kind: 'agents' }, context());
+    const out = await handleListKodActItems({ type: 'list_kodact_items', kind: 'agents' }, context());
 
     expect(out.items.map((i) => [i.name, i.agentType, i.scope, i.active ?? false])).toEqual([
       ['helper', 'claude-code', 'project', false],
       ['reviewer', 'hermes', 'project', true],
       ['writer', 'hermes', 'project', false],
     ]);
-    expect(out.items[1].path).toBe(path.join(tmp, '.forge', 'agents', 'reviewer.md'));
+    expect(out.items[1].path).toBe(path.join(tmp, '.kodact', 'agents', 'reviewer.md'));
   });
 
   it('skills and commands carry no agent type', async () => {
-    const out = await handleListForgeItems({ type: 'list_forge_items', kind: 'skills' }, context());
+    const out = await handleListKodActItems({ type: 'list_kodact_items', kind: 'skills' }, context());
     expect(out.items.every((i) => i.agentType === undefined)).toBe(true);
   });
 
   it('the list shows each agent’s kind', () => {
-    const list = fs.readFileSync(path.join(ROOT, 'src/webview/src/components/settings/ForgeItemsList.vue'), 'utf8');
+    const list = fs.readFileSync(path.join(ROOT, 'src/webview/src/components/settings/KodActItemsList.vue'), 'utf8');
     expect(list).toMatch(/item\.agentType === 'hermes' \? 'Hermes' : 'Claude Code'/);
     expect(list).toMatch(/v-if="item\.active"[^>]*>In use</);
   });

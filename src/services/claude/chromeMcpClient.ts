@@ -64,7 +64,7 @@ export function mcpContentText(content: unknown): string {
  * tab, in words, without setting `isError` -- "Browser extension is not
  * connected. Please ensure the Claude browser extension is installed and
  * running …" (CLI 2.1.274). The official `JSON.parse`s it anyway and reports
- * `SyntaxError: Unexpected token 'B'`; Forge throws the words themselves, so
+ * `SyntaxError: Unexpected token 'B'`; KodAct throws the words themselves, so
  * the chat can say them (production audit, Phase 6, item 4).
  */
 export function parseNewTabResult(content: unknown): BrowserTabRef | undefined {
@@ -136,7 +136,7 @@ export class ChromeMcpClient {
             }
             env.USER_TYPE = 'external';
             this.transport = new StdioClientTransport({ command, args, env });
-            this.client = new Client({ name: 'forge-vscode-chrome-mcp-client', version: '1.0.0' }, { capabilities: {} });
+            this.client = new Client({ name: 'kodact-vscode-chrome-mcp-client', version: '1.0.0' }, { capabilities: {} });
             await this.client.connect(this.transport);
             this.logService.info('Chrome MCP: Successfully connected to server');
             return true;
@@ -193,7 +193,7 @@ export class ChromeMcpClient {
 
     /**
      * The official `getBrowserTabs`: the tabs already open in the group, plus
-     * the synthetic "new tab" row. Nothing in Forge's UI lists tabs today (the
+     * the synthetic "new tab" row. Nothing in KodAct's UI lists tabs today (the
      * official's tab picker is not in scope), but the SDK surface is here
      * because the same connection serves it and hiding it would make the client
      * narrower than the official's.

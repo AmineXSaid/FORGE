@@ -19,7 +19,7 @@ import {
   filterToolOutput,
   isHighSignal,
   similarityKey,
-} from '../src/forge-sdk/guards/smartStream';
+} from '../src/kodact-sdk/guards/smartStream';
 
 const lines = (n: number, make: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => make(i)).join('\n');
@@ -88,7 +88,7 @@ describe('small output passes through untouched', () => {
   it('adds no notice to output it did not change', () => {
     const result = filterToolOutput('ok', budgetFor(200_000));
     expect(result.text).toBe('ok');
-    expect(result.text).not.toMatch(/Forge abridged/);
+    expect(result.text).not.toMatch(/KodAct abridged/);
   });
 });
 
@@ -115,7 +115,7 @@ describe('nothing is dropped silently', () => {
 
   it('says at the top that the output was abridged', () => {
     const result = filterToolOutput(noisy, budgetFor(32_000));
-    expect(result.text.split('\n')[0]).toMatch(/Forge abridged this output/);
+    expect(result.text.split('\n')[0]).toMatch(/KodAct abridged this output/);
     expect(result.text).toMatch(/5000 lines of output/);
   });
 
@@ -252,7 +252,7 @@ describe('filterToolResponse: the shape the real CLI actually sends', () => {
     );
     expect(out).toBeDefined();
     const response = out!.response as Record<string, unknown>;
-    expect(String(response.stdout)).toMatch(/Forge abridged/);
+    expect(String(response.stdout)).toMatch(/KodAct abridged/);
     expect(String(response.stdout).length).toBeLessThan(budgetFor(32_000).maxChars + 400);
   });
 
@@ -271,7 +271,7 @@ describe('filterToolResponse: the shape the real CLI actually sends', () => {
       bashResponse('', lines(6_000, (i) => `error: failure ${letters(i)}`)),
       budgetFor(32_000),
     );
-    expect(String((out!.response as any).stderr)).toMatch(/Forge abridged/);
+    expect(String((out!.response as any).stderr)).toMatch(/KodAct abridged/);
   });
 
   it('still handles a plain string response', () => {

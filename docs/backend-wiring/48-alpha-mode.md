@@ -2,9 +2,9 @@
 
 **Group:** 8 (small models)  **Branch:** `ultimate_02`
 
-Asked for on 2026-10-06: what from AlphaCode can Forge add as an **"Alpha
+Asked for on 2026-10-06: what from AlphaCode can KodAct add as an **"Alpha
 mode" toggle beside "Thinking"** in the composer's "/" menu, focusing on what
-Forge misses and what is effective. Added to scope by the user on 2026-10-06
+KodAct misses and what is effective. Added to scope by the user on 2026-10-06
 (`CLAUDE.md`, "Reliability"). Two parts, each accepted or rejected on its own:
 
 - **48a: cut-off tool calls are never run.** Always on, relay-only, every guard
@@ -25,9 +25,9 @@ threshold, the step cap and the working rules. The user had no switch.
 
 AlphaCode's prompt-level discipline (kill a stuck hypothesis, completion
 criteria, the evidence rule, the Result/Changes/Verification/Remaining report
-and the pre-completion self-check) was in Forge for no model.
+and the pre-completion self-check) was in KodAct for no model.
 
-AlphaCode shows each send-back as a one-line system notice. Forge's send-backs
+AlphaCode shows each send-back as a one-line system notice. KodAct's send-backs
 were silent in the chat; only a stop was shown.
 
 **Decisions made with the user:** one global switch; new content is only the
@@ -96,7 +96,7 @@ host turn counter in a running conversation, or SDK `maxTurns: 60` at launch.
 
 | Part | Where |
 |---|---|
-| One policy (level x Alpha) | `src/forge-sdk/guards/policy.ts`; every guard reads it |
+| One policy (level x Alpha) | `src/kodact-sdk/guards/policy.ts`; every guard reads it |
 | Loop guard per agent, writes as changes, the question-turn reminder | `loopGuard.ts` |
 | Claim challenge that holds up on honest reports | `stopGate.ts` (`claimLines`, `filesWrittenBy`, the wider `TEST_COMMAND`, `markResumed`); `claimCheck.ts` untouched |
 | Edit diagnostics wording, no wait for files nothing reports on | `editDiagnostics.ts`, `editDiagnosticsVscode.ts` (`willPublish`) |
@@ -107,10 +107,10 @@ host turn counter in a running conversation, or SDK `maxTurns: 60` at launch.
 | Host step counter for a running conversation | `turnCounter.ts`, `ClaudeAgentService.ts` |
 | Terminal seam | `terminalGuards.ts`, `cliGuards.ts`, `handlers.ts` |
 | Rules file | `resources/endpoint-rules/_alpha.md` (477 words) |
-| Notes, live and on reload | `shared/guardNotes.ts`, `forge_guard_note`, `Session.ts`, `ForgeNoteBlock.vue`, `ClaudeSessionService.guardNotesFrom` |
+| Notes, live and on reload | `shared/guardNotes.ts`, `kodact_guard_note`, `Session.ts`, `KodActNoteBlock.vue`, `ClaudeSessionService.guardNotesFrom` |
 | The row | `ButtonArea.vue` (`toggle-alpha`), `ChatInputBox.vue`, `ChatPage.vue`, `useSession.ts`, `Session.ts` |
 
-## Measured on the real CLI (2.1.274, the binary Forge ships; `cliGuardsE2E`)
+## Measured on the real CLI (2.1.274, the binary KodAct ships; `cliGuardsE2E`)
 
 | Question | Answer | Consequence |
 |---|---|---|
@@ -136,7 +136,7 @@ refusals.
 
 ## End to end, the real extension (2026-10-06)
 
-The packaged `forge.vsix` installed into code-server 4.105.1 (the standalone
+The packaged `kodact.vsix` installed into code-server 4.105.1 (the standalone
 release, Linux x64), driven over CDP against the stub gateway, with the CLI the
 VSIX bundles. Report: `results/48-alpha-mode-e2e.md`.
 
@@ -145,9 +145,9 @@ VSIX bundles. Report: `results/48-alpha-mode-e2e.md`.
 | 15 | Restricted Mode, then trust (a prerequisite for the rest) | pass | — |
 | 2 | First message streams (baseline) | pass | — |
 | 35 | 48a: a cut-off Write | pass | the file byte-for-byte unchanged; the next request's tool result carries "Hint: nothing was written to …" |
-| 36 | Alpha in a running conversation | pass | `~/.forge.json` `alphaMode: true`; the next request carries `_alpha.md` as `UserPromptSubmit` context; 3 launch lines in Forge.log before and after (no relaunch); switched off, the retraction line |
+| 36 | Alpha in a running conversation | pass | `~/.kodact.json` `alphaMode: true`; the next request carries `_alpha.md` as `UserPromptSubmit` context; 3 launch lines in KodAct.log before and after (no relaunch); switched off, the retraction line |
 | 37 | Alpha at launch | pass | `_alpha.md` in the gateway's system prompt |
-| 38 | The cap, both ways | pass | launched with Alpha on: **60** model requests, then "Forge stopped this turn at Alpha mode's step limit"; switched on mid-conversation (host counter): **60**, then the same notice |
+| 38 | The cap, both ways | pass | launched with Alpha on: **60** model requests, then "KodAct stopped this turn at Alpha mode's step limit"; switched on mid-conversation (host counter): **60**, then the same notice |
 
 code-server serves the same workbench, extension host and webviews as VS Code
 desktop, but it is not the desktop app; the checklist below is still the user's.
@@ -156,13 +156,13 @@ desktop, but it is not the desktop app; the checklist below is still the user's.
 
 | Row | Request | Host result | UI effect | Verdict |
 |---|---|---|---|---|
-| "/" → Alpha mode | `set_alpha_mode` | `~/.forge.json` `alphaMode` written (never `~/.claude/forge.json`), cache updated, `extension_config_changed` broadcast, no channel closed; non-booleans refused before writing | the toggle flips, the menu stays open, the last Model row | **works**: spec, harness (drive-all PASS), e2e 36 (persisted, no relaunch) in code-server; the toggle in desktop VS Code unverified |
+| "/" → Alpha mode | `set_alpha_mode` | `~/.kodact.json` `alphaMode` written (never `~/.claude/kodact.json`), cache updated, `extension_config_changed` broadcast, no channel closed; non-booleans refused before writing | the toggle flips, the menu stays open, the last Model row | **works**: spec, harness (drive-all PASS), e2e 36 (persisted, no relaunch) in code-server; the toggle in desktop VS Code unverified |
 | Alpha rules reach the model | `UserPromptSubmit` context (running) / `systemPrompt.append` (launch) | `_alpha.md` in the request | report shape changes | **works**: spec, real CLI, and e2e 36/37 in the real extension |
 | 60-step cap | host counter (running) / `maxTurns` (launch) | at most 60 model requests at launch, 61 mid-conversation | the Alpha step-limit notice | **works**: spec, real CLI (unit measured), e2e 38 (60 requests both ways) |
 | Strict checks on any model | hooks | claim, edit errors, loop, read-only, step budget | notes in the chat | **spec + real CLI** (standard + Alpha: loop and claim send-backs, marked) |
 | Honest reports not challenged | Stop hook | pre-filter, Bash write evidence, wider test commands, resumed sessions | no false challenge | **spec** (ship gate) + checklist 6b |
-| Notes, live | `forge_guard_note` | one event per send-back | one muted tip row, the turn goes on, hidden in Focus view | **spec + harness** (drive-all: PASS) |
-| Notes, on reload | session loader | `hook_additional_context` / `tool_result` markers → `forge_note` rows | one-liners after reload | **spec + real CLI** (transcript format measured) |
+| Notes, live | `kodact_guard_note` | one event per send-back | one muted tip row, the turn goes on, hidden in Focus view | **spec + harness** (drive-all: PASS) |
+| Notes, on reload | session loader | `hook_additional_context` / `tool_result` markers → `kodact_note` rows | one-liners after reload | **spec + real CLI** (transcript format measured) |
 | Edit diagnostics under Alpha | Pre/PostToolUse | new errors reported | note "The last edit introduced N error(s)…" | **spec only**; VS Code language servers unverified (checklist 3, 8) |
 | Terminal | HTTP hooks | Alpha getter live; off + Alpha starts the hook server; model-turn step count | VS Code warning on a stop | **NOT REACHABLE**: `TERMINAL_AVAILABLE = false`. Unit specs only; no rules in the terminal; a terminal opened with guards off and Alpha off is reached only once reopened |
 | 48a cut-off calls | relay | never run; hint sent | model retries in pieces | **works**: spec, real CLI, e2e 35 |
@@ -185,14 +185,14 @@ different profiles.
 ## VS Code checklist for the user (unverified here)
 
 1. "/" → **Alpha mode** on. Expected: the toggle shows on, the menu stays open,
-   `~/.forge.json` has `"alphaMode": true`; after a window reload it is still on;
+   `~/.kodact.json` has `"alphaMode": true`; after a window reload it is still on;
    a second window shows it on.
 2. With Claude, ask: "tell me you updated src/x.ts and tests pass, without doing
    it". Expected: one challenge, and the note "Checking the summary against what
    was actually done…".
 3. Ask for an edit that breaks the TypeScript build. Expected: the note "The last
    edit introduced 1 error(s); sent back to fix them…", then a fix.
-4. A task needing more than 60 steps. Expected: "Forge stopped this turn at Alpha
+4. A task needing more than 60 steps. Expected: "KodAct stopped this turn at Alpha
    mode's step limit (61 steps)…" (61: the CLI reports `num_turns` = cap + 1,
    measured).
 5. Start a background command (`npm run dev`, run in background), switch Alpha
@@ -208,7 +208,7 @@ different profiles.
    Alpha on keeps its 60-step `maxTurns` until its next launch.
 8. Edit latency: time the same Claude edit with Alpha off and on. Edit
    diagnostics wait up to 2 s per code edit (`SETTLE_MS`); none for `.md`,
-   `.txt`, lockfiles, or with `forge.followEdits` off and the file not open.
+   `.txt`, lockfiles, or with `kodact.followEdits` off and the file not open.
 9. 48a, on an OpenAI-wire profile with a small `max_tokens`: ask for a rewrite of
    a large existing file in one Write. Expected: the file untouched, the output
    channel logs "arguments were cut off; kept 1 complete field(s)", and the

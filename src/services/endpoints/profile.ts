@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
 import { parse as parseYaml } from "yaml";
-import { GUARD_LEVELS, type GuardLevel } from "../../forge-sdk/guards/levels";
+import { GUARD_LEVELS, type GuardLevel } from "../../kodact-sdk/guards/levels";
 
 export type Wire = "openai" | "anthropic" | "raw";
 
@@ -233,10 +233,10 @@ export interface EndpointProfile {
   timeoutMs?: number;
   retries?: number;
   /**
-   * How hard Forge watches the model for loops and false claims on this
+   * How hard KodAct watches the model for loops and false claims on this
    * endpoint. `strict` (the default for an endpoint profile) suits the small
    * self-hosted models that need it; `standard` uses the thresholds tuned for
-   * Claude; `off` disables the guards. See `src/forge-sdk/guards/loopGuard.ts`.
+   * Claude; `off` disables the guards. See `src/kodact-sdk/guards/loopGuard.ts`.
    */
   guards?: GuardLevel;
   /** Free-form defaults merged into every request body. */
@@ -285,7 +285,7 @@ const DEFAULT_CAPS: Capabilities = {
   parallelToolExecution: true,
   // Off by default for the same reason `promptCaching` is: an unknown body key
   // is a 400 on some gateways. A profile that knows its model reasons turns it
-  // on, and `forge.detectCapabilities` can propose it after probing.
+  // on, and `kodact.detectCapabilities` can propose it after probing.
   effort: false,
   effortLevels: ["low", "medium", "high"],
   reasoningField: "none",
@@ -294,7 +294,7 @@ const DEFAULT_CAPS: Capabilities = {
   forceToolUse: false,
 };
 
-/** See `EndpointProfile.guards`; the levels live in the Forge SDK layer. */
+/** See `EndpointProfile.guards`; the levels live in the KodAct SDK layer. */
 export { GUARD_LEVELS, type GuardLevel };
 
 export class ProfileError extends Error {
@@ -317,7 +317,7 @@ export function interpolate(value: string, secrets: (k: string) => string | unde
  * Validate one already-parsed profile document and fill in the defaults.
  *
  * Split out from `loadProfile` so that a profile written in `settings.json`
- * under `forge.endpoints` and a profile written as YAML on disk go through the
+ * under `kodact.endpoints` and a profile written as YAML on disk go through the
  * *same* validation and the same `DEFAULT_CAPS` merge. Two sources that
  * disagree about what a valid profile is would be a bug generator: the whole
  * point of the capability block is that the UI can trust it.
@@ -397,12 +397,12 @@ export function loadProfile(file: string): EndpointProfile {
 }
 
 /**
- * Parse the `forge.endpoints` settings map.
+ * Parse the `kodact.endpoints` settings map.
  *
  * The map key is the profile name, so a profile written there may leave `name`
  * out; filling it in from the key keeps `settings.json` free of the redundant
  * repetition that YAML files need. An explicit `name` that disagrees with its
- * key loses, because the key is what `forge.endpointProfile` selects.
+ * key loses, because the key is what `kodact.endpointProfile` selects.
  */
 export function parseProfileMap(
   map: Record<string, unknown> | undefined,
@@ -410,7 +410,7 @@ export function parseProfileMap(
   const profiles: EndpointProfile[] = [];
   const errors: ProfileError[] = [];
   for (const [name, value] of Object.entries(map ?? {})) {
-    const source = `settings: forge.endpoints.${name}`;
+    const source = `settings: kodact.endpoints.${name}`;
     try {
       const doc = value && typeof value === "object" ? { ...(value as object), name } : value;
       profiles.push({ ...parseProfile(doc, source), origin: "settings" });

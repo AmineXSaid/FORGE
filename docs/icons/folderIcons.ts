@@ -153,7 +153,7 @@ export const folderIcons: FolderTheme[] = [
       { name: 'folder-github', folderNames: ['github'] },
       { name: 'folder-gitea', folderNames: ['gitea'] },
       { name: 'folder-gitlab', folderNames: ['gitlab'] },
-      { name: 'folder-forgejo', folderNames: ['forgejo'] },
+      { name: 'folder-kodactjo', folderNames: ['kodactjo'] },
       { name: 'folder-vscode', folderNames: ['vscode', 'vscode-test'] },
       {
         name: 'folder-views',

@@ -26,7 +26,7 @@ export interface ILogService {
 	error(message: string | Error, ...args: any[]): void;
 	setLevel(level: LogLevel): void;
 
-	/** Reveal the Forge output channel (backs the `forge.showLogs` command). */
+	/** Reveal the KodAct output channel (backs the `kodact.showLogs` command). */
 	show(): void;
 }
 
@@ -34,7 +34,7 @@ export class LogService implements ILogService {
 	readonly _serviceBrand: undefined;
 
 	/**
-	 * Forge's own floor. Trace by default, so the output channel's level (the
+	 * KodAct's own floor. Trace by default, so the output channel's level (the
 	 * user's "Set Log Level…", Info unless changed) is what decides: the
 	 * per-message and CLI debug lines are trace, and appear only when asked for.
 	 * It used to be Info here, which made `trace()` unreachable.
@@ -43,7 +43,7 @@ export class LogService implements ILogService {
 	private outputChannel: vscode.LogOutputChannel;
 
 	constructor() {
-		this.outputChannel = vscode.window.createOutputChannel('Forge', { log: true });
+		this.outputChannel = vscode.window.createOutputChannel('KodAct', { log: true });
 	}
 
 	setLevel(level: LogLevel): void {

@@ -27,18 +27,18 @@ export const IWebViewService = createDecorator<IWebViewService>('webViewService'
 export type WebviewHost = 'sidebar' | 'editor';
 
 /**
- * The view type every Forge page panel is created with.
+ * The view type every KodAct page panel is created with.
  *
  * VS Code prefixes an extension's webview view type when it reports it back on
  * `TabInputWebview`, which is why the tab test below matches on `includes`
  * rather than equality -- the official does the same with `claudeVSCodePanel`.
  */
-const PAGE_VIEW_TYPE = 'forge.pageView';
+const PAGE_VIEW_TYPE = 'kodact.pageView';
 
 /**
  * The host pushes that describe shared state rather than one conversation.
  *
- * Every open Forge page renders from them -- the sessions list reads the
+ * Every open KodAct page renders from them -- the sessions list reads the
  * status feed and the store changes, the welcome gate reads `update_state`
  * and the health verdicts, Settings reads the health table -- so they go to
  * every page, side bar or editor tab. They used to reach the side-bar chat
@@ -75,13 +75,13 @@ export function postVisibility(webview: vscode.Webview, isVisible: boolean): voi
 }
 
 /**
- * The context key the side-bar keybinding reads (`forge.newConversation` on
- * Ctrl+N): true while a side-bar chat is showing. (`forge.blur` on Ctrl+Esc
+ * The context key the side-bar keybinding reads (`kodact.newConversation` on
+ * Ctrl+N): true while a side-bar chat is showing. (`kodact.blur` on Ctrl+Esc
  * read it too; the official binding is only `!editorTextFocus`.)
  * It was declared in package.json but never set, so neither binding could
  * fire (production audit, 2026-09-24).
  */
-export const CTX_SIDE_BAR_ACTIVE = 'forge.sideBarActive';
+export const CTX_SIDE_BAR_ACTIVE = 'kodact.sideBarActive';
 
 /**
  * Which side-bar chat views are showing, and the context key that follows
@@ -108,26 +108,26 @@ export function isStatePush(message: any): boolean {
 	return message?.type === 'request' && STATE_PUSHES.has(message?.request?.type);
 }
 
-/** Is this tab one of Forge's own page panels? The official `R6$`. */
-function isForgePanelTab(tab: vscode.Tab): boolean {
+/** Is this tab one of KodAct's own page panels? The official `R6$`. */
+function isKodActPanelTab(tab: vscode.Tab): boolean {
 	return tab.input instanceof vscode.TabInputWebview
 		&& tab.input.viewType.includes(PAGE_VIEW_TYPE);
 }
 
-/** A group that holds Forge panels and nothing else. The official `Kb`. */
-function isForgeOnlyGroup(group: vscode.TabGroup): boolean {
-	return group.tabs.length > 0 && group.tabs.every(isForgePanelTab);
+/** A group that holds KodAct panels and nothing else. The official `Kb`. */
+function isKodActOnlyGroup(group: vscode.TabGroup): boolean {
+	return group.tabs.length > 0 && group.tabs.every(isKodActPanelTab);
 }
 
 /**
- * The editor group Forge already owns, if there is one. The official `on$`.
+ * The editor group KodAct already owns, if there is one. The official `on$`.
  *
  * Prefers the active group so a second page joins the one being looked at,
- * and otherwise takes the first Forge-only group anywhere in the workbench.
+ * and otherwise takes the first KodAct-only group anywhere in the workbench.
  */
-function forgeOnlyGroup(): vscode.TabGroup | undefined {
+function kodactOnlyGroup(): vscode.TabGroup | undefined {
 	const { activeTabGroup, all } = vscode.window.tabGroups;
-	return isForgeOnlyGroup(activeTabGroup) ? activeTabGroup : all.find(isForgeOnlyGroup);
+	return isKodActOnlyGroup(activeTabGroup) ? activeTabGroup : all.find(isKodActOnlyGroup);
 }
 
 /** The first column no tab group occupies, else `Beside`. The official `findUnusedColumn`. */
@@ -143,9 +143,9 @@ function findUnusedColumn(): vscode.ViewColumn {
 }
 
 /**
- * Which editor group a Forge page should open in.
+ * Which editor group a KodAct page should open in.
  *
- * Ported from the official host step for step: reuse the group Forge already
+ * Ported from the official host step for step: reuse the group KodAct already
  * owns, otherwise take a column nobody is using, and only fall back to `Beside`
  * when all nine are occupied. `startedInNewColumn` is what tells the caller to
  * lock the group afterwards, so opening a file from the chat does not land on
@@ -153,10 +153,10 @@ function findUnusedColumn(): vscode.ViewColumn {
  *
  * Exported because this is the decision the reported defect was about: opening
  * on `ViewColumn.Active` put the page in whatever group the user was editing
- * code in, which is what made Forge look like a file rather than like a panel.
+ * code in, which is what made KodAct look like a file rather than like a panel.
  */
 export function chooseEditorColumn(): { column: vscode.ViewColumn; startedInNewColumn: boolean } {
-	const owned = forgeOnlyGroup();
+	const owned = kodactOnlyGroup();
 	if (owned?.viewColumn !== undefined) {
 		return { column: owned.viewColumn, startedInNewColumn: false };
 	}
@@ -240,7 +240,7 @@ export interface IWebViewService extends vscode.WebviewViewProvider {
 	showChatTab(options?: { sessionId?: string; newConversation?: boolean }): void;
 
 	/**
-	 * A panel showing one Forge page on its own message channel -- its messages
+	 * A panel showing one KodAct page on its own message channel -- its messages
 	 * are not routed to the transport. The plan preview (step 17) is one: the
 	 * official `yS` talks to its page directly.
 	 */
@@ -300,7 +300,7 @@ export class WebViewService implements IWebViewService {
 		_context: vscode.WebviewViewResolveContext,
 		_token: vscode.CancellationToken
 	): void | Thenable<void> {
-		// Forge contributes the same provider under several view ids -- chat in the
+		// KodAct contributes the same provider under several view ids -- chat in the
 		// primary sidebar, chat in the secondary sidebar, and the sessions list in
 		// its own container. The view id decides which page boots.
 		const page = webviewView.viewType.endsWith('sessionsView') ? 'sessions' : 'chat';
@@ -384,7 +384,7 @@ export class WebViewService implements IWebViewService {
 			return;
 		}
 
-		// Untargeted: a state push reaches every Forge page, anything else only
+		// Untargeted: a state push reaches every KodAct page, anything else only
 		// the side-bar chat (the old default, kept so a palette command or a
 		// channel message without an owner does not land in every tab at once).
 		const everywhere = isStatePush(message);
@@ -427,7 +427,7 @@ export class WebViewService implements IWebViewService {
 	 * be "really fast". So the chat tab used last is reused: revealed where it
 	 * is, and told to show the conversation (`open_session`) or to start a new
 	 * one in place (`new_conversation_here`), as the side-bar chat always was.
-	 * A tab is created only when none is open. "Forge: Open in New Tab" still
+	 * A tab is created only when none is open. "KodAct: Open in New Tab" still
 	 * opens a new one.
 	 */
 	showChatTab(options: { sessionId?: string; newConversation?: boolean } = {}): void {
@@ -460,7 +460,7 @@ export class WebViewService implements IWebViewService {
 		}
 		this.openEditorPage(
 			'chat',
-			'Forge',
+			'KodAct',
 			`chat-tab-${++this.chatTabSeq}`,
 			options.sessionId !== undefined ? { sessionId: options.sessionId } : undefined,
 		);
@@ -526,7 +526,7 @@ export class WebViewService implements IWebViewService {
 
 		// Where the official puts its panel. `Active` -- what this used to pass --
 		// drops the page into whatever group the user is editing code in, which
-		// is what made Forge open "like a code file".
+		// is what made KodAct open "like a code file".
 		const { column, startedInNewColumn } = chooseEditorColumn();
 
 		const panel = vscode.window.createWebviewPanel(
@@ -594,9 +594,9 @@ export class WebViewService implements IWebViewService {
 	}
 
 	/**
-	 * The mark VS Code puts on a Forge editor tab.
+	 * The mark VS Code puts on a KodAct editor tab.
 	 *
-	 * The brand cut, not `forge-logo.svg`: VS Code masks an activity-bar icon to
+	 * The brand cut, not `kodact-logo.svg`: VS Code masks an activity-bar icon to
 	 * the theme foreground, but it draws a tab icon as-is, so a `currentColor`
 	 * SVG resolves to black and disappears on a dark theme -- which is how the
 	 * tab ended up showing nothing. The official ships a literal `#D97757` for
@@ -615,14 +615,14 @@ export class WebViewService implements IWebViewService {
 		const uri = (file: string) =>
 			webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'resources', file)).toString();
 		return {
-			light: uri('forge-welcome-light.png'),
-			dark: uri('forge-welcome-dark.png'),
+			light: uri('kodact-welcome-light.png'),
+			dark: uri('kodact-welcome-dark.png'),
 		};
 	}
 
 	private panelIcon(): { light: vscode.Uri; dark: vscode.Uri } {
 		const uri = vscode.Uri.file(
-			path.join(this.context.extensionPath, 'resources', 'forge-logo-brand.svg')
+			path.join(this.context.extensionPath, 'resources', 'kodact-logo-brand.svg')
 		);
 		return { light: uri, dark: uri };
 	}
@@ -743,7 +743,7 @@ export class WebViewService implements IWebViewService {
 
 		const bootstrapScript = `
     <script nonce="${nonce}">
-      window.FORGE_BOOTSTRAP = ${JSON.stringify(bootstrap)};
+      window.KODACT_BOOTSTRAP = ${JSON.stringify(bootstrap)};
     </script>`;
 
 		return `<!DOCTYPE html>
@@ -752,9 +752,9 @@ export class WebViewService implements IWebViewService {
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${csp}" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Forge Chat</title>
+    <title>KodAct Chat</title>
     <script nonce="${nonce}">${WEBVIEW_LOAD_GUARD}</script>
-    <link href="${styleUri}" rel="stylesheet" data-forge-asset />
+    <link href="${styleUri}" rel="stylesheet" data-kodact-asset />
     <style>${ERROR_SENTINEL_STYLE}
     </style>
     ${bootstrapScript}
@@ -762,7 +762,7 @@ export class WebViewService implements IWebViewService {
 <body>
     <pre id="claude-error"></pre>
     <div id="app"></div>
-    <script type="module" nonce="${nonce}" src="${scriptUri}" data-forge-asset></script>
+    <script type="module" nonce="${nonce}" src="${scriptUri}" data-kodact-asset></script>
 </body>
 </html>`;
 	}
@@ -801,7 +801,7 @@ export class WebViewService implements IWebViewService {
 
 		const bootstrapScript = `
     <script nonce="${nonce}">
-      window.FORGE_BOOTSTRAP = ${JSON.stringify(bootstrap)};
+      window.KODACT_BOOTSTRAP = ${JSON.stringify(bootstrap)};
     </script>`;
 
 		return `<!DOCTYPE html>
@@ -811,7 +811,7 @@ export class WebViewService implements IWebViewService {
     <meta http-equiv="Content-Security-Policy" content="${csp}" />
     <base href="${origin}/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Forge Chat (Dev)</title>
+    <title>KodAct Chat (Dev)</title>
     ${bootstrapScript}
 </head>
 <body>

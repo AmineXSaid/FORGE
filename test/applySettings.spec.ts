@@ -1,14 +1,14 @@
 /**
  * `apply_settings`: the official `tu$` whitelist, and the B6 precedence problem
- * it runs into in Forge.
+ * it runs into in KodAct.
  *
  * The whitelist is the security boundary — the webview is untrusted, and this
  * request writes a file the CLI reads on every launch. So the rejections are the
  * point: an unlisted key, a key aimed at the wrong layer, and a value of the
  * wrong type all have to fail before anything touches disk.
  *
- * The precedence tests cover the thing that is Forge-specific. Forge launches
- * the CLI with `--settings ~/.claude/forge.json`, which is the flag layer and
+ * The precedence tests cover the thing that is KodAct-specific. KodAct launches
+ * the CLI with `--settings ~/.claude/kodact.json`, which is the flag layer and
  * outranks user settings ("Flag settings sit above user/project/local",
  * `sdk.d.ts` L2729). If profile sync copied `effortLevel` into that file, a
  * profile would silently beat the user's own choice, forever.
@@ -205,7 +205,7 @@ describe('the settings file merge', () => {
   });
 });
 
-describe('B6: forge.json must not outrank the user (CLAUDE.md B6)', () => {
+describe('B6: kodact.json must not outrank the user (CLAUDE.md B6)', () => {
   it('reserves exactly the keys apply_settings owns', () => {
     expect([...FLAG_SETTINGS_RESERVED_KEYS]).toEqual(Object.keys(WEBVIEW_WRITABLE_SETTINGS));
   });
@@ -214,7 +214,7 @@ describe('B6: forge.json must not outrank the user (CLAUDE.md B6)', () => {
     const profile = { effortLevel: 'low', model: 'opus', env: { A: '1' } };
     const synced = stripFlagReservedKeys(profile);
     expect('effortLevel' in synced).toBe(false);
-    // Without this, forge.json (flag layer) would pin 'low' over the user's
+    // Without this, kodact.json (flag layer) would pin 'low' over the user's
     // 'high' in ~/.claude/settings.json on every launch.
     expect(synced).toEqual({ model: 'opus', env: { A: '1' } });
   });

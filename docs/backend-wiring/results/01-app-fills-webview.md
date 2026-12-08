@@ -5,7 +5,7 @@ webview, stylesheets parsed: `[1, 5, 9819]` rules).
 
 ## Finding
 The official rule `#root{display:flex;flex:1;min-width:0;max-width:100%}` was
-**already ported** to `#app` in `src/webview/src/styles/forge-fonts.css` (L163,
+**already ported** to `#app` in `src/webview/src/styles/kodact-fonts.css` (L163,
 commit b6f21be). No CSS change was needed. The step was validated by measurement.
 
 ## Measurements
@@ -35,20 +35,20 @@ commit b6f21be). No CSS change was needed. The step was validated by measurement
 - `pnpm test`: 3 files, 15 tests passed.
 - `pnpm run typecheck:all`: **was failing before this step** with 2 errors. Fixed
   (type annotations only, no runtime change):
-  - `components/forge/CommandMenu.vue`: `let activeEl = null as HTMLElement | null`
+  - `components/kodact/CommandMenu.vue`: `let activeEl = null as HTMLElement | null`
     (TypeScript had narrowed it to `null`);
-  - `components/forge/ForgeFlyout.vue`: `triggerHaspopup` typed as the ARIA
+  - `components/kodact/KodActFlyout.vue`: `triggerHaspopup` typed as the ARIA
     `aria-haspopup` union.
   Now passes.
 - `pnpm run build` (lint:brand, lint:tokens, lint:commands, webview, extension): passes.
 
 ## Defects that already existed, found here and not fixed (outside step 01)
 1. Oracle, composer, 3 structural diffs:
-   - `div.fg-composer__messageInput`: `overflow-x` is hidden in Forge, auto in the official.
-   - `.fg-footer__footerButton span`: `display` is flex in Forge, block in the official.
-   - `.fg-footer__footerButton > svg`: `min-height`/`min-width` are auto in Forge, 0px in the official.
+   - `div.fg-composer__messageInput`: `overflow-x` is hidden in KodAct, auto in the official.
+   - `.fg-footer__footerButton span`: `display` is flex in KodAct, block in the official.
+   - `.fg-footer__footerButton > svg`: `min-height`/`min-width` are auto in KodAct, 0px in the official.
 2. Oracle, whole `#app`, 6 more structural diffs: the empty-state logo size
-   (Forge wordmark), `fg-tip__container svg` `flex-shrink`, and
+   (KodAct wordmark), `fg-tip__container svg` `flex-shrink`, and
    `fg-emptystate__terminalBannerContainer` position/z-index.
 3. `?page=settings` at 460px: the "General" heading overlaps the User / Workspace / Local tabs.
 4. `?page=sessions`: the relative time shows "刚刚" (Chinese for "just now") instead of the official `now`.
@@ -57,7 +57,7 @@ None of these belong to a step in `docs/backend-wiring/`. They need their own
 ui-parity task.
 
 ## VS Code checklist for the user (unverified)
-1. Open Forge in the sidebar at about 460px wide. **Expected:** the chat fills
+1. Open KodAct in the sidebar at about 460px wide. **Expected:** the chat fills
    the whole panel width, with no empty band on the right.
 2. Open past conversations (the clock icon). **Expected:** the dropdown sits
    under the icon and is fully visible. In a very narrow sidebar (about 320px) it

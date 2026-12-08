@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module aqhumA).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-shell__<local>.
  */
 .fg-shell__root {
@@ -60,8 +60,8 @@
 .fg-shell__titleGroup {
   display:flex;
   overflow:hidden;
-  font-size:var(--forge-font-size);
-  font-family:var(--forge-font-sans);
+  font-size:var(--kodact-font-size);
+  font-family:var(--kodact-font-sans);
   border-radius:6px;
   align-items:stretch;
   min-width:0;
@@ -210,7 +210,7 @@
 
 .fg-shell__worktreeBannerButton {
   border-radius:var(--corner-radius-small);
-  background-color:var(--forge-brand);
+  background-color:var(--kodact-brand);
   color:var(--app-button-foreground);
   cursor:pointer;
   white-space:nowrap;

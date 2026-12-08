@@ -26,7 +26,7 @@
  * options are `{dir, includeWorktrees:false, includeProgrammatic:true}`.
  *
  * The teleport metadata (`...V`) is the official's cross-window session
- * hand-off; Forge has one window, so there is nothing to merge in.
+ * hand-off; KodAct has one window, so there is nothing to merge in.
  *
  * Kept free of `vscode` and of the SDK import so the specs can drive it with
  * plain objects.

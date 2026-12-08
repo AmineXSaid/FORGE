@@ -1,13 +1,13 @@
 # Step 11: `apply_settings` whitelist and precedence
 
-Group 4's first step. `apply_settings` had no existence in Forge at all — no
+Group 4's first step. `apply_settings` had no existence in KodAct at all — no
 type, no transport method, no dispatcher case, no handler — so this is the whole
 request, wired the six ways B2 requires, with the official `tu$` whitelist and
 the `applySettings` / `writeUserSettingsAndPush` behaviour ported from
 `extension.js`.
 
 The precedence question `CLAUDE.md` B6 asks about turned out to be a real bug in
-Forge, not a hypothetical. It is written up in full in
+KodAct, not a hypothetical. It is written up in full in
 [settings-precedence.md](../settings-precedence.md).
 
 ## What the official actually does
@@ -32,7 +32,7 @@ the target**, or whose value fails the check. Only then does it write.
 (`JSON.stringify(x, null, 2) + "\n"`, `null` deletes a key) and afterwards calls
 `await query.applyFlagSettings(settings)`.
 
-Forge's whitelist carries `effortLevel` only. `outputStyle` arrives in step 29;
+KodAct's whitelist carries `effortLevel` only. `outputStyle` arrives in step 29;
 `ultracode`, `switchModelsOnFlag` and `remoteControlAtStartup` are out of scope
 per `CLAUDE.md`, so they are absent and therefore rejected by the same code path
 as any other unknown key.
@@ -71,18 +71,18 @@ so nothing was added to the composer or either menu.
 
 ## B6: the precedence bug this step found and fixed
 
-Forge launches the CLI with `--settings ~/.claude/forge.json`, which is the
+KodAct launches the CLI with `--settings ~/.claude/kodact.json`, which is the
 **flag layer — the highest priority** ("Flag settings sit above
 user/project/local", `sdk.d.ts` L2729).
 
-`ConfigurationService.syncProfileToForge()` copied the **entire** active profile
+`ConfigurationService.syncProfileToKodAct()` copied the **entire** active profile
 into that file. A profile containing `effortLevel` therefore outranked
 `~/.claude/settings.json`, which is exactly where `apply_settings` writes. The
 user's choice would have been silently ignored on every launch while the label
 still changed — the B7 failure mode.
 
 **The decision, matching how the official layers resolve:** strip the keys
-`apply_settings` owns from the forge.json sync, so the flag layer stays a
+`apply_settings` owns from the kodact.json sync, so the flag layer stays a
 live-apply channel and never a store. `FLAG_SETTINGS_RESERVED_KEYS` is derived
 from `WEBVIEW_WRITABLE_SETTINGS`, so adding `outputStyle` in step 29 cannot
 reintroduce the bug. Full reasoning and the rejected alternative:
@@ -91,10 +91,10 @@ reintroduce the bug. Full reasoning and the rejected alternative:
 | When | Where `effortLevel` resolves from | Before | After |
 | --- | --- | --- | --- |
 | live session | `applyFlagSettings` (session-scoped) | never called | the user's value |
-| next launch | forge.json vs `settings.json` | the profile's value won | forge.json no longer pins it; the user's value wins |
+| next launch | kodact.json vs `settings.json` | the profile's value won | kodact.json no longer pins it; the user's value wins |
 
 Everything else a profile carries (`model`, `env`, `permissions`, `mcpServers`, …)
-still overlays through forge.json exactly as before.
+still overlays through kodact.json exactly as before.
 
 ## SDK calls used (0.3.274)
 
@@ -110,9 +110,9 @@ still overlays through forge.json exactly as before.
 - `pnpm test`: `Test Files 13 passed (13) · Tests 212 passed (212)`
 - `pnpm run typecheck:all`: `tsc --noEmit` and `vue-tsc -p src/webview/tsconfig.json --noEmit`, both silent
 - `pnpm run build`: `✓ built in 17m 58s`, exit 0 (two independent runs, both exit 0).
-  Lint gates: `Forge brand guardrail: clean (298 files scanned)` ·
-  `Forge token check: clean (235 tokens used, 382 defined)` ·
-  `Forge command check: clean (20 commands, 13 references)`
+  Lint gates: `KodAct brand guardrail: clean (298 files scanned)` ·
+  `KodAct token check: clean (235 tokens used, 382 defined)` ·
+  `KodAct command check: clean (20 commands, 13 references)`
 
 ## Oracle
 
@@ -159,13 +159,13 @@ measured, and both are clean.
 ## Deviations from the step file, and one observation
 
 1. The step file points at `ClaudeSdkService.ts` "~L201–230, ~L363" for the
-   forge.json launch. Those lines moved in step 07; the current sites are
+   kodact.json launch. Those lines moved in step 07; the current sites are
    `ClaudeSdkService.ts:213` and `:367`. Corrected in the step file.
 2. `BaseTransport.applySettings(settings, opts, channelId)` takes `channelId`
    last; the official's is `applySettings(channelId, settings, opts)`. The **wire
    payload is identical** — confirmed in the built bundle:
    `applySettings(e,t,n){return this.sendRequest({type:\`apply_settings\`,settings:e,flagsOnly:t?.flagsOnly,scope:t?.scope},n)}`
-   — the argument order just follows Forge's other transport methods, where
+   — the argument order just follows KodAct's other transport methods, where
    `channelId` is an optional trailing parameter.
 3. The step file expects the handler in `handlers/handlers.ts`. It is on
    `ClaudeAgentService` instead, because the live-apply half needs the channel's
@@ -202,8 +202,8 @@ bear on this step specifically:
 
 | Feature | Official key | Reason |
 | --- | --- | --- |
-| Ultracode | `ultracode` (flags layer) | out of scope; not in Forge's whitelist |
-| Switch models when flagged | `switchModelsOnFlag` (userSettings) | gated by Anthropic experiment flags Forge never receives |
+| Ultracode | `ultracode` (flags layer) | out of scope; not in KodAct's whitelist |
+| Switch models when flagged | `switchModelsOnFlag` (userSettings) | gated by Anthropic experiment flags KodAct never receives |
 | Remote Control at startup | `remoteControlAtStartup` (userSettings) | out of scope: account and cloud |
 | Output styles | `outputStyle` (localSettings) | in scope, but step 29 — not added early |
 
@@ -230,7 +230,7 @@ real VS Code or the real CLI.
    `userSettings`; no file changes.
 6. **The B6 case.** Create a profile, put `"effortLevel": "low"` in
    `~/.claude/settings.<profile>.json`, and switch to it.
-   **Expected:** `~/.claude/forge.json` does **not** contain `effortLevel`, while
+   **Expected:** `~/.claude/kodact.json` does **not** contain `effortLevel`, while
    the profile's other keys (e.g. `model`) are still there.
 7. With that profile still active, repeat step 2 to set `high`, then restart VS
    Code. **Expected:** effort is still `high` — the profile does not win.

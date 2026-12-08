@@ -82,15 +82,15 @@ const selectedOption = computed(() => {
  * The select, on the same field tokens as every text box: same height, border,
  * corner and focus ring, so a row of mixed controls lines up. The menu is an
  * overlay one tonal step above the page with a hairline, no shadow
- * (forge-style), a tonal highlighted row and a check on the current value.
+ * (kodact-style), a tonal highlighted row and a check on the current value.
  */
 .solid-dropdown-toggle {
     align-items: center;
-    background-color: var(--forge-field-bg);
-    border: 1px solid var(--forge-field-border);
+    background-color: var(--kodact-field-bg);
+    border: 1px solid var(--kodact-field-border);
     border-radius: var(--corner-radius-medium);
     box-sizing: border-box;
-    color: var(--forge-field-fg);
+    color: var(--kodact-field-fg);
     cursor: pointer;
     display: inline-flex;
     font-family: inherit;
@@ -106,13 +106,13 @@ const selectedOption = computed(() => {
 }
 
 .solid-dropdown-toggle:hover {
-    border-color: var(--forge-field-border-hover);
+    border-color: var(--kodact-field-border-hover);
 }
 
 .solid-dropdown-toggle:focus-visible,
 .solid-dropdown-toggle[data-state='open'] {
-    border-color: var(--forge-field-focus);
-    box-shadow: 0 0 0 3px var(--forge-field-ring);
+    border-color: var(--kodact-field-focus);
+    box-shadow: 0 0 0 3px var(--kodact-field-ring);
 }
 
 .solid-dropdown-toggle-label {
@@ -128,18 +128,18 @@ const selectedOption = computed(() => {
 /* reka-ui's own placeholder slot, shown when nothing is chosen. */
 .solid-dropdown-toggle-label :deep([data-placeholder]),
 .solid-dropdown-toggle[data-placeholder] .solid-dropdown-toggle-label {
-    color: var(--forge-field-placeholder);
+    color: var(--kodact-field-placeholder);
 }
 
 .solid-dropdown-chevron {
-    color: var(--forge-field-placeholder);
+    color: var(--kodact-field-placeholder);
     font-size: 14px;
 }
 
 :global(.solid-dropdown-menu) {
-    animation: forge-dropdown-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
-    background-color: var(--forge-overlay);
-    border: 1px solid var(--forge-outline);
+    animation: kodact-dropdown-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color: var(--kodact-overlay);
+    border: 1px solid var(--kodact-outline);
     border-radius: var(--corner-radius-large);
     display: flex;
     flex-direction: column;
@@ -154,7 +154,7 @@ const selectedOption = computed(() => {
 :global(.solid-dropdown-item) {
     align-items: center;
     border-radius: var(--corner-radius-small);
-    color: var(--forge-text);
+    color: var(--kodact-text);
     cursor: pointer;
     display: flex;
     font-size: 12px;
@@ -168,7 +168,7 @@ const selectedOption = computed(() => {
 }
 
 :global(.solid-dropdown-item[data-highlighted]) {
-    background-color: var(--forge-surface-hover);
+    background-color: var(--kodact-surface-hover);
     outline: none;
 }
 
@@ -177,13 +177,13 @@ const selectedOption = computed(() => {
 }
 
 :global(.solid-dropdown-item-description) {
-    color: var(--forge-text-muted);
+    color: var(--kodact-text-muted);
     font-size: 11px;
     margin-top: 1px;
 }
 
 :global(.solid-dropdown-item-check) {
-    color: var(--forge-text);
+    color: var(--kodact-text);
     flex: none;
     font-size: 13px;
 }
@@ -192,7 +192,7 @@ const selectedOption = computed(() => {
     cursor: default;
 }
 
-@keyframes forge-dropdown-in {
+@keyframes kodact-dropdown-in {
     from { opacity: 0; transform: translateY(-3px) scale(0.985); }
     to { opacity: 1; transform: none; }
 }

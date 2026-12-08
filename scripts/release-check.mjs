@@ -6,8 +6,8 @@
  *   1. lint                     eslint, warnings capped
  *   2. typecheck:all            extension host + webview
  *   3. test                     vitest
- *   4. lint:forge               brand, tokens, command registry
- *   5. build                    lint + lint:forge + both bundles (host platform)
+ *   4. lint:kodact               brand, tokens, command registry
+ *   5. build                    lint + lint:kodact + both bundles (host platform)
  *   6. universal bundle + dist  fetch:native, build:extension:universal, then
  *                               check-dist --universal (a claude binary per
  *                               target, ripgrep per target, the plugin, the manifest)
@@ -24,7 +24,7 @@
  *
  * Options: --code <Code.exe|code> (desktop VS Code; on Windows the per-user or
  * system install is found by itself), --code-server <bin> (Linux; also
- * FORGE_CODE_SERVER, or ~/cs/node_modules/.bin/code-server as the e2e README
+ * KODACT_CODE_SERVER, or ~/cs/node_modules/.bin/code-server as the e2e README
  * installs it), --skip-smoke (steps 1-7 only; the result then says the smoke
  * was not run).
  *
@@ -55,7 +55,7 @@ function findCode() {
 
 /** code-server, the headless stand-in on Linux (the e2e README installs it under ~/cs). */
 function findCodeServer() {
-  const explicit = opt('--code-server') ?? process.env.FORGE_CODE_SERVER;
+  const explicit = opt('--code-server') ?? process.env.KODACT_CODE_SERVER;
   if (explicit) return explicit;
   if (IS_WIN) return undefined;
   const usual = path.join(os.homedir(), 'cs', 'node_modules', '.bin', 'code-server');
@@ -67,13 +67,13 @@ const run = (command, commandArgs) => () => {
   return result.status === 0 ? { ok: true } : { ok: false, detail: `exit ${result.status ?? result.signal}` };
 };
 
-const VSIX = path.join(ROOT, 'forge.vsix');
+const VSIX = path.join(ROOT, 'kodact.vsix');
 
 const steps = [
   ['lint', 'pnpm run lint', run('pnpm', ['run', 'lint'])],
   ['typecheck:all', 'pnpm run typecheck:all', run('pnpm', ['run', 'typecheck:all'])],
   ['test', 'pnpm test', run('pnpm', ['test'])],
-  ['lint:forge', 'pnpm run lint:forge', run('pnpm', ['run', 'lint:forge'])],
+  ['lint:kodact', 'pnpm run lint:kodact', run('pnpm', ['run', 'lint:kodact'])],
   ['build', 'pnpm run build', run('pnpm', ['run', 'build'])],
   [
     'universal bundle + dist',
@@ -98,7 +98,7 @@ const steps = [
         return { ok: false, detail: `not run: no VS Code found (pass ${IS_WIN ? '--code <Code.exe>' : '--code <code> or --code-server <bin>'})` };
       }
       const host = code ? ['--code', code] : ['--code-server', codeServer];
-      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-release-smoke-'));
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-release-smoke-'));
       const smoke = spawnSync(
         process.execPath,
         [path.join(ROOT, '.claude/skills/ui-parity/e2e/launch.mjs'), ...host, '--vsix', VSIX, '--stub', '--only', '15,1,2', '--root', root],

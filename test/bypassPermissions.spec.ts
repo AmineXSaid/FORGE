@@ -2,14 +2,14 @@
  * "Bypass permissions" in the mode menu (2026-09-23).
  *
  * Reported: the row could not be selected. The official offers it only once
- * `claudeCode.allowDangerouslySkipPermissions` is on; Forge had no such setting
- * (only a hidden `forge.cliArgs` flag), never passed the SDK's
+ * `claudeCode.allowDangerouslySkipPermissions` is on; KodAct had no such setting
+ * (only a hidden `kodact.cliArgs` flag), never passed the SDK's
  * `allowDangerouslySkipPermissions` option at launch (sdk.d.ts:1894), and did
  * not port the official launch downgrade -- so the CLI refused the switch and
  * the menu snapped back.
  *
- * Now: the official setting (`forge.allowDangerouslySkipPermissions`), the
- * official launch downgrade, and a Forge-only `enable_bypass_permissions` the
+ * Now: the official setting (`kodact.allowDangerouslySkipPermissions`), the
+ * official launch downgrade, and a KodAct-only `enable_bypass_permissions` the
  * menu sends when the setting is off, which writes it only after a modal "yes".
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -131,7 +131,7 @@ describe('the setting', () => {
   it('is declared as the official declares it', async () => {
     const pkg = JSON.parse((await import('node:fs')).readFileSync('package.json', 'utf8'));
     const props = pkg.contributes.configuration.properties ?? Object.assign({}, ...pkg.contributes.configuration.map((c: any) => c.properties));
-    expect(props['forge.allowDangerouslySkipPermissions']).toEqual({
+    expect(props['kodact.allowDangerouslySkipPermissions']).toEqual({
       type: 'boolean',
       default: false,
       scope: 'machine',

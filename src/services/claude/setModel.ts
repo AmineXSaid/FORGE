@@ -15,8 +15,8 @@
  * `null` / "default" go back to the default model).
  *
  * The official does not check the value against the model list -- the CLI
- * accepts aliases, full ids, `[1m]` variants and custom model ids, and Forge's
- * custom models (`~/.forge.json`) are exactly such ids. Neither does Forge.
+ * accepts aliases, full ids, `[1m]` variants and custom model ids, and KodAct's
+ * custom models (`~/.kodact.json`) are exactly such ids. Neither does KodAct.
  *
  * Kept free of `vscode` and `fs` so the specs can import it.
  */

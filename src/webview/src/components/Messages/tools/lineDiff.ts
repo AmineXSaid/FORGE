@@ -1,6 +1,6 @@
 /**
  * Line diff for the Edit tool's diff view. The official hands both texts to a
- * Monaco diff editor; Forge computes the same line alignment itself (longest
+ * Monaco diff editor; KodAct computes the same line alignment itself (longest
  * common subsequence) and draws the rows.
  */
 

@@ -15,7 +15,7 @@ With `generate_files.ps1` open at Ln 27, Col 17:
 
 ### Three missing halves
 
-| # | Where | Official | Forge before |
+| # | Where | Official | KodAct before |
 | --- | --- | --- | --- |
 | 1 | `handleGetCurrentSelection` | `Ri`: an empty selection still returns the file — same start/end line, **no `selectedText`** | returned `null` whenever `editor.selection.isEmpty` |
 | 2 | `Session.buildUserMessage` | `dR1`: `selectedText ? <ide_selection> : <ide_opened_file>` | had the first arm only |
@@ -36,7 +36,7 @@ Measured in the user's own log: `selection_changed` appears **0 times**,
 `scheme !== "file"` was an allowlist, and it threw away untitled buffers — real
 documents the user is working in. The official `MV`/`fI4` is a **denylist** of
 editors that are not the user's document at all: `comment`, `output`, and its
-own diff-view schemes. Forge's diff schemes go beside them.
+own diff-view schemes. KodAct's diff schemes go beside them.
 
 ### Already ported, just starved
 
@@ -117,7 +117,7 @@ the one set the classifier uses.
 
 Counts: **31 new specs** (11 IDE context, 21 attachments — one file has both
 describe blocks), suite **1456 passed, 8 skipped, 0 failed**, up from 1435.
-`typecheck:all` and `lint:forge` clean.
+`typecheck:all` and `lint:kodact` clean.
 
 Deliberately left out: `@terminal:` and the `<browser …>` producer — out of
 scope, and their rows are already absent.
@@ -125,7 +125,7 @@ scope, and their rows are already absent.
 ## Checklist for VS Code (unverified by the agent)
 
 1. Install and reload:
-   `code --install-extension forge-0.1.0.vsix --force`, then
+   `code --install-extension kodact-0.1.0.vsix --force`, then
    **Developer: Reload Window**.
 2. Open any file, click into it **without selecting anything**. Expected: a chip
    above the composer showing the **file name**.

@@ -79,7 +79,7 @@ export function resolveHasEndpoints(
 }
 
 /** Where the last live answer is kept. Per webview origin, like the skip flag. */
-export const KNOWN_HAS_ENDPOINTS_KEY = 'forge.hasEndpoints';
+export const KNOWN_HAS_ENDPOINTS_KEY = 'kodact.hasEndpoints';
 
 export function readKnownHasEndpoints(): boolean | undefined {
   try {
@@ -108,7 +108,7 @@ export function writeKnownHasEndpoints(value: boolean): void {
  * the profiles go away -- so it silences a verdict already overruled without
  * silencing a real one that arrives later.
  */
-export const SKIPPED_WELCOME_KEY = 'forge.endpointWelcomeSkipped';
+export const SKIPPED_WELCOME_KEY = 'kodact.endpointWelcomeSkipped';
 
 export function readSkippedWelcome(): boolean {
   try {

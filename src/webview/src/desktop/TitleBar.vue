@@ -1,7 +1,7 @@
 <template>
   <!--
-    The desktop window's title bar (the window has no native frame), in Forge
-    Desktop's design (forge-desktop docs/DESIGN.md §4):
+    The desktop window's title bar (the window has no native frame), in KodAct
+    Desktop's design (kodact-desktop docs/DESIGN.md §4):
     - left: the sidebar toggle, the project (serif) with its recent projects,
       the branch as a mono pill tag (Monad);
     - centre: the frosted nav pill (GI): Session, Changes with the +/- totals,
@@ -66,12 +66,12 @@
     </div>
 
     <nav class="fd-titlebar__nav" aria-label="Views">
-      <ForgeCubeMark :size="15" class="fd-titlebar__mark" />
+      <KodActCubeMark :size="15" class="fd-titlebar__mark" />
       <button
         type="button"
         class="fd-label fd-titlebar__navItem"
         :class="{ 'fd-titlebar__navItemOn': view === 'chat' }"
-        title="The session (Forge has one kind: it chats and codes)"
+        title="The session (KodAct has one kind: it chats and codes)"
         @click="emit('showChat')"
       >
         Session
@@ -121,7 +121,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import ForgeCubeMark from '../components/forge/ForgeCubeMark.vue';
+import KodActCubeMark from '../components/kodact/KodActCubeMark.vue';
 import { desktopHost, type DesktopInfo, type WindowAction } from './desktopHost';
 
 const props = defineProps<{

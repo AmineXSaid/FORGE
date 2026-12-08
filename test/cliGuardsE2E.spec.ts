@@ -1,12 +1,12 @@
 /**
  * The small-model guards against the real Claude Code CLI.
  *
- * Opt-in, because it spawns the CLI binary: set FORGE_CLI_E2E=1. The binary
- * is FORGE_CLI_PATH, else the one `pnpm run build` copies into
- * resources/native-binary (the version Forge ships), else
+ * Opt-in, because it spawns the CLI binary: set KODACT_CLI_E2E=1. The binary
+ * is KODACT_CLI_PATH, else the one `pnpm run build` copies into
+ * resources/native-binary (the version KodAct ships), else
  * /opt/claude-code/bin/claude. Without one the suite skips.
  *
- * Each scenario puts a scripted OpenAI-compatible gateway behind Forge's
+ * Each scenario puts a scripted OpenAI-compatible gateway behind KodAct's
  * relay and drives the CLI through the Agent SDK with the hooks wired the way
  * `ClaudeSdkService` wires them. What these prove that the unit specs cannot:
  * that the CLI really runs a recovered tool call, really delivers a hook's
@@ -21,18 +21,18 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startRelay, type RunningRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
-import { LoopGuard } from '../src/forge-sdk/guards/loopGuard';
-import { StopGate } from '../src/forge-sdk/guards/stopGate';
-import { toolResponseText } from '../src/forge-sdk/guards/smartStream';
-import { prepareCliGuards, startGuardHookServer } from '../src/forge-sdk';
-import { createGuardHooks } from '../src/forge-sdk/guards/guardHooks';
-import { RepeatGuard } from '../src/forge-sdk/guards/repeatGuard';
-import { FailureHints } from '../src/forge-sdk/guards/failureHints';
+import { LoopGuard } from '../src/kodact-sdk/guards/loopGuard';
+import { StopGate } from '../src/kodact-sdk/guards/stopGate';
+import { toolResponseText } from '../src/kodact-sdk/guards/smartStream';
+import { prepareCliGuards, startGuardHookServer } from '../src/kodact-sdk';
+import { createGuardHooks } from '../src/kodact-sdk/guards/guardHooks';
+import { RepeatGuard } from '../src/kodact-sdk/guards/repeatGuard';
+import { FailureHints } from '../src/kodact-sdk/guards/failureHints';
 import { spawn } from 'node:child_process';
 
-const CLI = [process.env.FORGE_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
+const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary/claude'), '/opt/claude-code/bin/claude']
   .find((p): p is string => !!p && fs.existsSync(p));
-const suite = process.env.FORGE_CLI_E2E === '1' && CLI ? describe : describe.skip;
+const suite = process.env.KODACT_CLI_E2E === '1' && CLI ? describe : describe.skip;
 
 type Reply = { text?: string; call?: { name: string; args: unknown; raw?: string }; calls?: { name: string; args: unknown }[]; finish?: string };
 
@@ -50,8 +50,8 @@ interface Scenario {
   /** Keep the working directory (and its transcript) for the test to read; removed in afterEach anyway. */
   keepTranscript?: boolean;
   /**
-   * CLI mode: launch the CLI itself (`-p`) with the Forge SDK's HTTP-hook guards
-   * at this level, as "Open Forge in Terminal" does, instead of SDK callbacks.
+   * CLI mode: launch the CLI itself (`-p`) with the KodAct SDK's HTTP-hook guards
+   * at this level, as "Open KodAct in Terminal" does, instead of SDK callbacks.
    */
   cli?: 'strict' | 'standard';
 }
@@ -63,7 +63,7 @@ suite('small-model guards against the real CLI', () => {
   });
 
   async function run(s: Scenario) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-cli-e2e-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-cli-e2e-'));
     cleanup.push(() => fs.rmSync(dir, { recursive: true, force: true }));
     s.setup?.(dir);
     const requests: any[] = [];
@@ -122,7 +122,7 @@ suite('small-model guards against the real CLI', () => {
       cleanup.push(() => hookServer.close());
       const stops: string[] = [];
       const guards = prepareCliGuards({
-        server: hookServer, level: s.cli, dir: path.join(dir, '.forge-guards'),
+        server: hookServer, level: s.cli, dir: path.join(dir, '.kodact-guards'),
         log: (m) => logs.push(m), onStop: (m) => stops.push(m),
       });
       const args = ['-p', 'Do the task.', '--settings', guards.settingsFile!, '--model', 'small',
@@ -321,23 +321,23 @@ suite('small-model guards against the real CLI', () => {
     // block, which the relay sends as a system message.
     expect(JSON.stringify(out.requests[0].messages)).toContain('UserPromptSubmit hook additional context: ALPHA-RULES-E2E-MARKER');
     const all = JSON.stringify(out.requests.map((r) => r.messages));
-    expect(all).toContain('[Forge check: loop — not a user message] Potential loop detected');
-    expect(all).toContain('[Forge check: claim — not a user message] Before you finish');
+    expect(all).toContain('[KodAct check: loop — not a user message] Potential loop detected');
+    expect(all).toContain('[KodAct check: claim — not a user message] Before you finish');
     expect(notes).toEqual(['loop', 'claim']);
     expect(out.result?.result).toMatch(/Correction/);
 
     // How the transcript records each hook's context (the reload format).
     const rows = transcriptRows(out.dir);
-    const marked = rows.filter((r) => JSON.stringify(r).includes('[Forge check:'));
+    const marked = rows.filter((r) => JSON.stringify(r).includes('[KodAct check:'));
     const shapes = marked.map((r) => `${r.type}:${r.attachment?.type ?? r.subtype ?? ''}:${r.isMeta ? 'meta' : ''}`);
     // eslint-disable-next-line no-console
-    console.log('[48b] transcript rows carrying a Forge marker:', shapes);
+    console.log('[48b] transcript rows carrying a KodAct marker:', shapes);
     // Measured on 2.1.274: the Stop hook's context is an attachment of type
     // hook_additional_context (content: string[]); a loop nudge riding on a
     // refusal is inside the refused call's tool_result.
     expect(rows.some((r) => r.type === 'attachment' && r.attachment?.type === 'hook_additional_context'
-      && Array.isArray(r.attachment.content) && r.attachment.content[0].startsWith('[Forge check: claim'))).toBe(true);
-    expect(rows.some((r) => r.type === 'user' && JSON.stringify(r.message?.content).includes('[Forge check: loop'))).toBe(true);
+      && Array.isArray(r.attachment.content) && r.attachment.content[0].startsWith('[KodAct check: claim'))).toBe(true);
+    expect(rows.some((r) => r.type === 'user' && JSON.stringify(r.message?.content).includes('[KodAct check: loop'))).toBe(true);
   }, 90_000);
 
   it('48b which unit maxTurns counts: model turns, not calls (parallel calls count once)', async () => {
@@ -380,8 +380,8 @@ suite('small-model guards against the real CLI', () => {
     expect(out.truncations[0]).toMatch(/processed only 4,096 of about/);
   }, 90_000);
 
-  // CLI mode ("Open Forge in Terminal"): the same guards, reached by the CLI's
-  // own HTTP hooks through the Forge SDK's hook server.
+  // CLI mode ("Open KodAct in Terminal"): the same guards, reached by the CLI's
+  // own HTTP hooks through the KodAct SDK's hook server.
   it('CLI mode: warns a model that repeats itself, then ends the turn', async () => {
     let file = '';
     const out = await run({

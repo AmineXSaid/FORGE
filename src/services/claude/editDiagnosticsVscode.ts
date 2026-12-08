@@ -7,7 +7,7 @@
  * -- so it is kept to the two calls the API offers.
  */
 import * as vscode from 'vscode';
-import type { DiagnosticsSource, EditorDiagnostic } from '../../forge-sdk/guards/editDiagnostics';
+import type { DiagnosticsSource, EditorDiagnostic } from '../../kodact-sdk/guards/editDiagnostics';
 
 /**
  * After the first change event, how long to keep waiting for a second one:
@@ -39,11 +39,11 @@ export const vscodeDiagnostics: DiagnosticsSource = {
   },
 
   // A file the editor has open publishes; one it does not is opened by the
-  // edit follower, unless `forge.followEdits` is off.
+  // edit follower, unless `kodact.followEdits` is off.
   willPublish(file) {
     const target = vscode.Uri.file(file).fsPath;
     if (vscode.workspace.textDocuments.some((d) => d.uri.fsPath === target)) return true;
-    return vscode.workspace.getConfiguration('forge').get<boolean>('followEdits', true) !== false;
+    return vscode.workspace.getConfiguration('kodact').get<boolean>('followEdits', true) !== false;
   },
 
   settle(file, ms) {

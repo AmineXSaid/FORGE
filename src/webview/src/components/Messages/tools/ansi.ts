@@ -2,9 +2,9 @@
  * Terminal output with its colours kept.
  *
  * The official webview strips every escape sequence from shell output (`FS`).
- * Forge keeps the SGR ones -- colour, bold, dim, italic, underline -- and maps
- * each colour onto the nearest of the sixteen terminal colours, which Forge
- * draws from the Pajamas palette (see --forge-terminal-* in forge-tokens.css).
+ * KodAct keeps the SGR ones -- colour, bold, dim, italic, underline -- and maps
+ * each colour onto the nearest of the sixteen terminal colours, which KodAct
+ * draws from the Pajamas palette (see --kodact-terminal-* in kodact-tokens.css).
  * Every other escape sequence is still removed, and carriage-return overwrites
  * (progress bars) collapse to what a terminal would finally show.
  */

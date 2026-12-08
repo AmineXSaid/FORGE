@@ -249,7 +249,7 @@ describe('mermaid fences', () => {
     // ...but a lone word with no edges below is still prose, and frontmatter
     // over ordinary YAML is not a diagram.
     expect(isMermaidFence('', 'graph\nshows the data')).toBe(false);
-    expect(isMermaidFence('', '---\ntitle: x\n---\nname: forge')).toBe(false);
+    expect(isMermaidFence('', '---\ntitle: x\n---\nname: kodact')).toBe(false);
     expect(mermaidSource('mermaid', 'graph TD')).toBe('graph TD');
     expect(mermaidSource('sequenceDiagram', 'sequenceDiagram\nA->>B: x')).toBe('sequenceDiagram\nA->>B: x');
   });

@@ -8,7 +8,7 @@
  */
 (function () {
   const listeners = [];
-  window.__forgeSent = [];
+  window.__kodactSent = [];
 
   // The webview picks its own channel id, so the harness learns it by watching
   // what goes out rather than inventing one. Driving a surface into a state
@@ -21,17 +21,17 @@
   }
 
   /** What the rows that hand off to VS Code did, for assertions. */
-  window.__forgeConfigOpens = [];
-  window.__forgeSettingsOpens = [];
-  window.__forgeOpenedUrls = [];
+  window.__kodactConfigOpens = [];
+  window.__kodactSettingsOpens = [];
+  window.__kodactOpenedUrls = [];
   /** Search strings `open_config` would filter the settings editor by. */
-  window.__forgeConfigSearches = [];
+  window.__kodactConfigSearches = [];
   /** Endpoint actions the Endpoints tab asked for, by name. */
-  window.__forgeEndpointActions = [];
+  window.__kodactEndpointActions = [];
   /** `reveal_chat` asks, so the sessions view's routing is assertable. */
-  window.__forgeRevealChat = [];
+  window.__kodactRevealChat = [];
   /** Every `show_notification` the webview asked for, so a failure is assertable. */
-  window.__forgeNotifications = [];
+  window.__kodactNotifications = [];
   /**
    * Endpoint profiles the stub host reports on `init`.
    *
@@ -40,7 +40,7 @@
    */
   let ENDPOINT_PROFILE_COUNT =
     Number(new URLSearchParams(location.search).get('endpoints') ?? '0') || 0;
-  window.__forgeEndpointProfileCount = ENDPOINT_PROFILE_COUNT;
+  window.__kodactEndpointProfileCount = ENDPOINT_PROFILE_COUNT;
 
   /**
    * Endpoint health, and the three welcome states it drives.
@@ -63,7 +63,7 @@
   const IN_EDITOR_TAB = new URLSearchParams(location.search).has('editorTab');
 
   /**
-   * `forge.preferredLocation`, as the host reads it: `panel` (an editor tab, the
+   * `kodact.preferredLocation`, as the host reads it: `panel` (an editor tab, the
    * official default) unless `?chatIn=secondary` or `?chatIn=primary`. With
    * `panel` the history opens conversations in tabs and stays on screen.
    */
@@ -71,7 +71,7 @@
     ? new URLSearchParams(location.search).get('chatIn')
     : 'panel';
   /** Every editor tab the host would have opened: `{key, sessionId}`. */
-  window.__forgeEditorTabs = [];
+  window.__kodactEditorTabs = [];
 
   /** The init state, as `buildInitState` builds it on the real host. */
   function initState() {
@@ -114,18 +114,18 @@
       request: { type: 'update_state', state: initState(), config: claudeConfig() },
     });
   }
-  window.__forgePushStateUpdate = pushStateUpdate;
+  window.__kodactPushStateUpdate = pushStateUpdate;
 
   /**
    * Any host push, as the real host's `notifyClient` sends it: e.g.
    * `{type:'ui_command', command:'arrive'}` then `{type:'visibility_changed',
    * isVisible:true}` plays the chat's side of the history hand-off.
    */
-  window.__forgeHostPush = (request) =>
+  window.__kodactHostPush = (request) =>
     toWebview({ type: 'request', channelId: '', requestId: `push-${nextRequestId++}`, request });
 
   /** The real host's `sendSessionStoreChanged()`: a transcript appeared or went. */
-  window.__forgePushStoreChanged = () =>
+  window.__kodactPushStoreChanged = () =>
     toWebview({
       type: 'request',
       channelId: '',
@@ -137,9 +137,9 @@
    * Endpoint profiles appearing or disappearing, as a settings edit does: the
    * count changes and the host pushes `update_state`.
    */
-  window.__forgeSetEndpointCount = (count) => {
+  window.__kodactSetEndpointCount = (count) => {
     ENDPOINT_PROFILE_COUNT = count;
-    window.__forgeEndpointProfileCount = count;
+    window.__kodactEndpointProfileCount = count;
     pushStateUpdate();
   };
 
@@ -178,20 +178,20 @@
   }
 
   /** The stub's health records, so a driven row is assertable. */
-  window.__forgeEndpointHealth = seedHealth();
+  window.__kodactEndpointHealth = seedHealth();
   /** Every sweep the UI asked for: `{profileName, cancel}`. */
-  window.__forgeEndpointHealthSyncs = [];
+  window.__kodactEndpointHealthSyncs = [];
 
   const healthyModels = () =>
-    window.__forgeEndpointHealth.reduce(
+    window.__kodactEndpointHealth.reduce(
       (total, row) => total + row.models.filter((m) => m.servable).length,
       0,
     );
   const checkedProfiles = () =>
-    window.__forgeEndpointHealth.filter((row) => row.lastSyncedAt !== undefined).length;
+    window.__kodactEndpointHealth.filter((row) => row.lastSyncedAt !== undefined).length;
 
   /** Skills and agents the stub lists; empty by default, the state worth seeing first. */
-  window.__forgeItems = { skills: [], agents: [], commands: [] };
+  window.__kodactItems = { skills: [], agents: [], commands: [] };
   // Settings > Plugins: the stub CLI's marketplace, catalog and installs.
   window.__plugins = {
     marketplaces: [
@@ -206,10 +206,10 @@
   };
 
   /** Request types this stub should answer as an out-of-date host would. */
-  window.__forgeRejectRequests = new Set();
-  window.__forgeNewTabs = [];
+  window.__kodactRejectRequests = new Set();
+  window.__kodactNewTabs = [];
   /** Request types answered by the empty fallback, not a real handler. */
-  window.__forgeFallbacks = [];
+  window.__kodactFallbacks = [];
 
   /**
    * Say quietly what the real host would have done.
@@ -328,7 +328,7 @@
       { behavior: 'allow', source: 'session', rule: 'WebFetch(domain:docs.anthropic.com)', editability: 'session' },
       { behavior: 'allow', source: 'cliArg', rule: 'Read', editability: 'session' },
       { behavior: 'deny', source: 'projectSettings', rule: 'Read(./.env)', editability: 'persistent', description: { prefix: 'Reading ', emphasis: './.env' } },
-      // A profile's rule, synced into ~/.claude/forge.json (the --settings flag layer): read-only (B6).
+      // A profile's rule, synced into ~/.claude/kodact.json (the --settings flag layer): read-only (B6).
       { behavior: 'deny', source: 'flagSettings', rule: 'Bash(rm -rf:*)', editability: 'readonly' },
     ],
     workspaceDirectories: [{ path: 'C:/Users/med-a/Music/shared', source: 'localSettings' }],
@@ -336,28 +336,28 @@
     managedOnly: false,
   };
   cli.rulesPending = false;
-  // Step 17: the stub CLI's mode, whether bypass is allowed (forge.cliArgs), the
+  // Step 17: the stub CLI's mode, whether bypass is allowed (kodact.cliArgs), the
   // plan previews opened, and the page side of the preview panel.
   cli.permissionMode = 'default';
   cli.allowBypass = false;
-  window.__forgePlanPreviews = [];
-  window.__forgePreviewComments = [];
+  window.__kodactPlanPreviews = [];
+  window.__kodactPreviewComments = [];
   const MODES = ['default', 'acceptEdits', 'bypassPermissions', 'plan', 'dontAsk', 'auto'];
   // What the host's `marked` makes of a plan, for the preview page.
   const PLAN_HTML =
     '<h1>Refactor the settings loader</h1>\n<p>Split <code>loadSettings</code> so each layer is read once.</p>\n' +
     '<h2>Steps</h2>\n<ol>\n<li>Add a <code>readLayer</code> helper</li>\n<li>Cache the merged result</li>\n</ol>\n' +
-    '<h2>Risks</h2>\n<blockquote>\n<p>Profiles write forge.json while it is being read.</p>\n</blockquote>\n' +
+    '<h2>Risks</h2>\n<blockquote>\n<p>Profiles write kodact.json while it is being read.</p>\n</blockquote>\n' +
     '<pre><code class="language-ts">const merged = mergeLayers(layers);\n</code></pre>\n' +
     '<table>\n<thead>\n<tr>\n<th>Layer</th>\n<th>File</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>user</td>\n<td>~/.claude/settings.json</td>\n</tr>\n</tbody></table>\n' +
     '<p>See <a href="https://code.claude.com/docs">the docs</a>.</p>\n';
   const isPreviewPage = new URLSearchParams(location.search).get('page') === 'plan-preview';
   /** Send the preview page a message as its panel would (`panel.webview.postMessage`). */
-  window.__forgePreviewSend = function (message) {
+  window.__kodactPreviewSend = function (message) {
     window.postMessage(message, '*');
   };
   /** Every tool-permission answer the webview sent, in order. */
-  window.__forgeAnswers = [];
+  window.__kodactAnswers = [];
 
   // Step 18: two listed conversations and the host's per-session mode store
   // (`sessionPermissionMode:<id>` in globalState), kept in localStorage so it
@@ -373,7 +373,7 @@
   const chromeMcpState = new Map();
   let nextTabId = 100;
   /** Every browser request the webview sent, in order. */
-  window.__forgeBrowserLog = [];
+  window.__kodactBrowserLog = [];
   /** Step 29: the CLI's style list, and the style `getSettings().effective` reports. */
   const outputStyles = { current: 'default', available: ['default', 'Explanatory', 'Learning'] };
   /**
@@ -382,36 +382,36 @@
    * to reach the host's `{kind:"exists"}` answer, since the wizard's own check
    * would otherwise catch the name first.
    */
-  window.__forgeOutputStyles = outputStyles;
-  /** Step 31: every `open_forge_settings`, with the tab asked for and the tab opened. */
-  window.__forgeSettingsOpens = [];
+  window.__kodactOutputStyles = outputStyles;
+  /** Step 31: every `open_kodact_settings`, with the tab asked for and the tab opened. */
+  window.__kodactSettingsOpens = [];
   /** Step 32: what `open_config` searched for, what `open_help` opened, and every `open_config_file`. */
-  window.__forgeConfigOpens = [];
-  window.__forgeHelpOpens = [];
-  window.__forgeConfigFileOpens = [];
+  window.__kodactConfigOpens = [];
+  window.__kodactHelpOpens = [];
+  window.__kodactConfigFileOpens = [];
   /** Every output-style request the webview sent, in order. */
-  window.__forgeOutputStyleLog = [];
+  window.__kodactOutputStyleLog = [];
   /** Make the next `create_output_style` answer without `availableStyles` (the CLI did not reload). */
-  window.__forgeOutputStyleNoReload = false;
+  window.__kodactOutputStyleNoReload = false;
   /** Step 30: the persisted `focusView` preference the init state reports. */
   const focusView = { enabled: false };
-  window.__forgeFocusView = focusView;
+  window.__kodactFocusView = focusView;
   /** Every `set_focus_view` the webview sent, in order. */
-  window.__forgeFocusViewLog = [];
+  window.__kodactFocusViewLog = [];
   /** 48b: the persisted Alpha mode switch the init state reports. */
   const alphaMode = { enabled: false };
-  window.__forgeAlphaMode = alphaMode;
+  window.__kodactAlphaMode = alphaMode;
   /** Every `set_alpha_mode` the webview sent, in order. */
-  window.__forgeAlphaModeLog = [];
+  window.__kodactAlphaModeLog = [];
   /** Make the next `ensure_chrome_mcp_enabled` fail the way `setMcpServers` errors do. */
-  window.__forgeChromeMcpError = null;
+  window.__kodactChromeMcpError = null;
   const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const STORED_MODES = ['default', 'acceptEdits', 'bypassPermissions'];
-  const STORE_KEY = 'forge.mock.sessionPermissionModes';
+  const STORE_KEY = 'kodact.mock.sessionPermissionModes';
 
   /**
    * The Settings page's store, as the real host's configuration service keeps
-   * it: three settings layers, the profiles and ~/.forge.json. Writes are
+   * it: three settings layers, the profiles and ~/.kodact.json. Writes are
    * validated the way the real handlers validate them (B3), so a rejection
    * the page must report can be driven from here:
    *
@@ -446,14 +446,14 @@
     disabledModels: [],
   };
   /** Every settings-page write, in order, for assertions. */
-  window.__forgeSettingsWrites = [];
-  window.__forgeSettingsLayers = settingsLayers;
-  window.__forgeExtensionConfig = extensionConfig;
+  window.__kodactSettingsWrites = [];
+  window.__kodactSettingsLayers = settingsLayers;
+  window.__kodactExtensionConfig = extensionConfig;
   /** What the editor-side requests did: files opened, diffs, contents, tab titles. */
-  window.__forgeFileOpens = [];
-  window.__forgeDiffOpens = [];
-  window.__forgeContentOpens = [];
-  window.__forgeTabTitles = [];
+  window.__kodactFileOpens = [];
+  window.__kodactDiffOpens = [];
+  window.__kodactContentOpens = [];
+  window.__kodactTabTitles = [];
   /** `webviewPaths.ts`: no network or device path, no URI, no NUL, nothing empty. */
   const localPathProblem = (value) => {
     if (typeof value !== 'string') return 'is not a string';
@@ -471,26 +471,26 @@
   // Step 20: the `custom-title` lines the host appended, kept the way the
   // transcript keeps them. `summary` prefers the latest one, as the SDK's
   // `Nu` does (`customTitle || lastPrompt || summary || firstPrompt`).
-  const TITLES_KEY = 'forge.mock.sessionTitles';
+  const TITLES_KEY = 'kodact.mock.sessionTitles';
   const readTitles = () => JSON.parse(localStorage.getItem(TITLES_KEY) || '{}');
   const writeTitles = (titles) => localStorage.setItem(TITLES_KEY, JSON.stringify(titles));
-  window.__forgeSessionTitles = readTitles;
-  window.__forgeResetSessionTitles = () => localStorage.removeItem(TITLES_KEY);
+  window.__kodactSessionTitles = readTitles;
+  window.__kodactResetSessionTitles = () => localStorage.removeItem(TITLES_KEY);
   // Step 21: the host's `hiddenSessionIds` and `sessionUnarchivedAt`
   // (globalState), kept in localStorage so they survive a reload.
-  const ARCHIVED_KEY = 'forge.mock.hiddenSessionIds';
-  const UNARCHIVED_AT_KEY = 'forge.mock.sessionUnarchivedAt';
+  const ARCHIVED_KEY = 'kodact.mock.hiddenSessionIds';
+  const UNARCHIVED_AT_KEY = 'kodact.mock.sessionUnarchivedAt';
   const readArchived = () => { const v = JSON.parse(localStorage.getItem(ARCHIVED_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; };
   const writeArchived = (ids) => localStorage.setItem(ARCHIVED_KEY, JSON.stringify(ids));
   const readUnarchivedAt = () => { const v = JSON.parse(localStorage.getItem(UNARCHIVED_AT_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
-  window.__forgeArchived = readArchived;
-  window.__forgeUnarchivedAt = readUnarchivedAt;
-  window.__forgeResetArchived = () => { localStorage.removeItem(ARCHIVED_KEY); localStorage.removeItem(UNARCHIVED_AT_KEY); };
+  window.__kodactArchived = readArchived;
+  window.__kodactUnarchivedAt = readUnarchivedAt;
+  window.__kodactResetArchived = () => { localStorage.removeItem(ARCHIVED_KEY); localStorage.removeItem(UNARCHIVED_AT_KEY); };
   // Step 22: the host's unread keys (`sessionUnread:<scope root>` in
   // globalState), kept in localStorage so they survive a reload. The key is a
   // 1..200 character string (`bJ()`), not a UUID, so a `remote:` key
   // round-trips -- which is what the real store does.
-  const UNREAD_KEY = 'forge.mock.unreadSessionKeys';
+  const UNREAD_KEY = 'kodact.mock.unreadSessionKeys';
   const MAX_UNREAD = 500;
   const MAX_KEY_LEN = 200;
   const readUnread = () => {
@@ -501,14 +501,14 @@
     return kept.slice(-MAX_UNREAD);
   };
   const writeUnread = (keys) => localStorage.setItem(UNREAD_KEY, JSON.stringify(keys.slice(-MAX_UNREAD)));
-  window.__forgeResetUnread = () => localStorage.removeItem(UNREAD_KEY);
+  window.__kodactResetUnread = () => localStorage.removeItem(UNREAD_KEY);
   // Production audit, Phase 6: session groups (`sessionGroups:<scope root>`),
   // the list's section state (`sessionSectionCollapseState:<scope root>`) and
   // the session manager's panel sections (`collapsedPanelSections`), as
   // `src/shared/sessionGroups.ts` validates them (the official VG, M7$, Lf$).
-  const GROUPS_KEY = 'forge.mock.sessionGroups';
-  const SECTIONS_KEY = 'forge.mock.sessionSectionCollapseState';
-  const PANELS_KEY = 'forge.mock.collapsedPanelSections';
+  const GROUPS_KEY = 'kodact.mock.sessionGroups';
+  const SECTIONS_KEY = 'kodact.mock.sessionSectionCollapseState';
+  const PANELS_KEY = 'kodact.mock.collapsedPanelSections';
   const PANEL_SECTIONS = ['usage', 'sessions'];
   const groupKeyOk = (v) => typeof v === 'string' && v.length >= 1 && v.length <= 200;
   function normalizeGroups(value) {
@@ -545,13 +545,13 @@
     const v = JSON.parse(localStorage.getItem(PANELS_KEY) || '[]');
     return Array.isArray(v) ? v.filter((x, i) => PANEL_SECTIONS.includes(x) && v.indexOf(x) === i) : [];
   };
-  window.__forgeGroups = readGroups;
-  window.__forgeSections = readSections;
-  window.__forgePanels = readPanels;
-  window.__forgeGroupCalls = [];
-  window.__forgeResetGroups = () => { localStorage.removeItem(GROUPS_KEY); localStorage.removeItem(SECTIONS_KEY); localStorage.removeItem(PANELS_KEY); };
+  window.__kodactGroups = readGroups;
+  window.__kodactSections = readSections;
+  window.__kodactPanels = readPanels;
+  window.__kodactGroupCalls = [];
+  window.__kodactResetGroups = () => { localStorage.removeItem(GROUPS_KEY); localStorage.removeItem(SECTIONS_KEY); localStorage.removeItem(PANELS_KEY); };
   /** Seed groups, as another window (or a stored state) would have left them. */
-  window.__forgeSeedGroups = (groups) => writeGroups(normalizeGroups(groups));
+  window.__kodactSeedGroups = (groups) => writeGroups(normalizeGroups(groups));
 
   // Step 24: the stub CLI's file checkpoints, i.e. what `query.rewindFiles()`
   // would answer. Keyed by the user message uuid the transcript carries, so a
@@ -562,8 +562,8 @@
   const MSG_A1 = '22222222-0000-4000-8000-000000000001';
   const MSG_U2 = '11111111-0000-4000-8000-000000000002';
   const MSG_A2 = '22222222-0000-4000-8000-000000000002';
-  window.__forgeMessageUuids = { U1: MSG_U1, A1: MSG_A1, U2: MSG_U2, A2: MSG_A2 };
-  window.__forgeCheckpoints = {
+  window.__kodactMessageUuids = { U1: MSG_U1, A1: MSG_A1, U2: MSG_U2, A2: MSG_A2 };
+  window.__kodactCheckpoints = {
     [MSG_U1]: {
       canRewind: true,
       filesChanged: ['/repo/src/settings/loader.ts', '/repo/src/settings/index.ts', '/repo/test/loader.spec.ts'],
@@ -575,17 +575,17 @@
     [MSG_U2]: { canRewind: true, filesChanged: [], insertions: 0, deletions: 0 },
   };
   /** Every rewind_code request, with what the stub did about it. */
-  window.__forgeRewindLog = [];
+  window.__kodactRewindLog = [];
   /** Every fork_conversation request, with whether the stub refused it (step 25). */
-  window.__forgeForks = [];
+  window.__kodactForks = [];
   /** Every set_session_unread request, with whether the store changed. */
-  window.__forgeUnreadLog = [];
+  window.__kodactUnreadLog = [];
   /**
    * The official `sendSessionStates($,Q,X,J,Y)`. `openSessionIds` is whatever
    * the harness has been told to report (the mock host runs no channels of its
    * own until `launch_claude`), so a test can seed "this session is open".
    */
-  window.__forgeOpenSessionIds = [];
+  window.__kodactOpenSessionIds = [];
   const sendSessionStates = () => {
     toWebview({
       type: 'request',
@@ -593,12 +593,12 @@
       request: {
         type: 'session_states_update',
         sessions: [],
-        openSessionIds: [...window.__forgeOpenSessionIds],
+        openSessionIds: [...window.__kodactOpenSessionIds],
         unreadSessionKeys: readUnread(),
       },
     });
   };
-  window.__forgeSendSessionStates = sendSessionStates;
+  window.__kodactSendSessionStates = sendSessionStates;
 
   /**
    * The host's `endpoint_health_update` push, on the same shape: a `request`
@@ -609,16 +609,16 @@
     toWebview({
       type: 'request',
       requestId: 'endpoint-health-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      request: { type: 'endpoint_health_update', health: window.__forgeEndpointHealth },
+      request: { type: 'endpoint_health_update', health: window.__kodactEndpointHealth },
     });
   };
-  window.__forgePushEndpointHealth = pushEndpointHealth;
+  window.__kodactPushEndpointHealth = pushEndpointHealth;
   /** Every archive_session / unarchive_session request, with what the host did. */
-  window.__forgeArchiveCalls = [];
+  window.__kodactArchiveCalls = [];
   /** Every rename_session request, with what the host did. */
-  window.__forgeRenames = [];
+  window.__kodactRenames = [];
   /** How long list_sessions_request waits, so the spinner can be seen (step 23). */
-  window.__forgeListDelayMs = 0;
+  window.__kodactListDelayMs = 0;
   /** sessionIdentity.ts `plannedRename`: the id and title the host would write. */
   const DOS_DEVICE = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(?:\.|$)/i;
   function plannedRename(sessionId, title) {
@@ -633,12 +633,12 @@
   const readModes = () => JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
   const writeModes = (modes) => localStorage.setItem(STORE_KEY, JSON.stringify(modes));
   /** Every persist_session_permission_mode request, with what the host did. */
-  window.__forgePersisted = [];
-  window.__forgeSessionModes = readModes;
-  // Settings > General > "Default Permission Mode" (~/.forge.json), and what the
+  window.__kodactPersisted = [];
+  window.__kodactSessionModes = readModes;
+  // Settings > General > "Default Permission Mode" (~/.kodact.json), and what the
   // host's handleUpdateExtensionConfig broadcasts when it changes.
   cli.defaultPermissionMode = 'default';
-  window.__forgeSetDefaultPermissionMode = function (mode) {
+  window.__kodactSetDefaultPermissionMode = function (mode) {
     cli.defaultPermissionMode = mode;
     toWebview({ type: 'request', requestId: 'config-changed-' + Date.now(), request: { type: 'extension_config_changed', key: 'defaultPermissionMode', value: mode } });
   };
@@ -648,7 +648,7 @@
     if (!MODES.includes(mode) || mode === 'auto') return undefined;
     return mode === 'bypassPermissions' && !cli.allowBypass ? 'default' : mode;
   };
-  window.__forgeResetSessionModes = () => localStorage.removeItem(STORE_KEY);
+  window.__kodactResetSessionModes = () => localStorage.removeItem(STORE_KEY);
   /** The host's `bypassPersistGateOpen()`: allowed, and the settings read does not disable it. */
   const gateOpen = () => cli.allowBypass && CLAUDE_CONFIG.claudeSettings.effective.permissions?.disableBypassPermissionsMode !== 'disable';
   /** sessionPermissionModes.ts `persistSessionPermissionMode`, check for check. */
@@ -687,20 +687,20 @@
   }
 
   /*
-   * A CLI that takes time over a turn (`window.__forgeTurnMs`), for messages
+   * A CLI that takes time over a turn (`window.__kodactTurnMs`), for messages
    * sent while the model works. As the real one: a message that arrives during
    * a turn is queued; when a turn takes a message it echoes it
    * (`isReplay: true`, the uuid the webview minted); the `result` lists what
    * the turn consumed (`user_message_uuid(s)`); each turn starts with `init`.
-   * `window.__forgeFoldQueued = true` folds queued messages into the running
+   * `window.__kodactFoldQueued = true` folds queued messages into the running
    * turn half-way through, as the CLI does between tool rounds; otherwise each
-   * waits for a turn of its own. Every message is recorded in `__forgeIo`.
+   * waits for a turn of its own. Every message is recorded in `__kodactIo`.
    */
   const textOf = (m) => (Array.isArray(m?.message?.content) ? m.message.content : [])
     .filter((b) => b?.type === 'text').map((b) => b.text).join(' ');
   function takeInput(channelId, message) {
     const channel = channels.get(channelId);
-    (window.__forgeIo ??= []).push({ uuid: message.uuid, text: textOf(message), duringTurn: !!channel.turn });
+    (window.__kodactIo ??= []).push({ uuid: message.uuid, text: textOf(message), duringTurn: !!channel.turn });
     if (channel.turn) {
       (channel.queue ??= []).push(message);
       return;
@@ -710,14 +710,14 @@
   function runTurn(channelId, message) {
     const channel = channels.get(channelId);
     const send = (m) => toWebview({ type: 'io_message', channelId, message: m });
-    const turnMs = Number(window.__forgeTurnMs) || 1000;
+    const turnMs = Number(window.__kodactTurnMs) || 1000;
     channel.initSent = false;
     cliInit(channelId);
     const echo = (m) => send({ type: 'user', isReplay: true, uuid: m.uuid, session_id: channel.sessionId, parent_tool_use_id: null, message: m.message });
     echo(message);
     const turn = { uuids: [message.uuid], texts: [textOf(message)] };
     channel.turn = turn;
-    if (window.__forgeFoldQueued) {
+    if (window.__kodactFoldQueued) {
       turn.foldTimer = setTimeout(() => {
         for (const queued of channel.queue ?? []) {
           echo(queued);
@@ -812,14 +812,14 @@
       ultracode: cli.ultracode && levels.includes('xhigh'),
     };
   }
-  window.__forgeCli = cli;
+  window.__kodactCli = cli;
 
   /**
    * A model request error on the CLI's stderr, as the real host forwards it
    * (`sdk_error`, not a request): in a turn it becomes an `llm_error` row, out
    * of one a notification.
    */
-  window.__forgeSdkError = (error, statusCode = '500', errorType = 'api_error') => {
+  window.__kodactSdkError = (error, statusCode = '500', errorType = 'api_error') => {
     if (!lastChannelId) return false;
     toWebview({ type: 'sdk_error', channelId: lastChannelId, error, statusCode, errorType });
     return true;
@@ -827,12 +827,12 @@
 
   /**
    * 48b: a guard sent the model back, as the real host forwards it
-   * (`forge_guard_note`, not a request). In a turn it becomes one muted row;
+   * (`kodact_guard_note`, not a request). In a turn it becomes one muted row;
    * with no channel stream it is dropped.
    */
-  window.__forgeGuardNote = (kind, detail) => {
+  window.__kodactGuardNote = (kind, detail) => {
     if (!lastChannelId) return false;
-    toWebview({ type: 'forge_guard_note', channelId: lastChannelId, kind, ...(detail !== undefined ? { detail } : {}) });
+    toWebview({ type: 'kodact_guard_note', channelId: lastChannelId, kind, ...(detail !== undefined ? { detail } : {}) });
     return true;
   };
 
@@ -840,7 +840,7 @@
    * The CLI stopping mid-turn: the real host's `closeChannel(id, true,
    * describeLaunchError(error))`. Closes the channel the webview used last.
    */
-  window.__forgeCloseChannel = (error) => {
+  window.__kodactCloseChannel = (error) => {
     if (!lastChannelId) return false;
     toWebview({ type: 'close_channel', channelId: lastChannelId, error });
     return true;
@@ -850,30 +850,30 @@
     return {
       postMessage(msg) {
         // Every outgoing message, so a click can be proven by what it sent.
-        window.__forgeSent.push(JSON.parse(JSON.stringify(msg)));
+        window.__kodactSent.push(JSON.parse(JSON.stringify(msg)));
         if (msg.channelId) lastChannelId = msg.channelId;
         // The plan preview page talks to its panel directly (`yS`), outside the transport.
         if (isPreviewPage && msg.type === 'ready') {
-          window.__forgePreviewSend({ type: 'updateContent', html: PLAN_HTML });
-          window.__forgePreviewSend({ type: 'setCommentsEnabled', enabled: true });
+          window.__kodactPreviewSend({ type: 'updateContent', html: PLAN_HTML });
+          window.__kodactPreviewSend({ type: 'setCommentsEnabled', enabled: true });
           return;
         }
         if (isPreviewPage && msg.type === 'comment') {
-          window.__forgePreviewComments.push(JSON.parse(JSON.stringify(msg)));
+          window.__kodactPreviewComments.push(JSON.parse(JSON.stringify(msg)));
           return;
         }
         // A prompt answer: the CLI applies what it grants (step 16).
         if (msg.type === 'response' && msg.response && msg.response.type === 'tool_permission_response') {
-          window.__forgeAnswers.push(JSON.parse(JSON.stringify(msg.response.result)));
+          window.__kodactAnswers.push(JSON.parse(JSON.stringify(msg.response.result)));
           if (msg.response.result.behavior === 'allow') applyPermissionUpdates(msg.response.result.updatedPermissions);
         }
         // A launch the host cannot complete (a missing binary, a platform
-        // Forge does not ship for): the real host answers with `close_channel`
+        // KodAct does not ship for): the real host answers with `close_channel`
         // carrying `describeLaunchError`'s text, which the chat's error banner
-        // shows. `window.__forgeFailNextLaunch = '<text>'` arms it once.
-        if (msg.type === 'launch_claude' && typeof window.__forgeFailNextLaunch === 'string') {
-          const error = window.__forgeFailNextLaunch;
-          window.__forgeFailNextLaunch = undefined;
+        // shows. `window.__kodactFailNextLaunch = '<text>'` arms it once.
+        if (msg.type === 'launch_claude' && typeof window.__kodactFailNextLaunch === 'string') {
+          const error = window.__kodactFailNextLaunch;
+          window.__kodactFailNextLaunch = undefined;
           setTimeout(() => toWebview({ type: 'close_channel', channelId: msg.channelId, error }), 0);
           return;
         }
@@ -904,22 +904,22 @@
           return;
         }
         if (mockSessions && msg.type === 'io_message' && channels.has(msg.channelId)) {
-          // `window.__forgeTurnMs = 2000` makes a turn take time, as the CLI's
+          // `window.__kodactTurnMs = 2000` makes a turn take time, as the CLI's
           // do, so a message sent during one can be exercised.
-          if (Number(window.__forgeTurnMs) > 0) {
+          if (Number(window.__kodactTurnMs) > 0) {
             takeInput(msg.channelId, msg.message);
             return;
           }
           cliInit(msg.channelId);
           const send = (m) => toWebview({ type: 'io_message', channelId: msg.channelId, message: m });
-          // `window.__forgeReplyText` replaces the reply, e.g. with a mermaid fence.
-          send({ type: 'assistant', uuid: crypto.randomUUID(), message: { role: 'assistant', content: [{ type: 'text', text: window.__forgeReplyText ?? 'Noted.' }] } });
+          // `window.__kodactReplyText` replaces the reply, e.g. with a mermaid fence.
+          send({ type: 'assistant', uuid: crypto.randomUUID(), message: { role: 'assistant', content: [{ type: 'text', text: window.__kodactReplyText ?? 'Noted.' }] } });
           send({ type: 'result', subtype: 'success' });
           return;
         }
         if (mockSessions && msg.type === 'interrupt_claude' && channels.has(msg.channelId)) {
           const channel = channels.get(msg.channelId);
-          (window.__forgeInterrupts ??= []).push({ running: !!channel.turn, queued: channel.queue?.length ?? 0 });
+          (window.__kodactInterrupts ??= []).push({ running: !!channel.turn, queued: channel.queue?.length ?? 0 });
           // A plain interrupt stops the running turn; queued messages survive
           // it and run (the `still_queued` of the interrupt receipt).
           if (channel.turn) {
@@ -935,14 +935,14 @@
         /**
          * Simulate a host that does not know a request type.
          *
-         * `window.__forgeRejectRequests.add('open_forge_settings')` makes this stub
+         * `window.__kodactRejectRequests.add('open_kodact_settings')` makes this stub
          * answer exactly as an out-of-date extension host does -- the real
          * dispatcher ends in `default: throw new Error("Unknown request type:
          * " + type)`. That is what a VSIX with a stale `extension.cjs` did, and
          * the point of reproducing it here is to prove the row now reports the
          * failure instead of silently closing the menu.
          */
-        if (window.__forgeRejectRequests?.has(request.type)) {
+        if (window.__kodactRejectRequests?.has(request.type)) {
           console.warn('[mock-host] simulating an out-of-date host for', request.type);
           respond(requestId, { type: 'error', error: `Unknown request type: ${request.type}` });
           return;
@@ -980,7 +980,7 @@
                 // answered a real request, not of models a gateway listed.
                 endpointHealthyModelCount: healthyModels(),
                 endpointHealthCheckedProfileCount: checkedProfiles(),
-                // Step 28: `isBrowserIntegrationSupported()` -- for Forge, "the
+                // Step 28: `isBrowserIntegrationSupported()` -- for KodAct, "the
                 // Claude binary resolves", since the browser MCP server is that
                 // binary run with `--claude-in-chrome-mcp`.
                 browserIntegrationSupported,
@@ -1022,11 +1022,11 @@
             respond(requestId, {
               type: 'get_current_selection_response',
               selection: {
-                filePath: 'src/webview/src/styles/forge-tokens.css',
-                sourceUri: 'file:///src/webview/src/styles/forge-tokens.css',
+                filePath: 'src/webview/src/styles/kodact-tokens.css',
+                sourceUri: 'file:///src/webview/src/styles/kodact-tokens.css',
                 startLine: 22,
                 endLine: 33,
-                selectedText: ':root { --forge-brand: ... }',
+                selectedText: ':root { --kodact-brand: ... }',
               },
             });
             break;
@@ -1051,7 +1051,7 @@
               respond(requestId, { type: 'error', error: `Unknown endpoint: ${model.value}` });
             } else {
               // A row is an endpoint and its model: choosing one selects that
-              // endpoint (the host writes forge.endpointProfile), with or
+              // endpoint (the host writes kodact.endpointProfile), with or
               // without a channel, and the in-use mark moves with it.
               cli.model = model.value;
               markActive(model.value);
@@ -1066,21 +1066,21 @@
           case 'get_asset_uris':
             respond(requestId, {
               type: 'asset_uris_response',
-              assetUris: { forge: { light: '/resources/forge-logo-brand.svg', dark: '/resources/forge-logo-brand.svg' } },
+              assetUris: { kodact: { light: '/resources/kodact-logo-brand.svg', dark: '/resources/kodact-logo-brand.svg' } },
             });
             break;
 
           case 'list_sessions_request': {
-            // `__forgeListFails` answers as the host does when the store cannot
-            // be read: an empty list with an error beside it. `__forgeListHangs`
+            // `__kodactListFails` answers as the host does when the store cannot
+            // be read: an empty list with an error beside it. `__kodactListHangs`
             // never answers, which is what a stopped message loop looked like.
-            if (window.__forgeListHangs) break;
-            if (window.__forgeListFails) {
+            if (window.__kodactListHangs) break;
+            if (window.__kodactListFails) {
               respond(requestId, { type: 'list_sessions_response', sessions: [], error: 'EACCES: permission denied' });
               break;
             }
             if (!mockSessions) {
-              respond(requestId, { type: 'list_sessions_response', sessions: window.__forgeExtraSessions ?? [] });
+              respond(requestId, { type: 'list_sessions_response', sessions: window.__kodactExtraSessions ?? [] });
               break;
             }
             // The host's list: each session's stored mode as `permissionMode`.
@@ -1103,7 +1103,7 @@
               return mode && !(mode === 'bypassPermissions' && bypassDisabled) ? { ...row, permissionMode: mode } : row;
             });
             const answer = () => respond(requestId, { type: 'list_sessions_response', sessions });
-            if (window.__forgeListDelayMs > 0) setTimeout(answer, window.__forgeListDelayMs);
+            if (window.__kodactListDelayMs > 0) setTimeout(answer, window.__kodactListDelayMs);
             else answer();
             break;
           }
@@ -1126,7 +1126,7 @@
                 changed = true;
               }
             }
-            window.__forgeUnreadLog.push({ sessionKey: key, unread, changed });
+            window.__kodactUnreadLog.push({ sessionKey: key, unread, changed });
             console.log('[mock-host] set_session_unread', JSON.stringify(request), 'changed=' + changed);
             respond(requestId, { type: 'set_session_unread_response' });
             if (changed) sendSessionStates();
@@ -1143,9 +1143,9 @@
             const dryRun = request.dryRun;
             const validId = typeof id === 'string' && SESSION_ID.test(id);
             const validFlag = dryRun === undefined || dryRun === true || dryRun === false;
-            const cp = validId ? window.__forgeCheckpoints[id] : undefined;
+            const cp = validId ? window.__kodactCheckpoints[id] : undefined;
             const refused = !validId || !validFlag;
-            window.__forgeRewindLog.push({ userMessageId: id, dryRun, refused, found: !!cp });
+            window.__kodactRewindLog.push({ userMessageId: id, dryRun, refused, found: !!cp });
             console.log('[mock-host] rewind_code', JSON.stringify(request), 'refused=' + refused);
             if (refused || !cp) {
               respond(requestId, { type: 'rewind_code_response', canRewind: false });
@@ -1175,13 +1175,13 @@
             }
             const state = chromeMcpState.get(msg.channelId) || 'disconnected';
             const wasDisabled = state === 'disconnected';
-            window.__forgeBrowserLog.push({ type: 'ensure_chrome_mcp_enabled', channelId: msg.channelId, wasDisabled });
+            window.__kodactBrowserLog.push({ type: 'ensure_chrome_mcp_enabled', channelId: msg.channelId, wasDisabled });
             console.log('[mock-host] ensure_chrome_mcp_enabled', msg.channelId, 'wasDisabled=' + wasDisabled);
-            if (window.__forgeChromeMcpError) {
+            if (window.__kodactChromeMcpError) {
               // `setMcpServers` reporting an error: the official joins the map
               // and throws, which reaches the webview as `{type:"error"}`.
               chromeMcpState.set(msg.channelId, 'error');
-              respond(requestId, { type: 'error', error: window.__forgeChromeMcpError });
+              respond(requestId, { type: 'error', error: window.__kodactChromeMcpError });
               break;
             }
             chromeMcpState.set(msg.channelId, 'connected');
@@ -1196,23 +1196,23 @@
             }
             const wasEnabled = (chromeMcpState.get(msg.channelId) || 'disconnected') === 'connected';
             chromeMcpState.set(msg.channelId, 'disconnected');
-            window.__forgeBrowserLog.push({ type: 'disable_chrome_mcp', channelId: msg.channelId, wasEnabled });
+            window.__kodactBrowserLog.push({ type: 'disable_chrome_mcp', channelId: msg.channelId, wasEnabled });
             console.log('[mock-host] disable_chrome_mcp', msg.channelId, 'wasEnabled=' + wasEnabled);
             respond(requestId, { type: 'disable_chrome_mcp_response', wasEnabled });
             break;
           }
 
           case 'create_new_browser_tab': {
-            if (window.__forgeBrowserTabError) {
+            if (window.__kodactBrowserTabError) {
               // What the host throws when the browser server answers in words
               // (chromeMcpClient.parseNewTabResult): the real CLI's
               // "Browser extension is not connected. …".
-              window.__forgeBrowserLog.push({ type: 'create_new_browser_tab', error: window.__forgeBrowserTabError });
-              respond(requestId, { type: 'error', error: `Failed to create new tab: ${window.__forgeBrowserTabError}` });
+              window.__kodactBrowserLog.push({ type: 'create_new_browser_tab', error: window.__kodactBrowserTabError });
+              respond(requestId, { type: 'error', error: `Failed to create new tab: ${window.__kodactBrowserTabError}` });
               break;
             }
             const tab = { tabGroupId: 'group-1', tabId: nextTabId++ };
-            window.__forgeBrowserLog.push({ type: 'create_new_browser_tab', ...tab });
+            window.__kodactBrowserLog.push({ type: 'create_new_browser_tab', ...tab });
             console.log('[mock-host] create_new_browser_tab', JSON.stringify(tab));
             respond(requestId, { type: 'create_new_browser_tab_response', ...tab });
             break;
@@ -1225,7 +1225,7 @@
               respond(requestId, { type: 'error', error: 'channelId is required for get_output_style' });
               break;
             }
-            window.__forgeOutputStyleLog.push({ type: 'get_output_style', channelId: msg.channelId });
+            window.__kodactOutputStyleLog.push({ type: 'get_output_style', channelId: msg.channelId });
             console.log('[mock-host] get_output_style', msg.channelId);
             // The host omits `outputStyle` unless the CLI reports a string.
             respond(requestId, {
@@ -1241,7 +1241,7 @@
               respond(requestId, { type: 'error', error: 'channelId is required for get_output_style_locations' });
               break;
             }
-            window.__forgeOutputStyleLog.push({ type: 'get_output_style_locations', channelId: msg.channelId });
+            window.__kodactOutputStyleLog.push({ type: 'get_output_style_locations', channelId: msg.channelId });
             console.log('[mock-host] get_output_style_locations');
             // The project path is relative and the user path is tildified, the
             // way ClaudeAgentService.getOutputStyleLocations sends them.
@@ -1259,7 +1259,7 @@
               break;
             }
             const { draft, level, replace } = request;
-            window.__forgeOutputStyleLog.push({ type: 'create_output_style', draft, level, replace });
+            window.__kodactOutputStyleLog.push({ type: 'create_output_style', draft, level, replace });
             console.log('[mock-host] create_output_style', JSON.stringify({ draft, level, replace }));
             // outputStyles.ts, check for check, in the host's order. The
             // character checks are spelled out rather than written as regexes,
@@ -1304,7 +1304,7 @@
               result: {
                 kind: 'saved',
                 filePath: dir + '/' + name + '.md',
-                ...(window.__forgeOutputStyleNoReload ? {} : { availableStyles: [...outputStyles.available] }),
+                ...(window.__kodactOutputStyleNoReload ? {} : { availableStyles: [...outputStyles.available] }),
               },
             });
             break;
@@ -1320,10 +1320,10 @@
               break;
             }
             focusView.enabled = enabled;
-            window.__forgeFocusViewLog.push(enabled);
+            window.__kodactFocusViewLog.push(enabled);
             console.log('[mock-host] set_focus_view', enabled);
             respond(requestId, { type: 'set_focus_view_response' });
-            // The official `pushStateUpdate()`; Forge's host sends this push.
+            // The official `pushStateUpdate()`; KodAct's host sends this push.
             toWebview({
               type: 'request',
               channelId: '',
@@ -1333,7 +1333,7 @@
             break;
           }
 
-          // 48b, Forge-only: Alpha mode. Refused unless a boolean; persisted,
+          // 48b, KodAct-only: Alpha mode. Refused unless a boolean; persisted,
           // broadcast like Focus view. No channel is touched.
           case 'set_alpha_mode': {
             const { enabled } = request;
@@ -1343,7 +1343,7 @@
             }
             alphaMode.enabled = enabled;
             extensionConfig.alphaMode = enabled;
-            window.__forgeAlphaModeLog.push(enabled);
+            window.__kodactAlphaModeLog.push(enabled);
             console.log('[mock-host] set_alpha_mode', enabled);
             respond(requestId, { type: 'set_alpha_mode_response' });
             toWebview({
@@ -1368,25 +1368,25 @@
               respond(requestId, { type: 'error', error: 'open_config: searchString is longer than 200 characters' });
               break;
             }
-            window.__forgeConfigOpens.push(searchString || 'forge');
-            console.log('[mock-host] open_config', JSON.stringify(searchString || 'forge'));
+            window.__kodactConfigOpens.push(searchString || 'kodact');
+            console.log('[mock-host] open_config', JSON.stringify(searchString || 'kodact'));
             respond(requestId, { type: 'open_config_response' });
             break;
           }
 
           // The error banner's "View output logs" (the real host: logService.show()).
           case 'open_output_panel': {
-            (window.__forgeOutputPanelOpens ??= []).push(Date.now());
+            (window.__kodactOutputPanelOpens ??= []).push(Date.now());
             respond(requestId, { type: 'open_output_panel_response' });
             break;
           }
 
-          // Forge's help is local: the host opens Settings on the Guide tab
-          // (FORGE_HELP_TAB), never a website. Recorded as the tab it opens,
+          // KodAct's help is local: the host opens Settings on the Guide tab
+          // (KODACT_HELP_TAB), never a website. Recorded as the tab it opens,
           // and told to a Settings page the way a revealed panel is.
           case 'open_help': {
-            window.__forgeHelpOpens.push('guide');
-            window.__forgeSettingsOpens.push({ asked: 'guide', opened: 'guide', via: 'open_help' });
+            window.__kodactHelpOpens.push('guide');
+            window.__kodactSettingsOpens.push({ asked: 'guide', opened: 'guide', via: 'open_help' });
             console.log('[mock-host] open_help -> settings guide');
             respond(requestId, { type: 'open_help_response' });
             toWebview({
@@ -1410,27 +1410,27 @@
               });
               break;
             }
-            window.__forgeConfigFileOpens.push(configType);
+            window.__kodactConfigFileOpens.push(configType);
             console.log('[mock-host] open_config_file', JSON.stringify(configType));
             respond(requestId, { type: 'open_config_file_response' });
             break;
           }
 
           // Step 31. The typed replacement for
-          // `open_config_file {configType:"command:forge.openSettings"}`: the
+          // `open_config_file {configType:"command:kodact.openSettings"}`: the
           // webview names a tab, and anything that is not a real tab id opens
           // General. There is no Settings panel in the harness, so this records
           // what the host would have opened and pushes `select_settings_tab`
           // the way a revealed panel is told.
-          case 'open_forge_settings': {
-            // Mirrors FORGE_SETTINGS_TABS, `endpoints`, `agents` and `guide`
+          case 'open_kodact_settings': {
+            // Mirrors KODACT_SETTINGS_TABS, `endpoints`, `agents` and `guide`
             // included: leaving one out here would make its row fall back to
             // General in the harness only.
             const TABS = ['general','models','profiles','plugins','environments','memory-and-rules','permissions','sandbox','network','hooks','skills','agents','mcp-servers','slash-commands','endpoints','guide'];
             const tab = TABS.includes(request.tab) ? request.tab : 'general';
-            window.__forgeSettingsOpens.push({ asked: request.tab, opened: tab });
-            console.log('[mock-host] open_forge_settings', JSON.stringify({ asked: request.tab, opened: tab }));
-            respond(requestId, { type: 'open_forge_settings_response', tab });
+            window.__kodactSettingsOpens.push({ asked: request.tab, opened: tab });
+            console.log('[mock-host] open_kodact_settings', JSON.stringify({ asked: request.tab, opened: tab }));
+            respond(requestId, { type: 'open_kodact_settings_response', tab });
             toWebview({
               type: 'request',
               channelId: '',
@@ -1451,7 +1451,7 @@
             const validFrom = typeof from === 'string' && SESSION_ID.test(from);
             const validAt = at === undefined || (typeof at === 'string' && SESSION_ID.test(at));
             const validTitle = title === undefined || typeof title === 'string';
-            window.__forgeForks.push({ forkedFromSession: from, resumeSessionAt: at, title, refused: !(validFrom && validAt && validTitle) });
+            window.__kodactForks.push({ forkedFromSession: from, resumeSessionAt: at, title, refused: !(validFrom && validAt && validTitle) });
             console.log('[mock-host] fork_conversation', JSON.stringify(request));
             if (!validFrom || !validAt || !validTitle) {
               respond(requestId, { type: 'error', error: 'invalid session id' });
@@ -1479,7 +1479,7 @@
           case 'get_session_groups': {
             // handleGetSessionGroups: archived ids left out on the way out.
             const archived = new Set(readArchived());
-            window.__forgeGroupCalls.push({ type: request.type });
+            window.__kodactGroupCalls.push({ type: request.type });
             respond(requestId, { type: 'get_session_groups_response', groups: withoutIds(readGroups(), archived), sectionCollapseState: readSections() });
             break;
           }
@@ -1488,7 +1488,7 @@
             // handleUpdateSessionGroups: VG, then tY against the archived ids.
             const next = withoutIds(normalizeGroups(request.groups), new Set(readArchived()));
             writeGroups(next);
-            window.__forgeGroupCalls.push({ type: request.type, groups: next });
+            window.__kodactGroupCalls.push({ type: request.type, groups: next });
             console.log('[mock-host] update_session_groups', JSON.stringify(next));
             respond(requestId, { type: 'update_session_groups_response' });
             break;
@@ -1501,7 +1501,7 @@
             if (typeof raw.ungroupedCollapsed === 'boolean') patch.ungroupedCollapsed = raw.ungroupedCollapsed;
             if (typeof raw.archivedCollapsed === 'boolean') patch.archivedCollapsed = raw.archivedCollapsed;
             if (Object.keys(patch).length > 0) localStorage.setItem(SECTIONS_KEY, JSON.stringify({ ...readSections(), ...patch }));
-            window.__forgeGroupCalls.push({ type: request.type, patch, applied: Object.keys(patch).length > 0 });
+            window.__kodactGroupCalls.push({ type: request.type, patch, applied: Object.keys(patch).length > 0 });
             respond(requestId, { type: 'update_session_section_collapse_state_response' });
             break;
           }
@@ -1519,7 +1519,7 @@
               const next = t.collapsed ? (cur.includes(t.section) ? cur : [...cur, t.section]) : cur.filter((x) => x !== t.section);
               localStorage.setItem(PANELS_KEY, JSON.stringify(next));
             }
-            window.__forgeGroupCalls.push({ type: request.type, toggle: t, applied: !!ok });
+            window.__kodactGroupCalls.push({ type: request.type, toggle: t, applied: !!ok });
             respond(requestId, { type: 'update_collapsed_panel_sections_response' });
             break;
           }
@@ -1547,7 +1547,7 @@
                 applied = true;
               }
             }
-            window.__forgeArchiveCalls.push({ ...request, applied });
+            window.__kodactArchiveCalls.push({ ...request, applied });
             console.log('[mock-host] ' + request.type, JSON.stringify(request), 'applied=' + applied);
             respond(requestId, { type: request.type + '_response' });
             break;
@@ -1564,7 +1564,7 @@
               writeTitles(titles);
               skipped = false;
             }
-            window.__forgeRenames.push({ ...request, skipped });
+            window.__kodactRenames.push({ ...request, skipped });
             console.log('[mock-host] rename_session', JSON.stringify(request), 'skipped=' + skipped);
             respond(requestId, { type: 'rename_session_response', skipped });
             if (!skipped) {
@@ -1575,7 +1575,7 @@
 
           case 'persist_session_permission_mode': {
             const outcome = persistSessionMode(request);
-            window.__forgePersisted.push({ ...request, outcome });
+            window.__kodactPersisted.push({ ...request, outcome });
             console.log('[mock-host] persist_session_permission_mode', JSON.stringify(request), outcome);
             respond(requestId, { type: 'persist_session_permission_mode_response' });
             break;
@@ -1587,14 +1587,14 @@
 
           case 'update_extension_config': {
             if (typeof request.key !== 'string' || !Object.prototype.hasOwnProperty.call(extensionConfig, request.key)) {
-              respond(requestId, { type: 'error', error: `Unknown Forge setting: ${String(request.key)}` });
+              respond(requestId, { type: 'error', error: `Unknown KodAct setting: ${String(request.key)}` });
               break;
             }
             extensionConfig[request.key] = request.value;
-            window.__forgeSettingsWrites.push({ type: 'update_extension_config', key: request.key, value: request.value });
+            window.__kodactSettingsWrites.push({ type: 'update_extension_config', key: request.key, value: request.value });
             respond(requestId, { type: 'update_extension_config_response', success: true });
             // The real handler broadcasts the change to every page.
-            window.__forgeHostPush({ type: 'extension_config_changed', key: request.key, value: request.value });
+            window.__kodactHostPush({ type: 'extension_config_changed', key: request.key, value: request.value });
             break;
           }
 
@@ -1632,7 +1632,7 @@
             }
             if (request.type === 'update_setting') settingsLayers[target][request.key] = request.value;
             else delete settingsLayers[target][request.key];
-            window.__forgeSettingsWrites.push({ type: request.type, key: request.key, value: request.value, target });
+            window.__kodactSettingsWrites.push({ type: request.type, key: request.key, value: request.value, target });
             respond(requestId, { type: `${request.type}_response`, success: true });
             break;
           }
@@ -1668,7 +1668,7 @@
               if (at >= 0) mockProfiles.splice(at, 1);
               if (mockActiveProfile === name) mockActiveProfile = null;
             }
-            window.__forgeSettingsWrites.push({ type: request.type, name });
+            window.__kodactSettingsWrites.push({ type: request.type, name });
             respond(requestId, { type: `${request.type}_response`, success: true });
             break;
           }
@@ -1691,7 +1691,7 @@
               break;
             }
             const known = MOCK_SESSIONS.find((m) => m.id === request.sessionId);
-            if (!known || window.__forgeFailSessionLoad === request.sessionId) {
+            if (!known || window.__kodactFailSessionLoad === request.sessionId) {
               respond(requestId, { type: 'error', error: `Session not found: ${request.sessionId}` });
               break;
             }
@@ -1708,9 +1708,9 @@
           case 'export_conversation': {
             // The real host shows a save dialog and writes the JSON (chatExport.ts).
             const ok = typeof request.sessionId === 'string' && SESSION_ID.test(request.sessionId);
-            (window.__forgeExports ??= []).push(request.sessionId);
+            (window.__kodactExports ??= []).push(request.sessionId);
             if (!ok) { respond(requestId, { type: 'error', error: 'export_conversation: invalid session id' }); break; }
-            respond(requestId, { type: 'export_conversation_response', saved: true, path: '/repo/conversation.forge-chat.json' });
+            respond(requestId, { type: 'export_conversation_response', saved: true, path: '/repo/conversation.kodact-chat.json' });
             break;
           }
 
@@ -1718,15 +1718,15 @@
             // The real host shows an open dialog, then writes a new transcript.
             const sessionId = crypto.randomUUID();
             MOCK_SESSIONS.push({ id: sessionId, summary: 'Imported chat (imported)', lastModified: Date.now(), gitBranch: 'main', cwd: '/repo', fileSize: 512, createdAt: Date.now(), firstPrompt: 'Imported chat' });
-            (window.__forgeImports ??= []).push(sessionId);
+            (window.__kodactImports ??= []).push(sessionId);
             respond(requestId, { type: 'import_conversation_response', sessionId, title: 'Imported chat (imported)' });
             break;
           }
 
           case 'stage_attachment': {
-            // The real host saves under .forge/attachments/ (attachmentStaging.ts).
+            // The real host saves under .kodact/attachments/ (attachmentStaging.ts).
             const name = String(request.fileName || 'attachment').split(/[\\/]/).pop() || 'attachment';
-            const path = `.forge/attachments/mock/${name}`;
+            const path = `.kodact/attachments/mock/${name}`;
             const kind = /\.(zip|tar|tgz|gz|rar|7z|xz|bz2|zst)$/i.test(name) ? 'archive' : /\.xls[xm]$/i.test(name) ? 'spreadsheet' : 'file';
             respond(requestId, {
               type: 'stage_attachment_response',
@@ -1757,7 +1757,7 @@
               respond(requestId, { type: 'error', error: `open_file: filePath ${problem}.` });
               break;
             }
-            window.__forgeFileOpens.push({ filePath: request.filePath, location: request.location });
+            window.__kodactFileOpens.push({ filePath: request.filePath, location: request.location });
             hostToast(`Would open ${request.filePath}`);
             respond(requestId, { type: 'open_file_response' });
             break;
@@ -1770,7 +1770,7 @@
               respond(requestId, { type: 'error', error: `open_diff: ${problem ?? 'edits is not a list'}.` });
               break;
             }
-            window.__forgeDiffOpens.push({ originalFilePath: request.originalFilePath, newFilePath: request.newFilePath, edits: request.edits.length });
+            window.__kodactDiffOpens.push({ originalFilePath: request.originalFilePath, newFilePath: request.newFilePath, edits: request.edits.length });
             respond(requestId, { type: 'open_diff_response', newEdits: request.edits });
             break;
           }
@@ -1780,7 +1780,7 @@
               respond(requestId, { type: 'error', error: 'open_content: content is not a string.' });
               break;
             }
-            window.__forgeContentOpens.push({ fileName: request.fileName, editable: !!request.editable, length: request.content.length });
+            window.__kodactContentOpens.push({ fileName: request.fileName, editable: !!request.editable, length: request.content.length });
             hostToast(`Would open ${request.fileName || 'content'} in an editor`);
             respond(requestId, request.editable ? { type: 'open_content_response', updatedContent: request.content } : { type: 'open_content_response' });
             break;
@@ -1788,7 +1788,7 @@
 
           // The real host retitles the editor tab the chat is in (`panelTab.title = GX(title)`).
           case 'rename_tab':
-            if (typeof request.title === 'string') window.__forgeTabTitles.push([...request.title].slice(0, 200).join(''));
+            if (typeof request.title === 'string') window.__kodactTabTitles.push([...request.title].slice(0, 200).join(''));
             respond(requestId, { type: 'rename_tab_response' });
             break;
 
@@ -1827,7 +1827,7 @@
             break;
           }
 
-          // The same whitelist the host enforces (`tu$`, restricted to Forge's
+          // The same whitelist the host enforces (`tu$`, restricted to KodAct's
           // scope): key must be writable, and to the layer being targeted.
           case 'apply_settings': {
             // settingsWhitelist.ts, check for check: the request shape, then each
@@ -1948,7 +1948,7 @@
           // The official `setPermissionMode` (step 17): an unknown mode, or bypass
           // while it is not allowed, is `success: false`; the answer always says.
           /**
-           * Forge-only: the mode menu turning bypass on. The real host asks
+           * KodAct-only: the mode menu turning bypass on. The real host asks
            * with a modal first; `window.__bypassAnswer = false` plays the
            * user declining it, and a managed policy refuses as the host does.
            * On yes the setting is on, and the state push carries it.
@@ -1977,9 +1977,9 @@
           }
 
           /**
-           * Forge-only: the Expert row (production audit, Phase 6). The host
+           * KodAct-only: the Expert row (production audit, Phase 6). The host
            * refuses a non-boolean and a channel it is not running, and turns
-           * the `forge:Expert` style on or off in that session's flag layer.
+           * the `kodact:Expert` style on or off in that session's flag layer.
            */
           case 'set_expert_mode': {
             const { channelId, enabled } = request;
@@ -1987,19 +1987,19 @@
               respond(requestId, { type: 'error', error: 'set_expert_mode: bad channel or value' });
               break;
             }
-            channels.get(channelId).outputStyle = enabled ? 'forge:Expert' : null;
-            (window.__forgeExpertCalls ??= []).push({ channelId, enabled });
+            channels.get(channelId).outputStyle = enabled ? 'kodact:Expert' : null;
+            (window.__kodactExpertCalls ??= []).push({ channelId, enabled });
             respond(requestId, { type: 'set_expert_mode_response', enabled });
             break;
           }
 
           // The plan preview requests (step 17).
           case 'open_markdown_preview':
-            window.__forgePlanPreviews.push({ ...request, open: true });
+            window.__kodactPlanPreviews.push({ ...request, open: true });
             respond(requestId, { type: 'open_markdown_preview_response' });
             break;
           case 'close_plan_preview':
-            for (const preview of window.__forgePlanPreviews) if (preview.channelId === request.channelId) preview.open = false;
+            for (const preview of window.__kodactPlanPreviews) if (preview.channelId === request.channelId) preview.open = false;
             respond(requestId, { type: 'close_plan_preview_response' });
             break;
           case 'remove_plan_comment':
@@ -2038,8 +2038,8 @@
               // offer the setup and open the terminal on what it saves; never a
               // CLI that can only ask for a login.
               const offered = ENDPOINT_PROFILE_COUNT <= 0;
-              (window.__forgeTerminalOpens ??= []).push({ offeredSetup: offered, prompt, args });
-              hostToast(offered ? 'Would offer "Set up an endpoint", then open the terminal on it' : 'Would open Forge in the terminal');
+              (window.__kodactTerminalOpens ??= []).push({ offeredSetup: offered, prompt, args });
+              hostToast(offered ? 'Would offer "Set up an endpoint", then open the terminal on it' : 'Would open KodAct in the terminal');
               respond(requestId, { type: 'open_claude_in_terminal_response' });
             }
             break;
@@ -2065,7 +2065,7 @@
               respond(requestId, { type: 'error', error: 'reveal_chat: groupId is not a group id' });
               break;
             }
-            window.__forgeRevealChat.push({
+            window.__kodactRevealChat.push({
               newConversation: Boolean(request.newConversation),
               sessionId: request.sessionId,
               fromView: Boolean(request.fromView),
@@ -2076,9 +2076,9 @@
             // and told what to show), one is created only when none is open,
             // and the history stays where it is.
             if (CHAT_LOCATION === 'panel') {
-              const reused = window.__forgeEditorTabs.length > 0;
+              const reused = window.__kodactEditorTabs.length > 0;
               const key = 'chat-tab-1';
-              window.__forgeEditorTabs.push({ key, reused, sessionId: request.sessionId, newConversation: Boolean(request.newConversation) });
+              window.__kodactEditorTabs.push({ key, reused, sessionId: request.sessionId, newConversation: Boolean(request.newConversation) });
               hostToast(`Would ${reused ? 'reuse' : 'open'} the chat tab${request.sessionId ? ` on ${request.sessionId.slice(0, 8)}` : ''}`);
               respond(requestId, { type: 'reveal_chat_response' });
               break;
@@ -2102,13 +2102,13 @@
            */
           case 'run_endpoint_action': {
             const commands = {
-              select: 'forge.selectEndpoint',
-              add: 'forge.addEndpoint',
-              edit: 'forge.editEndpoints',
-              status: 'forge.endpointStatus',
-              diagnostics: 'forge.runEndpointDiagnostics',
-              capabilities: 'forge.detectCapabilities',
-              models: 'forge.listEndpointModels',
+              select: 'kodact.selectEndpoint',
+              add: 'kodact.addEndpoint',
+              edit: 'kodact.editEndpoints',
+              status: 'kodact.endpointStatus',
+              diagnostics: 'kodact.runEndpointDiagnostics',
+              capabilities: 'kodact.detectCapabilities',
+              models: 'kodact.listEndpointModels',
             };
             const command = Object.prototype.hasOwnProperty.call(commands, request.action)
               ? commands[request.action]
@@ -2118,20 +2118,20 @@
               respond(requestId, { type: 'error', error: `Unknown endpoint action: ${request.action}` });
               break;
             }
-            window.__forgeEndpointActions.push(request.action);
+            window.__kodactEndpointActions.push(request.action);
             console.log('[mock-host] run_endpoint_action', request.action, '->', command);
             hostToast(`Would run: ${command}`);
             if (request.action === 'add') {
               // The real command resolves only when its quick-pick flow ends, so
               // the button's loading state lasts that long. Here the flow
-              // "saves" a profile after `__forgeAddDelayMs` (default 1.2s) unless
-              // `__forgeAddCancels` is set, and the host's config watcher pushes
+              // "saves" a profile after `__kodactAddDelayMs` (default 1.2s) unless
+              // `__kodactAddCancels` is set, and the host's config watcher pushes
               // `update_state` -- which is what takes the page to the chat.
-              const delay = window.__forgeAddDelayMs ?? 1200;
+              const delay = window.__kodactAddDelayMs ?? 1200;
               setTimeout(() => {
-                if (!window.__forgeAddCancels) {
+                if (!window.__kodactAddCancels) {
                   ENDPOINT_PROFILE_COUNT += 1;
-                  window.__forgeEndpointProfileCount = ENDPOINT_PROFILE_COUNT;
+                  window.__kodactEndpointProfileCount = ENDPOINT_PROFILE_COUNT;
                   pushStateUpdate();
                 }
                 respond(requestId, { type: 'run_endpoint_action_response' });
@@ -2150,23 +2150,23 @@
            * and the busy state are both observable. Unknown actions are refused
            * exactly as the host refuses them.
            */
-          case 'run_forge_action': {
+          case 'run_kodact_action': {
             const known = ['create-skill', 'add-skill', 'create-agent', 'create-command', 'add-mcp-server'];
             if (!known.includes(request.action)) {
-              respond(requestId, { type: 'error', error: `Unknown Forge action: ${request.action}` });
+              respond(requestId, { type: 'error', error: `Unknown KodAct action: ${request.action}` });
               break;
             }
-            window.__forgeActions = [...(window.__forgeActions ?? []), request.action];
+            window.__kodactActions = [...(window.__kodactActions ?? []), request.action];
             hostToast(`Would run: ${request.action}`);
             setTimeout(() => {
               const kind = request.action === 'create-agent' ? 'agents' : request.action === 'create-command' ? 'commands' : 'skills';
               if (request.action !== 'add-mcp-server') {
-                const n = (window.__forgeItems[kind].length + 1);
+                const n = (window.__kodactItems[kind].length + 1);
                 // "Create agent" asks which kind; the stub answers Claude Code
                 // agent, then Hermes agent, alternately (or what the test set
-                // in __forgeNextAgentType), as the real host lists both.
+                // in __kodactNextAgentType), as the real host lists both.
                 const agentType = kind === 'agents'
-                  ? (window.__forgeNextAgentType ?? (n % 2 === 1 ? 'claude-code' : 'hermes'))
+                  ? (window.__kodactNextAgentType ?? (n % 2 === 1 ? 'claude-code' : 'hermes'))
                   : undefined;
                 const sample = {
                   agents: agentType === 'hermes'
@@ -2175,23 +2175,23 @@
                   commands: { name: `review-pr-${n}`, description: 'Reviews a pull request for bugs and missing tests.', argumentHint: '[pr-number]' },
                   skills: { name: `release-notes-${n}`, description: 'Drafts release notes from merged pull requests.' },
                 }[kind];
-                const dir = agentType === 'hermes' ? '.forge/agents' : `.claude/${kind}`;
-                window.__forgeItems[kind].push({
+                const dir = agentType === 'hermes' ? '.kodact/agents' : `.claude/${kind}`;
+                window.__kodactItems[kind].push({
                   kind, ...sample, scope: 'project', path: `C:/repo/${dir}/${sample.name}.md`,
                   ...(agentType ? { agentType } : {}),
                 });
               }
-              respond(requestId, { type: 'run_forge_action_response' });
-            }, window.__forgeActionDelayMs ?? 600);
+              respond(requestId, { type: 'run_kodact_action_response' });
+            }, window.__kodactActionDelayMs ?? 600);
             break;
           }
 
-          case 'list_forge_items': {
+          case 'list_kodact_items': {
             if (!['skills', 'agents', 'commands'].includes(request.kind)) {
-              respond(requestId, { type: 'error', error: `list_forge_items: unknown kind ${request.kind}` });
+              respond(requestId, { type: 'error', error: `list_kodact_items: unknown kind ${request.kind}` });
               break;
             }
-            respond(requestId, { type: 'list_forge_items_response', items: window.__forgeItems[request.kind] });
+            respond(requestId, { type: 'list_kodact_items_response', items: window.__kodactItems[request.kind] });
             break;
           }
 
@@ -2312,13 +2312,13 @@
            *
            * The name is validated exactly as the host validates it: an unknown
            * profile is an error, not a coerced fallback to the active one (B3).
-           * `window.__forgeRejectRequests.add('get_endpoint_health')` drives the
+           * `window.__kodactRejectRequests.add('get_endpoint_health')` drives the
            * out-of-date-host path instead.
            */
           case 'get_endpoint_health': {
             const { profileName } = request;
             if (profileName !== undefined) {
-              const known = window.__forgeEndpointHealth.some((row) => row.profileName === profileName);
+              const known = window.__kodactEndpointHealth.some((row) => row.profileName === profileName);
               if (!known) {
                 console.warn('[mock-host] get_endpoint_health REJECTED:', profileName);
                 respond(requestId, { type: 'error', error: `Unknown endpoint profile: ${profileName}` });
@@ -2328,8 +2328,8 @@
             respond(requestId, {
               type: 'get_endpoint_health_response',
               health: profileName
-                ? window.__forgeEndpointHealth.filter((row) => row.profileName === profileName)
-                : window.__forgeEndpointHealth,
+                ? window.__kodactEndpointHealth.filter((row) => row.profileName === profileName)
+                : window.__kodactEndpointHealth,
             });
             break;
           }
@@ -2342,24 +2342,24 @@
           case 'sync_endpoint_health': {
             const { profileName, cancel } = request;
             if (profileName !== undefined) {
-              const known = window.__forgeEndpointHealth.some((row) => row.profileName === profileName);
+              const known = window.__kodactEndpointHealth.some((row) => row.profileName === profileName);
               if (!known) {
                 console.warn('[mock-host] sync_endpoint_health REJECTED:', profileName);
                 respond(requestId, { type: 'error', error: `Unknown endpoint profile: ${profileName}` });
                 break;
               }
             }
-            window.__forgeEndpointHealthSyncs.push({ profileName, cancel: Boolean(cancel) });
+            window.__kodactEndpointHealthSyncs.push({ profileName, cancel: Boolean(cancel) });
             console.log('[mock-host] sync_endpoint_health', JSON.stringify({ profileName, cancel: Boolean(cancel) }));
 
-            const targets = window.__forgeEndpointHealth.filter(
+            const targets = window.__kodactEndpointHealth.filter(
               (row) => !profileName || row.profileName === profileName,
             );
 
             if (cancel) {
               for (const row of targets) { delete row.syncing; delete row.checked; delete row.total; }
               hostToast('Would cancel the health check');
-              respond(requestId, { type: 'sync_endpoint_health_response', health: window.__forgeEndpointHealth });
+              respond(requestId, { type: 'sync_endpoint_health_response', health: window.__kodactEndpointHealth });
               break;
             }
 
@@ -2403,7 +2403,7 @@
                 CLAUDE_CONFIG.models.push(row);
               }
               pushStateUpdate();
-              respond(requestId, { type: 'sync_endpoint_health_response', health: window.__forgeEndpointHealth });
+              respond(requestId, { type: 'sync_endpoint_health_response', health: window.__kodactEndpointHealth });
             }, 400);
             break;
           }
@@ -2417,7 +2417,7 @@
            * disappear -- which is the bug being guarded against.
            */
           case 'show_notification': {
-            window.__forgeNotifications.push({
+            window.__kodactNotifications.push({
               message: String(request.message ?? ''),
               severity: request.severity,
               buttons: request.buttons,
@@ -2429,14 +2429,14 @@
           }
 
           case 'open_url':
-            window.__forgeOpenedUrls.push(request.url);
+            window.__kodactOpenedUrls.push(request.url);
             console.log('[mock-host] open_url', request.url);
             hostToast(`Would open: ${request.url}`);
             respond(requestId, { type: 'open_url_response' });
             break;
 
           case 'new_conversation_tab':
-            window.__forgeNewTabs.push(request);
+            window.__kodactNewTabs.push(request);
             console.log('[mock-host] new_conversation_tab');
             hostToast('Would open a new conversation tab');
             respond(requestId, { type: 'new_conversation_tab_response' });
@@ -2445,11 +2445,11 @@
           // The Agent map (agents-and-workflows, phase 3). `stop_subagent`
           // answers like the official host (`query.stopTask`), then the stub
           // CLI emits the `task_notification` "stopped" the SDK promises
-          // (sdk.d.ts L2991). `window.__forgeStopSubagentFails = true` makes
+          // (sdk.d.ts L2991). `window.__kodactStopSubagentFails = true` makes
           // it fail the way a finished task does.
           case 'stop_subagent': {
-            (window.__forgeStopRequests ??= []).push(request.taskId);
-            if (window.__forgeStopSubagentFails) {
+            (window.__kodactStopRequests ??= []).push(request.taskId);
+            if (window.__kodactStopSubagentFails) {
               respond(requestId, { type: 'stop_subagent_response', error: 'Error: No task found with ID: ' + request.taskId });
               break;
             }
@@ -2464,13 +2464,13 @@
 
           // `/btw` (the official `side_question`): answered after a beat, in
           // markdown, naming how many earlier answers came back as history so
-          // a test can see the context travel. `__forgeSideQuestionFails`
-          // makes it fail; `__forgeSideQuestionDelay` sets the beat (ms).
+          // a test can see the context travel. `__kodactSideQuestionFails`
+          // makes it fail; `__kodactSideQuestionDelay` sets the beat (ms).
           case 'side_question': {
-            (window.__forgeSideQuestions ??= []).push({ question: request.question, history: request.history ?? [] });
-            const delay = window.__forgeSideQuestionDelay ?? 900;
+            (window.__kodactSideQuestions ??= []).push({ question: request.question, history: request.history ?? [] });
+            const delay = window.__kodactSideQuestionDelay ?? 900;
             setTimeout(() => {
-              if (window.__forgeSideQuestionFails) {
+              if (window.__kodactSideQuestionFails) {
                 respond(requestId, { type: 'side_question_response', error: 'The CLI is not running' });
                 return;
               }
@@ -2486,13 +2486,13 @@
 
           // The official validation, verbatim (extension.js @3049731).
           case 'get_subagent_transcript': {
-            (window.__forgeTranscriptRequests ??= []).push({ sessionId: request.sessionId, agentId: request.agentId });
+            (window.__kodactTranscriptRequests ??= []).push({ sessionId: request.sessionId, agentId: request.agentId });
             const validSession = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(request.sessionId ?? '');
             if (!validSession || !/^[A-Za-z0-9_-]{1,128}$/.test(request.agentId ?? '')) {
               respond(requestId, { type: 'get_subagent_transcript_response', error: 'Not a session and agent id' });
               break;
             }
-            const i = (window.__forgeAgentTaskIds ?? []).indexOf(request.agentId);
+            const i = (window.__kodactAgentTaskIds ?? []).indexOf(request.agentId);
             const what = ['src/services', 'src/webview', 'test'][i] ?? 'the code';
             respond(requestId, { type: 'get_subagent_transcript_response', messages: i < 0 ? [] : [
               { type: 'user', uuid: 'sub-u-' + i, session_id: request.sessionId, parent_tool_use_id: null, parent_agent_id: null,
@@ -2511,7 +2511,7 @@
             // Everything else gets an empty acknowledgement so nothing hangs,
             // and is recorded: a surface tested against this answer is not
             // tested at all (drive-all.mjs reports every entry).
-            window.__forgeFallbacks.push(request.type || 'unknown');
+            window.__kodactFallbacks.push(request.type || 'unknown');
             respond(requestId, { type: (request.type || 'unknown') + '_response' });
         }
       },
@@ -2526,7 +2526,7 @@
   // fork flows key off the user message's uuid, and a row the stream assembler
   // built has none until its final message replaces it. Two user turns, so
   // "rewind to the message before this one" has something to point at.
-  window.__forgeSeedTranscript = function (channelId) {
+  window.__kodactSeedTranscript = function (channelId) {
     // A `?mockSessions` channel holds its messages until the stub CLI has said
     // `system/init`, the way the real CLI does. On the plain page there is no
     // such channel and this is a no-op.
@@ -2573,7 +2573,7 @@
    * `options.pending` leaves the second call without a result, so the fold can
    * be seen in its `live` state with a pending tool name.
    */
-  window.__forgeSeedToolTranscript = function (channelId, options) {
+  window.__kodactSeedToolTranscript = function (channelId, options) {
     const opts = options || {};
     cliInit(channelId);
     const send = (m) => toWebview({ type: 'io_message', channelId, message: m });
@@ -2644,7 +2644,7 @@
    * tool result -- then the Agent result and the reply. Found on Windows
    * (2026-09-25): the subagent's prompt drew as if the user had typed it.
    */
-  window.__forgeSeedSubagentTranscript = function (channelId) {
+  window.__kodactSeedSubagentTranscript = function (channelId) {
     cliInit(channelId);
     const send = (m) => toWebview({ type: 'io_message', channelId, message: m });
     const TASK = 'toolu_agent_1';
@@ -2673,19 +2673,19 @@
    * Driven a phase at a time so the pill and the Agent map can be measured
    * in each state:
    *
-   *   __forgeSeedAgentTasks(ch, 'start')     3 agents working
-   *   __forgeSeedAgentTasks(ch, 'progress')  usage + last tool on each
-   *   __forgeSeedAgentTasks(ch, 'finish')    2 completed, 1 failed; turn ends
-   *   __forgeSeedAgentTasks(ch, 'workflow')  a background workflow task
-   *   __forgeSeedAgentTasks(ch, 'bash')      the main thread running a command
+   *   __kodactSeedAgentTasks(ch, 'start')     3 agents working
+   *   __kodactSeedAgentTasks(ch, 'progress')  usage + last tool on each
+   *   __kodactSeedAgentTasks(ch, 'finish')    2 completed, 1 failed; turn ends
+   *   __kodactSeedAgentTasks(ch, 'workflow')  a background workflow task
+   *   __kodactSeedAgentTasks(ch, 'bash')      the main thread running a command
    */
-  window.__forgeAgentTaskIds = ['a1b2c3d4e5f60001', 'a1b2c3d4e5f60002', 'a1b2c3d4e5f60003'];
-  window.__forgeSeedAgentTasks = function (channelId, phase) {
+  window.__kodactAgentTaskIds = ['a1b2c3d4e5f60001', 'a1b2c3d4e5f60002', 'a1b2c3d4e5f60003'];
+  window.__kodactSeedAgentTasks = function (channelId, phase) {
     const ch = channelId ?? lastChannelId;
     cliInit(ch);
     const send = (m) => toWebview({ type: 'io_message', channelId: ch, message: m });
     const sid = channels.get(ch)?.sessionId ?? 'mock-session';
-    const ids = window.__forgeAgentTaskIds;
+    const ids = window.__kodactAgentTaskIds;
     const names = ['summarise src/services', 'summarise src/webview', 'summarise test'];
     const tools = ['Grep', 'Read', 'Glob'];
     if (phase === 'start') {
@@ -2728,7 +2728,7 @@
         description: 'pnpm run dev', uuid: crypto.randomUUID(), session_id: sid });
       send({ type: 'system', subtype: 'task_started', task_id: 'bash0002', task_type: 'local_bash', is_backgrounded: true,
         description: 'pnpm test', uuid: crypto.randomUUID(), session_id: sid });
-      send({ type: 'system', subtype: 'task_notification', task_id: 'bash0002', status: 'failed', output_file: '/tmp/forge-tasks/bash0002.output',
+      send({ type: 'system', subtype: 'task_notification', task_id: 'bash0002', status: 'failed', output_file: '/tmp/kodact-tasks/bash0002.output',
         summary: '2 tests failed', uuid: crypto.randomUUID(), session_id: sid });
     } else if (phase === 'background-done') {
       // A background agent finished after its turn ended: the CLI injects a
@@ -2749,7 +2749,7 @@
   };
 
   /** Any reply text as one finished turn (diagram galleries, markdown checks). */
-  window.__forgeSeedReply = function (text, channelId) {
+  window.__kodactSeedReply = function (text, channelId) {
     const ch = channelId ?? lastChannelId;
     cliInit(ch);
     const send = (m) => toWebview({ type: 'io_message', channelId: ch, message: m });
@@ -2759,18 +2759,18 @@
   };
 
   /** A reply with a mermaid flowchart, to look at diagram rendering. */
-  window.__forgeSeedMermaid = function (channelId) {
+  window.__kodactSeedMermaid = function (channelId) {
     const ch = channelId ?? lastChannelId;
     cliInit(ch);
     const send = (m) => toWebview({ type: 'io_message', channelId: ch, message: m });
     send({ type: 'user', uuid: crypto.randomUUID(), parent_tool_use_id: null, message: { role: 'user', content: 'Draw how the relay handles a request.' } });
     send({ type: 'assistant', uuid: crypto.randomUUID(), parent_tool_use_id: null, message: { id: 'msg_mm1', role: 'assistant', content: [{ type: 'text', text:
-      'The relay, end to end:\n\n```mermaid\nflowchart LR\n  CLI[Claude Code CLI] -->|anthropic| Relay(Forge relay)\n  Relay -->|translate| Gateway[OpenAI gateway]\n  Gateway -->|streams tokens back to the relay| Relay\n  Relay --> Guard{Repetition?}\n  Guard -->|no| CLI\n  Guard -->|yes| Stop[Stop the reply]\n  subgraph Signatures\n    Store[(Thought signatures)]\n  end\n  Relay -.-> Store\n```\n\nSignatures go back on the next request.' }] } });
+      'The relay, end to end:\n\n```mermaid\nflowchart LR\n  CLI[Claude Code CLI] -->|anthropic| Relay(KodAct relay)\n  Relay -->|translate| Gateway[OpenAI gateway]\n  Gateway -->|streams tokens back to the relay| Relay\n  Relay --> Guard{Repetition?}\n  Guard -->|no| CLI\n  Guard -->|yes| Stop[Stop the reply]\n  subgraph Signatures\n    Store[(Thought signatures)]\n  end\n  Relay -.-> Store\n```\n\nSignatures go back on the next request.' }] } });
     send({ type: 'result', subtype: 'success' });
   };
 
   /** An Edit tool call with its diff, to look at file-change colours. */
-  window.__forgeSeedEdit = function (channelId) {
+  window.__kodactSeedEdit = function (channelId) {
     const ch = channelId ?? lastChannelId;
     cliInit(ch);
     const send = (m) => toWebview({ type: 'io_message', channelId: ch, message: m });
@@ -2789,7 +2789,7 @@
    * The app answers with a `response`, which this stub simply drops -- the point
    * is to hold the dialog on screen long enough to measure it.
    */
-  window.__forgeSeedPermission = function (options) {
+  window.__kodactSeedPermission = function (options) {
     const opts = options || {};
     toWebview({
       type: 'request',
@@ -2808,7 +2808,7 @@
         ...(opts.suppressAlwaysAllowRule !== undefined && { suppressAlwaysAllowRule: opts.suppressAlwaysAllowRule }),
         ...(opts.toolUseId !== undefined && { toolUseId: opts.toolUseId }),
         ...(opts.agentId !== undefined && { agentId: opts.agentId }),
-        // Forge-only (A3): the command-risk reason, so the risk note can be
+        // KodAct-only (A3): the command-risk reason, so the risk note can be
         // measured. The official host never sends this, so a parity run must
         // leave it unset -- pass it only when measuring the divergence itself.
         ...(opts.riskReason !== undefined && { riskReason: opts.riskReason }),
@@ -2817,12 +2817,12 @@
   };
 
   /** A comment made in the plan preview, as the host pushes it (`plan_comment`). */
-  window.__forgeSeedPlanComment = function (comment, channelId) {
+  window.__kodactSeedPlanComment = function (comment, channelId) {
     toWebview({ type: 'plan_comment', channelId: channelId ?? lastChannelId, comment });
   };
 
   /** The channel the app actually opened, for callers driving it by hand. */
-  window.__forgeChannelId = function () {
+  window.__kodactChannelId = function () {
     return lastChannelId;
   };
 

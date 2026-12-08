@@ -1,5 +1,5 @@
 /**
- * The Guide: Forge's own help, local and offline. Five questions, each answered
+ * The Guide: KodAct's own help, local and offline. Five questions, each answered
  * with steps, a diagram and the real file formats.
  *
  * Everything here is read from the code it describes, not from memory:
@@ -8,15 +8,15 @@
  * - the MCP entry is what `buildMcpServer()` builds, and the scopes are the
  *   "Add MCP server" picker's (commands/customizationCommands.ts);
  * - Claude Code agents are what `agentMarkdown()` writes, and Hermes agents the
- *   format `loadAgents()` reads; "Forge: Create Agent" asks which kind, and
- *   "Forge: Select Agent" chooses the Hermes agent a conversation runs as;
+ *   format `loadAgents()` reads; "KodAct: Create Agent" asks which kind, and
+ *   "KodAct: Select Agent" chooses the Hermes agent a conversation runs as;
  * - the permission modes are ModeSelect's, and the @ menu's contents are the
  *   composer's (files, folders, `@browser:` tabs -- not agents).
  * `test/guideTopics.spec.ts` holds the examples to those functions, so the
- * guide cannot drift from what Forge actually writes. There are no web links:
+ * guide cannot drift from what KodAct actually writes. There are no web links:
  * the Guide is the documentation.
  */
-import type { ForgeAction, ForgeSettingsTab } from '../../../../../shared/messages';
+import type { KodActAction, KodActSettingsTab } from '../../../../../shared/messages';
 
 /** A run of text; `backticks` render as inline code. */
 export type GuideText = string;
@@ -32,8 +32,8 @@ export type GuideBlock =
 
 /** A button that does the thing the answer describes, through a typed request. */
 export type GuideAction =
-  | { label: string; icon: string; action: ForgeAction }
-  | { label: string; icon: string; tab: ForgeSettingsTab };
+  | { label: string; icon: string; action: KodActAction }
+  | { label: string; icon: string; tab: KodActSettingsTab };
 
 export interface GuideTopic {
   id: string;
@@ -127,21 +127,21 @@ export const GUIDE_TOPICS: GuideTopic[] = [
   {
     id: 'conversation',
     short: 'Conversations',
-    question: 'How does a Forge conversation work?',
+    question: 'How does a KodAct conversation work?',
     summary: 'What happens between pressing Enter and seeing the answer.',
     icon: 'comment-discussion',
     blocks: [
       {
         kind: 'text',
-        text: 'Forge is the chat you see; the real `claude` CLI, bundled with Forge, does the work. The extension drives the CLI through the Claude Agent SDK: your message goes in, the CLI talks to the model and runs tools, and everything it does streams back into the transcript as it happens.',
+        text: 'KodAct is the chat you see; the real `claude` CLI, bundled with KodAct, does the work. The extension drives the CLI through the Claude Agent SDK: your message goes in, the CLI talks to the model and runs tools, and everything it does streams back into the transcript as it happens.',
       },
       {
         kind: 'diagram',
         caption: 'Who talks to whom. Everything in the box runs on your machine; only the model is remote.',
         source: `flowchart TB
-  you(["You"]) --> forge
+  you(["You"]) --> kodact
   subgraph machine["Your machine"]
-    forge["Forge: chat + extension<br/>Claude Agent SDK"] --> cli["claude CLI (bundled)"]
+    kodact["KodAct: chat + extension<br/>Claude Agent SDK"] --> cli["claude CLI (bundled)"]
     cli --> tools["Tools<br/>files · shell · MCP · agents"]
   end
   cli --> model[("Model<br/>via your endpoint")]`,
@@ -152,23 +152,23 @@ export const GUIDE_TOPICS: GuideTopic[] = [
         source: `%%{init: {"sequence": {"actorMargin": 16, "width": 104, "height": 44, "messageMargin": 22, "boxMargin": 6, "noteMargin": 6, "mirrorActors": false}}}%%
 sequenceDiagram
   participant You
-  participant Forge
+  participant KodAct
   participant CLI as claude CLI
   participant Model
-  You->>Forge: Message + @context
-  Forge->>CLI: Prompt
+  You->>KodAct: Message + @context
+  KodAct->>CLI: Prompt
   loop until done
     CLI->>Model: Conversation
     Model-->>CLI: Text or tool call
     opt needs approval
-      CLI->>Forge: Permission?
-      Forge->>You: Prompt
-      You-->>Forge: Allow / deny
+      CLI->>KodAct: Permission?
+      KodAct->>You: Prompt
+      You-->>KodAct: Allow / deny
     end
     CLI->>CLI: Run tool
   end
-  CLI-->>Forge: Streamed reply
-  Forge-->>You: Live transcript`,
+  CLI-->>KodAct: Streamed reply
+  KodAct-->>You: Live transcript`,
       },
       {
         kind: 'steps',
@@ -182,7 +182,7 @@ sequenceDiagram
       },
       {
         kind: 'table',
-        head: ['Mode', 'What Forge does'],
+        head: ['Mode', 'What KodAct does'],
         rows: [
           ['Expert', 'Teaches step by step, from the basics up, and asks before each edit.'],
           ['Manual', 'Asks for approval before making each edit.'],
@@ -198,7 +198,7 @@ sequenceDiagram
     id: 'skill',
     short: 'Skills',
     question: 'How do I create a skill?',
-    summary: 'Teach Forge a repeatable task with one SKILL.md file.',
+    summary: 'Teach KodAct a repeatable task with one SKILL.md file.',
     icon: 'wand',
     blocks: [
       {
@@ -222,11 +222,11 @@ sequenceDiagram
           'Name it: lowercase letters, digits and hyphens, up to 64 characters, e.g. `release-notes`.',
           'Write one sentence saying when to use it. This is what the model matches against, so name the task plainly.',
           'Pick where it lives: This project (in the repo, for everyone) or All my projects (only you, every workspace).',
-          'Forge writes the `SKILL.md` and opens it. Replace the Instructions and Examples with your own, then start a new conversation.',
+          'KodAct writes the `SKILL.md` and opens it. Replace the Instructions and Examples with your own, then start a new conversation.',
         ],
       },
       { kind: 'code', title: 'Where skills live', code: SKILL_TREE },
-      { kind: 'code', title: `${SKILL_EXAMPLE.name}/SKILL.md, as Forge writes it`, code: SKILL_MD },
+      { kind: 'code', title: `${SKILL_EXAMPLE.name}/SKILL.md, as KodAct writes it`, code: SKILL_MD },
       { kind: 'note', text: 'Already have a skill folder? Add from folder copies it in; it only needs a `SKILL.md` at its top.' },
       {
         kind: 'actions',
@@ -242,7 +242,7 @@ sequenceDiagram
     id: 'mcp',
     short: 'MCP servers',
     question: 'How do I add an MCP server?',
-    summary: 'Give Forge new tools: a database, a tracker, a memory, your own API.',
+    summary: 'Give KodAct new tools: a database, a tracker, a memory, your own API.',
     icon: 'server-process',
     blocks: [
       {
@@ -262,7 +262,7 @@ sequenceDiagram
         kind: 'steps',
         items: [
           'Click Add MCP server below (or Settings › MCP Servers).',
-          'How does it run? Local command (a program Forge starts), Remote server (HTTP), or the older SSE.',
+          'How does it run? Local command (a program KodAct starts), Remote server (HTTP), or the older SSE.',
           'Name it. The name is how the server and its tools are called in conversations.',
           'Give the command (e.g. `npx -y @modelcontextprotocol/server-memory`) or the server URL, then any environment variable or header it needs.',
           'Choose who gets it (table below), then start a new conversation to load its tools.',
@@ -292,12 +292,12 @@ sequenceDiagram
     id: 'agent',
     short: 'Agents',
     question: 'How do I create an agent?',
-    summary: 'Claude Code agents take on a task for you; Hermes agents change who Forge is.',
+    summary: 'Claude Code agents take on a task for you; Hermes agents change who KodAct is.',
     icon: 'hubot',
     blocks: [
       {
         kind: 'text',
-        text: 'Forge has two kinds, and Create agent asks which one you want. A Claude Code agent is a specialist the conversation hands work to: it runs in its own context with its own tools and reports back. A Hermes agent is who Forge runs as for a whole conversation: its persona, model, tools, skills and MCP servers.',
+        text: 'KodAct has two kinds, and Create agent asks which one you want. A Claude Code agent is a specialist the conversation hands work to: it runs in its own context with its own tools and reports back. A Hermes agent is who KodAct runs as for a whole conversation: its persona, model, tools, skills and MCP servers.',
       },
       {
         kind: 'diagram',
@@ -312,22 +312,22 @@ sequenceDiagram
         head: ['', 'Claude Code agent', 'Hermes agent'],
         rows: [
           ['What it is', 'A helper the model delegates to', 'The persona the whole conversation runs as'],
-          ['File', '`.claude/agents/<name>.md` (or `~/.claude/agents/`)', '`.forge/agents/<name>.md`'],
+          ['File', '`.claude/agents/<name>.md` (or `~/.claude/agents/`)', '`.kodact/agents/<name>.md`'],
           ['Create', 'Create agent › Claude Code agent', 'Create agent › Hermes agent'],
-          ['Use', 'Ask for it by name, or let the model hand off', 'Use it now, or Command Palette › Forge: Select Agent'],
+          ['Use', 'Ask for it by name, or let the model hand off', 'Use it now, or Command Palette › KodAct: Select Agent'],
           ['Takes effect', 'Right away, per task', 'From the next conversation'],
         ],
       },
       {
         kind: 'steps',
         items: [
-          'Click Create agent below (or Settings › Agents, or Command Palette › Forge: Create Agent) and pick the kind.',
+          'Click Create agent below (or Settings › Agents, or Command Palette › KodAct: Create Agent) and pick the kind.',
           'Give it a name, e.g. `code-reviewer`, and one sentence saying what it is for. A Claude Code agent’s sentence is how the conversation decides to hand work over; a Hermes agent’s is shown when you pick it.',
           'Choose what it may use: every tool, read-only (Read, Grep, Glob), read and edit, or read, edit and run (adds Bash).',
-          'A Claude Code agent asks This project or All my projects; a Hermes agent lives in the workspace. Forge writes the file and opens it: the body is its instructions, or its persona.',
+          'A Claude Code agent asks This project or All my projects; a Hermes agent lives in the workspace. KodAct writes the file and opens it: the body is its instructions, or its persona.',
         ],
       },
-      { kind: 'code', title: `${AGENT_EXAMPLE.name}.md (Claude Code agent), as Forge writes it`, code: AGENT_MD },
+      { kind: 'code', title: `${AGENT_EXAMPLE.name}.md (Claude Code agent), as KodAct writes it`, code: AGENT_MD },
       { kind: 'code', title: 'reviewer.md (Hermes agent), every key optional but name', code: HERMES_AGENT_MD },
       { kind: 'note', text: 'A Hermes agent’s tools are enforced for the whole conversation, so choosing another agent starts a new one. Leaving a key out means unrestricted, not none.' },
       {
@@ -366,7 +366,7 @@ sequenceDiagram
           ['A skill', 'Ask for the task it describes. Or type `/` and pick it under Slash Commands.', 'A Skill row, then the work.'],
           ['An MCP tool', 'Ask for what the tool does: “remember that the API key lives in .env”.', 'A tool row; in Manual mode a prompt naming `mcp__server__tool`.'],
           ['A Claude Code agent', 'Name it: “Use the code-reviewer agent on my changes”.', 'An Agent row with its result.'],
-          ['A Hermes agent', 'Forge: Select Agent, then start a new conversation.', 'The whole conversation runs as it.'],
+          ['A Hermes agent', 'KodAct: Select Agent, then start a new conversation.', 'The whole conversation runs as it.'],
           ['A slash command', 'Type `/`, pick it, add arguments after it.', 'Its prompt runs as your message.'],
           ['Context', '`@` for files and folders (and `@browser:` tabs when available), or the `+` button.', 'A mention in your message.'],
         ],

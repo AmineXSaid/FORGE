@@ -8,10 +8,10 @@
     the same lie the raw `/v1/models` listing tells, one level up.
   -->
   <SettingsSection title="Model health">
-    <div class="forge-health">
-      <div class="forge-health__intro">
-        <p class="forge-health__lede">
-          Forge checks each endpoint's model with one real four-token request.
+    <div class="kodact-health">
+      <div class="kodact-health__intro">
+        <p class="kodact-health__lede">
+          KodAct checks each endpoint's model with one real four-token request.
           The model menu shows the result beside each entry: how long it took to
           answer, or why it did not.
         </p>
@@ -26,56 +26,56 @@
       </div>
 
       <!-- Empty state 1: nothing to measure. -->
-      <p v-if="!rows.length" class="forge-health__empty">
-        No endpoints yet. Add one above and Forge will check that its model
+      <p v-if="!rows.length" class="kodact-health__empty">
+        No endpoints yet. Add one above and KodAct will check that its model
         answers.
       </p>
 
-      <table v-else class="forge-health__table">
+      <table v-else class="kodact-health__table">
         <thead>
           <tr>
-            <th class="forge-health__col-name">Endpoint</th>
+            <th class="kodact-health__col-name">Endpoint</th>
             <th>Status</th>
-            <th class="forge-health__col-num">Healthy</th>
-            <th class="forge-health__col-num">Median ping</th>
+            <th class="kodact-health__col-num">Healthy</th>
+            <th class="kodact-health__col-num">Median ping</th>
             <th>Last checked</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           <template v-for="row in rows" :key="row.profileName">
-            <tr class="forge-health__row">
-              <td class="forge-health__col-name">
+            <tr class="kodact-health__row">
+              <td class="kodact-health__col-name">
                 <button
-                  class="forge-health__disclosure"
+                  class="kodact-health__disclosure"
                   :aria-expanded="expanded === row.profileName"
                   @click="toggle(row.profileName)"
                 >
                   <GroupChevronIcon
-                    class="forge-health__caret"
-                    :class="expanded === row.profileName && 'forge-health__caret--open'"
+                    class="kodact-health__caret"
+                    :class="expanded === row.profileName && 'kodact-health__caret--open'"
                   />
                   {{ row.profileName }}
                 </button>
-                <span v-if="row.active" class="forge-health__active">active</span>
+                <span v-if="row.active" class="kodact-health__active">active</span>
               </td>
               <td>
-                <span :class="['forge-health__status', `forge-health__status--${statusOf(row)}`]">
-                  <span class="forge-health__dot" aria-hidden="true" />
+                <span :class="['kodact-health__status', `kodact-health__status--${statusOf(row)}`]">
+                  <span class="kodact-health__dot" aria-hidden="true" />
                   {{ STATUS_LABEL[statusOf(row)] }}
                 </span>
               </td>
-              <td class="forge-health__col-num">
+              <td class="kodact-health__col-num">
                 <template v-if="row.syncing">{{ row.checked ?? 0 }} / {{ row.total ?? 0 }}</template>
                 <template v-else-if="row.lastSyncedAt">
-                  <span :class="healthyCount(row) === 0 ? 'forge-health__zero' : undefined">{{ healthyCount(row) }}</span>
+                  <span :class="healthyCount(row) === 0 ? 'kodact-health__zero' : undefined">{{ healthyCount(row) }}</span>
                   / {{ row.listed || row.models.length }}
                 </template>
-                <template v-else><span class="forge-health__nil">·</span></template>
+                <template v-else><span class="kodact-health__nil">·</span></template>
               </td>
-              <td class="forge-health__col-num">{{ ping(row) }}</td>
+              <td class="kodact-health__col-num">{{ ping(row) }}</td>
               <td>{{ row.lastSyncedAt ? `${formatRelativeTime(row.lastSyncedAt)} ago` : 'never' }}</td>
-              <td class="forge-health__col-action">
+              <td class="kodact-health__col-action">
                 <Button
                   variant="secondary"
                   size="small"
@@ -86,67 +86,67 @@
               </td>
             </tr>
 
-            <tr v-if="row.error" class="forge-health__row forge-health__row--note">
+            <tr v-if="row.error" class="kodact-health__row kodact-health__row--note">
               <td colspan="6">
                 <!--
                   A sweep that could not start, beside the verdicts it could not
                   replace. The two are different statements: "I could not ask"
                   does not retract "these answered an hour ago".
                 -->
-                <span class="forge-health__error">Last sweep could not run. {{ row.error }}</span>
+                <span class="kodact-health__error">Last sweep could not run. {{ row.error }}</span>
               </td>
             </tr>
 
-            <tr v-if="expanded === row.profileName" class="forge-health__row forge-health__row--detail">
+            <tr v-if="expanded === row.profileName" class="kodact-health__row kodact-health__row--detail">
               <td colspan="6">
                 <!-- Empty state 2: profiles, never swept. -->
-                <p v-if="!row.lastSyncedAt" class="forge-health__empty">
+                <p v-if="!row.lastSyncedAt" class="kodact-health__empty">
                   Not checked yet. <strong>Sync</strong> sends one small request per model,
                   {{ CANDIDATE_CAP }} at most, the ones this profile names first.
                 </p>
 
                 <!-- Empty state 3: swept, and nothing answered. The loud one. -->
-                <div v-else-if="healthyCount(row) === 0" class="forge-health__alarm">
-                  <p class="forge-health__alarm-title">
+                <div v-else-if="healthyCount(row) === 0" class="kodact-health__alarm">
+                  <p class="kodact-health__alarm-title">
                     Nothing answered on “{{ row.profileName }}”.
                   </p>
-                  <p v-if="commonest(row)" class="forge-health__alarm-why">
+                  <p v-if="commonest(row)" class="kodact-health__alarm-why">
                     Most models said: <code>{{ commonest(row) }}</code>
                   </p>
-                  <p class="forge-health__alarm-why">
+                  <p class="kodact-health__alarm-why">
                     {{ row.models.length }} of {{ row.listed || row.models.length }} listed models were
                     checked. Nothing is offered in the picker while this is true.
                   </p>
                 </div>
 
-                <table v-if="row.models.length" class="forge-health__models">
+                <table v-if="row.models.length" class="kodact-health__models">
                   <thead>
                     <tr>
                       <th>Model</th>
-                      <th class="forge-health__col-num">Answered</th>
-                      <th class="forge-health__col-num">Ping</th>
+                      <th class="kodact-health__col-num">Answered</th>
+                      <th class="kodact-health__col-num">Ping</th>
                       <th>Detail</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="model in row.models" :key="model.id">
                       <td><code>{{ model.id }}</code></td>
-                      <td class="forge-health__col-num">
+                      <td class="kodact-health__col-num">
                         <!--
                           Drawn glyphs from the library the official webview
                           draws from, not a tick and a cross typed as text: a
                           Unicode stand-in inherits the reader's emoji font and
                           renders at a weight nothing else on the page uses.
                         -->
-                        <CheckIcon v-if="model.servable" class="forge-health__verdict forge-health__yes" />
-                        <CloseIcon v-else class="forge-health__verdict forge-health__no" />
-                        <span class="forge-health__srOnly">{{ model.servable ? 'answered' : 'did not answer' }}</span>
+                        <CheckIcon v-if="model.servable" class="kodact-health__verdict kodact-health__yes" />
+                        <CloseIcon v-else class="kodact-health__verdict kodact-health__no" />
+                        <span class="kodact-health__srOnly">{{ model.servable ? 'answered' : 'did not answer' }}</span>
                       </td>
-                      <td class="forge-health__col-num">
+                      <td class="kodact-health__col-num">
                         <template v-if="model.servable">{{ model.ms }} ms</template>
-                        <template v-else><span class="forge-health__nil">·</span></template>
+                        <template v-else><span class="kodact-health__nil">·</span></template>
                       </td>
-                      <td class="forge-health__detail">{{ model.detail ?? '' }}</td>
+                      <td class="kodact-health__detail">{{ model.detail ?? '' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -161,7 +161,7 @@
 
 <script setup lang="ts">
 /**
- * Forge-only. The official extension has no endpoint concept, so there is no
+ * KodAct-only. The official extension has no endpoint concept, so there is no
  * table in `index.js` to port; this is built from the Settings page's own
  * `SettingsSection` idiom rather than invented alongside it.
  *
@@ -174,9 +174,9 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useSignal } from '@gn8/alien-signals-vue';
 import SettingsSection from './SettingsSection.vue';
 import Button from '../Common/Button.vue';
-import CheckIcon from '../forge/icons/CheckIcon.vue';
-import CloseIcon from '../forge/icons/CloseIcon.vue';
-import GroupChevronIcon from '../forge/icons/GroupChevronIcon.vue';
+import CheckIcon from '../kodact/icons/CheckIcon.vue';
+import CloseIcon from '../kodact/icons/CloseIcon.vue';
+import GroupChevronIcon from '../kodact/icons/GroupChevronIcon.vue';
 import type { EndpointHealth } from '../../../../shared/messages';
 import { transport, runHostAction } from '../../core/runtimeTransport';
 import { formatRelativeTime } from '../../utils/relativeTime';
@@ -283,7 +283,7 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
 </script>
 
 <style scoped>
-.forge-health {
+.kodact-health {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -291,14 +291,14 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   width: 100%;
 }
 
-.forge-health__intro {
+.kodact-health__intro {
   align-items: flex-end;
   display: flex;
   gap: 12px;
   padding: 0 12px;
 }
 
-.forge-health__lede {
+.kodact-health__lede {
   color: var(--cursor-text-secondary);
   flex: 1 1 0;
   font-size: 12px;
@@ -306,8 +306,8 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   margin: 0;
 }
 
-.forge-health__table,
-.forge-health__models {
+.kodact-health__table,
+.kodact-health__models {
   border-collapse: collapse;
   font-size: 12px;
   line-height: 16px;
@@ -320,8 +320,8 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
  * recessive, with a rule under them. They name the unit, which is the one thing
  * a bare count cannot do for itself.
  */
-.forge-health__table thead th,
-.forge-health__models thead th {
+.kodact-health__table thead th,
+.kodact-health__models thead th {
   border-bottom: 1px solid var(--cursor-stroke-tertiary);
   color: var(--cursor-text-tertiary);
   font-size: 0.85em;
@@ -332,8 +332,8 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   text-transform: uppercase;
 }
 
-.forge-health__table td,
-.forge-health__models td {
+.kodact-health__table td,
+.kodact-health__models td {
   border-top: 1px solid var(--cursor-stroke-tertiary);
   color: var(--cursor-text-primary);
   padding: 6px 8px;
@@ -341,29 +341,29 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
 }
 
 /* Compared down the column, so tabular figures: the browser default wobbles. */
-.forge-health__col-num {
+.kodact-health__col-num {
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 
 /* An absent value, not a minus sign. */
-.forge-health__nil {
+.kodact-health__nil {
   color: var(--cursor-text-tertiary);
   opacity: 0.6;
 }
 
-.forge-health__col-action {
+.kodact-health__col-action {
   text-align: right;
   width: 1%;
 }
 
-.forge-health__col-name {
+.kodact-health__col-name {
   word-break: break-all;
 }
 
 /* A row label that opens the per-model table. A button, so it is reachable. */
-.forge-health__disclosure {
+.kodact-health__disclosure {
   all: unset;
   color: var(--cursor-text-primary);
   cursor: pointer;
@@ -371,7 +371,7 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   gap: 4px;
 }
 
-.forge-health__disclosure:focus-visible {
+.kodact-health__disclosure:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
 }
 
@@ -380,7 +380,7 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
  * exactly as `.fg-sessions__groupChevron` does, so a disclosure means the same
  * thing in both places.
  */
-.forge-health__caret {
+.kodact-health__caret {
   color: var(--cursor-text-tertiary);
   flex: none;
   height: 12px;
@@ -388,18 +388,18 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   width: 12px;
 }
 
-.forge-health__caret--open {
+.kodact-health__caret--open {
   transform: rotate(90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forge-health__caret {
+  .kodact-health__caret {
     transition: none;
   }
 }
 
 /* The verdict glyphs, at the same optical size as the text beside them. */
-.forge-health__verdict {
+.kodact-health__verdict {
   height: 13px;
   vertical-align: -2px;
   width: 13px;
@@ -409,7 +409,7 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
  * A tick alone is a shape. Screen readers get the word, sighted readers get the
  * column heading; neither has to infer it.
  */
-.forge-health__srOnly {
+.kodact-health__srOnly {
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
   height: 1px;
@@ -420,13 +420,13 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
 }
 
 /* Status reads as a dot plus a word, the same pairing the sessions list uses. */
-.forge-health__status {
+.kodact-health__status {
   align-items: center;
   display: inline-flex;
   gap: 6px;
 }
 
-.forge-health__dot {
+.kodact-health__dot {
   background: currentColor;
   border-radius: 50%;
   flex: none;
@@ -434,42 +434,42 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
   width: 6px;
 }
 
-.forge-health__status--alive .forge-health__dot {
-  box-shadow: 0 0 0 3px var(--forge-success-surface);
+.kodact-health__status--alive .kodact-health__dot {
+  box-shadow: 0 0 0 3px var(--kodact-success-surface);
 }
 
-.forge-health__status--unreachable .forge-health__dot {
-  box-shadow: 0 0 0 3px var(--forge-danger-surface);
+.kodact-health__status--unreachable .kodact-health__dot {
+  box-shadow: 0 0 0 3px var(--kodact-danger-surface);
 }
 
-.forge-health__status--unchecked .forge-health__dot {
+.kodact-health__status--unchecked .kodact-health__dot {
   opacity: 0.5;
 }
 
-.forge-health__active {
+.kodact-health__active {
   color: var(--cursor-text-tertiary);
   margin-left: 6px;
 }
 
-.forge-health__status--alive { color: var(--forge-success); }
-.forge-health__status--unreachable { color: var(--forge-danger); }
-.forge-health__status--unchecked { color: var(--cursor-text-tertiary); }
+.kodact-health__status--alive { color: var(--kodact-success); }
+.kodact-health__status--unreachable { color: var(--kodact-danger); }
+.kodact-health__status--unchecked { color: var(--cursor-text-tertiary); }
 
-.forge-health__yes { color: var(--forge-success); }
-.forge-health__no,
-.forge-health__zero,
-.forge-health__error { color: var(--forge-danger); }
+.kodact-health__yes { color: var(--kodact-success); }
+.kodact-health__no,
+.kodact-health__zero,
+.kodact-health__error { color: var(--kodact-danger); }
 
-.forge-health__row--note td,
-.forge-health__row--detail td {
+.kodact-health__row--note td,
+.kodact-health__row--detail td {
   border-top: 0;
 }
 
-.forge-health__row--detail > td {
+.kodact-health__row--detail > td {
   padding-bottom: 12px;
 }
 
-.forge-health__empty {
+.kodact-health__empty {
   color: var(--cursor-text-secondary);
   font-size: 12px;
   line-height: 16px;
@@ -481,25 +481,25 @@ onUnmounted(() => { if (poll) clearInterval(poll); });
  * The zero-healthy state is loud on purpose: an empty table reads as "nothing
  * to report", and the one thing it must not read as is that.
  */
-.forge-health__alarm {
-  background-color: var(--forge-danger-surface);
-  border: 1px solid var(--forge-danger-border);
+.kodact-health__alarm {
+  background-color: var(--kodact-danger-surface);
+  border: 1px solid var(--kodact-danger-border);
   border-radius: 6px;
   margin-bottom: 8px;
   padding: 8px 10px;
 }
 
-.forge-health__alarm-title {
+.kodact-health__alarm-title {
   color: var(--cursor-text-primary);
   margin: 0 0 4px;
 }
 
-.forge-health__alarm-why {
+.kodact-health__alarm-why {
   color: var(--cursor-text-secondary);
   margin: 0;
 }
 
-.forge-health__detail {
+.kodact-health__detail {
   color: var(--cursor-text-secondary);
   word-break: break-word;
 }

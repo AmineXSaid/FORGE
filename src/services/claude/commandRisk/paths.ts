@@ -35,7 +35,7 @@ const PROTECTED_CREDENTIAL_SUBPATHS = ['.ssh', '.gnupg', '.aws', '.kube', '.dock
  */
 const PROTECTED_HOME_SUBPATHS = [
   '.config',
-  '.forge',
+  '.kodact',
   '.claude',
   '.local',
   '.local/share',

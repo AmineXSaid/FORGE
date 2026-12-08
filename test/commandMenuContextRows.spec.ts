@@ -58,16 +58,16 @@ function contextRowsFromSource(): Array<{ id: string; label: string; description
 describe('the "/" menu Context section', () => {
   const rows = contextRowsFromSource();
 
-  /** Forge-only rows (2026-10-03: export / import a conversation as JSON). */
-  const FORGE_ONLY = ['export-conversation', 'import-conversation'];
+  /** KodAct-only rows (2026-10-03: export / import a conversation as JSON). */
+  const KODACT_ONLY = ['export-conversation', 'import-conversation'];
 
   it('has every official row, with the official copy and order', () => {
-    expect(rows.filter((r) => !FORGE_ONLY.includes(r.id))).toEqual(CONTEXT_ROWS);
+    expect(rows.filter((r) => !KODACT_ONLY.includes(r.id))).toEqual(CONTEXT_ROWS);
   });
 
-  it('adds only the Forge export / import rows, right after Rewind', () => {
+  it('adds only the KodAct export / import rows, right after Rewind', () => {
     const ids = rows.map((r) => r.id);
-    expect(ids.filter((id) => FORGE_ONLY.includes(id))).toEqual(FORGE_ONLY);
+    expect(ids.filter((id) => KODACT_ONLY.includes(id))).toEqual(KODACT_ONLY);
     expect(ids.indexOf('export-conversation')).toBe(ids.indexOf('rewind') + 1);
   });
 
@@ -87,7 +87,7 @@ describe('the "/" menu Context section', () => {
   });
 
   it('leaves the neighbours` copy exactly as the official has it', () => {
-    // Checked because the step-26 brief asked whether Forge's existing
+    // Checked because the step-26 brief asked whether KodAct's existing
     // `clear-conversation` / `new-conversation` copy had drifted. It has not —
     // both match the bundle verbatim, so there was nothing to report or change.
     const clear = rows.find((r) => r.id === 'clear-conversation')!;

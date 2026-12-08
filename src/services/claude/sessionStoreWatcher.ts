@@ -2,11 +2,11 @@
  * Notice when the project's transcript store gains or loses a conversation.
  *
  * The official host tells its webviews the list on disk moved with a bare
- * `session_store_changed` push, and the webview re-reads the list. Forge sends
+ * `session_store_changed` push, and the webview re-reads the list. KodAct sends
  * the same push; this is the half that decides when. A transcript is one
  * `<session id>.jsonl` in the project's directory under the CLI's config home,
  * so a file appearing is a conversation created and a file vanishing is one
- * deleted -- whoever did it, Forge, the CLI in a terminal, or a file manager.
+ * deleted -- whoever did it, KodAct, the CLI in a terminal, or a file manager.
  *
  * Only `rename` events count (Node reports creation and deletion as renames).
  * A transcript is appended to on every message, and re-listing on each of

@@ -93,7 +93,7 @@ describe.each([
 });
 
 describe('get_extension_config / update_extension_config', () => {
-  it('answers the ~/.forge.json config', async () => {
+  it('answers the ~/.kodact.json config', async () => {
     const config = configService();
     expect(await handleGetExtensionConfig({ type: 'get_extension_config' }, { configService: config } as any)).toEqual({
       type: 'get_extension_config_response',
@@ -117,11 +117,11 @@ describe('get_extension_config / update_extension_config', () => {
   });
 
   it('broadcasts nothing when the service refuses the key', async () => {
-    const config = configService({ updateExtensionConfig: vi.fn(async () => { throw new Error('Unknown Forge setting: apiKey'); }) });
+    const config = configService({ updateExtensionConfig: vi.fn(async () => { throw new Error('Unknown KodAct setting: apiKey'); }) });
     const postMessage = vi.fn();
     await expect(
       handleUpdateExtensionConfig({ type: 'update_extension_config', key: 'apiKey', value: 'x' }, { configService: config, webViewService: { postMessage } } as any),
-    ).rejects.toThrow('Unknown Forge setting: apiKey');
+    ).rejects.toThrow('Unknown KodAct setting: apiKey');
     expect(postMessage).not.toHaveBeenCalled();
   });
 });

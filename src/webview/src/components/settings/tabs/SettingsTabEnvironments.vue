@@ -1,7 +1,7 @@
 <template>
   <SettingsTab title="Environments">
     <SettingsSection title="Environment Variables">
-      <SettingsSubSection caption="Custom environment variables passed to Forge at launch. Variables managed by other tabs (Models, Network, Sandbox, etc.) are excluded here.">
+      <SettingsSubSection caption="Custom environment variables passed to KodAct at launch. Variables managed by other tabs (Models, Network, Sandbox, etc.) are excluded here.">
         <!-- Table Header -->
         <SettingsCell>
           <template #label>
@@ -253,7 +253,7 @@ import TextInput from '../../Common/TextInput.vue'
 import Tooltip from '../../Common/Tooltip.vue'
 import { useSettingsStore } from '../../../composables/useSettingsStore'
 import { useSettingsScope } from '../../../composables/useSettingsScope'
-import { displayEnvKey, storageEnvKey } from '../../../utils/forgeVoice'
+import { displayEnvKey, storageEnvKey } from '../../../utils/kodactVoice'
 
 const { settings, activeProfile, inspect, updateSetting, resetSetting } = useSettingsStore()
 const scope = useSettingsScope()
@@ -512,7 +512,7 @@ const addError = ref('')
 watch(newKeySearch, () => { addError.value = '' })
 
 function addEnvVar() {
-  // Shown in Forge's voice, stored under the name the CLI reads.
+  // Shown in KodAct's voice, stored under the name the CLI reads.
   const key = storageEnvKey(newKeySearch.value.trim())
   if (!key) {
     addError.value = 'Enter the variable name first.'
@@ -779,7 +779,7 @@ function cancelEdit() {
 }
 
 .env-add-error {
-  color: var(--forge-field-invalid);
+  color: var(--kodact-field-invalid);
   font-size: 11px;
   margin: 0;
   padding: 6px 14px 0;
@@ -790,9 +790,9 @@ function cancelEdit() {
 /* Combobox dropdown must NOT be scoped — rendered via Portal outside component DOM */
 
 .env-combobox-content {
-  /* An overlay: one tonal step up and a hairline, no shadow (forge-style). */
-  background-color: var(--forge-overlay);
-  border: 1px solid var(--forge-outline);
+  /* An overlay: one tonal step up and a hairline, no shadow (kodact-style). */
+  background-color: var(--kodact-overlay);
+  border: 1px solid var(--kodact-outline);
   border-radius: 6px;
   z-index: 1000;
   overflow: hidden;

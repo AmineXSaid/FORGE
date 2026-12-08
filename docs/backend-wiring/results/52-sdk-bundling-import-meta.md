@@ -4,8 +4,8 @@ Reported after installing the step 51 build: "clicking on start new
 conversation doesn't open the right side bar and it hangs there loading in the
 left opened window", and "the initial welcome page doesn't exist either".
 
-This time there were real logs. `~/AppData/Roaming/Code/logs/<session>/window1/exthost/msaid.forge/Forge.log`
-is where the `Forge` output channel persists, and it settled all of it.
+This time there were real logs. `~/AppData/Roaming/Code/logs/<session>/window1/exthost/msaid.kodact/KodAct.log`
+is where the `KodAct` output channel persists, and it settled all of it.
 
 ## What the log said
 
@@ -56,7 +56,7 @@ rest of that module's initialisation with it. Hence:
 | Build | Result |
 | --- | --- |
 | SDK imported from `node_modules` (ESM) | iterates, no error |
-| Bundled `--format=cjs --platform=node` (Forge's options) | `createRequire(undefined)` **at load** |
+| Bundled `--format=cjs --platform=node` (KodAct's options) | `createRequire(undefined)` **at load** |
 | Same bundle + `import.meta.url` defined | loads; `typeof listSessions === "function"` |
 
 Importing the SDK is enough to reproduce it — no CLI binary, no `query()`.
@@ -66,8 +66,8 @@ Importing the SDK is enough to reproduce it — no CLI binary, no `query()`.
 `esbuild.ts` now gives CJS a real `import.meta.url`:
 
 ```ts
-banner: { js: 'const __forgeImportMetaUrl = require("url").pathToFileURL(__filename).href;' },
-define: { 'import.meta.url': '__forgeImportMetaUrl' },
+banner: { js: 'const __kodactImportMetaUrl = require("url").pathToFileURL(__filename).href;' },
+define: { 'import.meta.url': '__kodactImportMetaUrl' },
 ```
 
 ## Why the whole suite missed it
@@ -83,7 +83,7 @@ guard rail is only green while the thing it guards against is still real.
 It does not appear because `omni-routing` serves **640 models**. The gate is
 `modelCount === 0` — "there is nowhere to send your work" — and with 640 models
 there is somewhere. That is step 50's design working, not failing.
-**Forge: Welcome** (`forge.welcome`) opens it on demand.
+**KodAct: Welcome** (`kodact.welcome`) opens it on demand.
 
 If the intent is an onboarding page on every new conversation rather than a
 gate, that is a different feature and a deliberate change to step 50 — it was
@@ -91,9 +91,9 @@ not made here.
 
 ## The right side bar
 
-The log shows `forge.sessionsView` resolved, and the only chat surface created
+The log shows `kodact.sessionsView` resolved, and the only chat surface created
 was `创建主编辑器 WebView 面板: page=chat, id=chat-last` — the chat as an
-**editor tab**. `forge.chatViewSecondary` was never resolved, and `reveal_chat`
+**editor tab**. `kodact.chatViewSecondary` was never resolved, and `reveal_chat`
 **never fired in that window** (it last fired at 11:15, on the previous build).
 
 So the sessions-view hand-off path was not exercised. What the log does show is
@@ -113,19 +113,19 @@ before the reveal path can be judged — see the checklist.
 | Chat in right side bar | `reveal_chat` | never fired | — | **Not reproduced; needs a retry after install** |
 
 Suite **1418 passed, 8 skipped, 0 failed** (up from 1414; +4 bundle specs).
-`typecheck:all` and `lint:forge` clean.
+`typecheck:all` and `lint:kodact` clean.
 
 ## Checklist for VS Code (unverified by the agent)
 
 1. Install and reload:
-   `code --install-extension forge-0.1.0.vsix --force`, then
+   `code --install-extension kodact-0.1.0.vsix --force`, then
    **Developer: Reload Window**.
-2. Open the Forge output channel. Expected: **no** `propagation`, **no**
+2. Open the KodAct output channel. Expected: **no** `propagation`, **no**
    `hs is not a function`, and the probe line should now read
    `answered in <N>ms with 640 model row(s)` **without** `, provisionally`.
 3. Type a message and send it. Expected: the session starts — this is the one
    that could not work at all before.
-4. **Forge: Past Conversations** — expected: your history lists, not
+4. **KodAct: Past Conversations** — expected: your history lists, not
    "No conversations yet".
 5. The "/" menu — expected: the Slash Commands section now has rows, because
    the config probe completes.

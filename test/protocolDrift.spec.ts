@@ -96,7 +96,7 @@ describe('host -> webview pushes', () => {
       'src/services/claude/ClaudeAgentService.ts',
       'src/services/claude/handlers/handlers.ts',
       'src/services/webViewService.ts',
-      'src/commands/forgeCommands.ts',
+      'src/commands/kodactCommands.ts',
     ].map(read).join('\n');
     const pushed = new Set([
       ...[...hostFiles.matchAll(/request:\s*\{\s*type:\s*['"]([a-z_]+)['"]/g)].map((m) => m[1]),

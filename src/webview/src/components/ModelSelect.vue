@@ -35,11 +35,11 @@
     >
   </button>
 
-  <Transition name="forge-pop">
+  <Transition name="kodact-pop">
     <div v-if="open" ref="popupEl" class="fg-commandmenu__menuPopup">
       <!--
         The official reserves 4px here and leaves it empty; its model list is
-        five Claude tiers and never needs filtering. Forge's can be every model a
+        five Claude tiers and never needs filtering. KodAct's can be every model a
         gateway serves, which is routinely dozens, so the slot the official
         reserves for a filter actually carries one. The input is the command
         palette's own (`fg-filter__filterInput`), not a new control.
@@ -61,16 +61,16 @@
         <!-- The official `aV0`: loading, empty, or the header over the rows. -->
         <div v-if="models === undefined" class="fg-modelmenu__emptyState">Loading models…</div>
         <!--
-          Forge: a refresh beside the header (the user's request, 2026-09-25).
+          KodAct: a refresh beside the header (the user's request, 2026-09-25).
           It checks every endpoint's model now and the list re-renders from the
           answer, so a user whose model stopped answering can see what does.
           The wrapper has no style of its own and the button floats, so the
           official header and empty state keep their own boxes exactly.
         -->
-        <div v-else class="forge-modelmenu__heading">
+        <div v-else class="kodact-modelmenu__heading">
           <button
             type="button"
-            class="fg-iconbutton__iconButton fg-iconbutton__iconButton16 forge-modelmenu__refresh"
+            class="fg-iconbutton__iconButton fg-iconbutton__iconButton16 kodact-modelmenu__refresh"
             :title="refreshTitle"
             :aria-label="refreshTitle"
             :aria-busy="sweeping ? 'true' : 'false'"
@@ -107,16 +107,16 @@
             <div class="fg-modelmenu__modelContent">
               <span class="fg-modelmenu__modelLabel"
                 >{{ model.displayName
-                }}<span v-if="modelCapabilities(model).length || pingOf(model)" class="forge-model-chips"
+                }}<span v-if="modelCapabilities(model).length || pingOf(model)" class="kodact-model-chips"
                   ><span
                     v-for="chip in modelCapabilities(model)"
                     :key="chip.id"
-                    :class="['forge-model-chip', `forge-model-chip--${chip.id}`]"
+                    :class="['kodact-model-chip', `kodact-model-chip--${chip.id}`]"
                     :title="chip.title"
                     ><span :class="chip.id === 'ultracode' ? 'fg-ultracode-text' : undefined">{{ chip.label }}</span></span
                   ><span
                     v-if="pingOf(model)"
-                    :class="['forge-model-chip', 'forge-model-chip--ping', `forge-model-chip--ping-${pingOf(model)!.tone}`]"
+                    :class="['kodact-model-chip', 'kodact-model-chip--ping', `kodact-model-chip--ping-${pingOf(model)!.tone}`]"
                     :title="pingOf(model)!.title"
                     >{{ pingOf(model)!.text }}</span
                   ></span
@@ -140,7 +140,7 @@
         that command's label, suffix and trailing slider, and its handler on click.
       -->
       <div v-if="effort.supported" class="fg-modelmenu__effortSection">
-        <!-- Forge (the user's request, 2026-09-19): a rule between the models and
+        <!-- KodAct (the user's request, 2026-09-19): a rule between the models and
              their effort, and the effort glyph, as the official Modes menu's effort
              row has them (`menuDivider`, `iV0`). The official model menu has neither. -->
         <div class="fg-menu__menuDivider"></div>
@@ -176,8 +176,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import CheckIcon from './forge/icons/CheckIcon.vue'
-import EffortSlider from './forge/EffortSlider.vue'
+import CheckIcon from './kodact/icons/CheckIcon.vue'
+import EffortSlider from './kodact/EffortSlider.vue'
 import {
   NO_EFFORT,
   effortRowSuffix,
@@ -186,9 +186,9 @@ import {
   pillEffortLabel,
   modelCapabilities as capabilitiesOf,
   type EffortState,
-} from './forge/effort'
-import EffortIcon from './forge/icons/EffortIcon.vue'
-import RefreshIcon from './forge/icons/RefreshIcon.vue'
+} from './kodact/effort'
+import EffortIcon from './kodact/icons/EffortIcon.vue'
+import RefreshIcon from './kodact/icons/RefreshIcon.vue'
 import { pingText, pingTone, type PingTone } from '../../../shared/pairHealth'
 import {
   findModelRow,
@@ -198,10 +198,10 @@ import {
   promoDescriptionParts,
   selectedModelLabel as officialSelectedModelLabel,
   type ModelRow,
-} from './forge/modelCatalog'
+} from './kodact/modelCatalog'
 import { transport, runHostAction } from '../core/runtimeTransport'
 
-/** The chips on a row, from what the CLI reports (Forge's model menu, the user's request). */
+/** The chips on a row, from what the CLI reports (KodAct's model menu, the user's request). */
 function modelCapabilities(model: ModelRow) {
   return capabilitiesOf(model, transport.claudeConfig()?.claudeSettings)
 }
@@ -244,12 +244,12 @@ const pillEffort = computed(() =>
 )
 /** The row's suffix: the level's name, or "Ultracode - xhigh + workflows". */
 const effortSuffix = computed(() => effortRowSuffix(props.effort.level, props.effort.ultracodeSelected))
-/** Forge's heat tint on the level's name (colour only). */
+/** KodAct's heat tint on the level's name (colour only). */
 const effortTone = computed(() => effortToneClass(props.effort.level, props.effort.ultracodeSelected))
 
 const emit = defineEmits<Emits>()
 
-// ── Forge's own model config (~/.forge.json): the pairs hidden from the picker ──
+// ── KodAct's own model config (~/.kodact.json): the pairs hidden from the picker ──
 // Each row is an endpoint and its model (the host's `pairRow`). There are no
 // free-standing "custom models" any more: a model is added by adding an
 // endpoint with it, so it always has somewhere to run.
@@ -281,8 +281,8 @@ onUnmounted(() => {
 
 /**
  * Every row the picker shows, in the official order: the selectable rows with
- * alias rows last (`PK1`), then the unavailable ones. On Forge each row is an
- * endpoint with its model; pairs hidden in Forge's settings are left out.
+ * alias rows last (`PK1`), then the unavailable ones. On KodAct each row is an
+ * endpoint with its model; pairs hidden in KodAct's settings are left out.
  */
 const allRows = computed<ModelRow[]>(() => {
   const hidden = new Set(disabledModels.value)
@@ -294,7 +294,7 @@ const allRows = computed<ModelRow[]>(() => {
   }
   return [
     ...orderAliasRowsLast(props.models ?? []).filter(keep),
-    // Forge's unavailable rows are endpoints whose model did not answer its
+    // KodAct's unavailable rows are endpoints whose model did not answer its
     // last check. The list offers only what answers (the user's request,
     // 2026-09-25), so one shows only while it is the model in use: greyed,
     // with the reason, so the user sees why the chat fails and can refresh.
@@ -355,7 +355,7 @@ const currentValue = computed(() =>
   pickerCurrentValue(labelRows.value, props.selectedModel || props.modelSetting)
 )
 
-// ── Forge: each pair's ping, and the refresh ──
+// ── KodAct: each pair's ping, and the refresh ──
 
 /** The ping chip of a row that answered its last check, or nothing. */
 function pingOf(model: ModelRow): { text: string; tone: PingTone; title: string } | undefined {
@@ -460,11 +460,11 @@ const activeModel = ref<string | null>(null)
  * must be unique per instance, because more than one composer can be mounted.
  */
 const uid = Math.random().toString(36).slice(2, 8)
-const headerId = `forge-model-header-${uid}`
-const listboxId = `forge-model-listbox-${uid}`
+const headerId = `kodact-model-header-${uid}`
+const listboxId = `kodact-model-listbox-${uid}`
 const optionId = (modelId: string) =>
-  modelId === EFFORT_ROW ? effortOptionId : `forge-model-option-${uid}-${modelId}`
-const effortOptionId = `forge-model-option-${uid}-effort`
+  modelId === EFFORT_ROW ? effortOptionId : `kodact-model-option-${uid}-${modelId}`
+const effortOptionId = `kodact-model-option-${uid}-effort`
 
 function close(): void {
   if (!open.value) return
@@ -514,7 +514,7 @@ function onKeyDown(event: KeyboardEvent): void {
   if (!open.value) return
   // The refresh button takes its own Enter and Space; the list's keys would
   // otherwise pick the highlighted model under it.
-  if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element | null)?.closest?.('.forge-modelmenu__refresh')) return
+  if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element | null)?.closest?.('.kodact-modelmenu__refresh')) return
   const rows = [...pickerRows.value.map((m) => m.value), ...(props.effort.supported ? [EFFORT_ROW] : [])]
   if (event.key === 'Escape') {
     event.preventDefault()

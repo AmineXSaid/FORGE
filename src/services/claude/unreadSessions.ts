@@ -36,7 +36,7 @@
  *   var cs$=200; var bJ=w$(()=>g().min(1).max(cs$));   // a key: 1..200 chars
  *
  * The key is a **session key**, not a session id: the official's `c$($,J)`
- * prefixes remote sessions with `remote:`. Forge has local sessions only, so a
+ * prefixes remote sessions with `remote:`. KodAct has local sessions only, so a
  * key is the id — but the store validates it as the official does (a bounded
  * string), not as a UUID, so a `remote:` key would round-trip unchanged.
  *
@@ -45,7 +45,7 @@
  *   tab restore racing a sidebar view, both multi-surface;
  * - `refreshUnreadFromStore` re-reading before every write, and the "another
  *   window changed it" branch: one webview, one writer;
- * - `refreshTabIcon`: Forge has no per-session editor tabs.
+ * - `refreshTabIcon`: KodAct has no per-session editor tabs.
  *
  * Kept free of `vscode` so the specs can drive it with a Map.
  */

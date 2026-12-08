@@ -47,9 +47,9 @@ const escapeHtml = (text: string) =>
 /**
  * Raw HTML the markdown renderer will emit instead of escaping.
  *
- * A Forge extension: the official passes `remarkPlugins:[remark-gfm]` with no
+ * A KodAct extension: the official passes `remarkPlugins:[remark-gfm]` with no
  * `rehypePlugins`, so react-markdown shows `<kbd>Ctrl</kbd>` as literal text --
- * measured in `index.js`, not assumed. Forge renders a small inline subset,
+ * measured in `index.js`, not assumed. KodAct renders a small inline subset,
  * because the host-default stylesheet already styles `<kbd>` off the
  * `--app-kbd-*` tokens and nothing could reach them.
  *
@@ -68,24 +68,24 @@ md.use({
   renderer: {
     code(token: Tokens.Code) {
       const lang = (token.lang || '').match(/^\S*/)?.[0];
-      // A Forge extension: the official has no mermaid, so it draws this fence
+      // A KodAct extension: the official has no mermaid, so it draws this fence
       // as a code block. `renderMermaidBlocks` fills the placeholder in later.
       if (isMermaidFence(lang, token.text)) return mermaidBlockHtml(mermaidSource(lang, token.text));
-      // Forge divergence #11 (docs/forge-design.md): the official ships no
+      // KodAct divergence #11 (docs/kodact-design.md): the official ships no
       // highlighter and no header, so a fenced block is flat monospace with a
-      // hover-only copy button. Forge highlights it and gives it a header
+      // hover-only copy button. KodAct highlights it and gives it a header
       // carrying the language and a wrap toggle -- a coding assistant's main
       // output is code, and an unreadable wall of it is the common case.
       const { html, language } = highlightCode(token.text, lang);
       const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
       const label = language ?? (lang ? lang.toLowerCase() : '');
       return (
-        `<div class="fg-markdown__codeBlockWrapper forge-code" data-lang="${escapeHtml(label)}">` +
-        '<div class="forge-code__bar">' +
-        `<span class="forge-code__lang">${escapeHtml(label || 'text')}</span>` +
-        '<span class="forge-code__spacer"></span>' +
-        `<button type="button" class="forge-code__action" data-code-action="wrap" title="Toggle soft wrap" aria-label="Toggle soft wrap">${WRAP_ICON}</button>` +
-        `<button class="fg-copybutton__copyButton fg-markdown__copyButton forge-code__action" title="Copy code" aria-label="Copy code to clipboard">${COPY_ICON}</button>` +
+        `<div class="fg-markdown__codeBlockWrapper kodact-code" data-lang="${escapeHtml(label)}">` +
+        '<div class="kodact-code__bar">' +
+        `<span class="kodact-code__lang">${escapeHtml(label || 'text')}</span>` +
+        '<span class="kodact-code__spacer"></span>' +
+        `<button type="button" class="kodact-code__action" data-code-action="wrap" title="Toggle soft wrap" aria-label="Toggle soft wrap">${WRAP_ICON}</button>` +
+        `<button class="fg-copybutton__copyButton fg-markdown__copyButton kodact-code__action" title="Copy code" aria-label="Copy code to clipboard">${COPY_ICON}</button>` +
         '</div>' +
         `<pre><code${cls}>${html}\n</code></pre></div>`
       );
@@ -157,12 +157,12 @@ onBeforeUnmount(() => themeObserver.disconnect());
 
 function onClick(event: MouseEvent): void {
   const target = event.target as HTMLElement;
-  // Soft wrap, toggled per block (Forge divergence #11). Long lines are the
+  // Soft wrap, toggled per block (KodAct divergence #11). Long lines are the
   // normal case in a coding assistant, and the official's only answer is a
   // horizontal scrollbar.
   const wrap = target.closest('[data-code-action="wrap"]') as HTMLButtonElement | null;
   if (wrap) {
-    wrap.closest('.forge-code')?.classList.toggle('forge-code--wrap');
+    wrap.closest('.kodact-code')?.classList.toggle('kodact-code--wrap');
     return;
   }
 

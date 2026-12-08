@@ -6,7 +6,7 @@ import type {
   DocumentBlock,
   InterruptBlock,
   LLMErrorBlock,
-  ForgeNoteBlock,
+  KodActNoteBlock,
   SelectionBlock,
   OpenedFileBlock,
   DiagnosticsBlock,
@@ -60,10 +60,10 @@ function parseBlock(raw: any): ContentBlockType[] {
       return [createDocumentBlock(raw)];
     case 'llm_error':
       return [{ type: 'llm_error', message: String(raw.message ?? '') } satisfies LLMErrorBlock];
-    case 'forge_note':
+    case 'kodact_note':
       // 48b: a guard send-back, live (`Session`) or from the transcript (the session loader).
       return isGuardNoteKind(raw.kind)
-        ? [{ type: 'forge_note', kind: raw.kind, text: String(raw.text ?? guardNoteText(raw.kind)) } satisfies ForgeNoteBlock]
+        ? [{ type: 'kodact_note', kind: raw.kind, text: String(raw.text ?? guardNoteText(raw.kind)) } satisfies KodActNoteBlock]
         : [];
     case 'tool_use':
       return [createToolUseBlock(raw)];

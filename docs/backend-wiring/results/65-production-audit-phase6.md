@@ -28,17 +28,17 @@ harness or in VS Code. Harness rows are `drive-all.mjs`; e2e rows are
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
 | Mode menu: Bypass permissions (harness) | `set_permission_mode {bypassPermissions}` | answered | send button fill `rgb(129,39,19)` (red-800); glyph, working indicator and focus ring `rgb(163,44,18)` (red-700) | works |
-| Scenario 20: the confirmation (e2e) | the host's modal, then `forge.allowDangerouslySkipPermissions` | written to `Machine/settings.json` (code-server's machine scope) | "Allow bypass permissions?" answered; footer "Bypass permissions"; the same two computed colours in VS Code | works |
+| Scenario 20: the confirmation (e2e) | the host's modal, then `kodact.allowDangerouslySkipPermissions` | written to `Machine/settings.json` (code-server's machine scope) | "Allow bypass permissions?" answered; footer "Bypass permissions"; the same two computed colours in VS Code | works |
 | Scenario 20: runs with no prompt (e2e) | a turn with `run :: touch …` | the CLI **refuses** bypass as root ("--dangerously-skip-permissions cannot be used with root/sudo privileges") and exits 1 | the chat now says so: "Claude Code stopped unexpectedly (exit code 1): --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons." | partial (root host; Windows has no such check) |
 
 ### Item 2: the Expert row
 
 | Row | Request | Host result | UI effect | Verdict |
 | --- | --- | --- | --- | --- |
-| Mode menu: Expert (harness) | `set_expert_mode {channelId, enabled:true}` | `applyFlagSettings({outputStyle:'forge:Expert'})`, `set_expert_mode_response` | first row, mortarboard in gold `rgb(193,125,16)`; footer "Expert"; menu 51 elements, 0 structural | works |
+| Mode menu: Expert (harness) | `set_expert_mode {channelId, enabled:true}` | `applyFlagSettings({outputStyle:'kodact:Expert'})`, `set_expert_mode_response` | first row, mortarboard in gold `rgb(193,125,16)`; footer "Expert"; menu 51 elements, 0 structural | works |
 | Mode menu: Manual after Expert (harness) | `set_expert_mode {enabled:false}` then `set_permission_mode {default}` | `applyFlagSettings({outputStyle:null})` | footer "Manual" | works |
 | Shift+Tab cycle (harness) | as above | — | Expert → Manual → Edit automatically → Plan → Bypass permissions | works |
-| Scenario 21: on mid-conversation (e2e) | `set_expert_mode` | the session flag layer | the next request carries `# Output Style: forge:Expert` and its text; no settings file changed | works |
+| Scenario 21: on mid-conversation (e2e) | `set_expert_mode` | the session flag layer | the next request carries `# Output Style: kodact:Expert` and its text; no settings file changed | works |
 | Scenario 21: relaunch (e2e) | the CLI SIGKILLed, then a message | Expert re-applied on the new process before the turn | the next request still carries the style | works |
 | Scenario 21: off (e2e) | `set_expert_mode {enabled:false}` | `outputStyle:null` | the next request ends with the CLI's "The output style was reset to the default" (it keeps its memoized system prompt and sends the change as a notice, `gTt(null)`) | works |
 
@@ -92,10 +92,10 @@ item 3: 28 works; item 4: 3 works, 1 unverified. **39 works · 1 partial ·
 ### What the end-to-end runs found and fixed
 
 1. **A launch that fails says why.** The SDK appends the CLI's stderr to its
-   exit error; Forge now shows the last line that is not debug log
+   exit error; KodAct now shows the last line that is not debug log
    (`stderrReason`), so "exit code 1" becomes the CLI's own sentence (a refused
-   bypass, an unknown `forge.cliArgs` flag).
-2. **Expert off is a notice, not a new system prompt.** Not a Forge defect:
+   bypass, an unknown `kodact.cliArgs` flag).
+2. **Expert off is a notice, not a new system prompt.** Not a KodAct defect:
    CLI 2.1.274 memoizes its system prompt sections and sends a changed output
    style as an attachment. Scenario 21 now checks for that notice.
 3. **The `@browser` attach** (item 4): an unawaited prompt, the server's words
@@ -108,13 +108,13 @@ item 3: 28 works; item 4: 3 works, 1 unverified. **39 works · 1 partial ·
 | Row | Why |
 | --- | --- |
 | The session manager's "Account & usage" section (`f95`) | account & usage is out of scope (`CLAUDE.md`) |
-| The Local / Web switch, the remote list, reconnect | claude.ai accounts only; Forge has local sessions only |
-| The worktree pill ("Open … in new window") and "create worktree" | Forge's host does not open a folder in a new window |
+| The Local / Web switch, the remote list, reconnect | claude.ai accounts only; KodAct has local sessions only |
+| The worktree pill ("Open … in new window") and "create worktree" | KodAct's host does not open a folder in a new window |
 | "Toggle fast mode" in the harness model | not registered for that model, as the official |
 
 ## Divergences recorded
 
-`docs/forge-design.md`, 2026-09-24, Phase 6: #49 the bypass colour, #50 the
+`docs/kodact-design.md`, 2026-09-24, Phase 6: #49 the bypass colour, #50 the
 Expert row, #51 the left window, #52 the dropdown as `QW0`, #53 a failed
 `@browser` attach.
 
@@ -131,7 +131,7 @@ recorded divergences (#20, #21, #26), unchanged.
 
 ## End to end
 
-The full run, on the universal `forge.vsix` built after the model-picker work
+The full run, on the universal `kodact.vsix` built after the model-picker work
 (report 66), in code-server 4.105.1 with the bundled CLI 2.1.274 and the stub
 gateway (`/tmp/fe2e29`): **22 pass · 2 partial · 0 fail**, 24 scenarios.
 
@@ -149,7 +149,7 @@ the way").
 ## One VSIX for Windows and Linux (asked for after the phase)
 
 "I must have one vsix for linux and windows!" replaced the earlier "Windows
-x64 only" decision. `pnpm run package` now makes `forge.vsix`, a universal
+x64 only" decision. `pnpm run package` now makes `kodact.vsix`, a universal
 package (no `--target`, no `TargetPlatform` in its manifest):
 
 | What | Where | How it gets there |
@@ -173,14 +173,14 @@ files. What changed around it:
   the wrong kind (`MZ` for Windows, ELF for Linux), a stub, a stray target,
   either ripgrep, or with `resources/native-binary/` (a dev build's copy) not
   kept out; a single-platform `--target` is refused.
-- **release:check** step 6 is the universal bundle, step 7 packs `forge.vsix`,
+- **release:check** step 6 is the universal bundle, step 7 packs `kodact.vsix`,
   and step 8 smoke-installs it on either platform (desktop VS Code on Windows,
-  code-server on Linux: `--code-server`, `FORGE_CODE_SERVER`, or
+  code-server on Linux: `--code-server`, `KODACT_CODE_SERVER`, or
   `~/cs/node_modules/.bin/code-server`).
 
 **release:check, run here (linux-x64): passed, all eight steps** (lint 6s,
-typecheck:all 15s, test 21s, lint:forge 3s, build 19s, universal bundle +
-dist 2s, package 32s, smoke install 25s: scenarios 15, 1, 2 on `forge.vsix`).
+typecheck:all 15s, test 21s, lint:kodact 3s, build 19s, universal bundle +
+dist 2s, package 32s, smoke install 25s: scenarios 15, 1, 2 on `kodact.vsix`).
 On Windows it is unverified: the same command, expected to pass the same way
 through desktop VS Code.
 
@@ -189,9 +189,9 @@ through desktop VS Code.
 - `pnpm test`: 2524 passed, 8 skipped. Phase 6 specs: `sessionGroups` 50,
   `expertMode` 13, `bypassColour` 6, `browserIntegration` 51, `chatErrors` 25.
 - `pnpm run typecheck:all`: clean. `pnpm run build` (which runs `lint` and
-  `lint:forge`): passes.
+  `lint:kodact`): passes.
 - `pnpm run release:check` (linux-x64): **passed, all eight steps**, on the
-  universal `forge.vsix` (above). Before the one-VSIX change it could not be
+  universal `kodact.vsix` (above). Before the one-VSIX change it could not be
   green here: the win32-x64 package could not be smoke-installed on Linux.
 
 ## Checklist for Windows VS Code (unverified)
@@ -200,7 +200,7 @@ With `omniroute` running (any key in an environment variable, never in the
 chat), in the isolated VS Code the kit launches
 (`node .claude/skills/ui-parity/e2e/launch.mjs --code <Code.exe> --gateway http://localhost:20128/v1 --model auto/best-fast`):
 
-1. Scenario 20: after "Allow bypass permissions", `forge.allowDangerouslySkipPermissions`
+1. Scenario 20: after "Allow bypass permissions", `kodact.allowDangerouslySkipPermissions`
    is `true` in `User/settings.json`, and `run :: touch …` (with `--stub`)
    creates the file with no permission prompt. Expected: **pass**, not partial
    (Windows has no root check).
@@ -215,11 +215,11 @@ chat), in the isolated VS Code the kit launches
    running, "Browse the web" → the `@` list → "New tab" → send: the turn
    attaches a tab. Without the extension (or, per the CLI's message, without a
    claude.ai login on the same account): the chat shows the reason and keeps
-   the text. **Open question:** Forge's sessions run on endpoints, often with
+   the text. **Open question:** KodAct's sessions run on endpoints, often with
    no claude.ai login, so a successful attach may not be possible for them.
 6. The session manager with no endpoint profile: the endpoint setup, and
    "Set up an endpoint" opens the setup flow.
 7. `pnpm run release:check` on a clean checkout: eight passes, the smoke
    install through desktop VS Code.
-8. The same `forge.vsix` installs on Windows and on Linux: on Windows the
+8. The same `kodact.vsix` installs on Windows and on Linux: on Windows the
    Output channel shows sessions running `…\resources\native-binaries\win32-x64\claude.exe`.

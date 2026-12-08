@@ -94,9 +94,9 @@ describe('selectionFromEditor — the official `Ri`', () => {
   });
 
   it('ignores editors that are not the user’s document', () => {
-    // The official `fI4`/`MV` denylist: a diff pane Forge opened is not "the
+    // The official `fI4`/`MV` denylist: a diff pane KodAct opened is not "the
     // file you are looking at".
-    for (const scheme of ['output', 'comment', 'forge-diff', 'forge-diff-left']) {
+    for (const scheme of ['output', 'comment', 'kodact-diff', 'kodact-diff-left']) {
       expect(selectionFromEditor(editor({ scheme })), scheme).toBeNull();
     }
   });

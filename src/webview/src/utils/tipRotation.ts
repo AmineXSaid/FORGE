@@ -2,7 +2,7 @@
  * Which tip the empty state shows under the hammer.
  *
  * The tips themselves are the existing list in `RandomTip.vue` (the official
- * tips voiced as Forge, shortcut chips included) plus the opening tip; nothing
+ * tips voiced as KodAct, shortcut chips included) plus the opening tip; nothing
  * here writes copy. This only decides which one comes next: a new one on every
  * new conversation, and never the one that was just on screen.
  *
@@ -11,7 +11,7 @@
  * forget it on reload -- the one moment a repeat is most noticeable.
  */
 
-export const LAST_TIP_KEY = 'forge.lastTip';
+export const LAST_TIP_KEY = 'kodact.lastTip';
 
 function storageGet(key: string): string | undefined {
   try {

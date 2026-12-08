@@ -19,7 +19,7 @@ the official loading spinner.
 
 1. **"`list_sessions_response` includes `gitBranch`, read from the transcript the
    way the official does."** Already true before this step, and *not* by reading
-   the transcript: **step 20** replaced Forge's own transcript scan with the
+   the transcript: **step 20** replaced KodAct's own transcript scan with the
    SDK's `listSessions()`, so `SDKSessionInfo.gitBranch` (L5483, last-wins across
    the transcript per the comment at L742) is mapped directly in
    `sessionList.ts:114`. Nothing to build here; proved by spec instead of
@@ -46,7 +46,7 @@ the official loading spinner.
 | Search a title | none | — | unchanged from step 20; still matches, still highlights | works |
 | Branch-only match | none | — | Session A listed with **`marks: []`** — its title "Session A: split the settings loader" has no `<mark>`, because the query matched the branch and the official highlights the title only | works |
 | Row with no branch | none | — | Session B (`docs/tidy`) dropped out of the branch search; it matches on its title only | works |
-| Slow list | `list_sessions_request` delayed 4 000 ms via `__forgeListDelayMs` | answer delayed | `<div class="fg-sessions__disconnectedState"><div class="fg-sessions__reconnectSpinner" style="transform: rotate(150.012deg);"></div><div class="fg-sessions__disconnectedText">Loading sessions…</div></div>`, 0 rows, then the rows returned | works |
+| Slow list | `list_sessions_request` delayed 4 000 ms via `__kodactListDelayMs` | answer delayed | `<div class="fg-sessions__disconnectedState"><div class="fg-sessions__reconnectSpinner" style="transform: rotate(150.012deg);"></div><div class="fg-sessions__disconnectedText">Loading sessions…</div></div>`, 0 rows, then the rows returned | works |
 
 **Counts:** works 6 · partial 0 · broken 0 · left out 2 (below)
 
@@ -68,7 +68,7 @@ Note for the reader: the official filter reads `gitBranch` but never *displays*
 it — there is no branch pill on a row. The worktree pill (`H5.worktreePill`) is
 a different field (`worktree`, derived from `cwd`) and is explicitly out of
 scope, so a branch-only match looks like an unhighlighted row. That is the
-official's behaviour, not a Forge gap.
+official's behaviour, not a KodAct gap.
 
 ## Gates
 
@@ -82,17 +82,17 @@ official's behaviour, not a Forge gap.
       [watch] build finished
       exit=0
 
-  `build` is `lint:forge && build:webview && build:extension`, `&&`-chained with
+  `build` is `lint:kodact && build:webview && build:extension`, `&&`-chained with
   lint first, so exit 0 already implies the three lint gates. Run on their own
   for a visible result:
 
       $ node scripts/check-brand.mjs && stylelint "src/**/*.css" "src/**/*.vue"
-      Forge brand guardrail: clean (332 files scanned)
+      KodAct brand guardrail: clean (332 files scanned)
       $ node scripts/check-tokens.mjs
-      Forge token check: clean (240 tokens used, 383 defined)
+      KodAct token check: clean (240 tokens used, 383 defined)
       $ node scripts/check-commands.mjs
-      Forge command check: clean (20 commands, 13 references)
-      lint:forge exit=0
+      KodAct command check: clean (20 commands, 13 references)
+      lint:kodact exit=0
 
   The build takes ~17 minutes; the profile blames `vite:svg-icons load`
   (99%, 1031.7s, 3927 calls) and `@tailwindcss/vite:generate:build transform`

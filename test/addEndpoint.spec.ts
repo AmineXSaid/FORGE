@@ -1,5 +1,5 @@
 /**
- * "Forge: Add Endpoint Profile" — the guided flow that makes an endpoint
+ * "KodAct: Add Endpoint Profile" — the guided flow that makes an endpoint
  * reachable from the UI instead of from `settings.json` only.
  *
  * Two properties are worth a test. The first is that what the flow writes is
@@ -69,7 +69,7 @@ describe('what the flow writes is a profile the loader accepts', () => {
     expect(value.auth).toEqual({
       kind: 'header',
       header: 'x-api-key',
-      value: '${secret:forge.endpoint.gw.token}',
+      value: '${secret:kodact.endpoint.gw.token}',
     });
   });
 });
@@ -85,7 +85,7 @@ describe('the token goes to the keychain, not to settings.json', () => {
 
     expect(value.auth).toEqual({
       kind: 'bearer',
-      value: '${secret:forge.endpoint.company-gateway.token}',
+      value: '${secret:kodact.endpoint.company-gateway.token}',
     });
     // The property that matters: nothing token-shaped survives into the value
     // that `config.update` writes.
@@ -93,13 +93,13 @@ describe('the token goes to the keychain, not to settings.json', () => {
   });
 
   it('files each profile under its own key, so two endpoints cannot share a token', () => {
-    expect(secretKeyFor('gw-a')).toBe('forge.endpoint.gw-a.token');
-    expect(secretKeyFor('gw-b')).toBe('forge.endpoint.gw-b.token');
+    expect(secretKeyFor('gw-a')).toBe('kodact.endpoint.gw-a.token');
+    expect(secretKeyFor('gw-b')).toBe('kodact.endpoint.gw-b.token');
     expect(secretKeyFor('gw-a')).not.toBe(secretKeyFor('gw-b'));
   });
 
   it('formats a reference the way interpolate() reads it', () => {
-    expect(secretRef('forge.endpoint.gw.token')).toBe('${secret:forge.endpoint.gw.token}');
+    expect(secretRef('kodact.endpoint.gw.token')).toBe('${secret:kodact.endpoint.gw.token}');
   });
 
   it('writes nothing at all for an unauthenticated endpoint', () => {

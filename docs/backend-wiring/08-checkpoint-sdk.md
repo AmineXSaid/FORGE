@@ -10,4 +10,4 @@
 
 ## Note
 - The agent did **not** wait for the user's VS Code streaming check (there is no feature work in this batch).
-  `results/02-sdk.md` asks for checklist items 2–4 to be run before step 09 lands on `forge/backend-wiring`.
+  `results/02-sdk.md` asks for checklist items 2–4 to be run before step 09 lands on `kodact/backend-wiring`.

@@ -75,7 +75,7 @@ describe('a selected endpoint that cannot be used is an error, never Anthropic',
   }
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-pairs-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-pairs-'));
   });
 
   afterEach(() => {

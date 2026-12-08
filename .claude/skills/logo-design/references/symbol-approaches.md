@@ -31,7 +31,7 @@ The risk is cliche. Every coffee shop has used a coffee bean. Every sustainable 
 ### Decision criteria
 
 Literal symbols fit when:
-- The brand name is descriptive (Atlas, Forge, Pulse, Anchor) and depicting the thing the name refers to is a natural move
+- The brand name is descriptive (Atlas, KodAct, Pulse, Anchor) and depicting the thing the name refers to is a natural move
 - The category benefits from fast recognition (consumer goods at shelf, retail signage at street scale)
 - The brand wants to feel approachable rather than abstract or institutional
 - The audience reads symbols faster than they read wordmarks (younger audiences, retail audiences, audiences in low-literacy contexts)
@@ -258,7 +258,7 @@ The escape is restrained execution. A monogram that earns its place uses specifi
 
 Match the symbol approach to the brand name and the category positioning.
 
-- **Descriptive names invite literal or letterform-derived symbols.** Atlas, Forge, Pulse, Anchor, Falcon, Mountain. The name suggests something to depict.
+- **Descriptive names invite literal or letterform-derived symbols.** Atlas, KodAct, Pulse, Anchor, Falcon, Mountain. The name suggests something to depict.
 - **Abstract names demand abstract or geometric-reduction symbols.** Stripe, Anthropic, Linear, Notion. The name does not point at anything specific, so the symbol cannot either.
 - **Heritage names default to monograms.** A founder's surname, a place name, a multi-word firm. The monogram turns the long name into a positioning statement.
 - **Tech-modern names often default to geometric reduction.** OpenAI's flower, the universe of B2B SaaS marks built from primitives. The risk is interchangeability; the save is specific proportions and pairing.

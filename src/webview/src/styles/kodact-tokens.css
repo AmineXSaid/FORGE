@@ -1,0 +1,915 @@
+/*!
+ * kodact-tokens.css -- KodAct semantic tokens (LAYER 2 and 3 of 3)
+ *
+ * THIS IS THE SINGLE SOURCE OF TRUTH FOR THE KODACT BRAND.
+ * Change the brand here and it changes everywhere. Nothing else may name a colour.
+ *
+ * Layering
+ *   1. kodact-pajamas.css  raw Pajamas palette primitives (--pajamas-*), generated.
+ *   2. --kodact-*          semantic meaning ("brand", "accent", "danger"). THIS FILE.
+ *   3. --app-*            compatibility layer matching the official Claude Code
+ *                         webview token names, re-pointed onto --kodact-*. THIS FILE.
+ *
+ * Theming model: HYBRID.
+ *   Structural colour (surfaces, lists, inputs, menus, scrollbars) stays on
+ *   --vscode-* so KodAct inherits whatever theme the user runs. Brand, accent and
+ *   status colour are ours and come from Pajamas, so KodAct reads as KodAct in every
+ *   theme. No component may reintroduce a literal colour; stylelint enforces it.
+ *
+ * Every block that would be `:root` is `:root, body`. VS Code puts the theme
+ * class (`vscode-dark` ...) on <body>, and a custom property resolves its var()s
+ * where it is declared: an alias declared only on :root resolved against the
+ * root's light values and every element inherited that, so 21 tokens (status
+ * aliases, the *-surface/-border mixes, chart colours, the spinner) stayed light
+ * in dark themes. Declared on body as well, they resolve against the theme.
+ */
+
+/* ========================================================================== *
+ * LAYER 2 -- KodAct semantic tokens
+ * ========================================================================== */
+:root,
+body {
+  /* ---- Brand identity: Pajamas brand purple. Logo, wordmark, agent, unread. ---- */
+  /* The immutable identity value. Never varies by theme; use it for marks that
+     must be exactly the brand colour (icons, exported art). */
+  --kodact-brand-base:    var(--pajamas-brand-purple-02p);
+
+  /* The usable brand token. Same hue, contrast-tuned per theme scope below. */
+  --kodact-brand:         var(--pajamas-brand-purple-02p);
+  --kodact-brand-hover:   var(--pajamas-purple-700);
+  --kodact-brand-subtle:  color-mix(in srgb, var(--kodact-brand) 14%, transparent);
+  --kodact-on-brand:      var(--pajamas-neutral-0);
+
+  /* The deeper brand step. The official build keeps two: the brand orange for
+     text and marks, and a darker clay for filled surfaces (send, primary
+     buttons, the light-theme spinner). KodAct keeps the same split, and the F
+     mark rides this step too so the logo and the send button are one purple. */
+  --kodact-brand-strong:  var(--pajamas-purple-700);
+
+  /* ---- Accent: Pajamas blue. Interactive and active states: toggles, the effort
+     fill, focus, links and list selection. Pajamas' own blue replaces the host's
+     theme blue everywhere (see "No host blue" below), so the purple brand keeps to
+     identity and the accent reads as the design system's, not VS Code's. ---- */
+  --kodact-accent:        var(--pajamas-blue-500);
+  --kodact-accent-hover:  var(--pajamas-blue-600);
+  --kodact-accent-subtle: color-mix(in srgb, var(--kodact-accent) 14%, transparent);
+  --kodact-on-accent:     var(--pajamas-neutral-0);
+
+  /* ---- Status ---- */
+  --kodact-success:       var(--pajamas-green-500);
+  --kodact-warning:       var(--pajamas-orange-500);
+  --kodact-danger:        var(--pajamas-red-500);
+  --kodact-info:          var(--pajamas-blue-500);
+
+  /* ---- Bypass permissions: Pajamas deep red. Its own role rather than
+     --kodact-danger, so the mode reads as a deliberate choice, not an error;
+     -strong fills the send button, as --kodact-brand-strong does for the brand.
+     Consumed by the bypass rules in kodact-design.css and the mode menu's
+     tint. ---- */
+  --kodact-bypass:        var(--pajamas-red-700);
+  --kodact-bypass-strong: var(--pajamas-red-800);
+
+  /* ---- Expert: gold, the mode that teaches (Phase 6, item 2). Pajamas has
+     no gold or yellow ramp (@gitlab/ui 137 ships none), so this is its golden
+     amber, orange-400, kept clear of --kodact-warning (orange-500). ---- */
+  --kodact-expert:        var(--pajamas-orange-400);
+
+  /* Status surfaces and borders, derived so they track the status hues above.
+     These exist so components never need a literal fallback colour when a
+     --vscode-* validation colour is missing from the user theme. */
+  --kodact-success-surface: color-mix(in srgb, var(--kodact-success) 18%, transparent);
+  --kodact-success-border:  color-mix(in srgb, var(--kodact-success) 55%, transparent);
+  --kodact-warning-surface: color-mix(in srgb, var(--kodact-warning) 18%, transparent);
+  --kodact-warning-border:  color-mix(in srgb, var(--kodact-warning) 55%, transparent);
+  --kodact-danger-surface:  color-mix(in srgb, var(--kodact-danger) 18%, transparent);
+  /* Diff lines in the transcript (DiffLines.vue). Their own tokens, so they can
+     be stronger in dark themes without touching every success/danger surface. */
+  /* The palest Pajamas steps as fills (mint and blush, like tinted paper),
+     the deeper 600 steps for the edge and the +/- signs: the colour says
+     which way a line changed without the block shouting. */
+  --kodact-diff-added-surface:   var(--pajamas-green-50);
+  --kodact-diff-removed-surface: var(--pajamas-red-50);
+  --kodact-diff-added-edge:      var(--pajamas-green-600);
+  --kodact-diff-removed-edge:    var(--pajamas-red-600);
+  --kodact-danger-border:   color-mix(in srgb, var(--kodact-danger) 55%, transparent);
+  --kodact-info-surface:    color-mix(in srgb, var(--kodact-info) 18%, transparent);
+  --kodact-info-border:     color-mix(in srgb, var(--kodact-info) 55%, transparent);
+
+  /* ---- Brand ink ----
+     The dark end of the brand ramp, for text and marks on light brand surfaces.
+     Used by the ported official styles where Claude used its slate. */
+  --kodact-brand-deep:    var(--pajamas-neutral-950);
+
+  /* ---- Scrims ----
+     Soft translucent overlays the ported official styles use for hairlines and
+     inner shadows. Derived from the foreground so they read correctly in light
+     and dark themes rather than only over a dark ground. */
+  --kodact-scrim-faint: color-mix(in srgb, var(--app-primary-foreground) 7%, transparent);
+  --kodact-scrim-soft:  color-mix(in srgb, var(--app-primary-foreground) 15%, transparent);
+
+  /* ---- Elevation ---- */
+  /* Drop shadows are black in every theme, as the official casts them. A shadow
+     derived from the foreground turns into a pale halo on dark surfaces. */
+  --kodact-shadow-faint:  rgba(0, 0, 0, 0.07);
+  --kodact-shadow-soft:   rgba(0, 0, 0, 0.1);
+  --kodact-shadow-medium: rgba(0, 0, 0, 0.15);
+  --kodact-shadow-strong: rgba(0, 0, 0, 0.2);
+  --kodact-shadow-color: rgba(0, 0, 0, 0.25);
+  --kodact-shadow-heavy: rgba(0, 0, 0, 0.3);   /* the plan preview's floating comment UI */
+  --kodact-elevation-1:  0 1px 3px var(--kodact-shadow-color);   /* inline blocks */
+  --kodact-elevation-2:  0 4px 12px var(--kodact-shadow-color);  /* dropdowns, popovers */
+  --kodact-elevation-3:  0 10px 30px var(--kodact-shadow-color); /* modals */
+
+  /* ---- Recessed surfaces ----
+     Derived from the foreground rather than fixed black, so a sunken panel reads
+     as recessed in light and dark themes alike. Fixed rgba(0,0,0,x) washes out
+     on dark backgrounds and turns muddy on light ones. */
+  --kodact-surface-sunken:        color-mix(in srgb, var(--app-primary-foreground) 6%, transparent);
+  --kodact-surface-sunken-strong: color-mix(in srgb, var(--app-primary-foreground) 10%, transparent);
+
+  /* ---- Tool blocks ----
+     Replaces the inherited --vscode-charts-* leaks. Tool chrome is structural,
+     not brand identity, so the primary accent rides --kodact-accent. Tool blocks
+     also colour-code by category (bash, grep, mcp...); -alt is the second
+     categorical accent, kept distinct from --kodact-brand so the brand purple
+     stays reserved for identity rather than becoming ordinary chrome. */
+  --kodact-tool-accent:     var(--kodact-accent);
+  --kodact-tool-accent-alt: var(--pajamas-purple-500);
+
+  /* ---- Terminal ----
+     KodAct's shell tool rows: a Pajamas-ink terminal with a syntax-coloured
+     command line and output that keeps its ANSI colours. The sixteen terminal
+     colours are Pajamas stops, so a program's red or green is KodAct's red or
+     green. Light themes get the darker stops; the dark scope below lifts them. */
+  --kodact-terminal-background: var(--pajamas-neutral-50);
+  --kodact-terminal-foreground: var(--pajamas-neutral-900);
+  --kodact-terminal-muted:      var(--pajamas-neutral-500);
+  --kodact-terminal-divider:    color-mix(in srgb, var(--pajamas-neutral-900) 12%, transparent);
+  --kodact-terminal-prompt:     var(--kodact-brand);
+  --kodact-terminal-cursor:     var(--kodact-brand);
+
+  --kodact-terminal-command:  var(--pajamas-green-600);
+  --kodact-terminal-keyword:  var(--pajamas-purple-600);
+  --kodact-terminal-flag:     var(--pajamas-blue-600);
+  --kodact-terminal-string:   var(--pajamas-orange-600);
+  --kodact-terminal-variable: var(--pajamas-purple-500);
+  --kodact-terminal-operator: var(--pajamas-red-600);
+  --kodact-terminal-number:   var(--pajamas-orange-500);
+  --kodact-terminal-comment:  var(--pajamas-neutral-500);
+
+  /* Markdown code blocks (KodAct divergence #11). Aliased onto the terminal's
+     semantic stops rather than given their own hues: a `for` loop should be
+     the same purple whether it is in a fenced block or echoed by a shell tool,
+     and one palette means one thing to re-tune when the theme moves. */
+  --kodact-code-keyword:  var(--kodact-terminal-keyword);
+  --kodact-code-string:   var(--kodact-terminal-string);
+  --kodact-code-number:   var(--kodact-terminal-number);
+  --kodact-code-comment:  var(--kodact-terminal-comment);
+  --kodact-code-function: var(--pajamas-blue-600);
+  --kodact-code-type:     var(--pajamas-green-600);
+  --kodact-code-variable: var(--kodact-terminal-variable);
+  --kodact-code-operator: var(--kodact-terminal-operator);
+  --kodact-code-meta:     var(--pajamas-neutral-500);
+  --kodact-code-added:    var(--pajamas-green-600);
+  --kodact-code-removed:  var(--pajamas-red-600);
+
+  --kodact-terminal-black:          var(--pajamas-neutral-900);
+  --kodact-terminal-red:            var(--pajamas-red-600);
+  --kodact-terminal-green:          var(--pajamas-green-600);
+  --kodact-terminal-yellow:         var(--pajamas-orange-500);
+  --kodact-terminal-blue:           var(--pajamas-blue-600);
+  --kodact-terminal-magenta:        var(--pajamas-purple-600);
+  --kodact-terminal-cyan:           var(--pajamas-blue-500);
+  --kodact-terminal-white:          var(--pajamas-neutral-500);
+  --kodact-terminal-bright-black:   var(--pajamas-neutral-600);
+  --kodact-terminal-bright-red:     var(--pajamas-red-500);
+  --kodact-terminal-bright-green:   var(--pajamas-green-500);
+  --kodact-terminal-bright-yellow:  var(--pajamas-orange-400);
+  --kodact-terminal-bright-blue:    var(--pajamas-blue-500);
+  --kodact-terminal-bright-magenta: var(--pajamas-purple-500);
+  --kodact-terminal-bright-cyan:    var(--pajamas-blue-400);
+  --kodact-terminal-bright-white:   var(--pajamas-neutral-950);
+
+  /* ---- Focus ---- */
+  --kodact-focus-ring:    var(--kodact-accent);
+
+  /* ---- The first-run welcome page ----
+     The "C · Summary" design the user chose on the design canvas (2026-09-26):
+     the art on a purple panel, a card over its foot, one count, and a pill and
+     a square as the two actions. Every stop is Pajamas; light and
+     high-contrast are restated below. The page is KodAct's front door, so unlike
+     the chat it paints its own ground instead of inheriting the host's. */
+  --kodact-welcome-bg:           var(--pajamas-neutral-0);
+  --kodact-welcome-fg:           var(--pajamas-neutral-950);
+  --kodact-welcome-muted:        var(--pajamas-neutral-600);
+  --kodact-welcome-lede:         var(--pajamas-neutral-700);
+  --kodact-welcome-eyebrow:      var(--pajamas-neutral-600);
+  --kodact-welcome-connector:    var(--pajamas-neutral-500);
+  --kodact-welcome-dim:          var(--pajamas-neutral-400);  /* 3.52:1 on white: WCAG large text needs 3:1 */
+  --kodact-welcome-accent-text:  var(--pajamas-purple-600);
+  --kodact-welcome-rule:         var(--pajamas-purple-500);
+  --kodact-welcome-danger-text:  var(--pajamas-red-600);
+  --kodact-welcome-success-text: var(--pajamas-green-600);
+  --kodact-welcome-ring:         var(--pajamas-purple-500);
+  --kodact-welcome-panel-top:    var(--pajamas-purple-200);
+  --kodact-welcome-panel-mid:    var(--pajamas-purple-100);
+  --kodact-welcome-panel-bottom: var(--pajamas-neutral-50);
+  --kodact-welcome-panel-border: transparent;
+  --kodact-welcome-card:         var(--pajamas-neutral-0);
+  --kodact-welcome-card-border:  color-mix(in srgb, var(--pajamas-neutral-950) 8%, transparent);
+  --kodact-welcome-card-shadow:
+    0 1px 2px color-mix(in srgb, var(--pajamas-neutral-950) 10%, transparent),
+    0 4px 12px color-mix(in srgb, var(--pajamas-neutral-950) 8%, transparent);
+  --kodact-welcome-track:        var(--pajamas-neutral-50);
+  --kodact-welcome-track-ring:   var(--pajamas-neutral-200);
+  --kodact-welcome-track-edge:   transparent;
+  --kodact-welcome-fill-live:    var(--pajamas-purple-500);
+  --kodact-welcome-fill-ok:      var(--pajamas-green-500);
+  --kodact-welcome-chip:         var(--pajamas-neutral-50);
+  --kodact-welcome-chip-border:  transparent;
+  --kodact-welcome-chip-text:    var(--pajamas-neutral-800);
+  --kodact-welcome-dot-idle:     var(--pajamas-neutral-400);
+  --kodact-welcome-dot-dead:     var(--pajamas-red-500);
+  --kodact-welcome-dot-live:     var(--pajamas-purple-500);
+  --kodact-welcome-dot-ok:       var(--pajamas-green-500);
+  /* The pill is the page's one filled action: ink on the light ground. */
+  --kodact-welcome-pill:         var(--pajamas-neutral-950);
+  --kodact-welcome-pill-border:  transparent;
+  --kodact-welcome-pill-fg:      var(--pajamas-neutral-0);
+  --kodact-welcome-pill-hover:   var(--pajamas-neutral-800);
+  --kodact-welcome-pill-busy:    var(--pajamas-neutral-600);
+  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-neutral-950) 92%, transparent);
+  --kodact-welcome-square-hover: color-mix(in srgb, var(--pajamas-neutral-950) 6%, transparent);
+
+  /* ---- Form fields: every box a user types into ----
+     One look for text, number, select and list fields across Settings and the
+     dialogs, on Pajamas neutrals with the brand purple for focus. Light first;
+     dark and high contrast restate them below. */
+  --kodact-field-bg:          var(--pajamas-neutral-0);
+  --kodact-field-fg:          var(--pajamas-neutral-950);
+  --kodact-field-border:      var(--pajamas-neutral-200);
+  --kodact-field-border-hover: var(--pajamas-neutral-400);
+  --kodact-field-placeholder: var(--pajamas-neutral-500);
+  --kodact-field-focus:       var(--pajamas-blue-500);
+  --kodact-field-ring:        color-mix(in srgb, var(--pajamas-blue-500) 22%, transparent);
+  --kodact-field-invalid:     var(--pajamas-red-500);
+  --kodact-chip-bg:           var(--pajamas-neutral-10);
+  --kodact-chip-border:       var(--pajamas-neutral-100);
+  --kodact-chip-fg:           var(--pajamas-neutral-800);
+  /* Status badges, as Pajamas' GlBadge: @gitlab/ui 137.2.2 tokens.css sets
+     --gl-badge-{success,warning,neutral}-background-color-default to the
+     100 stop and -text-color-default to the 700 stop of each ramp. The model
+     picker's ping chip is one (fast / fair / slow). */
+  --kodact-badge-success-bg: var(--pajamas-green-100);
+  --kodact-badge-success-fg: var(--pajamas-green-700);
+  --kodact-badge-warning-bg: var(--pajamas-orange-100);
+  --kodact-badge-warning-fg: var(--pajamas-orange-700);
+  --kodact-badge-neutral-bg: var(--pajamas-neutral-100);
+  --kodact-badge-neutral-fg: var(--pajamas-neutral-700);
+
+  /* ---- Surfaces: the Anthropic layering, in Pajamas neutrals ----
+     (.claude/skills/kodact-style) Flat tonal steps and a hairline, never a
+     shadow. Canvas is the page, surface a card on it, deep a grouped panel,
+     feature the one highlighted card. The single accent, `--kodact-action`,
+     fills only the decisive button. */
+  --kodact-canvas:          var(--pajamas-neutral-10);
+  --kodact-surface:         var(--pajamas-neutral-0);
+  --kodact-surface-deep:    var(--pajamas-neutral-50);
+  --kodact-surface-feature: var(--pajamas-purple-50);
+  --kodact-surface-hover:   color-mix(in srgb, var(--pajamas-neutral-950) 4%, transparent);
+  --kodact-overlay:         var(--pajamas-neutral-0);
+  --kodact-text:            var(--pajamas-neutral-950);
+  --kodact-text-muted:      var(--pajamas-neutral-600);
+  --kodact-text-subtle:     var(--pajamas-neutral-500);
+  --kodact-hairline:        var(--pajamas-neutral-100);
+  --kodact-outline:         var(--pajamas-neutral-300);
+  --kodact-action:          var(--pajamas-purple-500);
+  --kodact-action-hover:    var(--pajamas-purple-600);
+  --kodact-action-fg:       var(--pajamas-neutral-0);
+  /* Diagrams (mermaid's categorical slots: pie, timeline, journey, git,
+     treemap, radar...): Monad's washes -- sky, mint, gold, coral, then their
+     lighter steps -- from Pajamas, and no purple, so a chart never reads as
+     the brand. Darker steps on light ground, lighter on dark. */
+  --kodact-diagram-1:       var(--pajamas-blue-500);
+  --kodact-diagram-2:       var(--pajamas-green-500);
+  --kodact-diagram-3:       var(--pajamas-orange-400);
+  --kodact-diagram-4:       var(--pajamas-red-400);
+  --kodact-diagram-5:       var(--pajamas-blue-300);
+  --kodact-diagram-6:       var(--pajamas-green-300);
+  --kodact-diagram-7:       var(--pajamas-orange-200);
+  --kodact-diagram-8:       var(--pajamas-neutral-400);
+  /* Status colours mean what they mean in a CI pipeline, everywhere in KodAct:
+     working = blue, needs you = amber (--kodact-warning), passed = green,
+     failed = red. So green only ever means "done". Follows --kodact-info per
+     theme (blue-500 light, blue-400 dark, the host foreground in HC). */
+  --kodact-running:         var(--kodact-info);
+  /* A panel set into another (the tasks card in the composer): one step
+     deeper than what holds it, with a crisp edge of its own. */
+  --kodact-surface-recessed: var(--pajamas-neutral-10);
+  --kodact-edge-recessed:    var(--pajamas-neutral-100);
+
+  /* ---- Brand art ----
+     The mascot and the working cube are illustrations, but they still draw only
+     from the Pajamas ramps the rest of the UI uses, so no artwork introduces a
+     hue of its own. Not theme-scoped: every piece carries its own dark outline
+     or shading, which keeps it legible on light and dark grounds alike. */
+
+  /* The kodact hammer: violet head, wrapped gold grip. */
+  --kodact-hammer-outline:     var(--pajamas-purple-950);
+  --kodact-hammer-head-deep:   var(--pajamas-purple-800);
+  --kodact-hammer-head-dark:   var(--pajamas-purple-700);
+  --kodact-hammer-head:        var(--pajamas-purple-500);
+  --kodact-hammer-head-bright: var(--pajamas-purple-400);
+  --kodact-hammer-head-light:  var(--pajamas-purple-200);
+  --kodact-hammer-head-pale:   var(--pajamas-purple-100);
+  --kodact-hammer-glint:       var(--pajamas-purple-50);
+  --kodact-hammer-grip-outline: var(--pajamas-orange-950);
+  --kodact-hammer-grip-deep:   var(--pajamas-orange-900);
+  --kodact-hammer-grip-dark:   var(--pajamas-orange-800);
+  --kodact-hammer-grip:        var(--pajamas-orange-600);
+  --kodact-hammer-grip-light:  var(--pajamas-orange-300);
+  --kodact-hammer-grip-glint:  var(--pajamas-orange-200);
+
+  /* The cube. Its finished faces are tints of whatever colour the spinner is
+     painted (brand by default, re-tinted per permission mode exactly like the
+     official glyph), lit from above; the raw stock is graphite. */
+  --kodact-cube-light: var(--pajamas-neutral-0);
+  --kodact-cube-dark:  var(--pajamas-neutral-1000);
+  --kodact-cube-stock: var(--pajamas-neutral-600);
+  /* Chunks struck off the block glow like kodact sparks, then cool as they fall back. */
+  --kodact-cube-spark: var(--pajamas-orange-300);
+
+  /* The logo: the F in brand purple with the cube seated in its crossbar niche.
+     Fixed across themes, as the packaged icons are (scripts/gen-kodact-marks.mjs
+     paints the same three stops). */
+  --kodact-mark-f:          var(--pajamas-brand-purple-02p);
+  --kodact-mark-cube-top:   var(--pajamas-purple-200);
+  --kodact-mark-cube-lit:   var(--pajamas-purple-400);
+  --kodact-mark-cube-shade: var(--pajamas-purple-700);
+
+  /* ---- Effort heat ----
+     The effort scale warms as it climbs, like metal in the kodact: everyday levels
+     ride the accent, Extra high glows orange, Max runs red, and Ultracode, past
+     the top, is violet struck through with pink lightning. Purple stays the brand;
+     these hues are the Pajamas palette showing at the edges of the UI. */
+  --kodact-ultracode-pink: var(--pajamas-brand-pink-01g);
+  /* The amber of the welcome card about chatting over a selection. */
+  --kodact-card-amber: var(--pajamas-brand-orange-01p);
+  --kodact-ultracode-bolt: color-mix(in srgb, var(--pajamas-brand-pink-01g) 45%, var(--pajamas-neutral-0));
+}
+
+/* Dark themes: step the brand one stop lighter so it keeps contrast against dark
+   surfaces. Same hue -- KodAct still reads purple -- just legible. */
+.vscode-dark,
+.vscode-high-contrast {
+  --kodact-brand:        var(--pajamas-purple-400);
+  --kodact-brand-hover:  var(--pajamas-purple-300);
+  --kodact-brand-strong: var(--pajamas-brand-purple-02p);
+  --kodact-accent:       var(--pajamas-blue-500);
+  --kodact-accent-hover: var(--pajamas-blue-400);
+  --kodact-info:         var(--pajamas-blue-400);
+  --kodact-success:      var(--pajamas-green-400);
+  --kodact-warning:      var(--pajamas-orange-400);
+  --kodact-danger:       var(--pajamas-red-400);
+  --kodact-expert:       var(--pajamas-orange-300);
+
+  --kodact-terminal-background: var(--pajamas-neutral-950);
+  --kodact-terminal-foreground: var(--pajamas-neutral-100);
+  --kodact-terminal-muted:      var(--pajamas-neutral-400);
+  --kodact-terminal-divider:    color-mix(in srgb, var(--pajamas-neutral-50) 10%, transparent);
+  /* Restated here: a token resolved on :root would keep the light brand stop
+     wherever the theme class sits below it (VS Code puts it on <body>). */
+  --kodact-terminal-prompt:     var(--pajamas-purple-300);
+  --kodact-terminal-cursor:     var(--pajamas-purple-300);
+
+  /* Changed lines were hard to follow on a dark editor at the light stops'
+     18% (reported 2026-10-03): lighter stops, more of them, and a bright edge. */
+  /* Dark: a low tint of the 400 steps (not 30%, which read as brick and
+     grass blocks), with the bright 300 steps kept for the edge and signs. */
+  --kodact-diff-added-surface:   color-mix(in srgb, var(--pajamas-green-400) 13%, transparent);
+  --kodact-diff-removed-surface: color-mix(in srgb, var(--pajamas-red-400) 13%, transparent);
+  --kodact-diff-added-edge:      var(--pajamas-green-300);
+  --kodact-diff-removed-edge:    var(--pajamas-red-300);
+
+  --kodact-terminal-command:  var(--pajamas-green-300);
+  --kodact-terminal-keyword:  var(--pajamas-purple-300);
+  --kodact-terminal-flag:     var(--pajamas-blue-300);
+  --kodact-terminal-string:   var(--pajamas-orange-200);
+  --kodact-terminal-variable: var(--pajamas-purple-200);
+  --kodact-terminal-operator: var(--pajamas-red-300);
+  --kodact-terminal-number:   var(--pajamas-orange-300);
+  --kodact-terminal-comment:  var(--pajamas-neutral-500);
+
+  /* Restated for the dark scope, for the reason given above the prompt token:
+     a value resolved on :root keeps its light stop wherever the theme class
+     sits below it. */
+  --kodact-code-keyword:  var(--kodact-terminal-keyword);
+  --kodact-code-string:   var(--kodact-terminal-string);
+  --kodact-code-number:   var(--kodact-terminal-number);
+  --kodact-code-comment:  var(--pajamas-neutral-400);
+  --kodact-code-function: var(--pajamas-blue-300);
+  --kodact-code-type:     var(--pajamas-green-300);
+  --kodact-code-variable: var(--kodact-terminal-variable);
+  --kodact-code-operator: var(--kodact-terminal-operator);
+  --kodact-code-meta:     var(--pajamas-neutral-400);
+  --kodact-code-added:    var(--pajamas-green-300);
+  --kodact-code-removed:  var(--pajamas-red-300);
+
+  --kodact-terminal-black:          var(--pajamas-neutral-600);
+  --kodact-terminal-red:            var(--pajamas-red-400);
+  --kodact-terminal-green:          var(--pajamas-green-400);
+  --kodact-terminal-yellow:         var(--pajamas-orange-300);
+  --kodact-terminal-blue:           var(--pajamas-blue-400);
+  --kodact-terminal-magenta:        var(--pajamas-purple-400);
+  --kodact-terminal-cyan:           var(--pajamas-blue-300);
+  --kodact-terminal-white:          var(--pajamas-neutral-200);
+  --kodact-terminal-bright-black:   var(--pajamas-neutral-500);
+  --kodact-terminal-bright-red:     var(--pajamas-red-300);
+  --kodact-terminal-bright-green:   var(--pajamas-green-300);
+  --kodact-terminal-bright-yellow:  var(--pajamas-orange-200);
+  --kodact-terminal-bright-blue:    var(--pajamas-blue-300);
+  --kodact-terminal-bright-magenta: var(--pajamas-purple-300);
+  --kodact-terminal-bright-cyan:    var(--pajamas-blue-200);
+  --kodact-terminal-bright-white:   var(--pajamas-neutral-50);
+
+  /* The welcome page on a dark theme: the canvas design's exact stops. */
+  --kodact-welcome-bg:           var(--pajamas-neutral-950);
+  --kodact-welcome-fg:           var(--pajamas-gray-50);
+  --kodact-welcome-muted:        color-mix(in srgb, var(--pajamas-gray-50) 64%, var(--pajamas-neutral-950));
+  --kodact-welcome-lede:         var(--pajamas-neutral-200);
+  --kodact-welcome-eyebrow:      var(--pajamas-neutral-200);
+  --kodact-welcome-connector:    var(--pajamas-neutral-400);
+  --kodact-welcome-dim:          var(--pajamas-neutral-500);  /* 3.73:1 on neutral-950 */
+  --kodact-welcome-accent-text:  var(--pajamas-purple-200);
+  --kodact-welcome-rule:         var(--pajamas-purple-400);
+  --kodact-welcome-danger-text:  var(--pajamas-red-300);
+  --kodact-welcome-success-text: var(--pajamas-green-300);
+  --kodact-welcome-ring:         var(--pajamas-purple-300);
+  --kodact-welcome-panel-top:    var(--pajamas-purple-800);
+  --kodact-welcome-panel-mid:    var(--pajamas-purple-900);
+  --kodact-welcome-panel-bottom: var(--pajamas-neutral-900);
+  --kodact-welcome-panel-border: transparent;
+  --kodact-welcome-card:         var(--pajamas-neutral-800);
+  --kodact-welcome-card-border:  transparent;
+  --kodact-welcome-card-shadow:
+    0 1px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 30%, transparent),
+    0 2px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 20%, transparent),
+    0 4px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 6%, transparent);
+  --kodact-welcome-track:        var(--pajamas-neutral-800);
+  --kodact-welcome-track-ring:   var(--pajamas-neutral-700);
+  --kodact-welcome-track-edge:   transparent;
+  --kodact-welcome-fill-live:    var(--pajamas-purple-600);
+  --kodact-welcome-fill-ok:      var(--pajamas-green-400);
+  --kodact-welcome-chip:         var(--pajamas-neutral-900);
+  --kodact-welcome-chip-border:  transparent;
+  --kodact-welcome-chip-text:    var(--pajamas-neutral-100);
+  --kodact-welcome-dot-idle:     var(--pajamas-neutral-600);
+  --kodact-welcome-dot-dead:     var(--pajamas-red-400);
+  --kodact-welcome-dot-live:     var(--pajamas-purple-300);
+  --kodact-welcome-dot-ok:       var(--pajamas-green-400);
+  --kodact-welcome-pill:         var(--pajamas-neutral-50);
+  --kodact-welcome-pill-border:  transparent;
+  --kodact-welcome-pill-fg:      var(--pajamas-neutral-950);
+  --kodact-welcome-pill-hover:   var(--pajamas-neutral-0);
+  --kodact-welcome-pill-busy:    var(--pajamas-neutral-200);
+  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-gray-50) 92%, transparent);
+  --kodact-welcome-square-hover: color-mix(in srgb, var(--pajamas-gray-50) 8%, transparent);
+
+  --kodact-field-bg:          color-mix(in srgb, var(--pajamas-neutral-950) 72%, transparent);
+  --kodact-field-fg:          var(--pajamas-gray-50);
+  --kodact-field-border:      color-mix(in srgb, var(--pajamas-neutral-400) 38%, transparent);
+  --kodact-field-border-hover: color-mix(in srgb, var(--pajamas-neutral-300) 60%, transparent);
+  --kodact-field-placeholder: var(--pajamas-neutral-400);
+  --kodact-field-focus:       var(--pajamas-blue-400);
+  --kodact-field-ring:        color-mix(in srgb, var(--pajamas-blue-400) 30%, transparent);
+  --kodact-field-invalid:     var(--pajamas-red-400);
+  --kodact-chip-bg:           color-mix(in srgb, var(--pajamas-neutral-50) 7%, transparent);
+  --kodact-chip-border:       color-mix(in srgb, var(--pajamas-neutral-50) 12%, transparent);
+  --kodact-chip-fg:           var(--pajamas-neutral-100);
+  /* Status badges on a dark ground: the 100 fill would glare, so the fill is
+     the status hue at the same low alpha the chips use, and the text the ramp's
+     light 200 stop, which keeps the Pajamas hue at legible contrast. */
+  --kodact-badge-success-bg: color-mix(in srgb, var(--pajamas-green-500) 22%, transparent);
+  --kodact-badge-success-fg: var(--pajamas-green-200);
+  --kodact-badge-warning-bg: color-mix(in srgb, var(--pajamas-orange-500) 22%, transparent);
+  --kodact-badge-warning-fg: var(--pajamas-orange-200);
+  --kodact-badge-neutral-bg: color-mix(in srgb, var(--pajamas-neutral-50) 10%, transparent);
+  --kodact-badge-neutral-fg: var(--pajamas-neutral-100);
+
+  --kodact-canvas:          var(--pajamas-neutral-950);
+  --kodact-surface:         var(--pajamas-neutral-900);
+  --kodact-surface-deep:    var(--pajamas-neutral-800);
+  --kodact-surface-feature: color-mix(in srgb, var(--pajamas-purple-500) 14%, var(--pajamas-neutral-900));
+  --kodact-surface-hover:   color-mix(in srgb, var(--pajamas-gray-50) 5%, transparent);
+  --kodact-overlay:         var(--pajamas-neutral-800);
+  --kodact-text:            var(--pajamas-gray-50);
+  --kodact-text-muted:      var(--pajamas-neutral-300);
+  --kodact-text-subtle:     var(--pajamas-neutral-400);
+  --kodact-hairline:        var(--pajamas-neutral-800);
+  --kodact-outline:         var(--pajamas-neutral-600);
+  --kodact-action:          var(--pajamas-purple-500);
+  --kodact-action-hover:    var(--pajamas-purple-400);
+  --kodact-action-fg:       var(--pajamas-neutral-0);
+  --kodact-diagram-1:       var(--pajamas-blue-400);
+  --kodact-diagram-2:       var(--pajamas-green-400);
+  --kodact-diagram-3:       var(--pajamas-orange-300);
+  --kodact-diagram-4:       var(--pajamas-red-300);
+  --kodact-diagram-5:       var(--pajamas-blue-600);
+  --kodact-diagram-6:       var(--pajamas-green-600);
+  --kodact-diagram-7:       var(--pajamas-orange-600);
+  --kodact-diagram-8:       var(--pajamas-neutral-500);
+  /* Deeper than the composer whatever its exact tone, by mixing toward
+     neutral-950; the edge is a faint light line so the recess has a lip. */
+  --kodact-surface-recessed: color-mix(in srgb, var(--pajamas-neutral-950) 55%, transparent);
+  --kodact-edge-recessed:    color-mix(in srgb, var(--pajamas-gray-50) 9%, transparent);
+}
+
+/*
+ * High contrast, dark and light: the host's own ground, foreground and border
+ * colours, so the page keeps the contrast the user asked the theme for. Brand
+ * survives only as the button fill, outlined in the contrast border.
+ */
+.vscode-high-contrast,
+.vscode-high-contrast-light {
+  --kodact-welcome-bg:           var(--vscode-editor-background);
+  --kodact-welcome-fg:           var(--vscode-foreground);
+  --kodact-welcome-muted:        var(--vscode-foreground);
+  --kodact-welcome-lede:         var(--vscode-foreground);
+  --kodact-welcome-eyebrow:      var(--vscode-foreground);
+  --kodact-welcome-connector:    var(--vscode-foreground);
+  --kodact-welcome-dim:          var(--vscode-foreground);
+  --kodact-welcome-accent-text:  var(--vscode-textLink-foreground, var(--vscode-foreground));
+  --kodact-welcome-rule:         var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-danger-text:  var(--vscode-errorForeground, var(--vscode-foreground));
+  --kodact-welcome-success-text: var(--vscode-foreground);
+  --kodact-welcome-ring:         var(--vscode-contrastActiveBorder, var(--vscode-focusBorder));
+  --kodact-welcome-panel-top:    var(--vscode-editor-background);
+  --kodact-welcome-panel-mid:    var(--vscode-editor-background);
+  --kodact-welcome-panel-bottom: var(--vscode-editor-background);
+  --kodact-welcome-panel-border: var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-card:         var(--vscode-editor-background);
+  --kodact-welcome-card-border:  var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-card-shadow:  none;
+  --kodact-welcome-track:        transparent;
+  --kodact-welcome-track-ring:   var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-track-edge:   var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-fill-live:    var(--vscode-foreground);
+  --kodact-welcome-fill-ok:      var(--vscode-foreground);
+  --kodact-welcome-chip:         transparent;
+  --kodact-welcome-chip-border:  var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-chip-text:    var(--vscode-foreground);
+  --kodact-welcome-dot-idle:     var(--vscode-foreground);
+  --kodact-welcome-dot-dead:     var(--vscode-errorForeground, var(--vscode-foreground));
+  --kodact-welcome-dot-live:     var(--vscode-foreground);
+  --kodact-welcome-dot-ok:       var(--vscode-foreground);
+  --kodact-welcome-pill:         var(--vscode-button-background);
+  --kodact-welcome-pill-border:  var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-pill-fg:      var(--vscode-button-foreground);
+  --kodact-welcome-pill-hover:   var(--vscode-button-hoverBackground, var(--vscode-button-background));
+  --kodact-welcome-pill-busy:    var(--vscode-button-background);
+  --kodact-welcome-square-border: var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-welcome-square-hover: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
+
+  --kodact-field-bg:          var(--vscode-input-background);
+  --kodact-field-fg:          var(--vscode-input-foreground);
+  --kodact-field-border:      var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-field-border-hover: var(--vscode-contrastActiveBorder, var(--vscode-foreground));
+  --kodact-field-placeholder: var(--vscode-input-placeholderForeground);
+  --kodact-field-focus:       var(--vscode-contrastActiveBorder, var(--vscode-focusBorder));
+  --kodact-field-ring:        transparent;
+  --kodact-chip-bg:           transparent;
+  --kodact-chip-border:       var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-chip-fg:           var(--vscode-foreground);
+  --kodact-badge-success-bg: transparent;
+  --kodact-badge-success-fg: var(--vscode-foreground);
+  --kodact-badge-warning-bg: transparent;
+  --kodact-badge-warning-fg: var(--vscode-foreground);
+  --kodact-badge-neutral-bg: transparent;
+  --kodact-badge-neutral-fg: var(--vscode-foreground);
+
+  --kodact-canvas:          var(--vscode-editor-background);
+  --kodact-surface:         var(--vscode-editor-background);
+  --kodact-surface-deep:    var(--vscode-editor-background);
+  --kodact-surface-feature: var(--vscode-editor-background);
+  --kodact-surface-hover:   transparent;
+  --kodact-overlay:         var(--vscode-editor-background);
+  --kodact-text:            var(--vscode-foreground);
+  --kodact-text-muted:      var(--vscode-foreground);
+  --kodact-text-subtle:     var(--vscode-foreground);
+  --kodact-hairline:        var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-outline:         var(--vscode-contrastBorder, var(--vscode-foreground));
+  --kodact-surface-recessed: transparent;
+  --kodact-edge-recessed:    var(--vscode-contrastBorder, var(--vscode-foreground));
+}
+
+/* ========================================================================== *
+ * LAYER 3 -- --app-* compatibility layer
+ *
+ * Names mirror the official Claude Code webview so ported component CSS drops in
+ * unchanged. Values are re-pointed: brand/accent/status -> --kodact-*, structural
+ * -> --vscode-*.
+ * ========================================================================== */
+:root,
+body {
+  /* ---- Legacy Claude brand aliases ----
+     Kept so any un-migrated reference still renders on-brand instead of breaking.
+     Using these in a component is a stylelint error; they exist only as a net. */
+  --app-claude-orange:              var(--kodact-brand);
+  --app-claude-clay-button-orange:  var(--kodact-brand-strong);
+  --app-claude-ivory:               var(--pajamas-neutral-10);
+  --app-claude-slate:               var(--pajamas-neutral-950);
+
+  /* ---- Brand / accent ---- */
+  --app-accent-color:        var(--kodact-accent);
+  --app-effort-fill-color:   var(--kodact-accent);
+  --app-link-color:          var(--kodact-accent);
+  --app-spinner-foreground:  var(--kodact-brand);
+  --app-banner-tint:         var(--kodact-brand);
+  --app-ultracode-color:     var(--app-chart-5);
+  --focus-ring-color:        var(--kodact-focus-ring);
+
+  /* ---- Status ---- */
+  --app-status-unread:        var(--kodact-brand);
+  --app-status-busy:          var(--kodact-running);
+  --app-status-pending:       var(--kodact-warning);
+  --app-success-foreground:   var(--vscode-gitDecoration-addedResourceForeground, var(--kodact-success));
+  --app-warning-accent:       var(--kodact-warning);
+  --app-error-foreground:     var(--vscode-errorForeground, var(--kodact-danger));
+  --app-recording-foreground: var(--kodact-info);
+  --app-recording-background: var(--vscode-editorMarkerNavigationInfo-headerBackground);
+
+  /* ---- Spacing / radii / type (structural constants) ---- */
+  --app-spacing-small:   4px;
+  --app-spacing-medium:  8px;
+  --app-spacing-large:   12px;
+  --app-spacing-xlarge:  16px;
+  --corner-radius-small:  4px;
+  --corner-radius-medium: 6px;
+  --corner-radius-large:  8px;
+  /* Typography resolves to the bundled KodAct faces -- see kodact-fonts.css.
+     Never --vscode-*font-family: the host's font is whatever that machine has. */
+  --app-monospace-font-family:     var(--kodact-font-mono);
+  --app-monospace-font-size:       var(--kodact-font-size-mono);
+  --app-monospace-font-size-small: calc(var(--kodact-font-size-mono) - 2px);
+  --monaco-monospace-font:         var(--kodact-font-mono);
+  --app-font-family:               var(--kodact-font-sans);
+  /* The MCP dialog (IHCQeQ) names this one; same face as --app-monospace-font-family. */
+  --app-font-family-mono:          var(--kodact-font-mono);
+  /*
+    Do NOT shim --vscode-chat-font-family / --vscode-chat-font-size here.
+    kodact-fonts.css reads them as the *host* side of the chain
+    (`--kodact-font-size: var(--vscode-chat-font-size, 13px)`, copied from the
+    official webview), so defining them in terms of a --kodact-* token closes a
+    cycle: every property in a custom-property cycle is invalid at
+    computed-value time, so `font-size: var(--kodact-font-size)` on body silently
+    fell back to the inherited 16px and scaled the whole UI up ~23%.
+    Nothing needs the shim -- scripts/port-official-css.mjs already rewrites
+    every official `var(--vscode-chat-font-*)` to the KodAct token, and
+    scripts/check-brand.mjs fails the build if one survives.
+  */
+
+  /* ---- Surfaces (structural -> VS Code) ---- */
+  --app-primary-foreground:    var(--vscode-foreground);
+  --app-primary-background:    var(--vscode-sideBar-background);
+  --app-primary-border-color:  var(--vscode-sideBarActivityBarTop-border);
+  --app-secondary-foreground:  var(--vscode-descriptionForeground);
+  /* The official tip message reads this token but its build never defines it,
+     so the declaration drops out and the text inherits the primary foreground.
+     Defined here to that same value, so the ported rule renders identically. */
+  --app-text-secondary:        var(--app-primary-foreground);
+  --app-secondary-background:  var(--vscode-editor-background);
+  --app-root-background:       var(--app-primary-background);
+  --app-header-background:     var(--vscode-sideBar-background);
+  --app-tool-background:       var(--vscode-editor-background);
+  --app-disabled-foreground:   var(--vscode-disabledForeground);
+  --app-code-background:       var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.15));
+  --app-modal-background:      rgba(0, 0, 0, 0.75);
+  --app-widget-border:         var(--vscode-editorWidget-border);
+  --app-editor-highlight-background: var(--vscode-editor-lineHighlightBackground);
+  --app-transparent-inner-border:    rgba(255, 255, 255, 0.1);
+
+  /* ---- Host element defaults (see kodact-host-defaults.css) ----
+     VS Code's webview host stylesheet styles a handful of bare elements --
+     <a>, <blockquote>, <code>, <kbd> -- and the official Claude Code markdown
+     module leans on that: it writes no rule for them at all. KodAct must supply
+     the same rules, or those elements fall through to raw browser defaults
+     (measured: links came out browser blue rgb(77,170,252), blockquotes had no
+     background). These are the Pajamas values they resolve to. */
+  --app-link-active-color:     var(--kodact-accent-hover);
+  --app-blockquote-background: var(--kodact-surface-sunken);
+  --app-blockquote-border:     var(--kodact-accent);
+  --app-preformat-foreground:  var(--app-primary-foreground);
+  --app-preformat-background:  var(--app-code-background);
+  --app-kbd-background:        var(--app-code-background);
+  --app-kbd-foreground:        var(--app-primary-foreground);
+  --app-kbd-border:            var(--app-input-border);
+
+  /* ---- Input ---- */
+  --app-input-foreground:    var(--vscode-input-foreground);
+  --app-input-background:    var(--vscode-input-background);
+  --app-input-border:        var(--vscode-inlineChatInput-border, var(--vscode-input-border, var(--vscode-widget-border, rgba(127, 127, 127, 0.4))));
+  --app-input-active-border: var(--kodact-accent);
+  --app-input-placeholder-foreground: var(--vscode-input-placeholderForeground);
+  --app-input-secondary-foreground:   var(--vscode-input-foreground);
+  --app-input-secondary-background:   var(--vscode-menu-background);
+
+  /* ---- List ---- */
+  --app-list-padding:       0px;
+  --app-list-item-padding:  4px 8px;
+  --app-list-border-color:  transparent;
+  --app-list-border-radius: var(--corner-radius-small);
+  --app-list-hover-background:  var(--vscode-list-hoverBackground);
+  --app-list-active-background: var(--vscode-list-activeSelectionBackground);
+  --app-list-active-foreground: var(--vscode-list-activeSelectionForeground);
+  --app-list-drop-background:   var(--vscode-list-dropBackground);
+  --app-list-gap: 2px;
+
+  /* ---- Menu ---- */
+  --app-menu-background:           var(--vscode-menu-background);
+  --app-menu-border:               var(--vscode-menu-border);
+  --app-menu-foreground:           var(--vscode-menu-foreground);
+  --app-menu-selection-background: var(--vscode-menu-selectionBackground);
+  --app-menu-selection-foreground: var(--vscode-menu-selectionForeground);
+
+  /* ---- Buttons ---- */
+  --app-button-foreground:       var(--vscode-button-foreground);
+  --app-button-background:       var(--vscode-button-background);
+  --app-button-hover-background: var(--vscode-button-hoverBackground);
+  --app-ghost-button-hover-background: var(--vscode-toolbar-hoverBackground);
+
+  /* ---- Badge / pill / mention chip ---- */
+  --app-badge-foreground: var(--vscode-badge-foreground);
+  --app-badge-background: var(--vscode-badge-background);
+  --app-pill-background:  color-mix(in srgb, var(--app-primary-foreground) 10%, transparent);
+  --app-pill-hover-background: color-mix(in srgb, var(--app-primary-foreground) 16%, transparent);
+  --app-pill-foreground:  var(--app-primary-foreground);
+  --app-pill-min-height:  18px;
+  --app-link-foreground:  var(--kodact-accent);
+  --pill-bg:      color-mix(in srgb, var(--app-input-background) 85%, var(--app-secondary-foreground));
+  --pill-padding: 4px;
+  --pill-radius:  var(--corner-radius-small);
+  --app-mention-chip-background: var(--kodact-accent-subtle);
+  --app-mention-chip-foreground: var(--kodact-accent);
+
+  /* ---- Warning surface ---- */
+  --app-warning-foreground: var(--vscode-menu-foreground);
+  --app-warning-background: var(--vscode-input-background);
+
+  /* ---- Progress / splitter ---- */
+  --app-progressbar-background: var(--vscode-progressBar-background);
+  --app-progressbar-border:     var(--vscode-widget-border);
+  --app-splitter-background:       var(--vscode-inlineChatInput-border, var(--vscode-input-border, var(--vscode-widget-border, rgba(127, 127, 127, 0.4))));
+  --app-splitter-hover-background: var(--vscode-sash-hoverBorder);
+
+  /* ---- Diff ---- */
+  --app-diff-addition-foreground: var(--vscode-gitDecoration-addedResourceForeground);
+  --app-diff-deletion-foreground: var(--vscode-gitDecoration-deletedResourceForeground);
+  --app-diff-editor-background:   var(--vscode-editor-background);
+
+  /* ---- Charts ----
+     Chart 1 was the orange brand leak upstream; on KodAct it leads with the brand. */
+  --app-chart-1: var(--kodact-brand);
+  --app-chart-2: var(--kodact-accent);
+  --app-chart-3: var(--kodact-success);
+  --app-chart-4: var(--kodact-warning);
+  --app-chart-5: var(--pajamas-purple-300);
+  --app-chart-6: var(--kodact-danger);
+  --app-chart-7: var(--vscode-terminal-ansiCyan);
+  --app-chart-8: var(--vscode-charts-foreground, var(--pajamas-neutral-400));
+
+  /* ---- Misc structural constants carried over from the official webview ---- */
+  --message-padding-top: 8px;
+  --dropdown-padding-top: 3px;
+  --dropdown-padding-bottom: 4px;
+  --thumb-inset: 2px;
+  --thumb-size: 14px;
+  --track-height: 18px;
+  --track-width: 76px;
+  --sticky-bg: var(--app-primary-background);
+  --widget-color: var(--vscode-notifications-background);
+}
+
+.vscode-light {
+  --app-transparent-inner-border: rgba(0, 0, 0, 0.07);
+}
+
+/* ========================================================================== *
+ * --cursor-* compatibility layer
+ *
+ * A hue-named token set the settings UI inherited. It used to be declared in a
+ * :root block inside SettingsPage.vue, which meant 23 components depended on
+ * tokens that only existed while the settings page was mounted, and it formed a
+ * second brand surface that could drift independently. Hoisted here and
+ * re-pointed onto KodAct semantics: red -> danger, yellow -> warning,
+ * green -> success, magenta -> tool-accent-alt, cyan -> info.
+ * ========================================================================== */
+:root,
+body {
+  --cursor-text-tonedPrimary: var(--vscode-editor-foreground);
+  --cursor-text-primary: var(--vscode-foreground);
+  --cursor-text-secondary: color-mix(in srgb, var(--vscode-foreground) 60%, transparent);
+  --cursor-text-tertiary: color-mix(in srgb, var(--vscode-foreground) 40%, transparent);
+  --cursor-text-quaternary: color-mix(in srgb, var(--vscode-foreground) 28%, transparent);
+  --cursor-text-red-primary: var(--kodact-danger);
+  --cursor-text-red-secondary: color-mix(in srgb, var(--kodact-danger) 68%, transparent);
+  --cursor-text-yellow-primary: var(--kodact-warning);
+  --cursor-text-yellow-secondary: color-mix(in srgb, var(--kodact-warning) 68%, transparent);
+  --cursor-text-green-primary: var(--kodact-success);
+  --cursor-text-green-secondary: color-mix(in srgb, var(--kodact-success) 68%, transparent);
+  --cursor-text-magenta-primary: var(--kodact-tool-accent-alt);
+  --cursor-text-magenta-secondary: color-mix(in srgb, var(--kodact-tool-accent-alt) 68%, transparent);
+  --cursor-text-cyan-primary: var(--kodact-info);
+  --cursor-text-cyan-secondary: color-mix(in srgb, var(--kodact-info) 68%, transparent);
+  --cursor-icon-primary: color-mix(in srgb, var(--vscode-foreground) 92%, transparent);
+  --cursor-icon-secondary: color-mix(in srgb, var(--vscode-foreground) 56%, transparent);
+  --cursor-icon-tertiary: color-mix(in srgb, var(--vscode-foreground) 40%, transparent);
+  --cursor-icon-quaternary: color-mix(in srgb, var(--vscode-foreground) 12%, transparent);
+  --cursor-icon-red-primary: color-mix(in srgb, var(--kodact-danger) 92%, transparent);
+  --cursor-icon-red-secondary: color-mix(in srgb, var(--kodact-danger) 60%, transparent);
+  --cursor-icon-yellow-primary: color-mix(in srgb, var(--kodact-warning) 92%, transparent);
+  --cursor-icon-yellow-secondary: color-mix(in srgb, var(--kodact-warning) 60%, transparent);
+  --cursor-icon-green-primary: color-mix(in srgb, var(--kodact-success) 92%, transparent);
+  --cursor-icon-green-secondary: color-mix(in srgb, var(--kodact-success) 60%, transparent);
+  --cursor-icon-magenta-primary: color-mix(in srgb, var(--kodact-tool-accent-alt) 92%, transparent);
+  --cursor-icon-magenta-secondary: color-mix(in srgb, var(--kodact-tool-accent-alt) 60%, transparent);
+  --cursor-icon-cyan-primary: color-mix(in srgb, var(--kodact-info) 92%, transparent);
+  --cursor-icon-cyan-secondary: color-mix(in srgb, var(--kodact-info) 60%, transparent);
+  --cursor-bg-primary: color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
+  --cursor-bg-secondary: color-mix(in srgb, var(--vscode-foreground) 8%, transparent);
+  --cursor-bg-tertiary: color-mix(in srgb, var(--vscode-foreground) 4%, transparent);
+  --cursor-bg-elevated: var(--vscode-quickInput-background);
+  --cursor-bg-yellow-primary: var(--kodact-warning);
+  --cursor-bg-yellow-secondary: color-mix(in srgb, var(--kodact-warning) 12%, transparent);
+  --cursor-bg-red-primary: var(--kodact-danger);
+  --cursor-bg-red-secondary: color-mix(in srgb, var(--kodact-danger) 12%, transparent);
+  --cursor-bg-green-primary: var(--kodact-success);
+  --cursor-bg-green-secondary: color-mix(in srgb, var(--kodact-success) 12%, transparent);
+  --cursor-bg-magenta-primary: var(--kodact-tool-accent-alt);
+  --cursor-bg-magenta-secondary: color-mix(in srgb, var(--kodact-tool-accent-alt) 12%, transparent);
+  --cursor-stroke-primary: color-mix(in srgb, var(--vscode-foreground) 16%, transparent);
+  --cursor-stroke-secondary: color-mix(in srgb, var(--vscode-foreground) 12%, transparent);
+  --cursor-stroke-tertiary: color-mix(in srgb, var(--vscode-foreground) 8%, transparent);
+  --cursor-stroke-quaternary: color-mix(in srgb, var(--vscode-foreground) 4%, transparent);
+  --cursor-stroke-red-primary: color-mix(in srgb, var(--kodact-danger) 56%, transparent);
+  --cursor-stroke-red-secondary: color-mix(in srgb, var(--kodact-danger) 32%, transparent);
+  --cursor-stroke-yellow-primary: color-mix(in srgb, var(--kodact-warning) 56%, transparent);
+  --cursor-stroke-yellow-secondary: color-mix(in srgb, var(--kodact-warning) 32%, transparent);
+  --cursor-stroke-green-primary: color-mix(in srgb, var(--kodact-success) 56%, transparent);
+  --cursor-stroke-green-secondary: color-mix(in srgb, var(--kodact-success) 32%, transparent);
+  --cursor-stroke-magenta-primary: color-mix(in srgb, var(--kodact-tool-accent-alt) 56%, transparent);
+  --cursor-stroke-magenta-secondary: color-mix(in srgb, var(--kodact-tool-accent-alt) 32%, transparent);
+  --cursor-stroke-cyan-primary: color-mix(in srgb, var(--kodact-info) 56%, transparent);
+  --cursor-stroke-cyan-secondary: color-mix(in srgb, var(--kodact-info) 32%, transparent);
+  --cursor-shadow-primary: var(--vscode-widget-shadow);
+  --cursor-shadow-secondary: color-mix(in srgb, var(--vscode-widget-shadow) 60%, transparent);
+  --cursor-shadow-tertiary: color-mix(in srgb, var(--vscode-widget-shadow) 30%, transparent);
+  --cursor-box-shadow-sm: 0 2px 8px 0px var(--cursor-shadow-secondary);
+  --cursor-box-shadow-md: 0 0 8px 2px var(--cursor-shadow-primary);
+  --cursor-box-shadow-lg:
+    0 0 4px 0 hsla(0, 0%, 100%, 0.05) inset, 0 0 3px 0 var(--cursor-shadow-secondary),
+    0 16px 24px 0 var(--cursor-shadow-tertiary);
+  --cursor-box-shadow-xl:
+    0 0 4px 0 hsla(0, 0%, 100%, 0.05) inset, 0 0 6px 8px var(--cursor-shadow-secondary),
+    0 24px 16px 6px var(--cursor-shadow-tertiary);
+  --cursor-shadow-workbench: 0 0 8px 2px
+    color-mix(in srgb, var(--vscode-widget-shadow) 40%, transparent);
+  --cursor-shadow-hover-tooltip: 0 2px 4px var(--cursor-shadow-secondary);
+}
+
+/* ========================================================================== *
+ * No host blue: Pajamas blue instead
+ *
+ * VS Code paints focus, primary buttons, progress and list selection in its
+ * theme blue, and the ported official styles read those host colours directly.
+ * KodAct re-points them onto its accent, Pajamas blue, so every one of those
+ * surfaces takes the design system's blue rather than the host's.
+ * Declared on body: the host injects its values on the root, and declarations
+ * made there resolve against the root, so both the host variables and the
+ * aliases built on them are restated here where they win.
+ * ========================================================================== */
+body {
+  --vscode-focusBorder:            var(--kodact-accent);
+  --vscode-progressBar-background: var(--kodact-accent);
+  --vscode-button-background:      var(--kodact-brand-strong);
+  --vscode-button-hoverBackground: var(--kodact-brand);
+  --vscode-button-foreground:      var(--kodact-on-brand);
+  --vscode-list-activeSelectionBackground: color-mix(in srgb, var(--kodact-accent) 32%, var(--vscode-sideBar-background));
+  --vscode-list-activeSelectionForeground: var(--vscode-foreground);
+  --vscode-menu-selectionBackground:       color-mix(in srgb, var(--kodact-accent) 32%, var(--vscode-menu-background));
+
+  --app-button-background:        var(--kodact-brand-strong);
+  --app-button-hover-background:  var(--kodact-brand);
+  --app-button-foreground:        var(--kodact-on-brand);
+  --app-progressbar-background:   var(--kodact-accent);
+  --app-list-active-background:   color-mix(in srgb, var(--kodact-accent) 32%, var(--vscode-sideBar-background));
+  --app-list-active-foreground:   var(--vscode-foreground);
+  --app-menu-selection-background: color-mix(in srgb, var(--kodact-accent) 32%, var(--vscode-menu-background));
+  --app-menu-selection-foreground: var(--vscode-foreground);
+  --app-accent-color:             var(--kodact-accent);
+  --app-effort-fill-color:        var(--kodact-accent);
+  --app-link-color:               var(--kodact-accent);
+  --app-link-foreground:          var(--kodact-accent);
+  --app-input-active-border:      var(--kodact-accent);
+  --focus-ring-color:             var(--kodact-focus-ring);
+  --kodact-focus-ring:             var(--kodact-accent);
+}

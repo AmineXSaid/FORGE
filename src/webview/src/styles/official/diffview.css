@@ -5,7 +5,7 @@
  * Ported from the official Claude Code VS Code webview (module s6OFow).
  *
  * Structural rules are 1:1 with the official UI. Only colour is re-pointed:
- * Claude brand -> --forge-*, chart hues -> Forge semantics, literals -> tokens.
+ * Claude brand -> --kodact-*, chart hues -> KodAct semantics, literals -> tokens.
  * Class names are de-hashed to .fg-diffview__<local>.
  */
 .fg-diffview__diffEditorWrapper {
@@ -56,7 +56,7 @@
 }
 
 .fg-diffview__clickOverlay:hover {
-  background-color:var(--forge-shadow-faint);
+  background-color:var(--kodact-shadow-faint);
 }
 
 .fg-diffview__expandButton {
@@ -73,6 +73,6 @@
 }
 
 .fg-diffview__expandButton:hover {
-  border-color:color-mix(in srgb, var(--forge-on-brand) 30%, transparent);
+  border-color:color-mix(in srgb, var(--kodact-on-brand) 30%, transparent);
   transform:scale(1.05);
 }

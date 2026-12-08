@@ -24,7 +24,7 @@ export class PermissionRequest {
   /**
    * Why the command-risk classifier flagged this, when it did (A3).
    *
-   * Forge-only: the official host has no classifier, so this is always absent
+   * KodAct-only: the official host has no classifier, so this is always absent
    * on an official-parity surface. Undefined for anything unremarkable, which
    * is almost everything.
    */

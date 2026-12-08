@@ -44,12 +44,12 @@ afterEach(() => {
 
 describe('key naming', () => {
   it('files a token under the profile it belongs to', () => {
-    expect(secretKeyFor('company-gateway')).toBe('forge.endpoint.company-gateway.token');
+    expect(secretKeyFor('company-gateway')).toBe('kodact.endpoint.company-gateway.token');
   });
 
   it('round-trips through the reference form', () => {
     const key = secretKeyFor('gw');
-    expect(secretRef(key)).toBe('${secret:forge.endpoint.gw.token}');
+    expect(secretRef(key)).toBe('${secret:kodact.endpoint.gw.token}');
     expect(collectSecretKeys(profile({ auth: { kind: 'bearer', value: secretRef(key) } })))
       .toEqual([key]);
   });
@@ -104,13 +104,13 @@ describe('which secrets a profile refers to', () => {
 
 describe('resolving them', () => {
   it('reads only the keys the profile names', async () => {
-    const store = keychain({ 'forge.endpoint.gw.token': 'sk-live', other: 'nope' });
+    const store = keychain({ 'kodact.endpoint.gw.token': 'sk-live', other: 'nope' });
     const p = profile({ auth: { kind: 'bearer', value: secretRef(secretKeyFor('gw')) } });
 
     const lookup = await secretLookupFor(p, store);
 
-    expect(store.reads).toEqual(['forge.endpoint.gw.token']);
-    expect(lookup('forge.endpoint.gw.token')).toBe('sk-live');
+    expect(store.reads).toEqual(['kodact.endpoint.gw.token']);
+    expect(lookup('kodact.endpoint.gw.token')).toBe('sk-live');
   });
 
   it('substitutes into the auth value the way a request will', async () => {

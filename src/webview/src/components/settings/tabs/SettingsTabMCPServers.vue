@@ -39,7 +39,7 @@
           <span class="codicon codicon-server-process mcp-empty__icon" aria-hidden="true" />
           <p class="mcp-empty__title">No MCP servers yet</p>
           <p class="mcp-empty__text">
-            Give Forge new tools: a local command such as
+            Give KodAct new tools: a local command such as
             <code>npx -y @modelcontextprotocol/server-memory</code>, or a remote URL.
             Add server asks four questions and writes the config.
           </p>
@@ -51,7 +51,7 @@
             <div class="mcp-actions">
               <!--
                 The one way in that needs no JSON: a few prompts (how it runs,
-                its name, the command or URL, who gets it) and Forge writes the
+                its name, the command or URL, who gets it) and KodAct writes the
                 config. The status list above re-probes when it finishes.
               -->
               <Button variant="primary" :aria-busy="adding" @click="handleAddServer">
@@ -294,7 +294,7 @@ const handleAddServer = () => {
   if (adding.value) return;
   adding.value = true;
   runHostAction('add an MCP server', () =>
-    transport.runForgeAction('add-mcp-server').finally(() => {
+    transport.runKodActAction('add-mcp-server').finally(() => {
       adding.value = false;
       refreshSdkCapabilities();
     }),
@@ -445,8 +445,8 @@ function updateEnvVar(key: string, value: string) {
 }
 
 .mcp-empty__icon {
-  /* Empty-state art is never the accent (forge-style). */
-  color: var(--forge-text-subtle);
+  /* Empty-state art is never the accent (kodact-style). */
+  color: var(--kodact-text-subtle);
   font-size: 22px;
   margin-bottom: 6px;
 }
@@ -467,8 +467,8 @@ function updateEnvVar(key: string, value: string) {
 }
 
 .mcp-empty__text code {
-  background: var(--forge-chip-bg);
-  border: 1px solid var(--forge-chip-border);
+  background: var(--kodact-chip-bg);
+  border: 1px solid var(--kodact-chip-border);
   border-radius: var(--corner-radius-small);
   font-family: var(--app-monospace-font-family);
   font-size: 11px;
@@ -508,15 +508,15 @@ function updateEnvVar(key: string, value: string) {
 }
 
 .mcp-pill--enabled {
-  background-color: color-mix(in srgb, var(--forge-success) 11%, transparent);
-  border: 1px solid color-mix(in srgb, var(--forge-success) 32%, transparent);
-  color: var(--forge-success);
+  background-color: color-mix(in srgb, var(--kodact-success) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kodact-success) 32%, transparent);
+  color: var(--kodact-success);
 }
 
 .mcp-pill--disabled {
-  background-color: color-mix(in srgb, var(--forge-danger) 11%, transparent);
-  border: 1px solid color-mix(in srgb, var(--forge-danger) 32%, transparent);
-  color: var(--forge-danger);
+  background-color: color-mix(in srgb, var(--kodact-danger) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kodact-danger) 32%, transparent);
+  color: var(--kodact-danger);
 }
 
 /* ── Spinner ── */

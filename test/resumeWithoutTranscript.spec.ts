@@ -22,7 +22,7 @@ let configDir: string;
 const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
 
 beforeEach(() => {
-    configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-resume-'));
+    configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-resume-'));
     process.env.CLAUDE_CONFIG_DIR = configDir;
 });
 

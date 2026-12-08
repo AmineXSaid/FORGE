@@ -1,6 +1,6 @@
 <template>
   <!--
-    The desktop sidebar (forge-desktop docs/DESIGN.md §4): parchment, a mono
+    The desktop sidebar (kodact-desktop docs/DESIGN.md §4): parchment, a mono
     uppercase section label, and the session manager's list (SessionList,
     list-only: groups, status dots, unread, search, filters, the right-click
     menus). A row opens its conversation in the chat beside it. "New session"
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { inject, onMounted, ref, watch } from 'vue';
 import { useSignal } from '@gn8/alien-signals-vue';
-import SessionList from '../components/forge/SessionList.vue';
+import SessionList from '../components/kodact/SessionList.vue';
 import { RuntimeKey } from '../composables/runtimeContext';
 import { useSessionStore } from '../composables/useSessionStore';
 import { transport } from '../core/runtimeTransport';

@@ -8,10 +8,10 @@ import type {
   AddPermissionRulesResponse,
   EditableRuleDestination,
   EndpointAction,
-  ForgeAction,
-  ForgeItemKind,
-  RunForgeActionResponse,
-  ListForgeItemsResponse,
+  KodActAction,
+  KodActItemKind,
+  RunKodActActionResponse,
+  ListKodActItemsResponse,
   ListPluginsResponse,
   ListMarketplacesResponse,
   InstallPluginResponse,
@@ -69,13 +69,13 @@ import type {
   WebViewRequest,
   ShowNotificationRequest,
   UiCommandName,
-  ForgeSettingsTab,
-  OpenForgeSettingsResponse,
+  KodActSettingsTab,
+  OpenKodActSettingsResponse,
   OpenConfigResponse,
   OpenHelpResponse,
   OpenOutputPanelResponse,
 } from "../../../shared/messages";
-import { isForgeSettingsTab } from "../../../shared/messages";
+import { isKodActSettingsTab } from "../../../shared/messages";
 
 type ConnectionState = "connecting" | "connected" | "disconnected";
 
@@ -171,8 +171,8 @@ export abstract class BaseTransport {
     new EventEmitter<{ sessionId: string; title: string }>();
 
   /**
-   * UI commands driven by VS Code commands and keybindings (forge.focus,
-   * forge.newConversation, ...). One-way: the extension notifies, the webview
+   * UI commands driven by VS Code commands and keybindings (kodact.focus,
+   * kodact.newConversation, ...). One-way: the extension notifies, the webview
    * acts, and nothing is sent back.
    */
   readonly uiCommand: EventEmitter<UiCommandName> = new EventEmitter<UiCommandName>();
@@ -184,7 +184,7 @@ export abstract class BaseTransport {
    * a Settings panel that is already open gets revealed -- a new one is told
    * through its bootstrap instead.
    */
-  readonly selectSettingsTab: EventEmitter<ForgeSettingsTab> = new EventEmitter<ForgeSettingsTab>();
+  readonly selectSettingsTab: EventEmitter<KodActSettingsTab> = new EventEmitter<KodActSettingsTab>();
 
   protected readonly fromHost = new AsyncQueue<ExtensionToWebViewMessage>();
   protected readonly streams = new Map<string, AsyncQueue<any>>();
@@ -231,7 +231,7 @@ export abstract class BaseTransport {
       ...initResponse.state,
       openNewInTab: initResponse.state.openNewInTab ?? false,
       // Step 28. The official keeps this on `connection.config`, refreshed by
-      // the host's `update_state` push; Forge has no such push, so the value is
+      // the host's `update_state` push; KodAct has no such push, so the value is
       // whatever `init` answered -- re-send `init` to refresh it.
       browserIntegrationSupported: initResponse.state.browserIntegrationSupported ?? false,
       // Step 30: the persisted Focus view preference, so the transcript opens
@@ -253,7 +253,7 @@ export abstract class BaseTransport {
     const claudeState = await this.sendRequest<GetClaudeStateResponse>({
       type: "get_claude_state",
     }).catch((error) => {
-      console.error("[forge] get_claude_state failed; continuing with an empty config", error);
+      console.error("[kodact] get_claude_state failed; continuing with an empty config", error);
       return undefined;
     });
 
@@ -332,16 +332,16 @@ export abstract class BaseTransport {
     return this.sendRequest({ type: "open_config_file", configType });
   }
   /**
-   * Step 31: open Forge's Settings page on a tab. The host decides what a tab
+   * Step 31: open KodAct's Settings page on a tab. The host decides what a tab
    * id means and falls back to General for anything it does not know, so the
    * answer says which tab was actually opened.
    *
    * This replaced the endpoints line's `openSettings(section)`: same rows, same
-   * destination, but the tab comes from the closed `FORGE_SETTINGS_TABS` set
+   * destination, but the tab comes from the closed `KODACT_SETTINGS_TABS` set
    * rather than a free string, and the host echoes back what it opened.
    */
-  openForgeSettings(tab?: ForgeSettingsTab): Promise<OpenForgeSettingsResponse> {
-    return this.sendRequest<OpenForgeSettingsResponse>({ type: "open_forge_settings", tab });
+  openKodActSettings(tab?: KodActSettingsTab): Promise<OpenKodActSettingsResponse> {
+    return this.sendRequest<OpenKodActSettingsResponse>({ type: "open_kodact_settings", tab });
   }
   /**
    * Step 32, the official `openConfig($)` / `openHelp()` (index.js @3322678).
@@ -373,16 +373,16 @@ export abstract class BaseTransport {
    * The Settings page's create and add buttons. Answers when the guided flow
    * ends, saved or dismissed, so the caller can refresh what it lists then.
    */
-  runForgeAction(action: ForgeAction): Promise<RunForgeActionResponse> {
-    return this.sendRequest<RunForgeActionResponse>({ type: "run_forge_action", action });
+  runKodActAction(action: KodActAction): Promise<RunKodActActionResponse> {
+    return this.sendRequest<RunKodActActionResponse>({ type: "run_kodact_action", action });
   }
 
   /** The skills or subagents the CLI would load here, project ones first. */
-  listForgeItems(kind: ForgeItemKind): Promise<ListForgeItemsResponse> {
-    return this.sendRequest<ListForgeItemsResponse>({ type: "list_forge_items", kind });
+  listKodActItems(kind: KodActItemKind): Promise<ListKodActItemsResponse> {
+    return this.sendRequest<ListKodActItemsResponse>({ type: "list_kodact_items", kind });
   }
 
-  /** Forge-only: ask the host to turn bypass permissions on (it confirms first). */
+  /** KodAct-only: ask the host to turn bypass permissions on (it confirms first). */
   async enableBypassPermissions(): Promise<boolean> {
     const response = await this.sendRequest<{ enabled?: boolean }>({ type: "enable_bypass_permissions" });
     return response?.enabled === true;
@@ -505,7 +505,7 @@ export abstract class BaseTransport {
   }
 
   /** The official `setPermissionMode($,J,Z)`: `{mode, userInitiated}`, answered with `success`. */
-  /** Forge-only: the Expert row (`set_expert_mode`), for one running session. */
+  /** KodAct-only: the Expert row (`set_expert_mode`), for one running session. */
   async setExpertMode(channelId: string, enabled: boolean): Promise<boolean> {
     const response = await this.sendRequest<SetExpertModeResponse>(
       { type: "set_expert_mode", channelId, enabled },
@@ -637,7 +637,7 @@ export abstract class BaseTransport {
    * (step 22).
    *
    * `sessionKey` is the official `c$(sessionId, isRemote)` -- the id for a local
-   * conversation, `remote:<id>` for a cloud one. Forge has local sessions only,
+   * conversation, `remote:<id>` for a cloud one. KodAct has local sessions only,
    * so it is the id; the host still validates it as a bounded string, the way
    * the official does, rather than as a UUID.
    */
@@ -677,7 +677,7 @@ export abstract class BaseTransport {
    * wire as `undefined`, and that is the real run. The host accepts it.
    *
    * A failure arrives as a rejected promise, not a shaped response: the official
-   * host throws `z.error`, and Forge's host maps a thrown handler error onto
+   * host throws `z.error`, and KodAct's host maps a thrown handler error onto
    * `{type:"error",error}`, which `case "response"` below rejects.
    */
   rewindCode(
@@ -806,7 +806,7 @@ export abstract class BaseTransport {
     await this.sendRequest({ type: "set_focus_view", enabled });
   }
   /**
-   * 48b, Forge-only: Alpha mode. Built like `setFocusView`: the config is
+   * 48b, KodAct-only: Alpha mode. Built like `setFocusView`: the config is
    * patched first so the toggle flips at once, then the host persists it and
    * broadcasts to every other window.
    */
@@ -824,15 +824,15 @@ export abstract class BaseTransport {
   statPaths(paths: string[]): Promise<any> {
     return this.sendRequest({ type: "stat_path_request", paths });
   }
-  /** Forge-only: save a conversation as JSON (the host shows a save dialog). */
+  /** KodAct-only: save a conversation as JSON (the host shows a save dialog). */
   exportConversation(sessionId: string): Promise<{ saved: boolean; path?: string }> {
     return this.sendRequest({ type: "export_conversation", sessionId });
   }
-  /** Forge-only: open an exported conversation; answers the new session id, or none if cancelled. */
+  /** KodAct-only: open an exported conversation; answers the new session id, or none if cancelled. */
   importConversation(): Promise<{ sessionId?: string; title?: string }> {
     return this.sendRequest({ type: "import_conversation" });
   }
-  /** Forge-only: save an attachment the message cannot carry into the workspace. */
+  /** KodAct-only: save an attachment the message cannot carry into the workspace. */
   stageAttachment(fileName: string, data: string): Promise<{ path: string; kind: string; text: string }> {
     return this.sendRequest({ type: "stage_attachment", fileName, data });
   }
@@ -1004,14 +1004,14 @@ export abstract class BaseTransport {
             }
             break;
           }
-          case "forge_guard_note": {
+          case "kodact_guard_note": {
             // 48b: a guard sent the model back. One muted row in the
             // transcript; the turn goes on. Dropped when the channel has no
             // stream, as `sdk_error` is.
             const noteStream = this.streams.get(message.channelId);
             if (noteStream) {
               noteStream.enqueue({
-                type: '__forge_guard_note__',
+                type: '__kodact_guard_note__',
                 kind: message.kind,
                 detail: message.detail,
               });
@@ -1092,7 +1092,7 @@ export abstract class BaseTransport {
         break;
       }
       case "select_settings_tab": {
-        if (isForgeSettingsTab(req.tab)) this.selectSettingsTab.emit(req.tab);
+        if (isKodActSettingsTab(req.tab)) this.selectSettingsTab.emit(req.tab);
         break;
       }
       case "ui_command": {
@@ -1163,14 +1163,14 @@ export abstract class BaseTransport {
         //   if($.request.liveElsewhereSessions!==void 0) ...
         //
         // Each feed is assigned only when the push carries it, so a partial
-        // update never clears a list back to "not ready". Forge has no second
+        // update never clears a list back to "not ready". KodAct has no second
         // surface, so `sessions` and `liveElsewhereSessions` are not consumed.
         if (req.openSessionIds !== undefined) this.openSessionIds(req.openSessionIds);
         if (req.unreadSessionKeys !== undefined) this.unreadSessionKeys(req.unreadSessionKeys);
         break;
       }
       case "endpoint_health_update": {
-        // Forge-only, on the `session_states_update` model: a `request` the
+        // KodAct-only, on the `session_states_update` model: a `request` the
         // host sends and nothing answers. Assigned only when the push carries
         // the field, so a malformed one never clears the table to "not ready".
         if (Array.isArray(req.health)) this.endpointHealth(req.health);
@@ -1182,7 +1182,7 @@ export abstract class BaseTransport {
         // ask the host again, so the next new session starts in it (step 18).
         if (req.key === "defaultPermissionMode") void this.refreshInitialPermissionMode();
         // The official `pushStateUpdate()` after `setFocusView`, which lands on
-        // `config.focusViewEnabled`. Forge's host broadcasts the same change
+        // `config.focusViewEnabled`. KodAct's host broadcasts the same change
         // through this push, so a toggle made anywhere reaches the transcript.
         if (req.key === "focusView" && typeof req.value === "boolean") {
           const current = this.config();
@@ -1229,7 +1229,7 @@ export abstract class BaseTransport {
         request.suppressAlwaysAllowRule === true,
         request.toolUseId,
         request.agentId,
-        // Forge-only (A3). Escaped like every other host-supplied string: it
+        // KodAct-only (A3). Escaped like every other host-supplied string: it
         // quotes a path the model chose, so it is untrusted text.
         request.riskReason ? escapeBidiControls(request.riskReason) : undefined
       );

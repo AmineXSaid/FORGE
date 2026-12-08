@@ -1,5 +1,5 @@
 /**
- * "Copy responses" (Forge, asked for 2026-10-05): everything the model wrote
+ * "Copy responses" (KodAct, asked for 2026-10-05): everything the model wrote
  * on the chat page, as one block of markdown -- the text of every top-level
  * assistant message, in order, separated by a blank line. Subagents' own
  * messages, tool calls, tool output and thinking are not the model's reply to

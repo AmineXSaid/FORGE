@@ -20,16 +20,16 @@ J.commandRegistry.registerAction({
 ```
 
 `z(!0)` sets the same state the header's history button toggles, so the row
-opens the **existing** dropdown rather than a second surface. Forge's
+opens the **existing** dropdown rather than a second surface. KodAct's
 `ChatPage.sessionsOpen` is that state, and the row now sets it.
 
 ### The copy check the step brief asked for
 
-The brief asked whether Forge's `clear-conversation` / `new-conversation` rows
+The brief asked whether KodAct's `clear-conversation` / `new-conversation` rows
 had drifted from the official's copy, and said to **report** a mismatch rather
 than silently fix it. **There is no mismatch.** Both match the bundle verbatim:
 
-| Row | Official (`index.js` @5194674, @5194834) | Forge | Match |
+| Row | Official (`index.js` @5194674, @5194834) | KodAct | Match |
 | --- | --- | --- | --- |
 | `clear-conversation` | "Clear conversation" / "Start a new conversation", not `filterOnly` | same | yes |
 | `new-conversation` | "New conversation" / "Open a new conversation in a new tab", `filterOnly:!0` | same | yes |
@@ -52,7 +52,7 @@ of the chat page, so the composer's rows come first:
 | 5 | `new-conversation` | chat-page effect (@5194834) | yes |
 | 6 | `resume-conversation` | chat-page effect (@5195048) | yes |
 
-Forge builds all six from one array, so the array is written in that order and
+KodAct builds all six from one array, so the array is written in that order and
 the spec asserts it.
 
 ## Results
@@ -82,7 +82,7 @@ asked.
 
 - `pnpm test`: `Test Files 28 passed (28) · Tests 664 passed (664)`
 - `pnpm run typecheck:all`: both projects clean, exit 0
-- `pnpm run build`: exit 0; `lint:forge` clean
+- `pnpm run build`: exit 0; `lint:kodact` clean
 
 ## Oracle
 
@@ -116,7 +116,7 @@ The 15 rows, in order, exactly as the official registers them:
     Permissions
     Slash commands
     Manage plugins
-    Open Forge in Terminal
+    Open KodAct in Terminal
     General config…
     View help docs
 

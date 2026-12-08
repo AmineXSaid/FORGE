@@ -1,6 +1,6 @@
 # Forge on KodAct: plan for replacing the Claude Code CLI backend
 
-**Status:** plan, nothing built yet. Written 2026-12-08.
+**Status:** step 0 done (the four commits are on `ccr-6fb3cb53-hks5rs`: 155 test files pass, typecheck and build pass). Nothing else built yet. Written 2026-12-08.
 **Decision:** Forge for VS Code drops the Claude Code CLI (`claude.exe`) and runs
 **KodAct** (`kodact`, the Rust CLI that was called ForgeCLI) as its only backend.
 This replaces `docs/forge-desktop-plan.md` §3.1, which kept `claude` as the default

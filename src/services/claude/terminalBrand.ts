@@ -13,7 +13,7 @@
  *
  * Kept free of `vscode` so the specs can import it.
  */
-import { F_CUBE, F_MODULES, F_SOLID, type CubeFace } from '../../webview/src/components/kodact/marks';
+import { K_ARM, K_CUBE, K_MODULES, K_SOLID, type CubeFace } from '../../webview/src/components/kodact/marks';
 import { shellQuote } from './terminalLaunch';
 
 /**
@@ -22,7 +22,7 @@ import { shellQuote } from './terminalLaunch';
  * recolour cannot leave the terminal behind.
  */
 export const MARK_COLOURS = {
-  f: '#7759c2',
+  k: '#7759c2',
   top: '#cbbbf2',
   lit: '#9475db',
   shade: '#5c47a6',
@@ -49,14 +49,15 @@ const inside = (poly: CubeFace, x: number, y: number) => {
 
 /** The ink at a point of the mark, in modules; null where it is empty. */
 export function inkAt(x: number, y: number): Ink | null {
-  for (const ink of ['shade', 'lit', 'top'] as const) if (inside(F_CUBE[ink], x, y)) return ink;
-  for (const [rx, ry, w, h] of F_SOLID) if (x >= rx && x < rx + w && y >= ry && y < ry + h) return 'f';
+  for (const ink of ['shade', 'lit', 'top'] as const) if (inside(K_CUBE[ink], x, y)) return ink;
+  for (const [rx, ry, w, h] of K_SOLID) if (x >= rx && x < rx + w && y >= ry && y < ry + h) return 'k';
+  if (inside(K_ARM, x, y)) return 'k';
   return null;
 }
 
 /** The mark as a grid of inks, sampled at each pixel's centre. */
 export function markPixels(scale = SCALE): (Ink | null)[][] {
-  const size = F_MODULES * scale;
+  const size = K_MODULES * scale;
   return Array.from({ length: size }, (_, py) =>
     Array.from({ length: size }, (_, px) => inkAt((px + 0.5) / scale, (py + 0.5) / scale)),
   );
@@ -75,9 +76,9 @@ const DIM = '\x1b[2m';
  * per surface. One character per pixel, `.` empty:
  *
  *   O  outline                purple-950
- *   H  the F, lit edge        purple-300
- *   F  the F                  purple-500
- *   D  the F, shaded edge     purple-700
+ *   H  the K, lit edge        purple-300
+ *   K  the K                  purple-500
+ *   D  the K, shaded edge     purple-700
  *   T  cube top               purple-100
  *   G  cube top, glint        purple-50
  *   L  cube, lit face         purple-400
@@ -90,7 +91,7 @@ const DIM = '\x1b[2m';
 export const MARK_INKS: Readonly<Record<string, string>> = {
   O: '#27243e',
   H: '#ac93e6',
-  F: '#7b58cf',
+  K: '#7b58cf',
   D: '#5c47a6',
   T: '#e1d8f9',
   G: '#f4f0ff',
@@ -100,35 +101,35 @@ export const MARK_INKS: Readonly<Record<string, string>> = {
 };
 
 export const MARK_SPRITE: readonly string[] = [
-  'OOOOOOOOOOOOOOOO',
-  'OHHHHHHHHHHHHHHO',
-  'OHFFFFFFFFFFFFDO',
-  'OHFFFFFFFFFFFFDO',
-  'OHFFFDDDDDDDDDDO',
-  'OHFFDOOOOOOOOOOO',
-  'OHFFDO....OO....',
-  'OHFFDO..OOTTOO..',
-  'OHFFDOOOTTGTTTOO',
-  'OHFFDOLLTTTTTSSO',
-  'OHFFDOLLLLTSSSSO',
-  'OHFFDOLLLLESSSSO',
-  'OHFFDOLLLLESSSSO',
-  'OHFFDOOLLLESSSOO',
+  'OOOOOO..OOOOOO..',
+  'OHHHDO..OHHHDO..',
+  'OHKKDO.OHKKDO...',
+  'OHKKDOOHKKDO....',
+  'OHKKDOHKKDO.....',
+  'OHKKKKKKDO......',
+  'OHKKKKKDO.OO....',
+  'OHKKKKDOOOTTOO..',
+  'OHKKKDOOTTGTTTOO',
+  'OHKKDOLLTTTTTSSO',
+  'OHKKDOLLLLTSSSSO',
+  'OHKKDOLLLLESSSSO',
+  'OHKKDOLLLLESSSSO',
+  'OHKKDOOLLLESSSOO',
   'ODDDDO.OOLESOO..',
   'OOOOOO...OOO....',
 ];
 
 export const MARK_SPRITE_SMALL: readonly string[] = [
-  'OOOOOOOOOOOO',
-  'OHHHHHHHHHHO',
-  'OHFFFFFFFFDO',
-  'OHFFDDDDDDDO',
-  'OHFDOOOOOOOO',
-  'OHFDO..OO...',
-  'OHFDO.OTTO..',
-  'OHFDOOTGTTOO',
-  'OHFDOLLTTSSO',
-  'OHFDOLLLESSO',
+  'OOOOO.OOOOO.',
+  'OHHDO.OHHDO.',
+  'OHKDOOHKDO..',
+  'OHKKKKKDO...',
+  'OHKKKKDO....',
+  'OHKKKDOOO...',
+  'OHKDOOOTTO..',
+  'OHKDOOTGTTOO',
+  'OHKDOLLTTSSO',
+  'OHKDOLLLESSO',
   'ODDDOOLLESOO',
   'OOOOO.OOOO..',
 ];
@@ -242,7 +243,7 @@ export function kodactBanner(info: BannerInfo): string {
   ].join('');
   const keys = BANNER_KEYS.map(([key, what]) => `${paint(key, BOLD)} ${paint(what, DIM)}`).join('   ');
 
-  const title = `${paint('KodAct', BOLD + fg('f'))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
+  const title = `${paint('KodAct', BOLD + fg('k'))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
   const lines: string[] = [];
 
   if ((info.layout ?? 'compact') === 'compact') {
@@ -261,7 +262,7 @@ export function kodactBanner(info: BannerInfo): string {
     if (color) {
       const mark = markLines();
       const height = Math.max(mark.length, text.length);
-      for (let i = 0; i < height; i++) lines.push(`  ${mark[i] ?? ' '.repeat(F_MODULES * SCALE)}   ${text[i] ?? ''}`);
+      for (let i = 0; i < height; i++) lines.push(`  ${mark[i] ?? ' '.repeat(K_MODULES * SCALE)}   ${text[i] ?? ''}`);
     } else {
       lines.push(...text.slice(1, -2).map((l) => `  ${l}`));
     }

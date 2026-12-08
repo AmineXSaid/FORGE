@@ -342,7 +342,7 @@ body {
   /* The logo: the F in brand purple with the cube seated in its crossbar niche.
      Fixed across themes, as the packaged icons are (scripts/gen-kodact-marks.mjs
      paints the same three stops). */
-  --kodact-mark-f:          var(--pajamas-brand-purple-02p);
+  --kodact-mark-k:          var(--pajamas-brand-purple-02p);
   --kodact-mark-cube-top:   var(--pajamas-purple-200);
   --kodact-mark-cube-lit:   var(--pajamas-purple-400);
   --kodact-mark-cube-shade: var(--pajamas-purple-700);

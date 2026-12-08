@@ -2,6 +2,19 @@
 
 ## 0.1.1 (unreleased)
 
+### KodAct: a new name, a new mark, new artwork
+
+Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
+`forge.*` setting and command is now `kodact.*`, with no migration.
+
+- The mark is a K whose lower leg is the KodAct cube, kicked out of the
+  letter. One geometry (`marks.ts`) draws it everywhere: the activity bar, the
+  tab and command icons, the Marketplace icon, the wordmark ("odAct" after the
+  mark) and the terminal banner's sprite.
+- The welcome artwork is new: the K in three dimensions, code etched into its
+  stem, its cube sending a trail of smaller cubes up and away. Drawn by
+  `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
+
 ### Small models: fewer invented tools, no endless loops
 
 On an endpoint profile KodAct now guards small self-hosted models (the

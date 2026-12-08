@@ -47,19 +47,20 @@ describe('the mark in the terminal', () => {
       const stop = tokens.match(new RegExp(`${token}:\\s*var\\(--pajamas-([a-z0-9-]+)\\)`))?.[1];
       return palette.match(new RegExp(`--pajamas-${stop}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
     };
-    expect(MARK_COLOURS.f).toBe(hex('--kodact-mark-f'));
+    expect(MARK_COLOURS.k).toBe(hex('--kodact-mark-k'));
     expect(MARK_COLOURS.top).toBe(hex('--kodact-mark-cube-top'));
     expect(MARK_COLOURS.lit).toBe(hex('--kodact-mark-cube-lit'));
     expect(MARK_COLOURS.shade).toBe(hex('--kodact-mark-cube-shade'));
   });
 
-  it('samples the F and the three cube faces where marks.ts puts them', () => {
-    expect(inkAt(1, 3)).toBe('f'); // stem
-    expect(inkAt(4, 1)).toBe('f'); // top bar
+  it('samples the K and the three cube faces where marks.ts puts them', () => {
+    expect(inkAt(1, 3)).toBe('k'); // stem
+    expect(inkAt(3.5, 0.5)).toBe('k'); // arm
     expect(inkAt(4, 3.1)).toBe('top');
     expect(inkAt(3, 4.5)).toBe('lit');
     expect(inkAt(5, 4.5)).toBe('shade');
-    expect(inkAt(3, 2.2)).toBeNull(); // the niche above the cube
+    expect(inkAt(2.3, 0.3)).toBeNull(); // above the arm
+    expect(inkAt(5.6, 1.5)).toBeNull(); // between the arm and the cube
     expect(inkAt(0.5, 6.5)).toBeNull();
   });
 
@@ -72,7 +73,7 @@ describe('the mark in the terminal', () => {
     for (const l of lines) expect([...strip(l)]).toHaveLength(18);
     // Every ink shows up somewhere.
     const inks = new Set(px.flat());
-    for (const ink of ['f', 'top', 'lit', 'shade']) expect(inks).toContain(ink);
+    for (const ink of ['k', 'top', 'lit', 'shade']) expect(inks).toContain(ink);
   });
 });
 
@@ -155,14 +156,14 @@ describe('the banner', () => {
   it('is compact by default: the crafted mark beside KodAct, what it runs on, the folder and the keys', () => {
     const lines = kodactBanner({ ...info, cwd: '/home/ada/work/kodact' }).split('\r\n');
     const mark = spriteLines(MARK_SPRITE);
-    expect(lines[1]).toContain(mark[0]);
+    expect(lines[1]).toContain(mark[0].trimEnd()); // banner lines are trimmed; the K's first row ends in space
     expect(strip(lines[2])).toContain('KodAct  v0.1.1');
     expect(strip(lines[3])).toContain('qwen3-coder on company-llama · agent release');
     expect(strip(lines[4])).toContain('/…/work/kodact');
     expect(strip(lines[6])).toContain('/ commands');
     // The large sampled mark is the full layout's.
-    expect(kodactBanner(info)).not.toContain(markLines()[0]);
-    expect(kodactBanner({ ...info, layout: 'full' })).toContain(markLines()[0]);
+    expect(kodactBanner(info)).not.toContain(markLines()[0].trimEnd());
+    expect(kodactBanner({ ...info, layout: 'full' })).toContain(markLines()[0].trimEnd());
   });
 
   it('shortens the folder to its last two names', () => {

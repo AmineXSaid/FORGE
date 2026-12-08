@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/kodact-logo.png" width="112" alt="KodAct logo: a purple F with a cube in its crossbar">
+  <img src="resources/kodact-logo.png" width="112" alt="KodAct logo: a purple K whose lower leg is a cube">
 </p>
 
 <h1 align="center">KodAct</h1>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="resources/kodact-welcome-dark.png" width="640" alt="KodAct welcome artwork: a block figure swinging a hammer at the KodAct cube">
+  <img src="resources/kodact-welcome-dark.png" width="640" alt="KodAct welcome artwork: the K in three dimensions, its cube kicked out of the leg and sending a trail of smaller cubes up and away">
 </p>
 
 ---

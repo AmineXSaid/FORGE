@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-const ALT = 'A block-world figure swinging a hammer at the KodAct cube';
+const ALT = 'The KodAct K, its cube kicked out of the leg and sending a trail of smaller cubes up and away';
 
 /**
  * The URIs the host resolved. Absent when the bootstrap did not carry them --

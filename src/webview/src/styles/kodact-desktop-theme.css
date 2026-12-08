@@ -230,7 +230,7 @@ body.kodact-desktop {
   --kodact-diff-removed-edge:    var(--fd-bad);
 
   /* The marks: the cube in the references' blues, the F in dusk. */
-  --kodact-mark-f:          var(--fd-dusk);
+  --kodact-mark-k:          var(--fd-dusk);
   --kodact-mark-cube-top:   var(--fd-selected);
   --kodact-mark-cube-lit:   var(--fd-sky);
   --kodact-mark-cube-shade: var(--fd-primary);

@@ -468,15 +468,14 @@ the inline gaps = 387.34px, against KodAct's 189.48px). That height reaches
 image's specified value, not a sizing difference. KodAct-only classes on
 KodAct-only elements, so no ported rule is overridden (rule 4).
 
-**The pair is cut from one drawing** (2026-09-24, the hammer-and-cube art the
-user supplied on a black background): `python scripts/gen-welcome-art.py
-<source.png>` writes both PNGs at 1500px wide. The coloured objects (cube,
-fragments, hammer, handle) are kept as drawn and opaque in both cuts, dark faces
-included, found by colour and then filled solid; everything else is ink whose
-opacity is its brightness, white in the dark cut and black in the light one. A
-256-colour palette keeps each file near 200 KB. The drawing is 1500x643 where
-the previous one was 1500x646, so the container heights measured above are the
-old art's, off by about a pixel.
+**The pair is drawn, not cut** (2026-12-08, replacing the 2026-09-24 hammer art):
+`node scripts/gen-welcome-art.mjs` draws the scene as SVG and renders both PNGs at
+1500 x 646 through Chromium. The scene is the mark in three dimensions: the K
+extruded, code lines etched into its stem, the cube kicked out of its leg and a
+trail of smaller cubes rising away, on a dotted floor. Every solid uses the mark's
+cube projection (cube.ts), so the art, the logo and the working indicator show
+one object from one angle. The purple solids are identical in both cuts; only the
+ink (floor, trail, sky) is white in the dark cut and near-black in the light one.
 
 ### Baseline after this change (2026-09-23, harness, `probe-oracle.js`, `.fg-welcome__container` at 900x1000)
 
@@ -646,7 +645,7 @@ match the welcome page".
 
 | # | What | Official | KodAct | Where |
 | --- | --- | --- | --- | --- |
-| 35 | Welcome art | `welcome-art-dark.svg` / `-light.svg` | the user's drawing, cut into a dark and a light PNG by `scripts/gen-welcome-art.py` (see #17). The light cut is now actually shown on light themes: the scoped `:global(body.vscode-light) .fg-welcomeart--dark` compiled to `body.vscode-light` alone, so light themes had the white-ink cut | `resources/kodact-welcome-*.png`, `KodActWelcomeArt.vue` |
+| 35 | Welcome art | `welcome-art-dark.svg` / `-light.svg` | the K-and-cube scene drawn by `scripts/gen-welcome-art.mjs`, in a dark and a light PNG (see #17). The light cut is now actually shown on light themes: the scoped `:global(body.vscode-light) .fg-welcomeart--dark` compiled to `body.vscode-light` alone, so light themes had the white-ink cut | `resources/kodact-welcome-*.png`, `KodActWelcomeArt.vue` |
 | 36 | The primary action | the ported `fullWidthButton primary`: the theme's button colour, 2px corners | a block of the art's cube: square corners, the cube's face colour with its lit top edge and shaded bottom edge (inset 2px / 3px), and its violet glow. Hover lightens the face, lifts 1px and widens the glow; pressing moves the shade to the top edge and sinks 1px. The provider chips lose their pill ends for the small radius the inline code chips use | `EndpointWelcome.vue`, `--kodact-welcome-cta-*` |
 
 ### #36, colours sampled from the drawing

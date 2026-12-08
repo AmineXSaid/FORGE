@@ -79,6 +79,15 @@ describe('relay: InputValidationError', () => {
     expect(text).toMatch(/Hint: Read takes required file_path \(string\); optional limit \(integer\)\./);
     expect(text).toMatch(/`fil_path` is not a parameter; did you mean `file_path`\?/);
   });
+
+  it('reads kodact`s schema errors, which carry no InputValidationError prefix', () => {
+    const [missing] = toolMessages(exchange('t1', 'Read', { fil_path: 'a' },
+      '<tool_use_error>The required parameter `file_path` is missing. The call has `fil_path`, which this tool does not take: did you mean `file_path`?</tool_use_error>'));
+    expect(missing).toMatch(/Hint: Read takes required file_path \(string\)/);
+    const [typed] = toolMessages(exchange('t2', 'Read', { file_path: 3 },
+      '<tool_use_error>The parameter `file_path` type is expected as `string` but provided as `number`</tool_use_error>'));
+    expect(typed).toMatch(/Hint: Read takes required file_path \(string\)/);
+  });
 });
 
 describe('relay: Edit old_string not found', () => {
@@ -201,6 +210,12 @@ describe('48a: the hint on a cut-off call says why it was refused', () => {
     expect(text).toContain('Hint: nothing was written to /w/a.ts: this call\'s arguments were cut off by the output token limit');
     expect(text).toContain('Write a first chunk, then extend it with Edit');
     expect(text).not.toMatch(/Write takes required/);
+  });
+
+  it('kodact`s wording for the same refusal gets the same hint', () => {
+    registry.recordCutOff('k1', { tool: 'Write', target: '/w/k.ts', finishReason: 'length' });
+    const [text] = messagesFor(exchange('k1', 'Write', { file_path: '/w/k.ts' }, '<tool_use_error>The required parameter `content` is missing</tool_use_error>'));
+    expect(text).toContain('Hint: nothing was written to /w/k.ts');
   });
 
   it('Bash cut by the token limit: nothing run', () => {

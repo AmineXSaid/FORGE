@@ -197,20 +197,21 @@ Done and proved:
   deny. 3/3 pass; all three fail on `kodact` from before K1/K2.
 - `test/hermesAgentE2E.spec.ts` on `kodact`: 4/4 pass.
 
-Not done: `test/cliGuardsE2E.spec.ts` on `kodact` fails 7 scenarios. These are KodAct's
-own guards, and phase 1 is not finished until they pass:
+Guards (`test/cliGuardsE2E.spec.ts` on `kodact`): **10 of 11 pass**. What closing the
+other six took:
 
-| Scenario | First cause found |
-| --- | --- |
-| a claim no tool call backs (SDK and CLI mode) | a Stop hook's `additionalContext` does not continue the turn (only `decision: block` does), and Stop input has no `last_assistant_message` |
-| an Edit whose `old_string` is not in the file | not yet diagnosed |
-| 48a: a cut-off Write is not run | not yet diagnosed (relay truncation signal on the OpenAI wire) |
-| 48b Alpha on a standard profile | not yet diagnosed (it reads the transcript under `~/.claude/projects`, which is phase 3 storage) |
-| the gateway reads only the start of the prompt | not yet diagnosed |
-| a model that repeats itself (one variant) | not yet diagnosed |
+| Scenario | Cause | Fix |
+| --- | --- | --- |
+| a claim no tool call backs (SDK and CLI mode) | a Stop hook's `additionalContext` did not continue the turn; Stop input had no `last_assistant_message` | KodAct: both, `engine::stop_hook_context_continues_the_turn_and_sees_the_reply` |
+| a model that repeats itself, CLI mode | KodAct ran only `type: "command"` hooks; the terminal's guards are HTTP hooks, so none ran and the run looped until killed (the memory exhaustion seen before) | KodAct: HTTP hooks, `e2e::http_hook_from_settings_blocks_a_tool_call` |
+| 48a: a cut-off Write is not run | the relay recognised only the reference CLI's `InputValidationError` prefix; kodact says "The required parameter `content` is missing" | relay: `SCHEMA_ERROR` in `errorHints.ts`, specs in `toolErrorHints.spec.ts` |
+| an Edit whose `old_string` is not in the file | kodact's Edit re-indents a tab/space mismatch and succeeds | spec: a truly absent `old_string`; kodact names the closest line itself |
+| the gateway reads only the start of the prompt | kodact's prompt is smaller; 4,096 reported tokens is not under half of it | spec: report 1,024 |
 
-The run also hit the container's memory limit when the scenarios ran together; run
-them one at a time (`-t`) until that is understood.
+Still failing: **48b Alpha**, only its transcript check. Every behaviour passes (rules on the
+first message, the loop note, the claim challenge, the corrected answer), but the check reads
+rows in the reference CLI's `~/.claude/projects` layout, which `kodact` does not write. That
+is phase 3 (K6, sessions and storage), and the assertion stays until then.
 
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 

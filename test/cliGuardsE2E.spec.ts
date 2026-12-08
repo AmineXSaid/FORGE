@@ -259,14 +259,16 @@ suite('small-model guards against the real CLI', () => {
       setup: (dir) => { file = path.join(dir, 'f.ts'); fs.writeFileSync(file, 'function f() {\n    return 1;\n}\n'); },
       reply: (n) => {
         if (n === 0) return { call: { name: 'Read', args: { file_path: file } } };
-        // Tab-indented: the file uses four spaces, so this is not in it.
-        if (n === 1) return { call: { name: 'Edit', args: { file_path: file, old_string: '\treturn 1;', new_string: '\treturn 2;' } } };
+        // Not in the file: line 2 returns 1. (A tab-for-spaces mismatch alone
+        // is not a failure on kodact: its Edit re-indents and succeeds.)
+        if (n === 1) return { call: { name: 'Edit', args: { file_path: file, old_string: '    return 7;', new_string: '    return 2;' } } };
         return { text: 'Stopping.' };
       },
     });
     const toolResults = JSON.stringify(out.requests.at(-1)?.messages ?? []);
     expect(toolResults).toContain('old_string must match the file exactly');
-    expect(toolResults).toMatch(/(near|at) line 2/);
+    // The relay's pointer, or kodact's own ("Closest match, lines 2-2").
+    expect(toolResults).toMatch(/(near|at) line 2|Closest match, lines 2-2/);
   }, 90_000);
 
   it('48a: a Write cut off by the token limit is not run, and the model is told why', async () => {
@@ -316,10 +318,8 @@ suite('small-model guards against the real CLI', () => {
       allowedTools: ['Read'],
       hooks: sdkHooks(guards),
     });
-    // UserPromptSubmit additionalContext reaches the model. Measured on
-    // 2.1.274: as "UserPromptSubmit hook additional context: …" in a context
-    // block, which the relay sends as a system message.
-    expect(JSON.stringify(out.requests[0].messages)).toContain('UserPromptSubmit hook additional context: ALPHA-RULES-E2E-MARKER');
+    // UserPromptSubmit additionalContext reaches the model with the first message.
+    expect(JSON.stringify(out.requests[0].messages)).toContain('ALPHA-RULES-E2E-MARKER: follow the Alpha rules.');
     const all = JSON.stringify(out.requests.map((r) => r.messages));
     expect(all).toContain('[KodAct check: loop — not a user message] Potential loop detected');
     expect(all).toContain('[KodAct check: claim — not a user message] Before you finish');
@@ -375,9 +375,11 @@ suite('small-model guards against the real CLI', () => {
   it('warns when the gateway reads only the start of the prompt', async () => {
     const out = await run({
       reply: () => ({ text: 'ok' }),
-      promptTokens: () => 4096,
+      // Well under half of what kodact sends (its system prompt and tools
+      // alone): the check is conservative and fires only below half.
+      promptTokens: () => 1024,
     });
-    expect(out.truncations[0]).toMatch(/processed only 4,096 of about/);
+    expect(out.truncations[0]).toMatch(/processed only 1,024 of about/);
   }, 90_000);
 
   // CLI mode ("Open KodAct in Terminal"): the same guards, reached by the CLI's

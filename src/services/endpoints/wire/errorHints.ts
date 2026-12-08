@@ -7,6 +7,7 @@
  *
  *   `No such tool available: X`        a tool name the CLI does not know
  *   `InputValidationError: …`           arguments that fail the tool's schema
+ *                                       (kodact: "The required parameter `x` is missing", …)
  *   `String to replace not found …`     an Edit whose old_string is not in the file
  *
  * They are exactly the errors a small model repeats, because none of them says
@@ -83,7 +84,7 @@ export class ErrorHinter {
       const count = (this.unknownSeen.get(unknown[1]) ?? 0) + 1;
       this.unknownSeen.set(unknown[1], count);
     }
-    const cut = /InputValidationError/.test(text) ? cutOffCall(toolUseId) : undefined;
+    const cut = SCHEMA_ERROR.test(text) ? cutOffCall(toolUseId) : undefined;
     let cutCount = 0;
     if (cut) {
       const seen = `${cut.tool}\0${cut.target}`;
@@ -98,7 +99,7 @@ export class ErrorHinter {
     let hint: string | undefined;
     if (cut) hint = cutOffHint(cut, cutCount);
     else if (unknown) hint = this.unknownToolHint(unknown[1]);
-    else if (/InputValidationError/.test(text)) hint = this.validationHint(toolUseId, text);
+    else if (SCHEMA_ERROR.test(text)) hint = this.validationHint(toolUseId, text);
     else if (/String to replace not found|String not found in file/.test(text)) hint = this.editHint(toolUseId);
 
     cache.set(key, hint ?? null);
@@ -169,6 +170,13 @@ export class ErrorHinter {
     return near ? `${generic} ${near}` : generic;
   }
 }
+
+/**
+ * A tool's arguments failed its schema: the CLI's `InputValidationError: …`, or
+ * kodact's own words for the same check (`validate_required` in kodact-tools),
+ * which carry no prefix.
+ */
+export const SCHEMA_ERROR = /InputValidationError|The required parameter `[^`]+` is missing|The parameter `[^`]+` type is expected|input must be a JSON object/;
 
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 

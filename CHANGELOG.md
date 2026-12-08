@@ -15,6 +15,15 @@ Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
   stem, its cube sending a trail of smaller cubes up and away. Drawn by
   `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
 
+### Alpha mode is removed
+
+The "/" menu's **Alpha mode** switch is gone, with everything behind it: the
+`set_alpha_mode` request, the `alphaMode` setting in `~/.kodact.json` (now
+ignored), the Alpha working rules, Alpha's 60-step cap for every model and its
+e2e scenarios. Guards still follow the endpoint profile's level: strict keeps
+its checks, working rules and 60-step cap. Cut-off tool calls are still never
+run.
+
 ### The backend is the KodAct CLI
 
 Conversations now run on `kodact`, not the `claude` binary. The extension

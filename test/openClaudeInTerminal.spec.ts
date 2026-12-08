@@ -528,7 +528,7 @@ describe('quoteArgument: a host-side path for the shell that reads it', () => {
 // both added by the host. `off` adds neither.
 describe('Open KodAct in Terminal: the small-model guards', () => {
   const RELAY = { KODACT_BASE_URL: 'http://127.0.0.1:9', KODACT_AUTH_TOKEN: 'relay-token' };
-  async function launch(profile: Record<string, unknown>, alpha = false) {
+  async function launch(profile: Record<string, unknown>) {
     vi.useFakeTimers();
     const sendText = vi.fn();
     const createTerminal = vi.fn(() => ({ dispose() {}, sendText, show() {}, shellIntegration: undefined }));
@@ -538,7 +538,6 @@ describe('Open KodAct in Terminal: the small-model guards', () => {
       terminalService: { createTerminal },
       endpointService: { getEnvironment: async () => RELAY, getStatus: () => ({ profile }) },
       configService: { getEnvironmentVariables: async () => ({}) },
-      agentService: { isAlphaMode: () => alpha },
     } as any;
     const w = vscode.window as any;
     for (const event of ['onDidEndTerminalShellExecution', 'onDidChangeTerminalShellIntegration', 'onDidCloseTerminal']) {
@@ -587,12 +586,6 @@ describe('Open KodAct in Terminal: the small-model guards', () => {
     expect(settings.spinnerVerbs.mode).toBe('replace');
     expect(JSON.stringify(settings)).not.toContain(env.KODACT_HOOK_TOKEN);
     expect(env).toMatchObject(RELAY);
-  });
-
-  it('48b: guards off but Alpha mode on starts the hook server', async () => {
-    const { env, settings } = await launch({ wire: 'openai', guards: 'off' }, true);
-    expect(env.KODACT_HOOK_TOKEN).toBeTruthy();
-    expect(settings.hooks.PostToolUse[0].hooks[0]).toMatchObject({ type: 'http' });
   });
 
   it('guards off: no hook token and no hooks, only the branding settings', async () => {

@@ -1,26 +1,17 @@
 /**
- * What the guards do, from two inputs: the endpoint profile's guard level and
- * the user's Alpha mode switch (`docs/backend-wiring/48-alpha-mode.md`, 48b).
- *
- * One table, read by every guard, so "Alpha off" provably equals what each
- * level did before Alpha existed (`test/guardPolicy.spec.ts` asserts the whole
- * level x alpha matrix).
+ * What the guards do, from the endpoint profile's guard level. One table,
+ * read by every guard (`test/guardPolicy.spec.ts` asserts it).
  *
  *   strict            every check, small-model thresholds, the 60-step cap and
- *                     the small-model rules. Alpha adds only its rules.
+ *                     the small-model rules.
  *   standard          hints, empty-answer nudge, a loose loop threshold (5).
  *   off               nothing.
- *   standard/off +    every check, with thresholds tuned for strong models: a
- *   Alpha             3-repeat cycle (its key includes the outcome, so a poll
- *                     with new output never trips it), a read-only reminder at
- *                     20 reads (Claude sends 4-6 reads per message exploring;
- *                     8 is a small-model value), and the 60-step cap.
  *
  * The repeat guard is not in the policy: the chat runs it at every level, and
  * the terminal hook server only when it runs at all.
  */
 import type { GuardLevel } from './levels';
-import { STRICT_MAX_TURNS, thresholdsFor, type LoopThresholds } from './loopGuard';
+import { thresholdsFor, type LoopThresholds } from './loopGuard';
 
 export interface GuardPolicy {
   /** Failure hints on a failed tool (`failureHints.ts`). */
@@ -37,23 +28,11 @@ export interface GuardPolicy {
   stepCap: number | undefined;
   /** `resources/endpoint-rules/_small-models.md` in the system prompt. */
   smallModelRules: boolean;
-  /** `resources/endpoint-rules/_alpha.md`. */
-  alphaRules: boolean;
 }
 
-/** Read-only calls in a row before the reminder, under Alpha on a non-strict profile. */
-export const ALPHA_READ_ONLY_STREAK = 20;
-
-/** Alpha's thresholds on a profile that is not `strict`. */
-export const ALPHA_THRESHOLDS: LoopThresholds = {
-  repeats: 3,
-  readOnlyStreak: ALPHA_READ_ONLY_STREAK,
-  maxTurns: STRICT_MAX_TURNS,
-};
-
-export function guardPolicy(level: GuardLevel, alpha: boolean): GuardPolicy {
-  if (level === 'strict' || alpha) {
-    const loop = level === 'strict' ? thresholdsFor('strict') : ALPHA_THRESHOLDS;
+export function guardPolicy(level: GuardLevel): GuardPolicy {
+  if (level === 'strict') {
+    const loop = thresholdsFor('strict');
     return {
       hints: true,
       emptyAnswer: true,
@@ -61,8 +40,7 @@ export function guardPolicy(level: GuardLevel, alpha: boolean): GuardPolicy {
       editDiagnostics: true,
       loop,
       stepCap: loop?.maxTurns,
-      smallModelRules: level === 'strict',
-      alphaRules: alpha,
+      smallModelRules: true,
     };
   }
   const on = level === 'standard';
@@ -74,6 +52,5 @@ export function guardPolicy(level: GuardLevel, alpha: boolean): GuardPolicy {
     loop: thresholdsFor(level),
     stepCap: undefined,
     smallModelRules: false,
-    alphaRules: false,
   };
 }

@@ -1052,23 +1052,8 @@ The card is KodAct's own, in the Monad register:
   - a hairline input and one inverted round send pill.
 
 
-## 2026-10-06: Alpha mode (step 48b)
+## 2026-10-06: Alpha mode (step 48b), removed
 
-Added to scope by the user on 2026-10-06 (`docs/backend-wiring/48-alpha-mode.md`).
-Neither surface exists in the official extension, so both are KodAct-only rows.
-
-| # | What | Official | KodAct | Where |
-| --- | --- | --- | --- | --- |
-| 58 | "/" menu, Model section | model, effort-level, toggle-thinking, fast mode; no Alpha mode | an **Alpha mode** row, last in Model (after every id the official Model-section sort knows, so the official sequence stays whole): label "Alpha mode", description "Stricter checks and working rules for any model", trailing toggle, `keepMenuOpen`. It sends `set_alpha_mode {enabled}` and is built from the official row (the same `commandItem` markup and `ToggleSwitch` the Thinking and Focus view rows use), so the oracle should see no new structural row | `ButtonArea.vue` (`toggle-alpha`), `test/commandMenuModelRows.spec.ts` |
-| 59 | Transcript: a guard sent the model back | nothing: hook `additionalContext` is never shown in the chat | one muted tip row per send-back ("Checking the summary against what was actually done…", "The last edit introduced N error(s); sent back to fix them…", …), live (`kodact_guard_note`) and on reload (from the transcript's `hook_additional_context`). Markup copies `LLMErrorBlock` (a wrapper, an icon span, a message span) with KodAct's own `SearchIcon` and `--kodact-text-muted`; hidden in Focus view like every tip row. Expected oracle reading: the official elements clean, plus the note's own KodAct-only elements (`.kodact-note-block`, `.kodact-note-icon` and its `svg`/`path`, `.kodact-note-message`: up to 5) as diffs | `blocks/KodActNoteBlock.vue`, `shared/guardNotes.ts`, `core/Session.ts`, `ClaudeSessionService.guardNotesFrom` |
-
-**Not measured.** The official `webview/index.css` is not in the container this
-was built in (`../Real_Claude_Code_VSCODE_extension_files` is absent), so
-`probe-oracle.js` did not run on either window and `drive-all.mjs
---write-baseline` was not run. The rows were clicked in the harness
-(`--no-oracle`, results in `docs/backend-wiring/results/48-alpha-mode-drive.md`).
-Run the oracle on "/" menu and on the transcript with a seeded note
-(`window.__kodactGuardNote('edit-errors','1')`), then write the baseline.
-
-The official bundle was also not available to check how it renders hook
-additional context (rule 1), so the note uses the existing tip-row path.
+Rows 58 (the "/" menu's Alpha mode row) and 59 (guard notes in the transcript)
+were added for Alpha mode. The user removed Alpha mode on 2026-12-08: row 58 is
+gone; the guard notes (59) stay, since every guard level sends them.

@@ -193,9 +193,9 @@ describe('read-only streak (strict)', () => {
   });
 });
 
-describe('48b: thresholds argument, per-agent state, writes', () => {
-  const alpha = { repeats: 3, readOnlyStreak: 20, maxTurns: 60 };
-  const r = (g: LoopGuard, file: string, agent?: string, thresholds: any = alpha) =>
+describe('thresholds argument, per-agent state, writes', () => {
+  const loose = { repeats: 3, readOnlyStreak: 20, maxTurns: 60 };
+  const r = (g: LoopGuard, file: string, agent?: string, thresholds: any = loose) =>
     g.record('s', thresholds, 'Read', { file_path: file }, `content of ${file}`, agent);
 
   it('takes thresholds as well as the old level string', () => {
@@ -207,7 +207,7 @@ describe('48b: thresholds argument, per-agent state, writes', () => {
     expect(old.record('one', 'strict', 'Read', { file_path: 'a' }, 'x').action).toBe('nudge');
   });
 
-  it('Alpha on a non-strict profile reminds at 20 reads, not 8', () => {
+  it('a readOnlyStreak of 20 reminds at 20 reads, not 8', () => {
     const g = new LoopGuard();
     const verdicts = Array.from({ length: 25 }, (_, i) => r(g, `f${i}`));
     expect(verdicts.map((v) => v.action).indexOf('nudge')).toBe(19);
@@ -243,9 +243,9 @@ describe('48b: thresholds argument, per-agent state, writes', () => {
   it('`cat > a.ts <<EOF` counts as a change and resets the streak', () => {
     const g = new LoopGuard();
     for (let i = 0; i < 19; i++) r(g, `f${i}`);
-    g.record('s', alpha, 'Bash', { command: 'cat > a.ts <<EOF\nx\nEOF' }, 'ok');
+    g.record('s', loose, 'Bash', { command: 'cat > a.ts <<EOF\nx\nEOF' }, 'ok');
     expect(r(g, 'f19').action).toBe('none');
     // A read-only shell command that only discards its output is still a read.
-    g.record('s', alpha, 'Bash', { command: 'ls > /dev/null' }, 'ok');
+    g.record('s', loose, 'Bash', { command: 'ls > /dev/null' }, 'ok');
   });
 });

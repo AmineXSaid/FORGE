@@ -162,19 +162,6 @@ const SLASH_ROWS = [
   { label: 'Thinking', request: 'set_thinking_level', keepOpen: true },
   // The two rows that launch a terminal: paused, they are greyed and send nothing; live, they launch.
   { label: 'Toggle fast mode', optional: true, terminal: 'bottom' },
-  // 48b, KodAct-only (divergence #58): the last Model row. Sends set_alpha_mode
-  // with the flipped value, keeps the menu open, and the toggle shows on.
-  {
-    label: 'Alpha mode',
-    request: 'set_alpha_mode',
-    field: ['enabled', true],
-    keepOpen: true,
-    check: async () => {
-      const on = await page.eval(`return [...document.querySelectorAll('.fg-commandmenu__commandItem')].find(r => r.textContent.includes('Alpha mode'))?.querySelector('.fg-toggle__trackOn') != null`);
-      const persisted = await page.eval(`return window.__kodactAlphaMode.enabled`);
-      return { ok: on && persisted === true, effect: `toggle ${on ? 'on' : 'off'}; host state ${persisted}` };
-    },
-  },
   { label: 'Output styles', request: 'get_output_style', check: async () => ({ ok: await exists('[class*="fg-stylewizard__"], [class*="fg-outputstyle__"]'), effect: 'output style picker open' }), after: escape },
   { label: 'MCP servers', request: 'open_kodact_settings', field: ['tab', 'mcp-servers'] },
   { label: 'Hooks', request: 'open_kodact_settings', field: ['tab', 'hooks'] },

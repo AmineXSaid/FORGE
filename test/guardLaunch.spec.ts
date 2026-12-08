@@ -1,5 +1,5 @@
 /**
- * 48b: what a launch puts in place under Alpha mode. The real
+ * What a launch puts in place for the small-model guards. The real
  * `ClaudeSdkService.query()` builds its options; the SDK's `query` is mocked
  * to capture them, so nothing is spawned.
  */
@@ -40,9 +40,8 @@ function service(profile: Record<string, unknown> | undefined) {
     return s;
 }
 
-async function launch(profile: Record<string, unknown> | undefined, alpha: boolean) {
+async function launch(profile: Record<string, unknown> | undefined) {
     captured.length = 0;
-    const launched = vi.fn();
     await service(profile).query({
         inputStream: new AsyncStream(),
         resume: null,
@@ -50,39 +49,27 @@ async function launch(profile: Record<string, unknown> | undefined, alpha: boole
         model: null,
         cwd: ROOT,
         permissionMode: 'default',
-        alphaMode: () => alpha,
-        onLaunched: launched,
     });
-    return { options: captured[0], launched };
+    return { options: captured[0] };
 }
 
-describe('48b: Alpha at launch', () => {
+describe('guards at launch', () => {
     beforeEach(() => captured.splice(0));
 
-    it('Alpha on, Claude (no profile): _alpha.md in systemPrompt.append, maxTurns 60', async () => {
-        const { options, launched } = await launch(undefined, true);
-        expect(options.systemPrompt.append).toContain('# Alpha mode: working rules');
-        expect(options.maxTurns).toBe(60);
-        expect(launched).toHaveBeenCalledWith({ maxTurns: 60, alphaRules: true });
-    });
-
-    it('Alpha off, Claude: neither (as before Alpha)', async () => {
-        const { options, launched } = await launch(undefined, false);
-        expect(options.systemPrompt.append).not.toContain('Alpha mode');
+    it('no profile: no small-model rules and no step cap', async () => {
+        const { options } = await launch(undefined);
+        expect(options.systemPrompt.append).not.toContain('# Working rules');
         expect(options.maxTurns).toBeUndefined();
-        expect(launched).toHaveBeenCalledWith({ maxTurns: undefined, alphaRules: false });
     });
 
-    it('strict + Alpha: the small-model rules, then the Alpha rules after them', async () => {
-        const { options } = await launch({ name: 'gw', wire: 'openai', baseUrl: 'http://127.0.0.1:1/v1', model: 'm' }, true);
-        const append: string = options.systemPrompt.append;
-        expect(append.indexOf('# Working rules')).toBeGreaterThan(-1);
-        expect(append.indexOf('# Alpha mode: working rules')).toBeGreaterThan(append.indexOf('# Working rules'));
+    it('strict (an endpoint profile): the small-model rules and maxTurns 60', async () => {
+        const { options } = await launch({ name: 'gw', wire: 'openai', baseUrl: 'http://127.0.0.1:1/v1', model: 'm' });
+        expect(options.systemPrompt.append).toContain('# Working rules');
         expect(options.maxTurns).toBe(60);
     });
 
-    it('wires a SessionStart hook (resume and compaction)', async () => {
-        const { options } = await launch(undefined, true);
+    it('wires a SessionStart hook (resume)', async () => {
+        const { options } = await launch(undefined);
         expect(options.hooks.SessionStart).toHaveLength(1);
     });
 });

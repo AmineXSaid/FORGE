@@ -135,7 +135,7 @@ describe('48b ship gate: the claim challenge holds up on honest reports', () => 
     return gate;
   };
 
-  it('an honest Alpha report with Remaining items and "Tests: not run" is not challenged', () => {
+  it('an honest report with Remaining items and "Tests: not run" is not challenged', () => {
     const gate = fresh();
     gate.recordCall(S, 'Edit', { file_path: '/repo/src/a.ts', old_string: 'x', new_string: 'y' }, true);
     const report = [

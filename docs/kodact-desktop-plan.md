@@ -299,7 +299,7 @@ Bundle facts used below:
 | KodAct needs | KodAct at `956d19a` | Effect if switched today |
 | --- | --- | --- |
 | `--thinking`, `--thinking-display`, `--max-thinking-tokens`, `--await-initialize` | Not among its flags (`KodAct:crates/kodact-cli/src/args.rs`) | The launch fails on argument parsing |
-| `initialize` carrying SDK callback hooks | `partial`: "SDK callback hooks and SDK MCP servers in `initialize` are not supported yet" | KodAct's guards (`ClaudeSdkService.ts:508-668`) never run, Alpha mode included |
+| `initialize` carrying SDK callback hooks | `partial`: "SDK callback hooks and SDK MCP servers in `initialize` are not supported yet" | KodAct's guards (`ClaudeSdkService.ts:508-668`) never run |
 | `apply_flag_settings`, `get_settings`, `update_settings`, `list_permission_rules`, `stop_task`, `mcp_set_servers` (KodAct's `applyFlagSettings` ×4, `getSettings` ×3, `updateSettings`, `listPermissionRules` ×2, `stopTask` ×3, `setMcpServers` ×3 call sites) | Answered with `unsupported control request` (`KodAct:crates/kodact-cli/src/host.rs:250`) | Effort, Ultracode, the permission-rule menu, stopping subagents and MCP edits fail |
 | `can_use_tool`, `interrupt`, `set_permission_mode`, `set_model`, `set_max_thinking_tokens`, `mcp_status`, `rewind_files` | `done` | Work, subject to an observed fixture |
 | Sessions in `~/.claude/projects` | `%LOCALAPPDATA%\kodact\projects` on Windows (`KodAct:crates/kodact-config/src/lib.rs:35-41`, `crates/kodact-session/src/store.rs:66`) | The sessions list, fork and rename see none of KodAct's sessions |

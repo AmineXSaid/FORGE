@@ -46,11 +46,6 @@ export interface GuardHookDeps {
   /** The guard level now; read on every call, so a profile switch applies at once. */
   level(): GuardLevel;
   /**
-   * The user's Alpha mode switch now (48b); read on every call, so a toggle
-   * applies from the next tool call, mid-turn included. Absent: off.
-   */
-  alpha?(): boolean;
-  /**
    * Model turns used since the user last spoke, from the host's own counter
    * (`ClaudeAgentService`). Feeds the wrap-up nudge before the step cap.
    * Absent: this hook set's own step count (the terminal).
@@ -61,16 +56,6 @@ export interface GuardHookDeps {
    * a one-line note. The model-facing text carries `guardMarker(kind)`.
    */
   onNote?(kind: GuardNoteKind, detail?: string): void;
-  /**
-   * The Alpha working rules' text (`_alpha.md`), for delivery into a running
-   * conversation on the next user message. Absent: no rules from the hooks
-   * (the terminal passes no system prompt text at all).
-   */
-  alphaRules?(): string | undefined;
-  /** The line that retracts the rules once the switch goes off. */
-  alphaRulesOff?: string;
-  /** This process was launched with the Alpha rules in its system prompt. */
-  rulesInSystemPrompt?: boolean;
   log(line: string): void;
   /** Told when a guard ends the turn, to show the user why. */
   onStop(message: string): void;
@@ -100,12 +85,11 @@ const CONTINUE: SyncHookJSONOutput = { continue: true };
 /** Steps left when the wrap-up nudge is given. */
 export const STEP_BUDGET_WARNING = 10;
 
-export function stepCapMessage(steps: number, alpha = false): string {
-  return alpha
-    ? `KodAct stopped this turn at Alpha mode's step limit (${steps} steps). ` +
-        `Ask it to summarise what is done and what is left, or say "continue" to give it another round.`
-    : `KodAct stopped this turn at its step limit (${steps} steps) so a small model cannot run forever. ` +
-        `Ask it to summarise what is done and what is left, or say "continue" to give it another round.`;
+export function stepCapMessage(steps: number): string {
+  return (
+    `KodAct stopped this turn at its step limit (${steps} steps) so a small model cannot run forever. ` +
+    `Ask it to summarise what is done and what is left, or say "continue" to give it another round.`
+  );
 }
 
 /** The wrap-up nudge, `STEP_BUDGET_WARNING` steps before the cap. */
@@ -130,20 +114,12 @@ export function createGuardHooks(deps: GuardHookDeps) {
   /** Sessions already given the wrap-up nudge this turn. */
   const budgetNudged = new Set<string>();
   const sid = (input: GuardHookInput) => input.session_id ?? 'default';
-  const alphaOn = () => deps.alpha?.() ?? false;
-  /**
-   * Where the Alpha rules stand in each conversation: in the system prompt
-   * (launched with Alpha on), delivered as context, or needed. History rules
-   * can be summarised away by a compaction; system-prompt rules cannot.
-   */
-  const rulesState = new Map<string, 'in-system-prompt' | 'delivered' | 'needed'>();
-  const rulesFor = (id: string) => rulesState.get(id) ?? (deps.rulesInSystemPrompt ? 'in-system-prompt' : 'needed');
   /** A guard message for the model, marked as KodAct's, and the host told. */
   const mark = (kind: GuardNoteKind, text: string, detail?: string): string => {
     deps.onNote?.(kind, detail);
     return `${guardMarker(kind)} ${text}`;
   };
-  const policy = (): GuardPolicy => guardPolicy(deps.level(), alphaOn());
+  const policy = (): GuardPolicy => guardPolicy(deps.level());
   /** A result came back: the next PreToolUse is a new model turn. */
   const resultArrived = (input: GuardHookInput) => {
     const s = steps.get(sid(input));
@@ -247,9 +223,7 @@ export function createGuardHooks(deps: GuardHookDeps) {
 
     /**
      * The user has spoken: counts for the previous turn no longer apply. A
-     * 'system' continuation is the same turn. Also where the Alpha rules reach
-     * a running conversation: once when the switch is on and the rules are not
-     * there yet, and one retraction line when it goes off.
+     * 'system' continuation is the same turn.
      */
     async userPromptSubmit(input: GuardHookInput): Promise<SyncHookJSONOutput> {
       if (input.hook_event_name !== 'UserPromptSubmit' || input.source === 'system') return CONTINUE;
@@ -259,31 +233,13 @@ export function createGuardHooks(deps: GuardHookDeps) {
       gate.beginTurn(id);
       steps.delete(id);
       budgetNudged.delete(id);
-      if (!deps.alphaRules) return CONTINUE;
-      const state = rulesFor(id);
-      let context: string | undefined;
-      if (alphaOn() && state === 'needed') {
-        context = deps.alphaRules();
-        if (context) rulesState.set(id, 'delivered');
-      } else if (!alphaOn() && state !== 'needed') {
-        context = deps.alphaRulesOff;
-        rulesState.set(id, 'needed');
-      }
-      if (!context) return CONTINUE;
-      deps.log(`[AlphaRules] ${alphaOn() ? 'delivered the Alpha rules' : 'retracted the Alpha rules'} on the next message`);
-      return { continue: true, hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: context } };
+      return CONTINUE;
     },
 
-    /** A resumed session: the claim check has none of its earlier calls (`stopGate.ts`). */
-    /**
-     * SessionStart. A resumed session: the claim check has none of its
-     * earlier calls (`stopGate.ts`). A compaction: rules delivered as history
-     * may have been summarised away, so they go again on the next message.
-     */
+    /** SessionStart. A resumed session: the claim check has none of its earlier calls (`stopGate.ts`). */
     async sessionStart(input: GuardHookInput): Promise<SyncHookJSONOutput> {
       if (input.hook_event_name !== 'SessionStart') return CONTINUE;
       if (input.source === 'resume') gate.markResumed(sid(input));
-      if (input.source === 'compact' && rulesFor(sid(input)) === 'delivered') rulesState.set(sid(input), 'needed');
       return CONTINUE;
     },
 
@@ -365,7 +321,7 @@ export function createGuardHooks(deps: GuardHookDeps) {
       state.count += 1;
       state.awaitingResult = true;
       if (state.count <= cap) return CONTINUE;
-      const message = stepCapMessage(state.count, alphaOn());
+      const message = stepCapMessage(state.count);
       deps.log(`[StepCap] stopped after ${state.count} steps`);
       deps.onStop(message);
       return { continue: false, stopReason: message };
@@ -376,8 +332,8 @@ export function createGuardHooks(deps: GuardHookDeps) {
      * the SDK's order, merged. A deny or a stop wins; additional context joins.
      */
     async handle(input: GuardHookInput): Promise<SyncHookJSONOutput> {
-      // The terminal at `off` with Alpha off runs nothing, as before Alpha.
-      if (deps.level() === 'off' && !alphaOn()) return CONTINUE;
+      // The terminal at `off` runs nothing.
+      if (deps.level() === 'off') return CONTINUE;
       switch (input.hook_event_name) {
         case 'PreToolUse':
           return merge('PreToolUse', [await hooks.preEdit(input), await hooks.preToolUse(input), hooks.countStep(input)]);

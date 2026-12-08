@@ -52,8 +52,8 @@ export const TEST_COMMAND = new RegExp(
 
 /**
  * Lines that are not claims of finished work: what is still open, what is
- * not done, what happened before this session. The Alpha report template asks
- * for a Remaining section and "Tests: not run"; both read as claims to the
+ * not done, what happened before this session. A report that lists a Remaining
+ * section and "Tests: not run"; both read as claims to the
  * badge's regexes, and challenging an honest report trains the model to drop
  * those sections.
  */
@@ -214,7 +214,7 @@ export class StopGate {
       );
     }
 
-    // The claim challenge runs under `strict` or Alpha (the policy); otherwise
+    // The claim challenge runs under `strict` (the policy); otherwise
     // Claude's own summaries are left to the webview's badge.
     if (!claimChallenge || state.claimChallenged) return undefined;
     // No evidence store, no challenge: a resumed session's earlier calls are

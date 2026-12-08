@@ -142,8 +142,6 @@ import type {
     CreateOutputStyleRequest,
     SetFocusViewRequest,
     SetFocusViewResponse,
-    SetAlphaModeRequest,
-    SetAlphaModeResponse,
     OpenKodActSettingsRequest,
     OpenConfigRequest,
     OpenHelpRequest,
@@ -298,10 +296,8 @@ export interface Channel {
     pendingInputs?: Set<string>;
     /** The `endpointGeneration` this channel was launched under. */
     generation?: number;
-    /** 48b: model turns since the user last spoke, and the launch's own cap (`turnCounter.ts`). */
+    /** Model turns since the user last spoke (`turnCounter.ts`). */
     turnCount?: TurnCount;
-    /** 48b: launched with the Alpha rules in its system prompt. */
-    launchedAlpha?: boolean;
     /** The session's working directory (the official channel's `cwd`): where rule edits run. */
     cwd?: string;
     /**
@@ -388,12 +384,6 @@ export interface IClaudeAgentService {
     ): Promise<SideQuestionResponse>;
 
     readonly _serviceBrand: undefined;
-
-    /**
-     * Alpha mode now (48b), synchronously: the guard hooks read it on every
-     * call, the terminal's hook server included.
-     */
-    isAlphaMode(): boolean;
 
     /**
      * 设置 Transport
@@ -645,10 +635,6 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * 启动消息循环
      */
     start(): void {
-        // Alpha mode's cached value, read once from `~/.kodact.json`; the
-        // guard hooks need it synchronously on every call.
-        void this.loadAlphaMode();
-
         // 启动消息循环
         this.readFromClient().catch((error) =>
             this.logService.error(`[ClaudeAgentService] the webview message loop stopped: ${error}`));
@@ -1012,9 +998,8 @@ export class ClaudeAgentService implements IClaudeAgentService {
             // stderr 致命错误去重（同一 channel 3s 内不重复推送）
             let lastStderrErrorTime = 0;
             const STDERR_ERROR_DEBOUNCE_MS = 3000;
-            // 48b: the host's step count for this channel, and what its launch set.
+            // The host's step count for this channel.
             const turnCount: TurnCount = { turns: 0 };
-            let launchedAlpha = false;
 
             const query = await this.spawnClaude(
                 inputStream,
@@ -1103,16 +1088,11 @@ export class ClaudeAgentService implements IClaudeAgentService {
                     });
                 },
                 {
-                    alphaMode: () => this.isAlphaMode(),
                     // A guard sent the model back: one muted line in the chat (48b).
                     onGuardNote: (kind, detail) => {
                         this.sendToClient({ type: "kodact_guard_note", channelId, kind, ...(detail !== undefined ? { detail } : {}) });
                     },
                     turnsUsed: () => turnCount.turns,
-                    onLaunched: ({ maxTurns, alphaRules }) => {
-                        turnCount.launchMaxTurns = maxTurns;
-                        launchedAlpha = alphaRules;
-                    },
                 }
             );
             this.logService.info('  ✓ spawnClaude() done; query created');
@@ -1127,8 +1107,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 sessionId: resume ?? undefined,
                 permissionMode: typeof permissionMode === 'string' ? permissionMode : undefined,
                 generation: launchGeneration,
-                turnCount,
-                launchedAlpha
+                turnCount
             });
             this.watchdog.open(channelId);
             this.watchdog.start();
@@ -1180,27 +1159,13 @@ export class ClaudeAgentService implements IClaudeAgentService {
                             this.sendToClient({
                                 type: "sdk_error",
                                 channelId,
-                                error: stepCapMessage(message.num_turns, launchedAlpha || this.isAlphaMode()),
+                                error: stepCapMessage(message.num_turns),
                                 statusCode: "",
                                 errorType: "kodact_turn_cap",
                             });
                         }
 
-                        // 48b: Alpha switched on after this process launched
-                        // without `maxTurns`. The host's own count stands in,
-                        // so a running conversation is capped without a relaunch.
-                        if (countTurn(turnCount, message, this.isAlphaMode())) {
-                            this.logService.info(`[StepCap] channel ${channelId}: ${turnCount.turns} model turns under Alpha; interrupting`);
-                            this.sendToClient({
-                                type: "sdk_error",
-                                channelId,
-                                error: stepCapMessage(turnCount.turns, true),
-                                statusCode: "",
-                                errorType: "kodact_turn_cap",
-                            });
-                            void query.interrupt().catch((error: unknown) =>
-                                this.logService.warn(`[StepCap] interrupt failed on ${channelId}: ${error}`));
-                        }
+                        countTurn(turnCount, message);
 
                         this.sendToClient({
                             type: "io_message",
@@ -1418,7 +1383,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
         thinking: ThinkingConfig,
         onStderrError?: SdkQueryParams['onStderrError'],
         onGuardStop?: SdkQueryParams['onGuardStop'],
-        extras?: Pick<SdkQueryParams, 'alphaMode' | 'onGuardNote' | 'turnsUsed' | 'onLaunched'>
+        extras?: Pick<SdkQueryParams, 'onGuardNote' | 'turnsUsed'>
     ): Promise<Query> {
         return this.sdkService.query({
             inputStream,
@@ -1472,7 +1437,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
         // 用户消息加入输入流
         if (message.type === "user") {
             channel.used = true;
-            // 48b: the user spoke, so the host's step count starts again.
+            // The user spoke, so the host's step count starts again.
             if (channel.turnCount) resetTurns(channel.turnCount);
             noteInputSent(channel, message as SDKUserMessage);
             channel.in.enqueue(message as SDKUserMessage);
@@ -1876,8 +1841,6 @@ export class ClaudeAgentService implements IClaudeAgentService {
                 return this.setFocusView((request as SetFocusViewRequest).enabled);
 
             // 48b, KodAct-only. Window-wide like Focus view.
-            case "set_alpha_mode":
-                return this.setAlphaMode((request as SetAlphaModeRequest).enabled);
 
             case "get_session_request":
                 return handleGetSession(request, this.handlerContext);
@@ -2932,48 +2895,6 @@ export class ClaudeAgentService implements IClaudeAgentService {
                     this.logService.error(`Failed to push focus view to channel ${channelId}: ${error}`)
                 );
         }
-    }
-
-    // ------------------------------------------------------------------------
-    // 48b: Alpha mode
-    // ------------------------------------------------------------------------
-
-    /** The persisted switch, cached for the hooks' synchronous reads. */
-    private alphaMode = false;
-
-    isAlphaMode(): boolean {
-        return this.alphaMode;
-    }
-
-    private async loadAlphaMode(): Promise<void> {
-        try {
-            this.alphaMode = (await this.configService.getExtensionConfig()).alphaMode === true;
-        } catch (error) {
-            this.logService.warn(`[alphaMode] could not read ~/.kodact.json: ${error}`);
-        }
-    }
-
-    /**
-     * Built like `setFocusView`: persist, cache, broadcast. Unlike it, nothing
-     * is pushed into the running CLI and no channel is closed or relaunched --
-     * a relaunch would kill background shells and subagents and drop the
-     * session flag layer. The hooks read the switch on every call; the rules
-     * and the step cap follow from the next message (48-alpha-mode.md §3).
-     *
-     * B3: one boolean, refused before anything is written otherwise.
-     */
-    async setAlphaMode(enabled: unknown): Promise<SetAlphaModeResponse> {
-        if (typeof enabled !== 'boolean') throw new Error('set_alpha_mode: enabled must be a boolean');
-        await this.configService.updateExtensionConfig('alphaMode', enabled);
-        this.alphaMode = enabled;
-        this.webViewService.postMessage({
-            type: 'request',
-            channelId: '',
-            requestId: `alpha-mode-${Date.now()}`,
-            request: { type: 'extension_config_changed', key: 'alphaMode', value: enabled },
-        });
-        this.logService.info(`[alphaMode] ${enabled ? 'on' : 'off'}`);
-        return { type: "set_alpha_mode_response" };
     }
 
     /** The official `withChannel` for a channel that is already open. */

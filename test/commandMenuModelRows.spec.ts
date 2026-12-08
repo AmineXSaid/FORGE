@@ -1,12 +1,9 @@
 /**
- * 48b: the "/" menu Model section, with KodAct's Alpha mode row.
+ * The "/" menu Model section: the official rows only.
  *
  * The official Model section is model, effort-level, toggle-thinking and the
- * fast-mode row, in that order (the official Model-section sort). Alpha mode is
- * KodAct-only (divergence #58) and must be the last Model row, so it never
- * splits the official sequence. The order is checked on the rows as the source
- * lists them, *before* KodAct-only rows are filtered out, so a reorder that puts
- * Alpha in the middle cannot hide.
+ * fast-mode row, in that order (the official Model-section sort). KodAct adds
+ * no row of its own there: Alpha mode was removed.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -38,16 +35,9 @@ describe('the "/" menu Model section', () => {
         expect(ids.slice(firstOfficial, firstOfficial + OFFICIAL.length)).toEqual(OFFICIAL);
     });
 
-    it('puts Alpha mode last, as the only KodAct-only Model row', () => {
-        expect(ids.at(-1)).toBe('toggle-alpha');
-        expect(ids.filter((id) => !OFFICIAL.includes(id))).toEqual(['toggle-alpha']);
-    });
-
-    it('is a toggle that keeps the menu open, with its copy', () => {
+    it('has no KodAct-only row, and no Alpha mode', () => {
+        expect(ids.filter((id) => !OFFICIAL.includes(id))).toEqual([]);
         const source = readFileSync(BUTTON_AREA, 'utf8');
-        expect(source).toContain(
-            "{ id: 'toggle-alpha', label: 'Alpha mode', description: 'Stricter checks and working rules for any model', section: 'Model', trailing: 'toggle', isOn: props.alphaModeEnabled, keepMenuOpen: true }",
-        );
-        expect(source).toContain("case 'toggle-alpha': return emit('alphaToggle')");
+        expect(source).not.toMatch(/toggle-alpha|alphaToggle|Alpha mode/);
     });
 });

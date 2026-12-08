@@ -247,11 +247,6 @@ export interface InitResponse {
          * file, which is where every other KodAct-owned preference lives. Step 30.
          */
         focusViewEnabled?: boolean;
-        /**
-         * Alpha mode (48b): KodAct-only, global, kept in `~/.kodact.json` beside
-         * `focusView`. No official counterpart.
-         */
-        alphaModeEnabled?: boolean;
     };
 }
 
@@ -1119,22 +1114,6 @@ export interface SetFocusViewRequest {
 
 export interface SetFocusViewResponse {
     type: "set_focus_view_response";
-}
-
-/**
- * Alpha mode (48b), KodAct-only: there is no official request. Shaped like
- * `set_focus_view`, and handled the same way -- persist to `~/.kodact.json`,
- * update the host's cache, broadcast `extension_config_changed` -- except that
- * nothing is pushed into the running CLI: the guard hooks read the switch on
- * every call, and no channel is relaunched (`docs/backend-wiring/48-alpha-mode.md`).
- */
-export interface SetAlphaModeRequest {
-    type: "set_alpha_mode";
-    enabled: boolean;
-}
-
-export interface SetAlphaModeResponse {
-    type: "set_alpha_mode_response";
 }
 
 /**
@@ -2392,7 +2371,6 @@ export type WebViewRequest =
     | GetOutputStyleLocationsRequest
     | CreateOutputStyleRequest
     | SetFocusViewRequest
-    | SetAlphaModeRequest
     | OpenKodActSettingsRequest
     | OpenConfigRequest
     | OpenHelpRequest
@@ -2486,7 +2464,6 @@ export type WebViewRequestResponse =
     | GetOutputStyleLocationsResponse
     | CreateOutputStyleResponse
     | SetFocusViewResponse
-    | SetAlphaModeResponse
     | OpenKodActSettingsResponse
     | OpenConfigResponse
     | OpenHelpResponse

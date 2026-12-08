@@ -178,22 +178,6 @@ suite('small-model guards against the real CLI', () => {
     };
   }
 
-  /** Every transcript row the CLI wrote under the run's home. */
-  function transcriptRows(dir: string): any[] {
-    const projects = path.join(dir, '.claude', 'projects');
-    if (!fs.existsSync(projects)) return [];
-    const rows: any[] = [];
-    for (const p of fs.readdirSync(projects)) {
-      for (const f of fs.readdirSync(path.join(projects, p))) {
-        if (!f.endsWith('.jsonl')) continue;
-        for (const line of fs.readFileSync(path.join(projects, p, f), 'utf8').split('\n')) {
-          if (line.trim()) rows.push(JSON.parse(line));
-        }
-      }
-    }
-    return rows;
-  }
-
   it('runs a tool call the model wrote as text, with its name and argument repaired', async () => {
     const out = await run({
       reply: (n) => n === 0
@@ -291,53 +275,6 @@ suite('small-model guards against the real CLI', () => {
     expect(results).toContain('nothing was written to');
     expect(results).toContain('cut off by the output token limit');
     expect(out.logs.some((l) => l.includes('arguments were cut off; kept 1 complete field(s)'))).toBe(true);
-  }, 90_000);
-
-  it('48b Alpha on a standard profile: rules on the first message, a loop note, a claim challenge, all marked in the transcript', async () => {
-    let file = '';
-    const notes: string[] = [];
-    const guards = createGuardHooks({
-      level: () => 'standard',
-      alpha: () => true,
-      log: () => {},
-      onStop: () => {},
-      onNote: (kind) => notes.push(kind),
-      alphaRules: () => 'ALPHA-RULES-E2E-MARKER: follow the Alpha rules.',
-      alphaRulesOff: 'Alpha mode is off.',
-      state: { loop: new LoopGuard(), repeat: new RepeatGuard(), hints: new FailureHints(), gate: new StopGate() },
-    });
-    const out = await run({
-      setup: (dir) => { file = path.join(dir, 'a.txt'); fs.writeFileSync(file, 'hello\n'); },
-      reply: (n) => {
-        // The CLI dedups the 2nd Read and the repeat guard refuses the 3rd;
-        // the refusals repeated are the loop.
-        if (n < 6) return { call: { name: 'Read', args: { file_path: file } } };
-        if (n === 6) return { text: 'Done: I updated `src/config.ts` and the tests pass.' };
-        return { text: 'Correction: I changed nothing yet.' };
-      },
-      allowedTools: ['Read'],
-      hooks: sdkHooks(guards),
-    });
-    // UserPromptSubmit additionalContext reaches the model with the first message.
-    expect(JSON.stringify(out.requests[0].messages)).toContain('ALPHA-RULES-E2E-MARKER: follow the Alpha rules.');
-    const all = JSON.stringify(out.requests.map((r) => r.messages));
-    expect(all).toContain('[KodAct check: loop — not a user message] Potential loop detected');
-    expect(all).toContain('[KodAct check: claim — not a user message] Before you finish');
-    expect(notes).toEqual(['loop', 'claim']);
-    expect(out.result?.result).toMatch(/Correction/);
-
-    // How the transcript records each hook's context (the reload format).
-    const rows = transcriptRows(out.dir);
-    const marked = rows.filter((r) => JSON.stringify(r).includes('[KodAct check:'));
-    const shapes = marked.map((r) => `${r.type}:${r.attachment?.type ?? r.subtype ?? ''}:${r.isMeta ? 'meta' : ''}`);
-    // eslint-disable-next-line no-console
-    console.log('[48b] transcript rows carrying a KodAct marker:', shapes);
-    // Measured on 2.1.274: the Stop hook's context is an attachment of type
-    // hook_additional_context (content: string[]); a loop nudge riding on a
-    // refusal is inside the refused call's tool_result.
-    expect(rows.some((r) => r.type === 'attachment' && r.attachment?.type === 'hook_additional_context'
-      && Array.isArray(r.attachment.content) && r.attachment.content[0].startsWith('[KodAct check: claim'))).toBe(true);
-    expect(rows.some((r) => r.type === 'user' && JSON.stringify(r.message?.content).includes('[KodAct check: loop'))).toBe(true);
   }, 90_000);
 
   it('48b which unit maxTurns counts: model turns, not calls (parallel calls count once)', async () => {

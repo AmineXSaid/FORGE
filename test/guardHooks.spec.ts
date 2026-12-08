@@ -143,8 +143,8 @@ describe('merge', () => {
     });
 });
 
-describe('48b: Alpha mode runs the strict checks on any profile', () => {
-    function alphaSetup(level: GuardLevel, opts: { stepCap?: boolean; turnsUsed?: (s: string) => number; alpha?: () => boolean } = {}) {
+describe('the guard levels', () => {
+    function setup(level: GuardLevel, opts: { stepCap?: boolean; turnsUsed?: (s: string) => number } = {}) {
         const onStop = vi.fn();
         const diags = new (class {
             before = vi.fn();
@@ -152,7 +152,6 @@ describe('48b: Alpha mode runs the strict checks on any profile', () => {
         })();
         const hooks = createGuardHooks({
             level: () => level,
-            alpha: opts.alpha ?? (() => true),
             log: vi.fn(),
             onStop,
             stepCap: opts.stepCap,
@@ -163,46 +162,34 @@ describe('48b: Alpha mode runs the strict checks on any profile', () => {
         return { hooks, onStop, diags };
     }
 
-    for (const level of ['standard', 'off'] as const) {
-        it(`${level} + Alpha: claim challenge, edit diagnostics, read-only reminder, 3-repeat loop`, async () => {
-            const { hooks, diags } = alphaSetup(level);
-            const stop = await hooks.stop({ hook_event_name: 'Stop', session_id: 's', last_assistant_message: 'I updated `src/x.ts`.' });
-            expect((stop.hookSpecificOutput as any)?.additionalContext).toMatch(/Before you finish/);
+    it('strict: claim challenge, edit diagnostics, read-only reminder at 8, 3-repeat loop', async () => {
+        const { hooks, diags } = setup('strict');
+        const stop = await hooks.stop({ hook_event_name: 'Stop', session_id: 's', last_assistant_message: 'I updated `src/x.ts`.' });
+        expect((stop.hookSpecificOutput as any)?.additionalContext).toMatch(/Before you finish/);
 
-            await hooks.preEdit({ hook_event_name: 'PreToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/w/a.ts' }, tool_use_id: 'e1' });
-            expect(diags.before).toHaveBeenCalled();
-            const edit = await hooks.postEdit({ hook_event_name: 'PostToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/w/a.ts' }, tool_use_id: 'e1' });
-            expect((edit.hookSpecificOutput as any)?.additionalContext).toMatch(/introduced 1 new error/);
+        await hooks.preEdit({ hook_event_name: 'PreToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/w/a.ts' }, tool_use_id: 'e1' });
+        expect(diags.before).toHaveBeenCalled();
+        const edit = await hooks.postEdit({ hook_event_name: 'PostToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/w/a.ts' }, tool_use_id: 'e1' });
+        expect((edit.hookSpecificOutput as any)?.additionalContext).toMatch(/introduced 1 new error/);
 
-            const outs = [];
-            for (let i = 0; i < 20; i++) outs.push(await hooks.postToolUseLoop({ ...read, session_id: 'r', tool_input: { file_path: `/f${i}` }, tool_response: `t${i}` }));
-            expect((outs[19].hookSpecificOutput as any)?.additionalContext).toMatch(/20 read-only calls in a row/);
-            expect(outs.slice(0, 19).every((o) => !o.hookSpecificOutput)).toBe(true);
+        const outs = [];
+        for (let i = 0; i < 8; i++) outs.push(await hooks.postToolUseLoop({ ...read, session_id: 'r', tool_input: { file_path: `/f${i}` }, tool_response: `t${i}` }));
+        expect((outs[7].hookSpecificOutput as any)?.additionalContext).toMatch(/8 read-only calls in a row/);
 
-            const loop = [];
-            for (let i = 0; i < 3; i++) loop.push(await hooks.postToolUseLoop({ ...read, session_id: 'l' }));
-            expect((loop[2].hookSpecificOutput as any)?.additionalContext).toMatch(/Potential loop detected/);
-        });
-    }
+        const loop = [];
+        for (let i = 0; i < 3; i++) loop.push(await hooks.postToolUseLoop({ ...read, session_id: 'l' }));
+        expect((loop[2].hookSpecificOutput as any)?.additionalContext).toMatch(/Potential loop detected/);
+    });
 
-    it('Alpha off on standard keeps today: no challenge, no edit check', async () => {
-        const { hooks, diags } = alphaSetup('standard', { alpha: () => false });
+    it('standard: no claim challenge, no edit check', async () => {
+        const { hooks, diags } = setup('standard');
         expect(await hooks.stop({ hook_event_name: 'Stop', session_id: 's', last_assistant_message: 'I updated `src/x.ts`.' })).toEqual({ continue: true });
         await hooks.preEdit({ hook_event_name: 'PreToolUse', session_id: 's', tool_name: 'Edit', tool_input: { file_path: '/w/a.ts' }, tool_use_id: 'e1' });
         expect(diags.before).not.toHaveBeenCalled();
     });
 
-    it('a toggle applies from the next call', async () => {
-        let on = false;
-        const { hooks } = alphaSetup('standard', { alpha: () => on });
-        const claim = { hook_event_name: 'Stop', session_id: 's', last_assistant_message: 'I updated `src/x.ts`.' };
-        expect(await hooks.stop(claim)).toEqual({ continue: true });
-        on = true;
-        expect((await hooks.stop(claim)).hookSpecificOutput).toBeDefined();
-    });
-
-    it('the terminal step counter counts model turns: a parallel batch counts once; it trips at 61 under Alpha', async () => {
-        const { hooks, onStop } = alphaSetup('off', { stepCap: true });
+    it('the terminal step counter counts model turns: a parallel batch counts once; it trips at 61 under strict', async () => {
+        const { hooks, onStop } = setup('strict', { stepCap: true });
         const pre = (i: number) => ({ hook_event_name: 'PreToolUse', session_id: 's', tool_name: 'Read', tool_input: { file_path: `/p${i}` } });
         const post = (i: number) => ({ ...pre(i), hook_event_name: 'PostToolUse', tool_response: `r${i}` });
         for (let turn = 0; turn < 60; turn++) {
@@ -212,13 +199,13 @@ describe('48b: Alpha mode runs the strict checks on any profile', () => {
         }
         const over = await hooks.handle(pre(999));
         expect(over.continue).toBe(false);
-        expect(over.stopReason).toBe(stepCapMessage(61, true));
-        expect(onStop).toHaveBeenCalledWith(expect.stringMatching(/^KodAct stopped this turn at Alpha mode's step limit \(61 steps\)/));
+        expect(over.stopReason).toBe(stepCapMessage(61));
+        expect(onStop).toHaveBeenCalledWith(expect.stringMatching(/^KodAct stopped this turn at its step limit \(61 steps\)/));
     });
 
     it('the wrap-up nudge fires once a turn at turnsUsed 50', async () => {
         let used = 49;
-        const { hooks } = alphaSetup('standard', { turnsUsed: () => used });
+        const { hooks } = setup('strict', { turnsUsed: () => used });
         const a = await hooks.postToolUseLoop({ ...read, tool_input: { file_path: '/n1' }, tool_response: 'n1' });
         expect(a.hookSpecificOutput).toBeUndefined();
         used = 50;
@@ -233,80 +220,20 @@ describe('48b: Alpha mode runs the strict checks on any profile', () => {
         expect((d.hookSpecificOutput as any)?.additionalContext).toMatch(/5 steps left this turn/);
     });
 
-    it('handle() at off with Alpha off still returns CONTINUE for everything', async () => {
-        const { hooks } = alphaSetup('off', { alpha: () => false, stepCap: true });
+    it('handle() at off returns CONTINUE for everything', async () => {
+        const { hooks } = setup('off', { stepCap: true });
         for (let i = 0; i < 100; i++) expect(await hooks.handle(read)).toEqual({ continue: true });
         expect(await hooks.handle({ hook_event_name: 'Stop', session_id: 's', last_assistant_message: 'I updated `a/b.ts`.' })).toEqual({ continue: true });
     });
 
     it('a resumed session (SessionStart resume) holds the claim check until a call runs', async () => {
-        const { hooks } = alphaSetup('standard');
+        const { hooks } = setup('strict');
         await hooks.sessionStart({ hook_event_name: 'SessionStart', session_id: 'z', source: 'resume' });
         expect(await hooks.stop({ hook_event_name: 'Stop', session_id: 'z', last_assistant_message: 'I updated `src/x.ts`.' })).toEqual({ continue: true });
     });
 });
 
-describe('48b: the Alpha rules reach a running conversation, and are retracted', () => {
-    function rulesSetup(opts: { alpha: () => boolean; inSystemPrompt?: boolean; rules?: boolean }) {
-        const hooks = createGuardHooks({
-            level: () => 'standard',
-            alpha: opts.alpha,
-            log: vi.fn(),
-            onStop: vi.fn(),
-            alphaRules: opts.rules === false ? undefined : () => 'ALPHA RULES TEXT',
-            alphaRulesOff: 'Alpha mode is off: the Alpha working rules no longer apply.',
-            rulesInSystemPrompt: opts.inSystemPrompt,
-            state: { loop: new LoopGuard(), repeat: new RepeatGuard(), hints: new FailureHints(), gate: new StopGate() },
-        });
-        const say = async (source = 'user') =>
-            (await hooks.userPromptSubmit({ hook_event_name: 'UserPromptSubmit', session_id: 's', source })).hookSpecificOutput as any;
-        return { hooks, say };
-    }
-
-    it('on: delivered once on the next message; off: one retraction; on again: delivered again', async () => {
-        let on = true;
-        const { say } = rulesSetup({ alpha: () => on });
-        expect((await say())?.additionalContext).toBe('ALPHA RULES TEXT');
-        expect(await say()).toBeUndefined();
-        on = false;
-        expect((await say())?.additionalContext).toBe('Alpha mode is off: the Alpha working rules no longer apply.');
-        expect(await say()).toBeUndefined();
-        on = true;
-        expect((await say())?.additionalContext).toBe('ALPHA RULES TEXT');
-    });
-
-    it('a system continuation is not a user message', async () => {
-        const { say } = rulesSetup({ alpha: () => true });
-        expect(await say('system')).toBeUndefined();
-        expect((await say())?.additionalContext).toBe('ALPHA RULES TEXT');
-    });
-
-    it('launched with the rules in the system prompt: nothing on, a retraction when off', async () => {
-        let on = true;
-        const { say } = rulesSetup({ alpha: () => on, inSystemPrompt: true });
-        expect(await say()).toBeUndefined();
-        on = false;
-        expect((await say())?.additionalContext).toMatch(/^Alpha mode is off/);
-    });
-
-    it('after a compaction, rules delivered as history go again; system-prompt rules do not', async () => {
-        const delivered = rulesSetup({ alpha: () => true });
-        await delivered.say();
-        await delivered.hooks.sessionStart({ hook_event_name: 'SessionStart', session_id: 's', source: 'compact' });
-        expect((await delivered.say())?.additionalContext).toBe('ALPHA RULES TEXT');
-
-        const standing = rulesSetup({ alpha: () => true, inSystemPrompt: true });
-        await standing.hooks.sessionStart({ hook_event_name: 'SessionStart', session_id: 's', source: 'compact' });
-        expect(await standing.say()).toBeUndefined();
-    });
-
-    it('the terminal (no rules text) never gets them', async () => {
-        const { say } = rulesSetup({ alpha: () => true, rules: false });
-        expect(await say()).toBeUndefined();
-    });
-});
-
-describe('48b: every send-back is marked and noted once', () => {
+describe('every send-back is marked and noted once', () => {
     function noteSetup(level: GuardLevel = 'strict') {
         const onNote = vi.fn();
         const hooks = createGuardHooks({

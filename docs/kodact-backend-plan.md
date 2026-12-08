@@ -73,7 +73,7 @@ KodAct has added `stop_task`, `mcp_toggle`, `mcp_reconnect` and `get_context_usa
 
 | Request | KodAct call sites | KodAct today | What breaks without it |
 | --- | --- | --- | --- |
-| `initialize` with **SDK callback hooks** | 1 (13 hook entries, `ClaudeSdkService.ts:537-668`) | **partial**: hooks are ignored | Every KodAct guard: loop, repeat, stop gate, edit diagnostics, Alpha mode, the risk check |
+| `initialize` with **SDK callback hooks** | 1 (13 hook entries, `ClaudeSdkService.ts:537-668`) | **partial**: hooks are ignored | Every KodAct guard: loop, repeat, stop gate, edit diagnostics, the risk check |
 | `hook_callback` (CLI → host) | (answered by the SDK) | **missing** | Same as above: it's how the hooks are called |
 | `apply_flag_settings` | 5 | **missing** | Effort, Ultracode, settings applied live |
 | `get_settings` | 6 | **missing** | Settings page, effort badge |
@@ -177,7 +177,7 @@ Starting from K3, each item turns on one KodAct feature that phase 2 can test.
 | --- | --- | --- |
 | **1. Boots** | K1, K2; F0, F1, F2 | Chat, tool calls, permission prompts and every guard work in the extension on `kodact`; `protocolDrift.spec.ts` passes against both binaries |
 | **2. Controls** | K3, K4, K5; F3, F6 | Effort, Ultracode, the settings page, the permission-rule menu and MCP edits work. The ui-parity harness passes |
-| **3. Sessions** | K6, K7, K8; F4, F5 | History, resume, fork, rename, subagent transcripts, Open in Terminal and doctor all work. The e2e scenarios pass, including 36–38 and the 6/6 code-server run from step 48 |
+| **3. Sessions** | K6, K7, K8; F4, F5 | History, resume, fork, rename, subagent transcripts, Open in Terminal and doctor all work. The e2e scenarios pass, including the code-server run from step 48 |
 | **4. Endpoints native** | F2 extended: OpenAI-compatible, Gemini and plain-key Anthropic profiles skip the relay | The same e2e run passes on a relay profile and a native profile. `kodact-eval compare` shows native is no worse |
 | **5. Only KodAct** | K9; F7, F8, F9, F10 | No `claude` binary on the test machine and everything passes. The `.vsix` installs and works on a clean Windows machine |
 
@@ -208,10 +208,8 @@ other six took:
 | an Edit whose `old_string` is not in the file | kodact's Edit re-indents a tab/space mismatch and succeeds | spec: a truly absent `old_string`; kodact names the closest line itself |
 | the gateway reads only the start of the prompt | kodact's prompt is smaller; 4,096 reported tokens is not under half of it | spec: report 1,024 |
 
-Still failing: **48b Alpha**, only its transcript check. Every behaviour passes (rules on the
-first message, the loop note, the claim challenge, the corrected answer), but the check reads
-rows in the reference CLI's `~/.claude/projects` layout, which `kodact` does not write. That
-is phase 3 (K6, sessions and storage), and the assertion stays until then.
+48b (Alpha mode) was removed by the user on 2026-12-08, with its scenario; every
+remaining scenario passes on kodact.
 
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 

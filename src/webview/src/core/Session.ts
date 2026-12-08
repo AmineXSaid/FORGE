@@ -333,12 +333,6 @@ export class Session {
    */
   readonly focusViewEnabled = computed(() => this.config()?.focusViewEnabled ?? false);
 
-  /**
-   * KodAct-only (48b): Alpha mode. Host state like Focus view, global, so the
-   * same in every conversation; there is no per-session override.
-   */
-  readonly alphaModeEnabled = computed(() => this.config()?.alphaModeEnabled ?? false);
-
   /** The official `IH`: selectable models, then the greyed ones. */
   readonly modelRows = computed(() => allModelRows(this.claudeConfig()));
 
@@ -915,12 +909,6 @@ export class Session {
   async setFocusView(enabled: boolean): Promise<void> {
     const connection = this.connection();
     if (connection) await connection.setFocusView(enabled);
-  }
-
-  /** 48b: Alpha mode, through the transport (which patches its config first). */
-  async setAlphaMode(enabled: boolean): Promise<void> {
-    const connection = this.connection();
-    if (connection) await connection.setAlphaMode(enabled);
   }
 
   /** The official `getOutputStyleLocations()`: the wizard's "Save to" paths. */

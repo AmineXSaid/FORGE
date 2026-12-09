@@ -184,12 +184,12 @@ describe('the answers, in the official shapes', () => {
         cli = fakeCli([{ code: 1, stdout: 'partial', stderr: '\u001b[31m✘ Failed to update plugin "formatter@acme": Failed to clone repository: x\u001b[0m' }]);
         const failed = await cli.manager.updatePlugin('formatter@acme', 'user', 'C:/repo');
         expect(failed).toMatchObject({ type: 'update_plugin_response', outcome: 'failed', needsRestart: false, output: 'partial' });
-        expect(failed.reason).toBe('Claude CLI exited with code 1: ✘ Failed to update plugin "formatter@acme": Failed to clone repository: x');
+        expect(failed.reason).toBe('kodact CLI exited with code 1: ✘ Failed to update plugin "formatter@acme": Failed to clone repository: x');
     });
 
     it("an install failure is the CLI's own message", async () => {
         const { manager } = fakeCli([{ code: 1, stderr: 'Plugin "x" not found in marketplace "y".' }]);
-        await expect(manager.installPlugin('x@y', 'user', 'C:/repo')).rejects.toThrow('Claude CLI exited with code 1: Plugin "x" not found in marketplace "y".');
+        await expect(manager.installPlugin('x@y', 'user', 'C:/repo')).rejects.toThrow('kodact CLI exited with code 1: Plugin "x" not found in marketplace "y".');
         const slow = fakeCli([{ killed: true }]);
         await expect(slow.manager.uninstallPlugin('x@y', 'C:/repo')).rejects.toThrow(/timed out after 30s/);
     });

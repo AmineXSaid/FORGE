@@ -245,7 +245,7 @@ export function describeLaunchError(
     return unsupportedPlatformMessage(platform, arch, { binaryMissing: true }) ?? MISSING_BINARY;
   }
   // The SDK's own words when the path it was given is not there.
-  const notFound = message.match(/^(?:Claude CLI not found at:|Claude Code (?:native binary|executable) not found at)\s*(.+?)(?:\. (?:Please|Is) .*)?$/);
+  const notFound = message.match(/^(?:(?:kodact|Claude) CLI not found at:|Claude Code (?:native binary|executable) not found at)\s*(.+?)(?:\. (?:Please|Is) .*)?$/);
   if (notFound || /\bspawn\b.*\bENOENT\b/.test(message)) {
     const where = notFound ? ` (${notFound[1].trim()})` : '';
     return `The KodAct CLI was not found${where}. ${KODACT_INSTALL_HINT}`;

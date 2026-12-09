@@ -83,16 +83,16 @@ export function spawnFailureAdvice(error: unknown, cliPath: string | undefined):
   const code = (error as NodeJS.ErrnoException)?.code;
   switch (code) {
     case 'ENOENT':
-      return `The Claude CLI was not found at ${cliPath ?? 'the configured path'}. ` +
+      return `The kodact CLI was not found at ${cliPath ?? 'the configured path'}. ` +
         'Check the bundled binary shipped with this build, or set an explicit path.';
     case 'EACCES':
-      return `${cliPath ?? 'The Claude CLI'} is not executable by this user. ` +
+      return `${cliPath ?? 'The kodact CLI'} is not executable by this user. ` +
         'On macOS or Linux, chmod +x it.';
     case 'ENOEXEC':
-      return `${cliPath ?? 'The Claude CLI'} is not runnable on this architecture. ` +
+      return `${cliPath ?? 'The kodact CLI'} is not runnable on this architecture. ` +
         'The wrong platform build may have been installed.';
     case 'EPERM':
-      return `Running ${cliPath ?? 'the Claude CLI'} was refused by policy. ` +
+      return `Running ${cliPath ?? 'the kodact CLI'} was refused by policy. ` +
         'Check antivirus or an execution allow-list.';
     default:
       return undefined;

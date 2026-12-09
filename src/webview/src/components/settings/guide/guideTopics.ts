@@ -143,7 +143,7 @@ export const GUIDE_TOPICS: GuideTopic[] = [
         source: `flowchart TB
   you(["You"]) --> kodact
   subgraph machine["Your machine"]
-    kodact["KodAct: chat + extension<br/>Claude Agent SDK"] --> cli["claude CLI (bundled)"]
+    kodact["KodAct: chat + extension<br/>Claude Agent SDK"] --> cli["kodact CLI (bundled)"]
     cli --> tools["Tools<br/>files · shell · MCP · agents"]
   end
   cli --> model[("Model<br/>via your endpoint")]`,
@@ -155,7 +155,7 @@ export const GUIDE_TOPICS: GuideTopic[] = [
 sequenceDiagram
   participant You
   participant KodAct
-  participant CLI as claude CLI
+  participant CLI as kodact CLI
   participant Model
   You->>KodAct: Message + @context
   KodAct->>CLI: Prompt
@@ -255,7 +255,7 @@ sequenceDiagram
         kind: 'diagram',
         caption: 'Two ways a server runs. Either way, its tools join the conversation.',
         source: `flowchart TB
-  local["Local command<br/>npx … server-memory"] <-- "stdio" --> cli["claude CLI"]
+  local["Local command<br/>npx … server-memory"] <-- "stdio" --> cli["kodact CLI"]
   remote["Remote server<br/>a URL"] <-- "HTTP / SSE" --> cli
   cli --> tools["Tools: mcp__memory__…, mcp__docs__…"]
   tools --> model["The model can call them"]`,

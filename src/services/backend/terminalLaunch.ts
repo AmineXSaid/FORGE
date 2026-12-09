@@ -46,7 +46,7 @@ export const INVALID_REQUEST_MESSAGE =
  * there is no escape for it on an interactive command line.
  */
 export const UNQUOTABLE_FOR_CMD_MESSAGE =
-  "KodAct's Claude CLI sits at a path containing '%' or '!', which Command Prompt expands instead of passing through, so the launch was blocked. " +
+  "KodAct's kodact CLI sits at a path containing '%' or '!', which Command Prompt expands instead of passing through, so the launch was blocked. " +
   'Set `terminal.integrated.defaultProfile.windows` to PowerShell or Git Bash, or install the extension under a path without those characters.';
 
 /** The same refusal for a host-side argument, such as the settings file. */

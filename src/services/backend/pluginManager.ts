@@ -206,7 +206,7 @@ export class PluginManager {
     /** The official `runClaudeCommandRaw`: 30 s, 10 MB, the CLI's own message on failure. */
     async runRaw(args: string[], cwd: string): Promise<{ stdout: string; stderr: string }> {
         const binary = await this.getBinary();
-        if (!binary.pathToClaudeCodeExecutable) throw new Error('Claude binary not available');
+        if (!binary.pathToClaudeCodeExecutable) throw new Error('kodact binary not available');
         const { command, args: argv } = claudeCommand(binary, args);
         return new Promise((resolve, reject) => {
             this.execFile(
@@ -229,7 +229,7 @@ export class PluginManager {
                           : `killed by ${error.signal ?? 'signal'}`;
                     // eslint-disable-next-line no-control-regex -- the CLI's colour codes
     const detail = String(stderr ?? '').replace(/\u001B\[[0-9;]*m/g, '').trim();
-                    reject(Object.assign(new Error(`Claude CLI ${how}: ${detail}`), { cause: { stdout: String(stdout ?? '') } }));
+                    reject(Object.assign(new Error(`kodact CLI ${how}: ${detail}`), { cause: { stdout: String(stdout ?? '') } }));
                 },
             );
         });

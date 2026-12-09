@@ -357,8 +357,8 @@ export class ClaudeSdkService implements IClaudeSdkService {
 
         // 检查 CLI 是否存在
         if (!(await this.fileSystemService.pathExists(cliPath))) {
-          this.logService.error(`❌ Claude CLI not found at: ${cliPath}`);
-          throw new Error(`Claude CLI not found at: ${cliPath}`);
+          this.logService.error(`❌ kodact CLI not found at: ${cliPath}`);
+          throw new Error(`kodact CLI not found at: ${cliPath}`);
         }
         this.logService.info(`  ✓ CLI binary found`);
 
@@ -1119,7 +1119,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         try {
             return !!this.resolveClaudeExecutablePath();
         } catch (error) {
-            this.logService.warn(`[isBrowserIntegrationSupported] no Claude binary: ${error}`);
+            this.logService.warn(`[isBrowserIntegrationSupported] no kodact binary: ${error}`);
             return false;
         }
     }

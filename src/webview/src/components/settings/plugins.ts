@@ -137,9 +137,9 @@ export interface UpdateFailure {
 
 /** `uy` + `w85`: what an update failure was, from the CLI's message. */
 export function classifyUpdateFailure(reason: string): UpdateFailure {
-  const timedOut = reason.startsWith('Claude CLI timed out');
+  const timedOut = /^(?:kodact|Claude) CLI timed out/.test(reason);
   const detail = reason
-    .replace(/^Claude CLI (?:exited with code \S+|timed out after \S+):\s*/, '')
+    .replace(/^(?:kodact|Claude) CLI (?:exited with code \S+|timed out after \S+):\s*/, '')
     .replace(/^[✘✗×]\s*Failed to update plugin "[^"]*":\s*/, '')
     .trim();
   let kind: UpdateFailureKind = 'other';

@@ -68,8 +68,8 @@ describe('plugins: marketplaces', () => {
 
 describe('plugins: a failed update', () => {
   it('reads the kind from the CLI message, as uy and w85 do', () => {
-    const cli = (m: string) => `Claude CLI exited with code 1: ✘ Failed to update plugin "fmt@acme": ${m}`;
-    expect(classifyUpdateFailure('Claude CLI timed out after 30s: ').kind).toBe('timeout');
+    const cli = (m: string) => `kodact CLI exited with code 1: ✘ Failed to update plugin "fmt@acme": ${m}`;
+    expect(classifyUpdateFailure('kodact CLI timed out after 30s: ').kind).toBe('timeout');
     expect(classifyUpdateFailure(cli('Plugin "fmt" is blocked by your organization\'s policy')).kind).toBe('policy');
     expect(classifyUpdateFailure(cli('fmt@acme is disabled, so the command that installs it was not run.')).kind).toBe('disabled');
     expect(classifyUpdateFailure(cli('fmt@acme is installed by running a command on this machine (`npx x`) that has not been reviewed yet, so it was not run.')).kind).toBe('needs_consent');

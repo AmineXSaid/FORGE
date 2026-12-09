@@ -23,7 +23,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "KodAct runs the Claude Code CLI in the open folder, which loads that folder's .claude settings, hooks and MCP servers. Trust the folder to use KodAct."
+      "description": "KodAct runs the kodact CLI in the open folder, which loads that folder's .kodact and .claude settings, hooks and MCP servers. Trust the folder to use KodAct."
     },
     "virtualWorkspaces": false
   },

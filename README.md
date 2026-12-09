@@ -5,8 +5,8 @@
 <h1 align="center">KodAct</h1>
 
 <p align="center">
-  <b>An AI coding partner for VS Code, built on Claude Code.</b><br>
-  Same engine. Your models, your agents, your rules.
+  <b>An AI coding partner for VS Code, run by the KodAct CLI.</b><br>
+  Claude Code's interface. Your models, your agents, your rules.
 </p>
 
 <p align="center">
@@ -17,10 +17,10 @@
 
 ## Why KodAct?
 
-Claude Code is one of the best coding agents there is. But it's built around
-Anthropic's models and one general-purpose assistant.
+Claude Code's VS Code extension is one of the best coding interfaces there is.
+But it's built around Anthropic's models and one general-purpose assistant.
 
-**KodAct keeps the engine and changes the rest:**
+**KodAct keeps that interface and puts its own engine behind it:**
 
 | You want to… | KodAct gives you |
 | --- | --- |
@@ -31,9 +31,7 @@ Anthropic's models and one general-purpose assistant.
 
 ---
 
-## How KodAct is built on top of Claude
-
-KodAct doesn't imitate Claude Code. It **runs** it.
+## How KodAct is built
 
 ```
   +----------------------------------------------+
@@ -45,13 +43,14 @@ KodAct doesn't imitate Claude Code. It **runs** it.
   +----------------------------------------------+
   |  Claude Agent SDK                            |  <- the official bridge
   +----------------------------------------------+
-  |  claude CLI    the real binary, bundled      |  <- the engine
+  |  kodact CLI    KodAct's own engine, bundled  |  <- the engine
   +----------------------------------------------+
 ```
 
-1. **The engine is the real `claude` binary.** It ships inside KodAct and runs
-   through Anthropic's official Agent SDK. Tools, skills, hooks, MCP, `CLAUDE.md`
-   and permissions all work the way they do in Claude Code.
+1. **The engine is the `kodact` CLI.** It ships inside KodAct and is driven
+   through the official Agent SDK's protocol. Tools, skills, hooks, MCP,
+   `KODACT.md` and permissions all work inside it, and skills, commands, agents
+   and plugins written for Claude Code load unchanged.
 2. **The interface follows Claude Code's.** The chat, menus, permission prompt
    and past conversations are built from the official extension's layout, so
    it already feels familiar.
@@ -59,7 +58,7 @@ KodAct doesn't imitate Claude Code. It **runs** it.
    can send it to another model, give it an agent's persona and limits, check
    it for risk, or fix a small model's broken tool call.
 
-Anything the CLI learns to do, KodAct can do too.
+No other CLI is needed: KodAct never runs the `claude` binary.
 
 ---
 
@@ -68,11 +67,10 @@ Anything the CLI learns to do, KodAct can do too.
 **1. Install and open.** Click the **KodAct mark** in the activity bar, or press
 `Ctrl+Esc` (`Cmd+Esc` on macOS).
 
-**2. Sign in once.** KodAct uses the same sign-in as Claude Code: if you've
-signed in to Claude Code on this machine, you're done. Otherwise, pick one:
-- sign in with `/login` in Claude Code in a terminal;
-- set `ANTHROPIC_API_KEY` in `kodact.environmentVariables`;
-- skip Anthropic entirely with an endpoint profile ([step 3 below](#bring-your-own-model)).
+**2. Give it a model once.** Pick one:
+- run `kodact setup` in a terminal (provider, API key and default model);
+- set `KODACT_API_KEY` in `kodact.environmentVariables` for Anthropic's API;
+- use any other model with an endpoint profile ([below](#bring-your-own-model)).
 
 **3. Ask.** Type a task and press Enter. Use `@` to pull in files, or press
 `Alt+K` to mention the file you're in (with its selected lines).
@@ -182,9 +180,9 @@ and safer.
   `git clean`, and anything that rewrites or pushes git history.
 - **Optionally auto-approve the harmless ones** (reads, searches, `git diff`)
   with `kodact.autoApproveSafeCommands`.
-- **Untrusted folders are off-limits.** Claude Code loads a folder's hooks and
-  MCP servers when it starts, so KodAct waits until you trust the folder.
-- **Flags are gated.** `kodact.cliArgs` passes any `claude` flag through, except
+- **Untrusted folders are off-limits.** The `kodact` CLI loads a folder's hooks
+  and MCP servers when it starts, so KodAct waits until you trust the folder.
+- **Flags are gated.** `kodact.cliArgs` passes any `kodact` flag through, except
   the ones that would break KodAct's connection to the CLI.
 
 ---
@@ -199,7 +197,7 @@ and safer.
 | `kodact.preferredLocation` | Open the chat in a tab (`panel`) or the sidebar |
 | `kodact.followEdits` | Show each edit as it happens |
 | `kodact.autoApproveSafeCommands` | Run commands the risk check finds harmless without asking |
-| `kodact.cliArgs` | Extra flags for the `claude` CLI |
+| `kodact.cliArgs` | Extra flags for the `kodact` CLI |
 
 All settings: **KodAct: Open Settings**. Having trouble? **KodAct: Run CLI Doctor**
 and **KodAct: Show Logs**.
@@ -209,16 +207,16 @@ and **KodAct: Show Logs**.
 ## Requirements
 
 - VS Code **1.98** or newer
-- **Windows x64** or **Linux x64** (glibc). The Claude Code binary for both is
+- **Windows x64** or **Linux x64** (glibc). The `kodact` binary for both is
   bundled, so there's nothing else to install.
-- A Claude sign-in, an Anthropic API key, or an endpoint profile
+- An API key for Anthropic, or an endpoint profile for any other model
 
 ---
 
 ## Credits
 
 KodAct started as a fork of [Claudix](https://github.com/Haleclipse/Claudix) by
-Haleclipse and runs Anthropic's Claude Code CLI and Agent SDK. Its interface
+Haleclipse. It drives the `kodact` CLI through Anthropic's Agent SDK. Its interface
 follows Anthropic's official Claude Code extension, recoloured in GitLab's
 [Pajamas](https://design.gitlab.com/) design system.
 

@@ -313,6 +313,43 @@ Not done in phase 4, and why:
   kept it in the extension; anyone who can read that process's environment can read it.
 - Nothing was seen in desktop VS Code.
 
+### Phase 5 status (2026-12-09)
+
+Every run below had no `claude` anywhere: not on `PATH`, and the Agent SDK's own bundled
+`claude` binaries moved out of `node_modules` for the duration. The `.vsix` carries `kodact`
+(Linux x64) and `kodact.exe` (Windows x64, cross-built with mingw), each with its `.sha256`.
+
+| Item | What was done | Proof |
+| --- | --- | --- |
+| K9 | The SDK's real traffic against `kodact`, recorded as fixtures | `docs/fixtures/sdk-wire` (KodAct), `e2e::sdk_wire_fixtures_replay` |
+| F7 | `kodact` bundled per platform, checksum and minimum version checked | VSIX listing; `pnpm test` with no `claude` |
+| F8 | The UI says KodAct where it said Claude Code CLI | e.g. the missing-binary banner "KodAct CLI not found…" (scenario 17) |
+| F10 | Every `~/.claude` path moved to kodact's own (`~/.config/kodact`, `~/.local/state/kodact`, `.kodact/`) | scenario 2: no `~/.claude` after a turn |
+| F9 | Not run | needs model evals (`kodact-eval`), no API key here |
+
+Found and fixed by the code-server run (code-server 4.105.1, VS Code 1.105, plus 4.106.3 for
+the side bars):
+- kodact echoed a prompt under a uuid of its own, so the chat showed it twice and a fork from
+  that row failed (KodAct `dee2fde`: the host's uuid is stored and echoed).
+- Sessions were listed under the IDE's `<ide_selection>` context instead of the prompt
+  (KodAct `f2b4165`).
+- A saved effort did not reach a new conversation's pill until a reload (later launches now
+  refresh `claudeSettings`).
+- "Browse the web" was offered, but kodact serves no browser MCP server: the row is hidden (B4).
+- The relay glued back-to-back user messages ("…for tool use]run …"): text blocks now stay apart.
+- Two side bars (the user, 2026-12-09): sessions on the left, the chat on the right, by default;
+  picking a session no longer closes the list. Scenario 36 passes on VS Code 1.106. Below 1.106
+  an extension cannot place a container in the secondary side bar, so the chat falls back to
+  the left there, as the official's does.
+
+code-server results, last run of each: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 20, 21, 26,
+28, 29, 36 pass. Scenarios not in these runs were not re-run in phase 5.
+
+Not done in phase 5, and why:
+- **A clean Windows machine**: none here. `kodact.exe` is in the VSIX but has not been run.
+- **F9 and `kodact-eval`**: no API key.
+- Nothing was seen in desktop VS Code.
+
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 
 Each phase is a pull request in each repository. The KodAct PR merges first, then the

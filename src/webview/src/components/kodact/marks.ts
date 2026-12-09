@@ -1,54 +1,153 @@
 /**
- * KodAct brand geometry -- the one source for every place the mark is drawn: the
- * KodActMark component, the wordmark, the terminal banner and the packaged icons
- * written by scripts/gen-kodact-marks.mjs. The generator reads these arrays as
- * text, so keep them plain numeric literals.
+ * KodAct brand geometry -- the one source for every place the logo is drawn in
+ * the extension: the KodActMark component, the wordmark, the terminal banner
+ * and the packaged icons written by scripts/gen-kodact-marks.mjs (which reads
+ * these arrays as text, so keep them plain string literals).
  *
- * The mark is "K + cube" on a six-module grid: the K's stem, its upper arm, and
- * in place of the lower leg the KodAct cube, kicked out of the letter -- the
- * code (the K) and the act (the cube it sets moving). The cube is the finished
- * cube of cube.ts (28 degree tilt, a vertical edge toward the viewer, lit from
- * the upper left), so the mark and the working indicator show the same object
- * from the same angle under the same light.
+ * Both are copied from the kodact TUI, so the extension and the CLI wear one
+ * logo (crates/kodact-cli/src/tui/brand.rs in AmineXSaid/KodAct):
  *
- * Proportions: the arm is a 45 degree band, thinner than the stem (1.41 against
- * 2 modules, the stress of a geometric K). The cube keeps half a module of
- * clear space from the stem and from the arm, and stands on the baseline.
+ * - The mark, "./<", which reads as a K: a dot, a slash, and a chevron opening
+ *   to the right with its tip against the slash's middle. 20 by 12 pixels.
+ *   The slash is paper (ink on a light background); the dot and the chevron
+ *   wear the burgundy gloss, one colour per pixel row.
+ * - The wordmark, "KodAct" in heavy 8-bit letters: seven pixels wide, ten tall,
+ *   two-pixel strokes, two columns between letters. "Kod" in paper, "Act" in the
+ *   gloss, and under every letter a burgundy shadow one pixel down and right.
+ *
+ * test/kodactMarks.spec.ts checks these rows against brand.rs's.
  */
 
-/** Modules per side. Every rendered size should be a whole multiple of this. */
-export const K_MODULES = 6;
-
-/** The K's stem, as [x, y, width, height] modules. Drawn with crisp edges. */
-export const K_SOLID: ReadonlyArray<readonly [number, number, number, number]> = [
-  [0, 0, 2, 6], // stem
+/**
+ * The mark's pixel rows: `D` the dot, `S` the slash, `C` the chevron. brand.rs `MARK`.
+ */
+export const MARK: readonly string[] = [
+  '........SS.......CCC',
+  '........SS.....CCC..',
+  '.......SS.....CCC...',
+  '.......SS...CCC.....',
+  '......SS...CCC......',
+  '......SS.CCC........',
+  '.....SS..CCC........',
+  '.....SS....CCC......',
+  '....SS......CCC.....',
+  '....SS........CCC...',
+  'DD.SS..........CCC..',
+  'DD.SS............CCC',
 ];
 
-/**
- * The K's upper arm: the band between the lines x + y = 3.2 and x + y = 5.2,
- * from the stem to the top edge, as corner points [x, y].
- */
-export const K_ARM: ReadonlyArray<readonly [number, number]> = [[2, 1.2], [3.2, 0], [5.2, 0], [2, 3.2]];
-
-/** A cube face as its corner points [x, y], in modules. */
-export type CubeFace = ReadonlyArray<readonly [number, number]>;
+/** The mark's size in pixels. */
+export const MARK_W = 20;
+export const MARK_H = 12;
 
 /**
- * The cube, as the K's lower leg: three modules wide, its left edge half a
- * module off the stem, standing on the baseline. Faces in paint order.
- * test/kodactMarks.spec.ts re-derives these from cube.ts's projection.
+ * The wordmark's letters, K o d A c t: `X` is ink. brand.rs `GLYPHS`.
  */
-export const K_CUBE: Readonly<Record<'top' | 'lit' | 'shade', CubeFace>> = {
-  top: [[4, 2.719], [5.5, 3.423], [4, 4.127], [2.5, 3.423]],
-  lit: [[2.5, 3.423], [4, 4.127], [4, 6], [2.5, 5.296]],
-  shade: [[4, 4.127], [5.5, 3.423], [5.5, 5.296], [4, 6]],
-};
+export const GLYPHS: readonly (readonly string[])[] = [
+  ['XX...XX', 'XX...XX', 'XX..XX.', 'XX.XX..', 'XXXX...', 'XXXX...', 'XX.XX..', 'XX..XX.', 'XX...XX', 'XX...XX'],
+  ['.......', '.......', '.......', 'XXXXXXX', 'XXXXXXX', 'XX...XX', 'XX...XX', 'XX...XX', 'XXXXXXX', 'XXXXXXX'],
+  ['.....XX', '.....XX', '.....XX', 'XXXXXXX', 'XXXXXXX', 'XX...XX', 'XX...XX', 'XX...XX', 'XXXXXXX', 'XXXXXXX'],
+  ['XXXXXXX', 'XXXXXXX', 'XX...XX', 'XX...XX', 'XX...XX', 'XXXXXXX', 'XXXXXXX', 'XX...XX', 'XX...XX', 'XX...XX'],
+  ['.......', '.......', '.......', 'XXXXXXX', 'XXXXXXX', 'XX.....', 'XX.....', 'XX.....', 'XXXXXXX', 'XXXXXXX'],
+  ['.XX....', '.XX....', '.XX....', 'XXXXXX.', 'XXXXXX.', '.XX....', '.XX....', '.XX....', '.XXXXX.', '..XXXX.'],
+];
+
+/** Columns between letters. */
+export const GAP = 2;
+/** A letter's size in pixels. */
+export const GLYPH_W = 7;
+export const GLYPH_H = 10;
+/** The wordmark's size in pixels: the letters, and their shadow one pixel down and right. */
+export const WORDMARK_W = GLYPHS.length * GLYPH_W + (GLYPHS.length - 1) * GAP + 1;
+export const WORDMARK_H = GLYPH_H + 1;
+
+/** The gloss has one stop per pixel row of a letter: ten. */
+export const GLOSS_STOPS = 10;
+
+/** What a run of pixels is painted with. `gloss` carries its stop, 0 (top) to 9 (foot). */
+export type Ink = 'paper' | 'gloss' | 'shadow';
+
+/** A horizontal run of same-ink pixels: x, y, width, ink, and the gloss stop. */
+export interface Run {
+  x: number;
+  y: number;
+  w: number;
+  ink: Ink;
+  stop: number;
+}
+
+/** Merges a grid of inks (null is empty) into runs, row by row. */
+function runsOf(grid: ReadonlyArray<ReadonlyArray<{ ink: Ink; stop: number } | null>>): Run[] {
+  const runs: Run[] = [];
+  grid.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const px = row[x];
+      if (!px) {
+        x++;
+        continue;
+      }
+      let end = x + 1;
+      while (end < row.length && row[end]?.ink === px.ink && row[end]?.stop === px.stop) end++;
+      runs.push({ x, y, w: end - x, ink: px.ink, stop: px.stop });
+      x = end;
+    }
+  });
+  return runs;
+}
 
 /**
- * Face opacities for single-colour cuts (the activity bar masks its icon to one
- * colour, so only alpha separates the faces).
+ * The mark as runs. The slash is paper; the dot and the chevron take the gloss
+ * stop of their row, spread over the mark's twelve rows (brand.rs `mark_grid`).
  */
-export const K_CUBE_FLAT: Readonly<Record<'top' | 'lit' | 'shade', number>> = { top: 1, lit: 0.6, shade: 0.3 };
+export function markRuns(): Run[] {
+  const n = MARK.length;
+  return runsOf(
+    MARK.map((row, y) => {
+      const stop = Math.floor((y * (GLOSS_STOPS - 1)) / (n - 1));
+      return [...row].map((c) => (c === 'S' ? { ink: 'paper' as const, stop: 0 } : c === 'C' || c === 'D' ? { ink: 'gloss' as const, stop } : null));
+    }),
+  );
+}
 
-/** SVG path data for a polygon (a cube face, or the arm). */
-export const facePath = (face: CubeFace) => 'M' + face.map(([x, y]) => `${x} ${y}`).join('L') + 'Z';
+/** The letter (0 to 5) inked at pixel (x, y) of the wordmark, or null. */
+function letterAt(x: number, y: number): number | null {
+  if (x < 0 || y < 0 || y >= GLYPH_H) return null;
+  const g = Math.floor(x / (GLYPH_W + GAP));
+  const gx = x % (GLYPH_W + GAP);
+  return g < GLYPHS.length && gx < GLYPH_W && GLYPHS[g][y][gx] === 'X' ? g : null;
+}
+
+/**
+ * The wordmark as runs: "Kod" in paper, "Act" in the gloss of its row, and the
+ * shadow where a letter's pixel up and to the left is inked but this one is not
+ * (brand.rs `wordmark_grid`).
+ */
+export function wordmarkRuns(): Run[] {
+  const grid = Array.from({ length: WORDMARK_H }, (_, y) =>
+    Array.from({ length: WORDMARK_W }, (_, x) => {
+      const g = letterAt(x, y);
+      if (g !== null) return g < 3 ? { ink: 'paper' as const, stop: 0 } : { ink: 'gloss' as const, stop: y };
+      return letterAt(x - 1, y - 1) !== null ? { ink: 'shadow' as const, stop: 0 } : null;
+    }),
+  );
+  return runsOf(grid);
+}
+
+/** The webview's paints for each ink, written out so the token check sees every one. */
+export const GLOSS_PAINTS: readonly string[] = [
+  'var(--kodact-mark-gloss-0)',
+  'var(--kodact-mark-gloss-1)',
+  'var(--kodact-mark-gloss-2)',
+  'var(--kodact-mark-gloss-3)',
+  'var(--kodact-mark-gloss-4)',
+  'var(--kodact-mark-gloss-5)',
+  'var(--kodact-mark-gloss-6)',
+  'var(--kodact-mark-gloss-7)',
+  'var(--kodact-mark-gloss-8)',
+  'var(--kodact-mark-gloss-9)',
+];
+
+/** The CSS paint of a run in the webview. */
+export const paintOf = (r: Run): string =>
+  r.ink === 'gloss' ? GLOSS_PAINTS[r.stop] : r.ink === 'shadow' ? 'var(--kodact-mark-shadow)' : 'var(--kodact-mark-paper)';

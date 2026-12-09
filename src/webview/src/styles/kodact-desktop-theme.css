@@ -229,11 +229,7 @@ body.kodact-desktop {
   --kodact-diff-added-edge:      var(--fd-good);
   --kodact-diff-removed-edge:    var(--fd-bad);
 
-  /* The marks: the cube in the references' blues, the F in dusk. */
-  --kodact-mark-k:          var(--fd-dusk);
-  --kodact-mark-cube-top:   var(--fd-selected);
-  --kodact-mark-cube-lit:   var(--fd-sky);
-  --kodact-mark-cube-shade: var(--fd-primary);
+  /* The marks keep the kodact TUI's paper and burgundy gloss (kodact-tokens.css). */
 
   /* Selection and buttons, after kodact-tokens' "No host blue" block. */
   --app-button-background:         var(--fd-primary);

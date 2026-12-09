@@ -18,8 +18,8 @@
       "customSyntax": "postcss-html"
     },
     {
-      "comment": "Generated Pajamas primitives: the one file where raw colour may live.",
-      "files": ["**/styles/kodact-pajamas.css"],
+      "comment": "Primitives: the generated Pajamas palette and the kodact TUI burgundy, the files where raw colour may live.",
+      "files": ["**/styles/kodact-pajamas.css", "**/styles/kodact-burgundy.css"],
       "rules": {
         "color-no-hex": null,
         "color-named": null,

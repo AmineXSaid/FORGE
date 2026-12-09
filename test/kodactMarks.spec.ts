@@ -2,7 +2,7 @@
  * The KodAct mark in VS Code's own chrome.
  *
  * Reported from a real install: "the title-bar/activity-bar icon was empty".
- * Every surface now carries the one mark, the K with the cube as its lower leg.
+ * Every surface now carries the one mark, the kodact TUI's "./<".
  *
  * VS Code draws the two surfaces differently, and that is the whole bug:
  *
@@ -18,8 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { join } from 'node:path';
-import { K_ARM, K_CUBE, K_SOLID } from '../src/webview/src/components/kodact/marks';
-import { REST_YAW, toView } from '../src/webview/src/components/kodact/cube';
+import { GLYPHS, MARK, markRuns, wordmarkRuns, WORDMARK_W, WORDMARK_H } from '../src/webview/src/components/kodact/marks';
 
 const ROOT = join(__dirname, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
@@ -65,104 +64,81 @@ describe('every shipped SVG is well-formed XML', () => {
   });
 });
 
-describe('the mark: the K with the cube as its lower leg', () => {
-  it('the K is the stem and a 45 degree upper arm, no lower leg', () => {
-    expect(K_SOLID).toEqual([[0, 0, 2, 6]]);
-    // The arm is the band between x + y = 3.2 and x + y = 5.2, from the stem to the top.
-    for (const [x, y] of K_ARM) {
-      expect([3.2, 5.2].some((c) => Math.abs(x + y - c) < 1e-9)).toBe(true);
-      expect(x === 2 || y === 0).toBe(true);
-    }
+/**
+ * The rows of the kodact TUI's logo (crates/kodact-cli/src/tui/brand.rs, MARK and
+ * GLYPHS), copied here so a drift in marks.ts fails a spec.
+ */
+const TUI_MARK = [
+  '........SS.......CCC', '........SS.....CCC..', '.......SS.....CCC...', '.......SS...CCC.....',
+  '......SS...CCC......', '......SS.CCC........', '.....SS..CCC........', '.....SS....CCC......',
+  '....SS......CCC.....', '....SS........CCC...', 'DD.SS..........CCC..', 'DD.SS............CCC',
+];
+const TUI_K = ['XX...XX', 'XX...XX', 'XX..XX.', 'XX.XX..', 'XXXX...', 'XXXX...', 'XX.XX..', 'XX..XX.', 'XX...XX', 'XX...XX'];
+const TUI_T = ['.XX....', '.XX....', '.XX....', 'XXXXXX.', 'XXXXXX.', '.XX....', '.XX....', '.XX....', '.XXXXX.', '..XXXX.'];
+
+describe('the mark and the wordmark are the kodact TUI\'s', () => {
+  it('the mark is brand.rs MARK, "./<", 20 by 12', () => {
+    expect(MARK).toEqual(TUI_MARK);
   });
 
-  it("the cube is cube.ts's finished cube, seen from the same angle", () => {
-    // Project a cube of half-size 1 exactly as cube.ts does, fit it to the
-    // leg the same way (width 3, left edge 2.5, standing on the baseline at 6), and compare.
-    const project = ([x, y, z]: [number, number, number]) => {
-      const [vx, vy] = toView([x, y, z], REST_YAW);
-      return [vx, -vy];
-    };
-    const corners = {
-      top: [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]],
-      lit: [[-1, 1, 1], [1, 1, 1], [1, -1, 1], [-1, -1, 1]],
-    } as const;
-    const all = [...corners.top, ...corners.lit].map((c) => project(c as [number, number, number]));
-    const minX = Math.min(...all.map((p) => p[0]));
-    const maxX = Math.max(...all.map((p) => p[0]));
-    const maxY = Math.max(...all.map((p) => p[1]));
-    const k = 3 / (maxX - minX);
-    const place = (c: readonly number[]) => {
-      const [x, y] = project(c as [number, number, number]);
-      return [2.5 + (x - minX) * k, 6 - (maxY - y) * k];
-    };
-    const expectFace = (face: ReadonlyArray<readonly [number, number]>, expected: number[][]) => {
-      // Same points, any starting corner.
-      for (const point of expected) {
-        expect(face.some(([x, y]) => Math.abs(x - point[0]) < 0.002 && Math.abs(y - point[1]) < 0.002)).toBe(true);
-      }
-    };
-    expectFace(K_CUBE.top, corners.top.map(place));
-    // The lit face turns toward the light at the upper left: it is the left side.
-    const litX = Math.max(...K_CUBE.lit.map(([x]) => x));
-    const shadeX = Math.min(...K_CUBE.shade.map(([x]) => x));
-    expect(litX).toBeCloseTo(4, 3);
-    expect(shadeX).toBeCloseTo(4, 3);
-    // Every drawn corner is a visible corner of the projected cube, and back.
-    const visible = [-1, 1]
-      .flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z])))
-      .sort((p, q) => toView(p as [number, number, number], REST_YAW)[2] - toView(q as [number, number, number], REST_YAW)[2])
-      .slice(1) // the far corner is hidden
-      .map(place);
-    const drawn = [...K_CUBE.top, ...K_CUBE.lit, ...K_CUBE.shade];
-    for (const [x, y] of drawn) {
-      expect(visible.some((p) => Math.abs(p[0] - x) < 0.002 && Math.abs(p[1] - y) < 0.002)).toBe(true);
-    }
-    for (const p of visible) {
-      expect(drawn.some(([x, y]) => Math.abs(p[0] - x) < 0.002 && Math.abs(p[1] - y) < 0.002)).toBe(true);
-    }
+  it('the wordmark is brand.rs GLYPHS: K o d A c t, 53 by 11 with the shadow', () => {
+    expect(GLYPHS).toHaveLength(6);
+    expect(GLYPHS[0]).toEqual(TUI_K);
+    expect(GLYPHS[5]).toEqual(TUI_T);
+    expect([WORDMARK_W, WORDMARK_H]).toEqual([53, 11]);
   });
 
-  it('the cube stands on the baseline, half a module clear of the stem and the arm', () => {
-    const points = [...K_CUBE.top, ...K_CUBE.lit, ...K_CUBE.shade];
-    expect(Math.min(...points.map(([x]) => x))).toBeCloseTo(2.5, 3);
-    expect(Math.max(...points.map(([x]) => x))).toBeLessThanOrEqual(6);
-    expect(Math.max(...points.map(([, y]) => y))).toBeCloseTo(6, 3);
-    // Distance from each cube corner to the arm's lower edge, x + y = 5.2.
-    const clearance = Math.min(...points.map(([x, y]) => (x + y - 5.2) / Math.SQRT2));
-    expect(clearance).toBeGreaterThanOrEqual(0.5);
+  it('paints the slash in paper and the chevron and the dot in the gloss, one stop per row', () => {
+    const runs = markRuns();
+    const at = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w);
+    expect(at(8, 0)?.ink).toBe('paper');
+    expect(at(17, 0)).toMatchObject({ ink: 'gloss', stop: 0 });
+    expect(at(19, 11)).toMatchObject({ ink: 'gloss', stop: 9 });
+    expect(at(0, 10)).toMatchObject({ ink: 'gloss', stop: 8 }); // brand.rs: 10 * 9 / 11 = 8
   });
 
-  it('the masked cut is currentColor only, the faces told apart by opacity', () => {
+  it('"Kod" is paper, "Act" is the gloss of its row, and the shadow falls one down and right', () => {
+    const runs = wordmarkRuns();
+    const at = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w);
+    expect(at(0, 0)?.ink).toBe('paper'); // K
+    expect(at(27, 0)).toMatchObject({ ink: 'gloss', stop: 0 }); // A's top
+    expect(at(27, 9)).toMatchObject({ ink: 'gloss', stop: 9 }); // A's foot
+    expect(at(2, 10)?.ink).toBe('shadow'); // under the K's stem
+    expect(at(9, 0)).toBeUndefined(); // the gap between K and o
+  });
+
+  it('the masked cut is currentColor only', () => {
     expect(maskedCut).toContain('fill="currentColor"');
     expect(maskedCut).not.toMatch(/fill="#/);
-    expect(maskedCut).toContain('opacity="1"');
-    expect(maskedCut).toContain('opacity="0.6"');
-    expect(maskedCut).toContain('opacity="0.3"');
   });
 
   it('the brand cut names its colours, so it survives being drawn as an image', () => {
     expect(brandCut).not.toContain('currentColor');
-    const fills = [...brandCut.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
-    // The K and three distinct faces.
-    expect(new Set(fills).size).toBe(4);
+    const fills = new Set([...brandCut.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]));
+    // The slate slash and the ten gloss stops.
+    expect(fills.size).toBe(11);
   });
 
-  it('both cuts carry the stem, the arm and the three faces', () => {
+  it('both cuts draw every pixel of the mark, crisp', () => {
+    const inked = TUI_MARK.join('').replace(/\./g, '').length;
     for (const svg of [maskedCut, brandCut]) {
-      expect((svg.match(/<rect /g) ?? []).length).toBe(1);
-      expect((svg.match(/<path /g) ?? []).length).toBe(4);
+      expect(svg).toContain('shape-rendering="crispEdges"');
+      const area = [...svg.matchAll(/<rect [^>]*width="(\d+)" height="1"/g)].reduce((n, m) => n + Number(m[1]), 0);
+      expect(area).toBe(inked);
     }
   });
 
-  it('the brand colours are the --kodact-mark-* tokens the webview paints', () => {
-    const palette = read('src/webview/src/styles/kodact-pajamas.css');
+  it('the brand colours are the gloss in kodact-burgundy.css, and the slash its slate', () => {
+    const burgundy = read('src/webview/src/styles/kodact-burgundy.css');
+    const hex = (name: string) => burgundy.match(new RegExp(`--kodact-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
+    for (let i = 0; i < 10; i++) expect(brandCut).toContain(`fill="${hex(`gloss-dark-${i}`)}"`);
+    expect(brandCut).toContain(`fill="${hex('slate')}"`);
+  });
+
+  it('the webview paints the --kodact-mark-* tokens, light and dark', () => {
     const tokens = read('src/webview/src/styles/kodact-tokens.css');
-    const hex = (token: string) => {
-      const stop = tokens.match(new RegExp(`${token}:\\s*var\\(--pajamas-([a-z0-9-]+)\\)`))?.[1];
-      return palette.match(new RegExp(`--pajamas-${stop}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
-    };
-    for (const token of ['--kodact-mark-k', '--kodact-mark-cube-top', '--kodact-mark-cube-lit', '--kodact-mark-cube-shade']) {
-      expect(brandCut).toContain(`fill="${hex(token)}"`);
+    for (const t of ['paper', 'shadow', ...Array.from({ length: 10 }, (_, i) => `gloss-${i}`)]) {
+      expect((tokens.match(new RegExp(`--kodact-mark-${t}:`, 'g')) ?? []).length).toBe(2);
     }
   });
 });
@@ -221,12 +197,12 @@ describe('the Marketplace icon', () => {
   });
 
   it('has a transparent background around the mark', () => {
-    for (const [x, y] of [[0, 0], [255, 0], [0, 255], [255, 255], [128, 5], [250, 128]]) {
+    for (const [x, y] of [[0, 0], [255, 0], [0, 255], [255, 255], [128, 3], [252, 128]]) {
       expect(alpha(x, y)).toBe(0);
     }
-    // The F's stem and the cube's centre are opaque.
-    expect(alpha(40, 128)).toBe(255);
-    expect(alpha(20 + 4 * 36, 20 + 4 * 36)).toBe(255);
+    // The ink tile, its rounded corners clear.
+    expect(alpha(128, 20)).toBe(255);
+    expect(alpha(12, 12)).toBe(0);
   });
 });
 

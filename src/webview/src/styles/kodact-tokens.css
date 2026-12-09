@@ -29,26 +29,26 @@
  * ========================================================================== */
 :root,
 body {
-  /* ---- Brand identity: Pajamas brand purple. Logo, wordmark, agent, unread. ---- */
+  /* ---- Brand identity: the kodact TUI's burgundy (kodact-burgundy.css). Logo, wordmark, agent, unread. ---- */
   /* The immutable identity value. Never varies by theme; use it for marks that
      must be exactly the brand colour (icons, exported art). */
-  --kodact-brand-base:    var(--pajamas-brand-purple-02p);
+  --kodact-brand-base:    var(--kodact-wine-700);
 
   /* The usable brand token. Same hue, contrast-tuned per theme scope below. */
-  --kodact-brand:         var(--pajamas-brand-purple-02p);
-  --kodact-brand-hover:   var(--pajamas-purple-700);
+  --kodact-brand:         var(--kodact-wine-700);
+  --kodact-brand-hover:   var(--kodact-wine-800);
   --kodact-brand-subtle:  color-mix(in srgb, var(--kodact-brand) 14%, transparent);
   --kodact-on-brand:      var(--pajamas-neutral-0);
 
   /* The deeper brand step. The official build keeps two: the brand orange for
      text and marks, and a darker clay for filled surfaces (send, primary
      buttons, the light-theme spinner). KodAct keeps the same split, and the F
-     mark rides this step too so the logo and the send button are one purple. */
-  --kodact-brand-strong:  var(--pajamas-purple-700);
+     mark rides this step too so the logo and the send button are one burgundy. */
+  --kodact-brand-strong:  var(--kodact-wine-700);
 
   /* ---- Accent: Pajamas blue. Interactive and active states: toggles, the effort
      fill, focus, links and list selection. Pajamas' own blue replaces the host's
-     theme blue everywhere (see "No host blue" below), so the purple brand keeps to
+     theme blue everywhere (see "No host blue" below), so the burgundy brand keeps to
      identity and the accent reads as the design system's, not VS Code's. ---- */
   --kodact-accent:        var(--pajamas-blue-500);
   --kodact-accent-hover:  var(--pajamas-blue-600);
@@ -131,7 +131,7 @@ body {
      Replaces the inherited --vscode-charts-* leaks. Tool chrome is structural,
      not brand identity, so the primary accent rides --kodact-accent. Tool blocks
      also colour-code by category (bash, grep, mcp...); -alt is the second
-     categorical accent, kept distinct from --kodact-brand so the brand purple
+     categorical accent, kept distinct from --kodact-brand so the brand burgundy
      stays reserved for identity rather than becoming ordinary chrome. */
   --kodact-tool-accent:     var(--kodact-accent);
   --kodact-tool-accent-alt: var(--pajamas-purple-500);
@@ -195,7 +195,7 @@ body {
 
   /* ---- The first-run welcome page ----
      The "C · Summary" design the user chose on the design canvas (2026-09-26):
-     the art on a purple panel, a card over its foot, one count, and a pill and
+     the art on a burgundy panel, a card over its foot, one count, and a pill and
      a square as the two actions. Every stop is Pajamas; light and
      high-contrast are restated below. The page is KodAct's front door, so unlike
      the chat it paints its own ground instead of inheriting the host's. */
@@ -206,13 +206,13 @@ body {
   --kodact-welcome-eyebrow:      var(--pajamas-neutral-600);
   --kodact-welcome-connector:    var(--pajamas-neutral-500);
   --kodact-welcome-dim:          var(--pajamas-neutral-400);  /* 3.52:1 on white: WCAG large text needs 3:1 */
-  --kodact-welcome-accent-text:  var(--pajamas-purple-600);
-  --kodact-welcome-rule:         var(--pajamas-purple-500);
+  --kodact-welcome-accent-text:  var(--kodact-wine-600);
+  --kodact-welcome-rule:         var(--kodact-wine-500);
   --kodact-welcome-danger-text:  var(--pajamas-red-600);
   --kodact-welcome-success-text: var(--pajamas-green-600);
-  --kodact-welcome-ring:         var(--pajamas-purple-500);
-  --kodact-welcome-panel-top:    var(--pajamas-purple-200);
-  --kodact-welcome-panel-mid:    var(--pajamas-purple-100);
+  --kodact-welcome-ring:         var(--kodact-wine-500);
+  --kodact-welcome-panel-top:    color-mix(in srgb, var(--kodact-wine-100) 40%, var(--pajamas-neutral-0));
+  --kodact-welcome-panel-mid:    var(--kodact-wine-50);
   --kodact-welcome-panel-bottom: var(--pajamas-neutral-50);
   --kodact-welcome-panel-border: transparent;
   --kodact-welcome-card:         var(--pajamas-neutral-0);
@@ -223,14 +223,14 @@ body {
   --kodact-welcome-track:        var(--pajamas-neutral-50);
   --kodact-welcome-track-ring:   var(--pajamas-neutral-200);
   --kodact-welcome-track-edge:   transparent;
-  --kodact-welcome-fill-live:    var(--pajamas-purple-500);
+  --kodact-welcome-fill-live:    var(--kodact-wine-500);
   --kodact-welcome-fill-ok:      var(--pajamas-green-500);
   --kodact-welcome-chip:         var(--pajamas-neutral-50);
   --kodact-welcome-chip-border:  transparent;
   --kodact-welcome-chip-text:    var(--pajamas-neutral-800);
   --kodact-welcome-dot-idle:     var(--pajamas-neutral-400);
   --kodact-welcome-dot-dead:     var(--pajamas-red-500);
-  --kodact-welcome-dot-live:     var(--pajamas-purple-500);
+  --kodact-welcome-dot-live:     var(--kodact-wine-500);
   --kodact-welcome-dot-ok:       var(--pajamas-green-500);
   /* The pill is the page's one filled action: ink on the light ground. */
   --kodact-welcome-pill:         var(--pajamas-neutral-950);
@@ -243,7 +243,7 @@ body {
 
   /* ---- Form fields: every box a user types into ----
      One look for text, number, select and list fields across Settings and the
-     dialogs, on Pajamas neutrals with the brand purple for focus. Light first;
+     dialogs, on Pajamas neutrals with the brand burgundy for focus. Light first;
      dark and high contrast restate them below. */
   --kodact-field-bg:          var(--pajamas-neutral-0);
   --kodact-field-fg:          var(--pajamas-neutral-950);
@@ -275,7 +275,7 @@ body {
   --kodact-canvas:          var(--pajamas-neutral-10);
   --kodact-surface:         var(--pajamas-neutral-0);
   --kodact-surface-deep:    var(--pajamas-neutral-50);
-  --kodact-surface-feature: var(--pajamas-purple-50);
+  --kodact-surface-feature: var(--kodact-wine-50);
   --kodact-surface-hover:   color-mix(in srgb, var(--pajamas-neutral-950) 4%, transparent);
   --kodact-overlay:         var(--pajamas-neutral-0);
   --kodact-text:            var(--pajamas-neutral-950);
@@ -283,8 +283,8 @@ body {
   --kodact-text-subtle:     var(--pajamas-neutral-500);
   --kodact-hairline:        var(--pajamas-neutral-100);
   --kodact-outline:         var(--pajamas-neutral-300);
-  --kodact-action:          var(--pajamas-purple-500);
-  --kodact-action-hover:    var(--pajamas-purple-600);
+  --kodact-action:          var(--kodact-wine-500);
+  --kodact-action-hover:    var(--kodact-wine-600);
   --kodact-action-fg:       var(--pajamas-neutral-0);
   /* Diagrams (mermaid's categorical slots: pie, timeline, journey, git,
      treemap, radar...): Monad's washes -- sky, mint, gold, coral, then their
@@ -315,14 +315,14 @@ body {
      or shading, which keeps it legible on light and dark grounds alike. */
 
   /* The kodact hammer: violet head, wrapped gold grip. */
-  --kodact-hammer-outline:     var(--pajamas-purple-950);
-  --kodact-hammer-head-deep:   var(--pajamas-purple-800);
-  --kodact-hammer-head-dark:   var(--pajamas-purple-700);
-  --kodact-hammer-head:        var(--pajamas-purple-500);
-  --kodact-hammer-head-bright: var(--pajamas-purple-400);
-  --kodact-hammer-head-light:  var(--pajamas-purple-200);
-  --kodact-hammer-head-pale:   var(--pajamas-purple-100);
-  --kodact-hammer-glint:       var(--pajamas-purple-50);
+  --kodact-hammer-outline:     var(--kodact-wine-950);
+  --kodact-hammer-head-deep:   var(--kodact-wine-800);
+  --kodact-hammer-head-dark:   var(--kodact-wine-700);
+  --kodact-hammer-head:        var(--kodact-wine-500);
+  --kodact-hammer-head-bright: var(--kodact-wine-200);
+  --kodact-hammer-head-light:  var(--kodact-wine-100);
+  --kodact-hammer-head-pale:   var(--kodact-wine-100);
+  --kodact-hammer-glint:       var(--kodact-wine-50);
   --kodact-hammer-grip-outline: var(--pajamas-orange-950);
   --kodact-hammer-grip-deep:   var(--pajamas-orange-900);
   --kodact-hammer-grip-dark:   var(--pajamas-orange-800);
@@ -339,18 +339,27 @@ body {
   /* Chunks struck off the block glow like kodact sparks, then cool as they fall back. */
   --kodact-cube-spark: var(--pajamas-orange-300);
 
-  /* The logo: the F in brand purple with the cube seated in its crossbar niche.
-     Fixed across themes, as the packaged icons are (scripts/gen-kodact-marks.mjs
-     paints the same three stops). */
-  --kodact-mark-k:          var(--pajamas-brand-purple-02p);
-  --kodact-mark-cube-top:   var(--pajamas-purple-200);
-  --kodact-mark-cube-lit:   var(--pajamas-purple-400);
-  --kodact-mark-cube-shade: var(--pajamas-purple-700);
+  /* The logo, as the kodact TUI draws it (marks.ts): the mark's slash and the
+     wordmark's "Kod" in paper (ink on a light theme), the chevron, the dot and
+     "Act" in the burgundy gloss, one stop per pixel row, over a burgundy
+     shadow. Light-theme stops here, dark-theme stops below. */
+  --kodact-mark-paper:  var(--kodact-ink);
+  --kodact-mark-shadow: var(--kodact-wine-shadow-light);
+  --kodact-mark-gloss-0: var(--kodact-gloss-light-0);
+  --kodact-mark-gloss-1: var(--kodact-gloss-light-1);
+  --kodact-mark-gloss-2: var(--kodact-gloss-light-2);
+  --kodact-mark-gloss-3: var(--kodact-gloss-light-3);
+  --kodact-mark-gloss-4: var(--kodact-gloss-light-4);
+  --kodact-mark-gloss-5: var(--kodact-gloss-light-5);
+  --kodact-mark-gloss-6: var(--kodact-gloss-light-6);
+  --kodact-mark-gloss-7: var(--kodact-gloss-light-7);
+  --kodact-mark-gloss-8: var(--kodact-gloss-light-8);
+  --kodact-mark-gloss-9: var(--kodact-gloss-light-9);
 
   /* ---- Effort heat ----
      The effort scale warms as it climbs, like metal in the kodact: everyday levels
      ride the accent, Extra high glows orange, Max runs red, and Ultracode, past
-     the top, is violet struck through with pink lightning. Purple stays the brand;
+     the top, is violet struck through with pink lightning. Burgundy stays the brand;
      these hues are the Pajamas palette showing at the edges of the UI. */
   --kodact-ultracode-pink: var(--pajamas-brand-pink-01g);
   /* The amber of the welcome card about chatting over a selection. */
@@ -359,12 +368,26 @@ body {
 }
 
 /* Dark themes: step the brand one stop lighter so it keeps contrast against dark
-   surfaces. Same hue -- KodAct still reads purple -- just legible. */
+   surfaces. Same hue -- KodAct still reads burgundy -- just legible (the TUI's dark BRAND, e8678a, and BRAND_FILL, a3173f). */
 .vscode-dark,
 .vscode-high-contrast {
-  --kodact-brand:        var(--pajamas-purple-400);
-  --kodact-brand-hover:  var(--pajamas-purple-300);
-  --kodact-brand-strong: var(--pajamas-brand-purple-02p);
+  /* The logo on a dark theme: paper, the dark gloss and its deep shadow. */
+  --kodact-mark-paper:  var(--kodact-paper);
+  --kodact-mark-shadow: var(--kodact-wine-950);
+  --kodact-mark-gloss-0: var(--kodact-gloss-dark-0);
+  --kodact-mark-gloss-1: var(--kodact-gloss-dark-1);
+  --kodact-mark-gloss-2: var(--kodact-gloss-dark-2);
+  --kodact-mark-gloss-3: var(--kodact-gloss-dark-3);
+  --kodact-mark-gloss-4: var(--kodact-gloss-dark-4);
+  --kodact-mark-gloss-5: var(--kodact-gloss-dark-5);
+  --kodact-mark-gloss-6: var(--kodact-gloss-dark-6);
+  --kodact-mark-gloss-7: var(--kodact-gloss-dark-7);
+  --kodact-mark-gloss-8: var(--kodact-gloss-dark-8);
+  --kodact-mark-gloss-9: var(--kodact-gloss-dark-9);
+
+  --kodact-brand:        var(--kodact-wine-200);
+  --kodact-brand-hover:  var(--kodact-wine-100);
+  --kodact-brand-strong: var(--kodact-wine-600);
   --kodact-accent:       var(--pajamas-blue-500);
   --kodact-accent-hover: var(--pajamas-blue-400);
   --kodact-info:         var(--pajamas-blue-400);
@@ -440,13 +463,13 @@ body {
   --kodact-welcome-eyebrow:      var(--pajamas-neutral-200);
   --kodact-welcome-connector:    var(--pajamas-neutral-400);
   --kodact-welcome-dim:          var(--pajamas-neutral-500);  /* 3.73:1 on neutral-950 */
-  --kodact-welcome-accent-text:  var(--pajamas-purple-200);
-  --kodact-welcome-rule:         var(--pajamas-purple-400);
+  --kodact-welcome-accent-text:  var(--kodact-wine-100);
+  --kodact-welcome-rule:         var(--kodact-wine-200);
   --kodact-welcome-danger-text:  var(--pajamas-red-300);
   --kodact-welcome-success-text: var(--pajamas-green-300);
-  --kodact-welcome-ring:         var(--pajamas-purple-300);
-  --kodact-welcome-panel-top:    var(--pajamas-purple-800);
-  --kodact-welcome-panel-mid:    var(--pajamas-purple-900);
+  --kodact-welcome-ring:         var(--kodact-wine-200);
+  --kodact-welcome-panel-top:    var(--kodact-wine-800);
+  --kodact-welcome-panel-mid:    var(--kodact-wine-900);
   --kodact-welcome-panel-bottom: var(--pajamas-neutral-900);
   --kodact-welcome-panel-border: transparent;
   --kodact-welcome-card:         var(--pajamas-neutral-800);
@@ -458,14 +481,14 @@ body {
   --kodact-welcome-track:        var(--pajamas-neutral-800);
   --kodact-welcome-track-ring:   var(--pajamas-neutral-700);
   --kodact-welcome-track-edge:   transparent;
-  --kodact-welcome-fill-live:    var(--pajamas-purple-600);
+  --kodact-welcome-fill-live:    var(--kodact-wine-600);
   --kodact-welcome-fill-ok:      var(--pajamas-green-400);
   --kodact-welcome-chip:         var(--pajamas-neutral-900);
   --kodact-welcome-chip-border:  transparent;
   --kodact-welcome-chip-text:    var(--pajamas-neutral-100);
   --kodact-welcome-dot-idle:     var(--pajamas-neutral-600);
   --kodact-welcome-dot-dead:     var(--pajamas-red-400);
-  --kodact-welcome-dot-live:     var(--pajamas-purple-300);
+  --kodact-welcome-dot-live:     var(--kodact-wine-200);
   --kodact-welcome-dot-ok:       var(--pajamas-green-400);
   --kodact-welcome-pill:         var(--pajamas-neutral-50);
   --kodact-welcome-pill-border:  transparent;
@@ -499,7 +522,7 @@ body {
   --kodact-canvas:          var(--pajamas-neutral-950);
   --kodact-surface:         var(--pajamas-neutral-900);
   --kodact-surface-deep:    var(--pajamas-neutral-800);
-  --kodact-surface-feature: color-mix(in srgb, var(--pajamas-purple-500) 14%, var(--pajamas-neutral-900));
+  --kodact-surface-feature: color-mix(in srgb, var(--kodact-wine-500) 14%, var(--pajamas-neutral-900));
   --kodact-surface-hover:   color-mix(in srgb, var(--pajamas-gray-50) 5%, transparent);
   --kodact-overlay:         var(--pajamas-neutral-800);
   --kodact-text:            var(--pajamas-gray-50);
@@ -507,8 +530,8 @@ body {
   --kodact-text-subtle:     var(--pajamas-neutral-400);
   --kodact-hairline:        var(--pajamas-neutral-800);
   --kodact-outline:         var(--pajamas-neutral-600);
-  --kodact-action:          var(--pajamas-purple-500);
-  --kodact-action-hover:    var(--pajamas-purple-400);
+  --kodact-action:          var(--kodact-wine-500);
+  --kodact-action-hover:    var(--kodact-wine-200);
   --kodact-action-fg:       var(--pajamas-neutral-0);
   --kodact-diagram-1:       var(--pajamas-blue-400);
   --kodact-diagram-2:       var(--pajamas-green-400);

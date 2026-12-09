@@ -7,148 +7,64 @@
  * KodAct brands is everything it owns or the CLI documents as customisable:
  *
  *   - a banner VS Code writes into the terminal before the shell starts
- *     (`TerminalOptions.message`), drawing the KodAct mark from marks.ts;
+ *     (`TerminalOptions.message`), drawing the kodact TUI's mark from marks.ts;
  *   - a `--settings` file (the CLI's flag-settings layer) with KodAct's spinner
  *     verbs, spinner tips, startup announcement and status line.
  *
  * Kept free of `vscode` so the specs can import it.
  */
-import { K_ARM, K_CUBE, K_MODULES, K_SOLID, type CubeFace } from '../../webview/src/components/kodact/marks';
+import { MARK_W, WORDMARK_W, markRuns, wordmarkRuns, type Run } from '../../webview/src/components/kodact/marks';
 import { shellQuote } from './terminalLaunch';
 
 /**
- * The mark's colours: the Pajamas stops the webview's --kodact-mark-* tokens
- * name. test/terminalBrand.spec.ts checks them against the palette, so a
+ * The mark's colours on a dark terminal, as the kodact TUI paints them: paper,
+ * the dark gloss (one stop per pixel row) and the wordmark's shadow.
+ * test/terminalBrand.spec.ts checks them against kodact-burgundy.css, so a
  * recolour cannot leave the terminal behind.
  */
 export const MARK_COLOURS = {
-  k: '#7759c2',
-  top: '#cbbbf2',
-  lit: '#9475db',
-  shade: '#5c47a6',
+  paper: '#f2f0e9',
+  shadow: '#45091b',
+  /** The TUI's dark BRAND, for the "KodAct" title. */
+  brand: '#e8678a',
+  gloss: ['#f2a3b6', '#e4708d', '#cf4469', '#b82652', '#a3173f', '#931439', '#821233', '#73102d', '#640d27', '#560b22'],
 } as const;
 
-type Ink = keyof typeof MARK_COLOURS;
+const colourOf = (r: Run) => (r.ink === 'gloss' ? MARK_COLOURS.gloss[r.stop] : r.ink === 'shadow' ? MARK_COLOURS.shadow : MARK_COLOURS.paper);
 
-/** Pixels per module in the terminal drawing: 18x18 pixels, 18 columns x 9 rows. */
-const SCALE = 3;
-
-const inside = (poly: CubeFace, x: number, y: number) => {
-  let sign = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i];
-    const [bx, by] = poly[(i + 1) % poly.length];
-    const cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
-    if (cross !== 0) {
-      if (sign === 0) sign = Math.sign(cross);
-      else if (Math.sign(cross) !== sign) return false;
-    }
-  }
-  return true;
-};
-
-/** The ink at a point of the mark, in modules; null where it is empty. */
-export function inkAt(x: number, y: number): Ink | null {
-  for (const ink of ['shade', 'lit', 'top'] as const) if (inside(K_CUBE[ink], x, y)) return ink;
-  for (const [rx, ry, w, h] of K_SOLID) if (x >= rx && x < rx + w && y >= ry && y < ry + h) return 'k';
-  if (inside(K_ARM, x, y)) return 'k';
-  return null;
+/** Runs as a grid of hex colours, null where empty. */
+export function pixelsOf(runs: Run[], width: number): (string | null)[][] {
+  const height = Math.max(0, ...runs.map((r) => r.y + 1));
+  const grid: (string | null)[][] = Array.from({ length: height }, () => Array(width).fill(null));
+  for (const r of runs) for (let x = r.x; x < r.x + r.w; x++) grid[r.y][x] = colourOf(r);
+  return grid;
 }
 
-/** The mark as a grid of inks, sampled at each pixel's centre. */
-export function markPixels(scale = SCALE): (Ink | null)[][] {
-  const size = K_MODULES * scale;
-  return Array.from({ length: size }, (_, py) =>
-    Array.from({ length: size }, (_, px) => inkAt((px + 0.5) / scale, (py + 0.5) / scale)),
-  );
-}
+/** The mark, "./<", as pixels: 20 wide, 12 tall. */
+export const markPixels = () => pixelsOf(markRuns(), MARK_W);
+/** The 8-bit wordmark as pixels: 53 wide, 11 tall. */
+export const wordmarkPixels = () => pixelsOf(wordmarkRuns(), WORDMARK_W);
 
 const ansiTriplet = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(';');
-const fg = (ink: Ink) => `\x1b[38;2;${ansiTriplet(MARK_COLOURS[ink])}m`;
-const bg = (ink: Ink) => `\x1b[48;2;${ansiTriplet(MARK_COLOURS[ink])}m`;
+const hexFg = (hex: string) => `\x1b[38;2;${ansiTriplet(hex)}m`;
+const hexBg = (hex: string) => `\x1b[48;2;${ansiTriplet(hex)}m`;
 const RESET = '\x1b[0m';
 const BOLD = '\x1b[1m';
 const DIM = '\x1b[2m';
 
 /**
- * The mark as a crafted pixel sprite, drawn the way the chat's war hammer is
- * (`KodActHammer.vue`): a dark outline, light from the top left, several tones
- * per surface. One character per pixel, `.` empty:
- *
- *   O  outline                purple-950
- *   H  the K, lit edge        purple-300
- *   K  the K                  purple-500
- *   D  the K, shaded edge     purple-700
- *   T  cube top               purple-100
- *   G  cube top, glint        purple-50
- *   L  cube, lit face         purple-400
- *   S  cube, shaded face      purple-800
- *   E  cube, edge between     purple-900
- *
- * MARK_SPRITE is 16 x 16 (16 columns by 8 rows in half blocks, the hammer's
- * size); MARK_SPRITE_SMALL is the 12 x 12 cut for narrow terminals.
+ * Pixels in half blocks: each cell is two pixels stacked, `▀` painted with the
+ * upper pixel as foreground and the lower as background. A terminal cell is
+ * about twice as tall as it is wide, so the pixels come out square. This is how
+ * the kodact TUI draws its own logo.
  */
-export const MARK_INKS: Readonly<Record<string, string>> = {
-  O: '#27243e',
-  H: '#ac93e6',
-  K: '#7b58cf',
-  D: '#5c47a6',
-  T: '#e1d8f9',
-  G: '#f4f0ff',
-  L: '#9475db',
-  S: '#493c83',
-  E: '#342d59',
-};
-
-export const MARK_SPRITE: readonly string[] = [
-  'OOOOOO..OOOOOO..',
-  'OHHHDO..OHHHDO..',
-  'OHKKDO.OHKKDO...',
-  'OHKKDOOHKKDO....',
-  'OHKKDOHKKDO.....',
-  'OHKKKKKKDO......',
-  'OHKKKKKDO.OO....',
-  'OHKKKKDOOOTTOO..',
-  'OHKKKDOOTTGTTTOO',
-  'OHKKDOLLTTTTTSSO',
-  'OHKKDOLLLLTSSSSO',
-  'OHKKDOLLLLESSSSO',
-  'OHKKDOLLLLESSSSO',
-  'OHKKDOOLLLESSSOO',
-  'ODDDDO.OOLESOO..',
-  'OOOOOO...OOO....',
-];
-
-export const MARK_SPRITE_SMALL: readonly string[] = [
-  'OOOOO.OOOOO.',
-  'OHHDO.OHHDO.',
-  'OHKDOOHKDO..',
-  'OHKKKKKDO...',
-  'OHKKKKDO....',
-  'OHKKKDOOO...',
-  'OHKDOOOTTO..',
-  'OHKDOOTGTTOO',
-  'OHKDOLLTTSSO',
-  'OHKDOLLLESSO',
-  'ODDDOOLLESOO',
-  'OOOOO.OOOO..',
-];
-
-/** The same sprite with no outline: softer on a dark terminal. */
-export const withoutOutline = (sprite: readonly string[]): string[] => sprite.map((row) => row.replace(/O/g, '.'));
-
-const hexFg = (hex: string) => `\x1b[38;2;${ansiTriplet(hex)}m`;
-const hexBg = (hex: string) => `\x1b[48;2;${ansiTriplet(hex)}m`;
-
-/** A sprite in half blocks, as `markLines` draws the sampled mark. */
-export function spriteLines(sprite: readonly string[]): string[] {
-  const ink = (c: string | undefined) => (c ? MARK_INKS[c] : undefined);
+export function halfBlocks(px: (string | null)[][]): string[] {
   const lines: string[] = [];
-  for (let y = 0; y < sprite.length; y += 2) {
+  for (let y = 0; y < px.length; y += 2) {
     let line = '';
-    for (let x = 0; x < sprite[y].length; x++) {
-      const upper = ink(sprite[y][x]);
-      const lower = ink(sprite[y + 1]?.[x]);
+    for (let x = 0; x < px[y].length; x++) {
+      const upper = px[y][x];
+      const lower = px[y + 1]?.[x] ?? null;
       if (!upper && !lower) line += ' ';
       else if (upper && !lower) line += `${hexFg(upper)}▀${RESET}`;
       else if (!upper && lower) line += `${hexFg(lower)}▄${RESET}`;
@@ -160,29 +76,10 @@ export function spriteLines(sprite: readonly string[]): string[] {
   return lines;
 }
 
-/**
- * The mark in half blocks: each cell is two pixels stacked, `▀` painted with
- * the upper pixel as foreground and the lower as background. A terminal cell is
- * about twice as tall as it is wide, so the pixels come out square.
- */
-export function markLines(scale = SCALE): string[] {
-  const px = markPixels(scale);
-  const lines: string[] = [];
-  for (let y = 0; y < px.length; y += 2) {
-    let line = '';
-    for (let x = 0; x < px[y].length; x++) {
-      const upper = px[y][x];
-      const lower = px[y + 1]?.[x] ?? null;
-      if (!upper && !lower) line += ' ';
-      else if (upper && !lower) line += `${fg(upper)}▀${RESET}`;
-      else if (!upper && lower) line += `${fg(lower)}▄${RESET}`;
-      else if (upper === lower) line += `${fg(upper!)}█${RESET}`;
-      else line += `${fg(upper!)}${bg(lower!)}▀${RESET}`;
-    }
-    lines.push(line);
-  }
-  return lines;
-}
+/** The mark in half blocks: 6 rows of 20 columns. */
+export const markLines = () => halfBlocks(markPixels());
+/** The wordmark in half blocks: 6 rows of 53 columns. */
+export const wordmarkLines = () => halfBlocks(wordmarkPixels());
 
 export interface BannerInfo {
   version: string;
@@ -192,8 +89,8 @@ export interface BannerInfo {
   /** The workspace folder, shown shortened in the compact banner. */
   cwd?: string;
   /**
-   * `compact` (the default): the mascot-sized mark beside three lines, the way
-   * Claude Code's own box is laid out. `full`: the large mark.
+   * `compact` (the default): the TUI's mark beside three lines, the way
+   * Claude Code's own box is laid out. `full`: the TUI's 8-bit wordmark.
    */
   layout?: 'compact' | 'full';
   /** False writes plain text, for NO_COLOR. */
@@ -222,10 +119,10 @@ export const BANNER_KEYS: readonly [string, string][] = [
 /**
  * The banner VS Code writes into the terminal before the CLI starts.
  *
- * Compact (the default) is laid out like Claude Code's own box: the crafted
- * mark (MARK_SPRITE, 16 columns by 8 rows) beside KodAct and its version, what
- * it runs on, the workspace and the keys to know. Full puts the large sampled
- * mark beside the same facts. Either ends in a rule,
+ * Compact (the default) is laid out like Claude Code's own box: the kodact
+ * TUI's mark ("./<", 20 columns by 6 rows) beside KodAct and its version, what
+ * it runs on, the workspace and the keys to know. Full puts the TUI's 8-bit
+ * wordmark (53 columns by 6 rows) above the same facts. Either ends in a rule,
  * so the CLI's box below reads as separate. Every line fits in BANNER_WIDTH
  * columns. Lines end in CRLF, as a terminal expects of text written to it
  * directly.
@@ -243,28 +140,29 @@ export function kodactBanner(info: BannerInfo): string {
   ].join('');
   const keys = BANNER_KEYS.map(([key, what]) => `${paint(key, BOLD)} ${paint(what, DIM)}`).join('   ');
 
-  const title = `${paint('KodAct', BOLD + fg('k'))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
+  const title = `${paint('KodAct', BOLD + hexFg(MARK_COLOURS.brand))}${info.version ? `  ${paint(`v${info.version}`, DIM)}` : ''}`;
   const lines: string[] = [];
 
   if ((info.layout ?? 'compact') === 'compact') {
-    // Claude Code's box, KodAct's: the crafted mark (16 columns by 8 rows)
+    // Claude Code's box, KodAct's: the TUI's mark (20 columns by 6 rows)
     // beside who, on what, where, and the keys to know.
-    const beside = ['', title, runsOn, info.cwd ? paint(shortPath(info.cwd), DIM) : paint('From code to impact, with any model.', DIM), '', keys, '', ''];
+    const beside = [title, runsOn, info.cwd ? paint(shortPath(info.cwd), DIM) : paint('From code to impact, with any model.', DIM), '', keys, ''];
     if (color) {
-      const mark = spriteLines(MARK_SPRITE);
-      for (let i = 0; i < mark.length; i++) lines.push(`  ${mark[i]}   ${beside[i] ?? ''}`);
+      const mark = markLines();
+      for (let i = 0; i < mark.length; i++) lines.push(`  ${mark[i]}  ${beside[i] ?? ''}`);
     } else {
-      lines.push(...beside.filter((l, i) => l || (i > 0 && i < 6)).map((l) => `  ${l}`));
+      lines.push(...beside.filter((l, i) => l || (i > 0 && i < 4)).map((l) => `  ${l}`));
     }
     lines.push('');
   } else {
-    const text = ['', title, paint('From code to impact, with any model.', DIM), '', runsOn, '', keys, '', ''];
+    // The TUI's welcome: the 8-bit wordmark, then the tagline and the facts.
+    const text = [title, paint('From code to impact, with any model.', DIM), '', runsOn, '', keys, ''];
     if (color) {
-      const mark = markLines();
-      const height = Math.max(mark.length, text.length);
-      for (let i = 0; i < height; i++) lines.push(`  ${mark[i] ?? ' '.repeat(K_MODULES * SCALE)}   ${text[i] ?? ''}`);
+      for (const l of wordmarkLines()) lines.push(`  ${l}`);
+      lines.push('');
+      lines.push(...text.slice(1).map((l) => `  ${l}`));
     } else {
-      lines.push(...text.slice(1, -2).map((l) => `  ${l}`));
+      lines.push(...text.slice(0, -1).map((l) => `  ${l}`));
     }
   }
   lines.push(`  ${paint('─'.repeat(BANNER_WIDTH - 2), DIM)}`);

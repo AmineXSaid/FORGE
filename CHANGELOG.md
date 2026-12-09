@@ -2,6 +2,12 @@
 
 ## 0.1.1 (unreleased)
 
+### The kodact TUI's colours and logo
+
+- The brand is the kodact TUI's burgundy (from its `palette.rs`), in place of Pajamas purple: buttons, links, focus, the welcome panel and the hammer's accents. The primitives are in `kodact-burgundy.css`.
+- The mark is the TUI's "./<" (a dot, a slash and a chevron, 20 by 12 pixels), and the welcome wordmark is its 8-bit "KodAct": "Kod" in paper, "Act" in the burgundy gloss, over a burgundy shadow. Both are copied from `brand.rs`.
+- The new mark is in the activity bar, the command and tab icons, the Marketplace icon, the Settings sidebar and the terminal banner. The terminal status line uses the same burgundy.
+
 ### KodAct: a new name, a new mark, new artwork
 
 Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every

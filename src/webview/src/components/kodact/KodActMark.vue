@@ -1,59 +1,51 @@
 <template>
   <!--
-    The KodAct mark: the K's stem and arm, with the cube as its lower leg. Sized
-    to whole device pixels per module (see usePixelSnap), so the stem's edges
-    stay sharp at every display scale; the arm and the cube are antialiased.
+    The KodAct mark, "./<", as the kodact TUI draws it (marks.ts): a dot, a
+    slash in paper, and a chevron in the burgundy gloss. Pixel art, so it is
+    sized to whole device pixels per art pixel (usePixelSnap) and drawn with
+    crisp edges.
   -->
   <svg
     class="fg-mark"
-    :width="size"
-    :height="size"
-    :viewBox="`0 0 ${K_MODULES} ${K_MODULES}`"
+    :width="width"
+    :height="height"
+    :viewBox="`0 0 ${MARK_W} ${MARK_H}`"
+    shape-rendering="crispEdges"
     aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <g class="fg-mark__k">
-      <rect v-for="(r, i) in K_SOLID" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" :height="r[3]" shape-rendering="crispEdges" />
-      <path :d="facePath(K_ARM)" />
-    </g>
-    <path v-for="ink in INKS" :key="ink" :class="`fg-mark__cube--${ink}`" :d="facePath(K_CUBE[ink])" />
+    <rect
+      v-for="(r, i) in runs"
+      :key="i"
+      :x="r.x"
+      :y="r.y"
+      :width="r.w"
+      height="1"
+      :style="{ fill: paintOf(r) }"
+    />
   </svg>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { usePixelSnap } from '../../composables/usePixelSnap';
-import { K_ARM, K_CUBE, K_MODULES, K_SOLID, facePath } from './marks';
+import { MARK_H, MARK_W, markRuns, paintOf } from './marks';
 
 interface Props {
-  /** Target size in CSS px; snapped to whole device pixels per module. */
+  /** Target height in CSS px; snapped to whole device pixels per art pixel. */
   size?: number;
 }
 
-const INKS = ['top', 'lit', 'shade'] as const;
-
 const props = withDefaults(defineProps<Props>(), { size: 12 });
-const size = usePixelSnap(K_MODULES, () => props.size);
+const runs = markRuns();
+const height = usePixelSnap(MARK_H, () => props.size);
+const width = computed(() => (height.value / MARK_H) * MARK_W);
+
 </script>
 
 <style scoped>
 .fg-mark {
   display: block;
   flex-shrink: 0;
-}
-
-.fg-mark__k {
-  fill: var(--kodact-mark-k);
-}
-
-.fg-mark__cube--top {
-  fill: var(--kodact-mark-cube-top);
-}
-
-.fg-mark__cube--lit {
-  fill: var(--kodact-mark-cube-lit);
-}
-
-.fg-mark__cube--shade {
-  fill: var(--kodact-mark-cube-shade);
 }
 </style>

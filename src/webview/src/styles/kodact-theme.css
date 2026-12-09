@@ -22,6 +22,7 @@
    component styles below. Everything in this file resolves through these. */
 @import "./kodact-fonts.css";
 @import "./kodact-pajamas.css";
+@import "./kodact-burgundy.css";
 @import "./kodact-tokens.css";
 
 /* The bare-element rules VS Code's webview host supplies and the official

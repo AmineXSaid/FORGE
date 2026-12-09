@@ -15,7 +15,7 @@
  * throws. Runs on VS Code's own runtime (ELECTRON_RUN_AS_NODE), so it may use
  * nothing but Node built-ins.
  *
- * Colours are the KodAct mark's (the F, the cube's top face) and the Pajamas
+ * Colours are the kodact TUI's burgundy (its BRAND and the gloss's top stop) and the Pajamas
  * warning and danger stops for a filling context window. NO_COLOR is plain.
  */
 'use strict';
@@ -24,8 +24,8 @@ const fs = require('fs');
 const path = require('path');
 
 const RGB = {
-  f: '119;89;194', // the F (MARK_COLOURS.f in terminalBrand.ts)
-  cube: '203;187;242', // the cube's top face
+  f: '232;103;138', // the TUI's BRAND (MARK_COLOURS.brand in terminalBrand.ts)
+  cube: '242;163;182', // the gloss's top stop (MARK_COLOURS.gloss[0])
   warn: '193;125;16', // --pajamas-orange-400
   danger: '221;43;14', // --pajamas-red-500
 };

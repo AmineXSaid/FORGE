@@ -29,6 +29,10 @@ const ALLOW = {
     reason: 'generated Pajamas primitive palette -- the one place raw hex may live',
     rules: ['hex', 'rgb', 'named', 'pajamas'],
   },
+  'src/webview/src/styles/kodact-burgundy.css': {
+    reason: "KodAct's own primitives, copied from the kodact TUI's palette (palette.rs, brand.rs)",
+    rules: ['hex', 'pajamas'],
+  },
   'src/webview/src/styles/kodact-tokens.css': {
     reason: 'the semantic token layer -- maps primitives and host colours onto meaning',
     rules: ['rgb', 'pajamas', 'legacy-claude', 'charts', 'host-font'],
@@ -131,9 +135,9 @@ const RULES = [
   },
   {
     id: 'pajamas',
-    re: /--pajamas-[a-z0-9-]+/g,
+    re: /--pajamas-[a-z0-9-]+|--kodact-(?:wine|gloss)-[a-z0-9-]+|--kodact-(?:paper|ink|slate)(?![a-z0-9-])/g,
     pick: 0,
-    msg: 'Pajamas primitive referenced outside the token layer',
+    msg: 'Pajamas or KodAct primitive referenced outside the token layer',
     fix: 'primitives carry no meaning; use a semantic --kodact-* token instead',
   },
 ];

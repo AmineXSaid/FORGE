@@ -15,19 +15,15 @@ import {
   BANNER_WIDTH,
   KODACT_TIPS,
   MARK_COLOURS,
-  MARK_INKS,
-  MARK_SPRITE,
-  MARK_SPRITE_SMALL,
   shortPath,
-  spriteLines,
-  withoutOutline,
   SPINNER_VERBS,
   announcement,
   brandEnvironment,
   kodactBanner,
-  inkAt,
   markLines,
   markPixels,
+  wordmarkLines,
+  wordmarkPixels,
   statusLineCommand,
   terminalSettings,
   withHooks,
@@ -40,79 +36,37 @@ const strip = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '');
 const { line: statusLine, branchOf } = require('../resources/terminal/statusline.js');
 
 describe('the mark in the terminal', () => {
-  it('uses the colours of the --kodact-mark-* tokens', () => {
-    const palette = read('src/webview/src/styles/kodact-pajamas.css');
-    const tokens = read('src/webview/src/styles/kodact-tokens.css');
-    const hex = (token: string) => {
-      const stop = tokens.match(new RegExp(`${token}:\\s*var\\(--pajamas-([a-z0-9-]+)\\)`))?.[1];
-      return palette.match(new RegExp(`--pajamas-${stop}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
-    };
-    expect(MARK_COLOURS.k).toBe(hex('--kodact-mark-k'));
-    expect(MARK_COLOURS.top).toBe(hex('--kodact-mark-cube-top'));
-    expect(MARK_COLOURS.lit).toBe(hex('--kodact-mark-cube-lit'));
-    expect(MARK_COLOURS.shade).toBe(hex('--kodact-mark-cube-shade'));
+  const burgundy = read('src/webview/src/styles/kodact-burgundy.css');
+  const hex = (name: string) => burgundy.match(new RegExp(`--kodact-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
+
+  it("uses the kodact TUI's dark colours, from kodact-burgundy.css", () => {
+    expect(MARK_COLOURS.paper).toBe(hex('paper'));
+    expect(MARK_COLOURS.shadow).toBe(hex('wine-950'));
+    expect(MARK_COLOURS.brand).toBe(hex('wine-200'));
+    expect(MARK_COLOURS.gloss).toEqual(Array.from({ length: 10 }, (_, i) => hex(`gloss-dark-${i}`)));
   });
 
-  it('samples the K and the three cube faces where marks.ts puts them', () => {
-    expect(inkAt(1, 3)).toBe('k'); // stem
-    expect(inkAt(3.5, 0.5)).toBe('k'); // arm
-    expect(inkAt(4, 3.1)).toBe('top');
-    expect(inkAt(3, 4.5)).toBe('lit');
-    expect(inkAt(5, 4.5)).toBe('shade');
-    expect(inkAt(2.3, 0.3)).toBeNull(); // above the arm
-    expect(inkAt(5.6, 1.5)).toBeNull(); // between the arm and the cube
-    expect(inkAt(0.5, 6.5)).toBeNull();
-  });
-
-  it('is 18 pixels square, 9 terminal rows of half blocks, each row 18 cells wide', () => {
+  it('draws "./<": a paper slash, the dot and the chevron in the gloss, top stop to foot', () => {
     const px = markPixels();
-    expect(px).toHaveLength(18);
-    expect(px.every((row) => row.length === 18)).toBe(true);
+    expect(px).toHaveLength(12);
+    expect(px.every((row) => row.length === 20)).toBe(true);
+    expect(px[0][8]).toBe(MARK_COLOURS.paper); // the slash's top
+    expect(px[11][3]).toBe(MARK_COLOURS.paper); // the slash's foot
+    expect(px[0][17]).toBe(MARK_COLOURS.gloss[0]); // the chevron's upper tip
+    expect(px[11][19]).toBe(MARK_COLOURS.gloss[9]); // its lower tip
+    expect(px[11][0]).toBe(MARK_COLOURS.gloss[9]); // the dot
+    expect(px[0][0]).toBeNull();
+  });
+
+  it('is 6 terminal rows of half blocks, 20 columns wide; the wordmark 6 rows of 53', () => {
     const lines = markLines();
-    expect(lines).toHaveLength(9);
-    for (const l of lines) expect([...strip(l)]).toHaveLength(18);
-    // Every ink shows up somewhere.
-    const inks = new Set(px.flat());
-    for (const ink of ['k', 'top', 'lit', 'shade']) expect(inks).toContain(ink);
-  });
-});
-
-describe('the crafted sprite', () => {
-  const palette = read('src/webview/src/styles/kodact-pajamas.css');
-  const purples = new Set([...palette.matchAll(/--pajamas-purple-\d+:\s*(#[0-9a-fA-F]{6})/g)].map((m) => m[1].toLowerCase()));
-
-  it('is 16 x 16 (8 terminal rows of 16 columns), with a 12 x 12 cut', () => {
-    expect(MARK_SPRITE).toHaveLength(16);
-    expect(MARK_SPRITE.every((r) => r.length === 16)).toBe(true);
-    expect(MARK_SPRITE_SMALL).toHaveLength(12);
-    expect(MARK_SPRITE_SMALL.every((r) => r.length === 12)).toBe(true);
-    const lines = spriteLines(MARK_SPRITE);
-    expect(lines).toHaveLength(8);
-    for (const l of lines) expect(strip(l)).toHaveLength(16);
-    expect(spriteLines(MARK_SPRITE_SMALL)).toHaveLength(6);
-  });
-
-  it('inks only in Pajamas purple stops, every one of them used', () => {
-    for (const hex of Object.values(MARK_INKS)) expect(purples.has(hex.toLowerCase())).toBe(true);
-    for (const sprite of [MARK_SPRITE, MARK_SPRITE_SMALL]) {
-      const used = new Set(sprite.join('').replace(/\./g, ''));
-      for (const c of used) expect(MARK_INKS).toHaveProperty(c);
-    }
-    for (const c of Object.keys(MARK_INKS)) expect(MARK_SPRITE.join('')).toContain(c);
-  });
-
-  it('has a closed outline: no inked pixel touches empty space', () => {
-    for (const sprite of [MARK_SPRITE, MARK_SPRITE_SMALL]) {
-      const at = (x: number, y: number) => sprite[y]?.[x] ?? '.';
-      sprite.forEach((row, y) => [...row].forEach((c, x) => {
-        if (c === '.' || c === 'O') return;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) expect(at(x + dx, y + dy), `${c} at ${x},${y}`).not.toBe('.');
-      }));
-    }
-  });
-
-  it('draws without the outline when asked', () => {
-    expect(withoutOutline(MARK_SPRITE).join('')).not.toContain('O');
+    expect(lines).toHaveLength(6);
+    for (const l of lines) expect([...strip(l)]).toHaveLength(20);
+    const word = wordmarkLines();
+    expect(word).toHaveLength(6);
+    for (const l of word) expect([...strip(l)]).toHaveLength(53);
+    const inks = new Set(wordmarkPixels().flat());
+    for (const c of [MARK_COLOURS.paper, MARK_COLOURS.shadow, ...MARK_COLOURS.gloss]) expect(inks).toContain(c);
   });
 });
 
@@ -153,17 +107,17 @@ describe('the banner', () => {
     expect(BANNER_WIDTH).toBeLessThanOrEqual(80);
   });
 
-  it('is compact by default: the crafted mark beside KodAct, what it runs on, the folder and the keys', () => {
+  it("is compact by default: the TUI's mark beside KodAct, what it runs on, the folder and the keys", () => {
     const lines = kodactBanner({ ...info, cwd: '/home/ada/work/kodact' }).split('\r\n');
-    const mark = spriteLines(MARK_SPRITE);
-    expect(lines[1]).toContain(mark[0].trimEnd()); // banner lines are trimmed; the K's first row ends in space
-    expect(strip(lines[2])).toContain('KodAct  v0.1.1');
-    expect(strip(lines[3])).toContain('qwen3-coder on company-llama · agent release');
-    expect(strip(lines[4])).toContain('/…/work/kodact');
-    expect(strip(lines[6])).toContain('/ commands');
-    // The large sampled mark is the full layout's.
-    expect(kodactBanner(info)).not.toContain(markLines()[0].trimEnd());
-    expect(kodactBanner({ ...info, layout: 'full' })).toContain(markLines()[0].trimEnd());
+    const mark = markLines();
+    expect(lines[1]).toContain(mark[0].trimEnd());
+    expect(strip(lines[1])).toContain('KodAct  v0.1.1');
+    expect(strip(lines[2])).toContain('qwen3-coder on company-llama · agent release');
+    expect(strip(lines[3])).toContain('/…/work/kodact');
+    expect(strip(lines[5])).toContain('/ commands');
+    // The 8-bit wordmark is the full layout's.
+    expect(kodactBanner(info)).not.toContain(wordmarkLines()[0].trimEnd());
+    expect(kodactBanner({ ...info, layout: 'full' })).toContain(wordmarkLines()[0].trimEnd());
   });
 
   it('shortens the folder to its last two names', () => {
@@ -173,7 +127,7 @@ describe('the banner', () => {
   });
 
   it('draws the mark in colour, and plain text for NO_COLOR', () => {
-    expect(kodactBanner(info)).toMatch(/\x1b\[38;2;119;89;194m/);
+    expect(kodactBanner(info)).toMatch(/\x1b\[38;2;232;103;138m/);
     const plain = kodactBanner({ ...info, color: false });
     expect(plain).not.toMatch(/\x1b\[/);
     expect(plain).toContain('KodAct');
@@ -245,7 +199,7 @@ describe('the status line', () => {
 
   it('fills the meter in the brand colour, warning from 70%, danger from 90%', () => {
     const tone = (used: number) => /\x1b\[38;2;([0-9;]+)m▰/.exec(statusLine(status(used), env, { branch: undefined, color: true }))?.[1];
-    expect(tone(34)).toBe('119;89;194');
+    expect(tone(34)).toBe('232;103;138');
     expect(tone(75)).toBe('193;125;16');
     expect(tone(95)).toBe('221;43;14');
     expect(strip(statusLine(status(0), env, { branch: undefined }))).toContain('▱▱▱▱▱▱▱▱ 0% of 131k');

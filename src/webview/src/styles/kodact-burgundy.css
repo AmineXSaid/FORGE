@@ -1,0 +1,56 @@
+/*!
+ * kodact-burgundy.css -- KodAct's own primitives (LAYER 1, beside kodact-pajamas.css)
+ *
+ * The burgundy of the kodact terminal UI, copied from its source so the extension
+ * and the CLI wear one brand:
+ *   - the stops: crates/kodact-cli/src/tui/palette.rs (BRAND, BRAND_STRONG, BRAND_FILL)
+ *   - the gloss: crates/kodact-cli/src/tui/brand.rs (GLOSS_DARK / GLOSS_LIGHT, one
+ *     colour per pixel row of the wordmark's "Act" and of the mark)
+ *   - paper and ink: the wordmark's "Kod" on a dark and on a light background.
+ *
+ * Primitives only. Nothing outside kodact-tokens.css may name one.
+ */
+:root {
+  /* The brand ramp, light to deep. */
+  --kodact-wine-50:  #f6e2e7; /* WARM_BG, light */
+  --kodact-wine-100: #f2a3b6; /* BRAND_STRONG, dark */
+  --kodact-wine-200: #e8678a; /* BRAND, dark */
+  --kodact-wine-300: #e4708d;
+  --kodact-wine-400: #cf4469;
+  --kodact-wine-500: #b82652;
+  --kodact-wine-600: #a3173f; /* BRAND_FILL, dark */
+  --kodact-wine-700: #8a1538; /* BRAND, light; BRAND_FILL, light */
+  --kodact-wine-800: #6e0f2b; /* BRAND_STRONG, light */
+  --kodact-wine-900: #560b22;
+  --kodact-wine-950: #45091b; /* the wordmark's shadow, dark */
+  --kodact-wine-shadow-light: #e8c9d1; /* the wordmark's shadow, light */
+
+  /* The wordmark's "Kod" and the mark's slash. */
+  --kodact-paper: #f2f0e9;
+  --kodact-ink:   #101214;
+  /* The TUI's SUBTLE grey: the slash of the brand-cut icon, legible on light and dark. */
+  --kodact-slate: #8f878a;
+
+  /* The gloss, one stop per pixel row (top to foot), dark background. */
+  --kodact-gloss-dark-0: #f2a3b6;
+  --kodact-gloss-dark-1: #e4708d;
+  --kodact-gloss-dark-2: #cf4469;
+  --kodact-gloss-dark-3: #b82652;
+  --kodact-gloss-dark-4: #a3173f;
+  --kodact-gloss-dark-5: #931439;
+  --kodact-gloss-dark-6: #821233;
+  --kodact-gloss-dark-7: #73102d;
+  --kodact-gloss-dark-8: #640d27;
+  --kodact-gloss-dark-9: #560b22;
+  /* The same a step deeper, for a light background. */
+  --kodact-gloss-light-0: #c93e64;
+  --kodact-gloss-light-1: #b82652;
+  --kodact-gloss-light-2: #a3173f;
+  --kodact-gloss-light-3: #931439;
+  --kodact-gloss-light-4: #8a1538;
+  --kodact-gloss-light-5: #7e1233;
+  --kodact-gloss-light-6: #73102d;
+  --kodact-gloss-light-7: #690e29;
+  --kodact-gloss-light-8: #5e0c25;
+  --kodact-gloss-light-9: #540a21;
+}

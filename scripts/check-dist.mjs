@@ -18,7 +18,8 @@
  * each of these has been missing or wrong in a VSIX before (production audit,
  * 2026-09-24):
  *   - each release target's `kodact` binary, of the right kind (MZ, ELF),
- *     in resources/native-binaries/<target>/ and nothing else there, and the
+ *     with the `<binary>.sha256` the extension checks it against at
+ *     activation, in resources/native-binaries/<target>/ and nothing else there, and the
  *     dev build's resources/native-binary/ kept out of the package;
  *   - KodAct's own plugin (the Expert output style);
  *   - the bundled ripgrep for each target, for file search;
@@ -28,6 +29,7 @@
  */
 import { existsSync, openSync, readFileSync, readSync, closeSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 // `--root <dir>` checks another tree (the spec's fixtures); the repository otherwise.
@@ -153,7 +155,12 @@ if (universal) {
     if (windows && !isWindowsExe(binary)) contents.push(`${rel} is not a Windows executable.`);
     if (!windows && !isElf(binary)) contents.push(`${rel} is not a Linux executable.`);
     if (statSync(binary).size < MIN_BINARY) contents.push(`${rel} is under 1 MB; it is not the kodact binary.`);
-    const extra = readdirSync(join(root, releaseTarget)).filter((entry) => entry !== name);
+    const sumFile = `${binary}.sha256`;
+    if (!existsSync(sumFile)) contents.push(`${rel}.sha256 is missing — the extension refuses a bundled binary it cannot check. Rebuild with --universal.`);
+    else if (readFileSync(sumFile, 'utf8').trim().split(/\s+/)[0] !== createHash('sha256').update(readFileSync(binary)).digest('hex')) {
+      contents.push(`${rel}.sha256 does not match ${rel} — rebuild with --universal.`);
+    }
+    const extra = readdirSync(join(root, releaseTarget)).filter((entry) => entry !== name && entry !== `${name}.sha256`);
     if (extra.length) contents.push(`resources/native-binaries/${releaseTarget}/ holds more than ${name}: ${extra.join(', ')}`);
   }
   const strays = existsSync(root) ? readdirSync(root).filter((entry) => !RELEASE_TARGETS.includes(entry)) : [];

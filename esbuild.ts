@@ -3,6 +3,7 @@ import { createRequire } from "module";
 import path from "path";
 import fs from "fs/promises";
 import { kodactBinaryName, RELEASE_TARGETS, releaseBinaryName } from "./src/services/backend/cliLaunch";
+import { checksumFileOf, sha256Of } from "./src/services/backend/bundledBinary";
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
@@ -111,7 +112,7 @@ const copyNativeBinaryPlugin = {
                 const name = kodactBinaryName(platform);
                 // Only this platform's CLI: a leftover from another build must not ride along.
                 for (const entry of await fs.readdir(binaryDir).catch(() => [] as string[])) {
-                    if (entry !== name) await fs.rm(path.join(binaryDir, entry), { recursive: true, force: true });
+                    if (entry !== name && entry !== `${name}.sha256`) await fs.rm(path.join(binaryDir, entry), { recursive: true, force: true });
                 }
                 await copyBinary(source, path.join(binaryDir, name));
             } catch (err: any) {
@@ -143,14 +144,21 @@ const copySevenZipPlugin = {
     },
 };
 
-/** Copy `source` to `destination` unless an identical-size copy is there. */
+/**
+ * Copy `source` to `destination` unless the same bytes are there, and write
+ * `<destination>.sha256`, which the extension checks the binary against when
+ * it activates (bundledBinary.ts).
+ */
 async function copyBinary(source: string, destination: string): Promise<void> {
-    const [from, to] = await Promise.all([fs.stat(source), fs.stat(destination).catch(() => undefined)]);
-    if (to && to.size === from.size) return;
-    await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.copyFile(source, destination);
-    await fs.chmod(destination, 0o755);
-    console.log(`[build] Copied ${path.relative(process.cwd(), source)} -> ${path.relative(process.cwd(), destination)}`);
+    const sum = await sha256Of(source);
+    const there = await fs.stat(destination).then(() => sha256Of(destination), () => undefined);
+    if (there !== sum) {
+        await fs.mkdir(path.dirname(destination), { recursive: true });
+        await fs.copyFile(source, destination);
+        await fs.chmod(destination, 0o755);
+        console.log(`[build] Copied ${path.relative(process.cwd(), source)} -> ${path.relative(process.cwd(), destination)}`);
+    }
+    await fs.writeFile(checksumFileOf(destination), `${sum}  ${path.basename(destination)}\n`);
 }
 
 /**

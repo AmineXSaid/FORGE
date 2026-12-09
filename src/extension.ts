@@ -60,7 +60,16 @@ export function activate(context: vscode.ExtensionContext) {
 		logService.info('╚════════════════════════════════════════╝');
 		logService.info('');
 
-		// Advisory CLI health check. KodAct spawns the real `claude` binary, and its
+		// The binary itself, every activation (phase 5): a bundled kodact must
+		// match the checksum the build wrote, and any kodact must be new enough.
+		// A failure is shown, because every session would fail after it.
+		if (context.extensionMode !== vscode.ExtensionMode.Test) {
+			void accessor.get(IClaudeSdkService).verifyKodactBinary().then((check) => {
+				if (!check.ok) void vscode.window.showErrorMessage(check.message);
+			});
+		}
+
+		// Advisory CLI health check. KodAct spawns the `kodact` binary, and its
 		// flags drift between versions, so surface the version and any environment
 		// problems here rather than as an opaque spawn error mid-conversation.
 		if (vscode.workspace.getConfiguration('kodact').get<boolean>('runDoctorOnStartup', true)) {

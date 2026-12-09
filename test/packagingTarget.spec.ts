@@ -11,6 +11,7 @@
  * - The unused CLI copy under resources/claude-code/ stays out of the VSIX.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -172,6 +173,9 @@ describe('check-dist --universal', () => {
     write('resources/kodact-plugin/output-styles/expert.md', '---\nname: Expert\n---\n');
     write('resources/native-binaries/win32-x64/kodact.exe', exe(11 * 1024 * 1024));
     write('resources/native-binaries/linux-x64/kodact', elf(11 * 1024 * 1024));
+    for (const rel of ['resources/native-binaries/win32-x64/kodact.exe', 'resources/native-binaries/linux-x64/kodact']) {
+      write(`${rel}.sha256`, `${createHash('sha256').update(fs.readFileSync(path.join(dir, rel))).digest('hex')}  x\n`);
+    }
     write('resources/ripgrep/x64-win32/rg.exe', exe(10));
     write('resources/ripgrep/x64-linux/rg', elf(10));
     write('resources/ripgrep/COPYING', 'MIT');
@@ -195,6 +199,8 @@ describe('check-dist --universal', () => {
     ['a Linux kodact that is not an ELF', () => write('resources/native-binaries/linux-x64/kodact', exe(11 * 1024 * 1024)), /linux-x64\/kodact is not a Linux executable/],
     ['a stub binary', () => write('resources/native-binaries/linux-x64/kodact', elf(100)), /under 1 MB/],
     ['something else beside a binary', () => write('resources/native-binaries/win32-x64/kodact', 'x'), /win32-x64\/ holds more than kodact\.exe: kodact/],
+    ['no checksum beside a binary', () => fs.rmSync(path.join(dir, 'resources/native-binaries/linux-x64/kodact.sha256')), /linux-x64\/kodact\.sha256 is missing/],
+    ['a checksum that does not match', () => write('resources/native-binaries/win32-x64/kodact.exe', exe(12 * 1024 * 1024)), /kodact\.exe\.sha256 does not match/],
     ['a target that is not released', () => write('resources/native-binaries/darwin-arm64/kodact', elf(10)), /not released: darwin-arm64/],
     ['no Windows ripgrep', () => fs.rmSync(path.join(dir, 'resources/ripgrep/x64-win32/rg.exe')), /rg\.exe is missing/],
     ['no Linux ripgrep', () => fs.rmSync(path.join(dir, 'resources/ripgrep/x64-linux/rg')), /x64-linux\/rg is missing/],

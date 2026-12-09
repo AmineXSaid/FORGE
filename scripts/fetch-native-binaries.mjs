@@ -10,10 +10,11 @@
  * (`../KodAct/target/release/kodact`). Cross-builds are made in the KodAct
  * repository (`cargo build --release --target …`).
  *
- * Nothing is copied for a target whose cached binary is already identical.
+ * Nothing is copied for a target whose cached binary has the same bytes.
  * Usage: node scripts/fetch-native-binaries.mjs
  */
 import * as fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,7 +48,8 @@ function main() {
       failed = true;
       continue;
     }
-    if (fs.existsSync(destination) && fs.statSync(destination).size === fs.statSync(source).size) {
+    const sum = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    if (fs.existsSync(destination) && sum(destination) === sum(source)) {
       console.log(`${target}: cached (${path.relative(ROOT, destination)})`);
       continue;
     }

@@ -38,3 +38,5 @@ resources/native-binary/**
 *.vsix
 .harness/**
 .stylelintrc.json
+# Acceptance-test fixture generator (make_fixtures.py), not part of the extension.
+kodact-acceptance/**

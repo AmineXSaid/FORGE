@@ -42,6 +42,7 @@ import { buildExtraArgs, describeBuild, kodactBaseCliArgs } from './cliArgs';
 import type { ClaudeBinary } from './permissionRules';
 import { ensureExecutable, isMuslLinux, mergeLaunchEnvironment, pathDirectories, resolveClaudeExecutable } from './cliLaunch';
 import { runDoctor, type DoctorResult } from './doctor';
+import { checkKodactBinary, type BinaryCheck } from './bundledBinary';
 
 // SDK 类型导入
 import type {
@@ -144,6 +145,13 @@ export interface IClaudeSdkService {
      * `kodact doctor --json` with the session's binary and environment: version, endpoint, key, MCP
      */
     checkCliHealth(): Promise<DoctorResult>;
+
+    /**
+     * The binary KodAct will run, checked once at activation: a bundled one
+     * against the checksum the build wrote beside it, and any one's version
+     * against `MIN_KODACT_VERSION`. A problem is logged and returned.
+     */
+    verifyKodactBinary(): Promise<BinaryCheck>;
 
     /**
      * KodAct 会话实际启动的原生 `claude` 二进制路径
@@ -985,6 +993,24 @@ export class ClaudeSdkService implements IClaudeSdkService {
      * CLI 标志会随版本漂移，提前暴露版本与环境问题，好过在对话中途
      * 收到一个不透明的 spawn 错误。此检查仅供参考，绝不阻塞激活。
      */
+    async verifyKodactBinary(): Promise<BinaryCheck> {
+        let binary: string;
+        try {
+            binary = this.resolveClaudeExecutablePath();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            this.logService.warn(`kodact binary check: ${message}`);
+            return { ok: false, problem: 'unrunnable', message };
+        }
+        const result = await checkKodactBinary(binary);
+        if (result.ok) {
+            this.logService.info(`kodact ${result.version} at ${binary}${result.bundled ? ' (bundled, checksum ok)' : ''}`);
+        } else {
+            this.logService.error(result.message);
+        }
+        return result;
+    }
+
     async checkCliHealth(): Promise<DoctorResult> {
         let binary: ClaudeBinary;
         try {

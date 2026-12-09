@@ -1395,7 +1395,7 @@ export const SCENARIOS = [
   },
   {
     id: 26,
-    title: 'Edit automatically: deleting always asks; with kodact.autoApproveSafeCommands a reading chain runs unasked and risky commands still ask; Manual still asks',
+    title: 'Edit automatically: deleting always asks; with kodact.autoApproveSafeCommands a reading chain runs unasked and risky commands still ask; Manual runs reads unasked and asks for writes',
     needs: ['stub'],
     async run(ctx) {
       const { dirs, evidence, host } = ctx;
@@ -1520,11 +1520,17 @@ export const SCENARIOS = [
         assert(chainAsked, 'a chain ending in git push ran without asking');
         evidence('setting on: "cd … && git log -1 && git push" asked (history leaves the machine)');
 
-        // 6. Manual still asks for everything.
+        // 6. Manual: with the setting on, a harmless read runs unasked in every
+        // mode (the setting's own description); anything that writes still asks.
         await setMode(chat, 'Manual');
-        const manualAsked = await run(chat, reading('manual', subA));
-        assert(manualAsked, 'Manual did not ask for the reading chain');
-        evidence('setting on, Manual: the reading chain asked, as before');
+        const manualReadAsked = await run(chat, reading('manual', subA));
+        assert(!manualReadAsked, 'setting on, Manual: the reading chain asked');
+        evidence('setting on, Manual: the reading chain ran unasked (reads run unasked in every mode)');
+        const touched = path.join(subA, `manual-${stamp}.txt`);
+        const manualWriteAsked = await run(chat, `touch ${touched}`, { yes: false });
+        assert(manualWriteAsked, 'setting on, Manual: touch ran without asking');
+        assert(!fs.existsSync(touched), 'Manual: the file was created although the prompt was answered No');
+        evidence('setting on, Manual: "touch" asked; answered No, no file was created');
       } finally {
         if (original === undefined) fs.rmSync(file, { force: true });
         else fs.writeFileSync(file, original);

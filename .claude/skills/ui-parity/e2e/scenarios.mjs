@@ -2361,6 +2361,42 @@ export const SCENARIOS = [
       await wb.runCommand('View: Close Editor');
     },
   },
+  {
+    id: 36,
+    title: 'Two side bars: the sessions on the left, the chat on the right, both on screen',
+    async run(ctx) {
+      const { dirs, evidence, wb } = ctx;
+      const widths = () => wb.evaluate(`return {
+        left: Math.round(document.querySelector('.part.sidebar')?.getBoundingClientRect().width ?? 0),
+        right: Math.round(document.querySelector('.part.auxiliarybar')?.getBoundingClientRect().width ?? 0),
+      }`);
+      // The default: no workspace override of kodact.preferredLocation.
+      const settingsFile = path.join(dirs.workspace, '.vscode', 'settings.json');
+      const before = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : {};
+      assert(!('kodact.preferredLocation' in before), 'the workspace overrides kodact.preferredLocation');
+
+      await wb.runCommand('View: Close Primary Side Bar').catch(() => {});
+      await wb.runCommand('KodAct: Open in Side Bar');
+      const history = await wb.kodact({ test: `window.KODACT_BOOTSTRAP?.host === 'sidebar' && document.querySelector('.fg-sessionmanager__newSessionButton')`, timeoutMs: 20_000, label: 'the sessions in the left side bar' });
+      const chat = await wb.kodact({ test: `window.KODACT_BOOTSTRAP?.host === 'sidebar' && document.querySelector('.fg-composer__messageInput')`, timeoutMs: 20_000, label: 'the chat in the right side bar' });
+      const opened = await widths();
+      assert(opened.left > 0 && opened.right > 0, `side bars after Open: ${JSON.stringify(opened)}`);
+      const shots = path.join(dirs.root, 'report');
+      await wb.screenshot(path.join(shots, 'two-side-bars.png'));
+      evidence(`KodAct: Open in Side Bar: the sessions on the left (${opened.left}px), the chat on the right (${opened.right}px); report/two-side-bars.png`);
+
+      // Picking a session keeps the list open.
+      const row = await history.evaluate(`return document.querySelector('.fg-sessions__sessionItem .fg-sessions__sessionName')?.textContent.trim() ?? ''`);
+      assert(row, 'no session row in the left list');
+      await history.click('.fg-sessions__sessionItem .fg-sessions__sessionName');
+      await chat.waitFor(`document.querySelectorAll('.fg-chat__message').length > 0`, { label: 'the picked conversation in the chat', timeoutMs: 15_000 });
+      await sleep(800);
+      const after = await widths();
+      assert(after.left > 0, 'picking a session closed the left side bar');
+      assert(after.right > 0, 'picking a session closed the chat');
+      evidence(`picked "${row.slice(0, 40)}": it opened in the chat on the right, and the list stayed open on the left (${after.left}px)`);
+    },
+  },
 ];
 
 async function currentMode(chat) {

@@ -16,7 +16,7 @@ import {
   KODACT_INSTALL_HINT,
   pathDirectories,
   type ClaudeBinaryHost,
-} from '../src/services/claude/cliLaunch';
+} from '../src/services/backend/cliLaunch';
 
 const ROOT = path.join('/ext');
 
@@ -148,7 +148,7 @@ describe('isMuslLinux (official jh0)', () => {
 
 describe('the launch environment', () => {
   it("sends none of the reference CLI's launch variables: kodact reads none of them", async () => {
-    const { mergeLaunchEnvironment } = await import('../src/services/claude/cliLaunch');
+    const { mergeLaunchEnvironment } = await import('../src/services/backend/cliLaunch');
     const { env } = mergeLaunchEnvironment({ PATH: '/bin' }, {}, {});
     for (const name of ['CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_ENABLE_TASKS', 'MCP_CONNECTION_NONBLOCKING']) {
       expect(env).not.toHaveProperty(name);
@@ -165,7 +165,7 @@ describe('ClaudeSdkService.checkCliHealth without a kodact binary', () => {
     const vscode = await import('vscode');
     const { InstantiationServiceBuilder } = await import('../src/di/instantiationServiceBuilder');
     const { registerServices } = await import('../src/services/serviceRegistry');
-    const { IClaudeSdkService } = await import('../src/services/claude/ClaudeSdkService');
+    const { IClaudeSdkService } = await import('../src/services/backend/ClaudeSdkService');
     const context = {
       extensionMode: vscode.ExtensionMode.Test,
       subscriptions: [],
@@ -193,7 +193,7 @@ describe('ClaudeSdkService.checkCliHealth without a kodact binary', () => {
 
 describe('the launch environment on an endpoint', () => {
   it('lets the endpoint`s relay keys win over a leftover custom variable, and names it', async () => {
-    const { mergeLaunchEnvironment } = await import('../src/services/claude/cliLaunch');
+    const { mergeLaunchEnvironment } = await import('../src/services/backend/cliLaunch');
     const { env, shadowed } = mergeLaunchEnvironment(
       { PATH: '/bin', ANTHROPIC_API_KEY: 'from-shell' },
       { ANTHROPIC_BASE_URL: 'http://127.0.0.1:5555', ANTHROPIC_API_KEY: 'relay-token', ANTHROPIC_MODEL: 'qwen3-coder' },
@@ -209,7 +209,7 @@ describe('the launch environment on an endpoint', () => {
   });
 
   it('still lets custom variables override the host', async () => {
-    const { mergeLaunchEnvironment } = await import('../src/services/claude/cliLaunch');
+    const { mergeLaunchEnvironment } = await import('../src/services/backend/cliLaunch');
     const { env, shadowed } = mergeLaunchEnvironment({ HTTP_PROXY: 'a' }, {}, { HTTP_PROXY: 'b', CLAUDE_CODE_ENABLE_TASKS: '1' });
     expect(env.HTTP_PROXY).toBe('b');
     expect(env.CLAUDE_CODE_ENABLE_TASKS).toBe('1');

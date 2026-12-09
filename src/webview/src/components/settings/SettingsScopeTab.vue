@@ -18,11 +18,11 @@
         <span class="codicon codicon-account" />
         <span>{{ activeProfile ? `User (${activeProfile})` : 'User' }}</span>
       </TabsTrigger>
-      <TabsTrigger value="shared" class="scope-tab-trigger" title="This workspace, shared with the team (.claude/settings.json)">
+      <TabsTrigger value="shared" class="scope-tab-trigger" title="This workspace, shared with the team (.kodact/settings.json)">
         <span class="codicon codicon-folder" />
         <span>Workspace</span>
       </TabsTrigger>
-      <TabsTrigger value="local" class="scope-tab-trigger" title="This workspace, just you (.claude/settings.local.json)">
+      <TabsTrigger value="local" class="scope-tab-trigger" title="This workspace, just you (.kodact/settings.local.json)">
         <span class="codicon codicon-lock" />
         <span>Local</span>
       </TabsTrigger>

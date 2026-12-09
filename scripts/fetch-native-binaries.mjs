@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Must match `RELEASE_TARGETS` in src/services/claude/cliLaunch.ts (a spec checks it). */
+/** Must match `RELEASE_TARGETS` in src/services/backend/cliLaunch.ts (a spec checks it). */
 export const RELEASE_TARGETS = ['win32-x64', 'linux-x64'];
 export const CACHE = path.join(ROOT, '.kodact-cache', 'native-binaries');
 const binaryName = (target) => (target.startsWith('win32-') ? 'kodact.exe' : 'kodact');

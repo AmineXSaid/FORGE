@@ -2,7 +2,7 @@
  * Step 16: the permission prompt's option 2 with its save destination, and the
  * official permission-rule requests behind the "Permission rules" dialog.
  *
- * Host: `src/services/claude/permissionRules.ts` (the official `nu$`, `Zb`,
+ * Host: `src/services/backend/permissionRules.ts` (the official `nu$`, `Zb`,
  * `BH`, `$j0`, `I8`, `pe.edit`, `listPermissionRulesUntil`, `QI0`, `Rf$`) and
  * the three handlers on `ClaudeAgentService`. Webview: `core/permissionPrompt.ts`
  * (`L45`, `gK1`, `uK1`, `O45`, `S5`) and `core/permissionRules.ts` (`kU0`'s copy
@@ -30,9 +30,9 @@ import {
   runPermissionRuleEdit,
   stableStringify,
   type ExecFileLike,
-} from '../src/services/claude/permissionRules';
-import { buildExtraArgs } from '../src/services/claude/cliArgs';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/permissionRules';
+import { buildExtraArgs } from '../src/services/backend/cliArgs';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import {
   DESTINATION_LABELS,
   DESTINATION_STORAGE_KEY,
@@ -571,7 +571,7 @@ describe('webview: the destination (by, uK1, O45, ro/io)', () => {
       session: 'this session',
       cliArg: 'startup options',
     });
-    expect(DESTINATION_TITLES.projectSettings).toBe('Saves to .claude/settings.json (shared with team)');
+    expect(DESTINATION_TITLES.projectSettings).toBe('Saves to .kodact/settings.json (shared with team)');
     expect(DESTINATION_TITLES.session).toBe('Only for this session (not saved)');
   });
 

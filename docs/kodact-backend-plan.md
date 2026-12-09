@@ -167,7 +167,7 @@ Starting from K3, each item turns on one KodAct feature that phase 2 can test.
 | F7 | Bundle `kodact` in the `.vsix` per platform (win32-x64, darwin-arm64/x64, linux-x64), with a checksum and a minimum-version check at activation | `esbuild.ts`, `scripts/`, `.vscodeignore` |
 | F8 | Text and UI: wherever the UI says "Claude Code CLI", say "KodAct". The `package.json` descriptions and the README's "built on Claude Code" change. `CLAUDE.md` changes in **phase 1**, not last: its opening line ("the Claude Code CLI as the backend"), B6 (settings layers under `~/.claude`) and B8 ("against the real CLI" now means `kodact`) | `CLAUDE.md`, `package.json`, `README.md`, webview strings |
 | F9 | Guard dedupe (decision 4): for each guard in `src/kodact-sdk/guards/`, run the eval subset with and without it on KodAct. Keep a guard only if it measurably helps | `kodact-sdk/guards/*`, a report in `docs/` |
-| F10 | Phase 5: remove `kodact.dev.referenceCli`, the SDK session-utility imports and every `~/.claude` path. Rename `services/claude/` to `services/backend/` | everything above |
+| F10 | Phase 5: remove `kodact.dev.referenceCli`, the SDK session-utility imports and every `~/.claude` path. Rename `services/backend/` to `services/backend/` | everything above |
 
 ---
 

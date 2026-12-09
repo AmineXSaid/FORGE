@@ -13,7 +13,7 @@ import {
   isTerminalLocation,
   isValidOpenClaudeInTerminalRequest,
   shellQuote,
-} from '../src/services/claude/terminalLaunch';
+} from '../src/services/backend/terminalLaunch';
 import { Session } from '../src/webview/src/core/Session';
 import type { CliModelInfo } from '../src/shared/messages';
 

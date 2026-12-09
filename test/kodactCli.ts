@@ -5,8 +5,8 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { kodactBinaryName } from '../src/services/claude/cliLaunch';
-import type { ClaudeBinary } from '../src/services/claude/permissionRules';
+import { kodactBinaryName } from '../src/services/backend/cliLaunch';
+import type { ClaudeBinary } from '../src/services/backend/permissionRules';
 
 export const KODACT_CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary', kodactBinaryName())].find(
   (p): p is string => !!p && fs.existsSync(p),

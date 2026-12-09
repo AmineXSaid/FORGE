@@ -71,12 +71,12 @@ The DI framework (`src/di/*`, 783 lines) is plain TypeScript. Services are inter
 
 `VSCodeTransport` is 56 lines: `acquireVsCodeApi()` (`VSCodeTransport.ts:29`), `postMessage` (`:38-40`), a `window` `message` listener filtering `from-extension` (`:17-24`), and `postRaw` for the plan preview (`:48-50`). The transport singleton is created in one place (`src/webview/src/core/runtimeTransport.ts:9`).
 
-**Host side.** `ITransport` is `send` + `onMessage` (`src/services/claude/transport/BaseTransport.ts:22-36`). Its header already anticipates "ElectronTransport: Electron IPC (future)" (`:9`). `VSCodeTransport.send` forwards to `IWebViewService.postMessage` (`transport/VSCodeTransport.ts:34-41`). `WebViewService.registerWebview` stamps a `webviewId` on every inbound message (`src/services/webViewService.ts:663-690`), and replies route back by that id.
+**Host side.** `ITransport` is `send` + `onMessage` (`src/services/backend/transport/BaseTransport.ts:22-36`). Its header already anticipates "ElectronTransport: Electron IPC (future)" (`:9`). `VSCodeTransport.send` forwards to `IWebViewService.postMessage` (`transport/VSCodeTransport.ts:34-41`). `WebViewService.registerWebview` stamps a `webviewId` on every inbound message (`src/services/webViewService.ts:663-690`), and replies route back by that id.
 
 ### 1.3 Host: services, handlers, and the CLI
 
 - **Dispatcher.** `ClaudeAgentService` (3,209 lines) reads a queue of client messages (`:786-797`) and `dispatchFromClient` routes them (`:799-857`). Messages for one channel run in order on that channel's queue (`:868-884`). One failing message never stops the loop (`:769-797`, comment). The request `switch` is at `:1482-1862`; `open_claude_in_terminal` is live (`:1846`); login stays commented out (`:1850-1856`, per CLAUDE.md scope).
-- **Launch.** `launchClaude` (`:909+`) builds an `AsyncStream<SDKUserMessage>` and calls `IClaudeSdkService.query`. `ClaudeSdkService.query` (`src/services/claude/ClaudeSdkService.ts:307-760`) builds the SDK `Options`:
+- **Launch.** `launchClaude` (`:909+`) builds an `AsyncStream<SDKUserMessage>` and calls `IClaudeSdkService.query`. `ClaudeSdkService.query` (`src/services/backend/ClaudeSdkService.ts:307-760`) builds the SDK `Options`:
   - `canUseTool`, plus in-process hook callbacks: the KodAct SDK guards `:403-412` and `hooks: {...}` `:508-668`;
   - `pathToClaudeCodeExecutable` (`:672`) and `settingSources: ['user','project','local']` (`:682`);
   - `includePartialMessages` (`:684`) and `enableFileCheckpointing` (`:693`);
@@ -84,7 +84,7 @@ The DI framework (`src/di/*`, 783 lines) is plain TypeScript. Services are inter
   - `CLAUDE_CODE_ENTRYPOINT='claude-vscode'` (`:726`).
   It then calls `query({prompt, options})` from the SDK (`:741-752`), wrapped in spawn retries.
 - **Message stream.** `ClaudeAgentService.ts:1127` runs `for await (const message of query)` and forwards each SDK message to the webview as an `io_message`.
-- **The binary.** `findClaudeBinary` looks in `resources/native-binaries/<platform>-<arch>/claude[.exe]`, then `resources/native-binary/claude[.exe]` (`src/services/claude/cliLaunch.ts:55-77`). The native CLI is a per-platform optional dependency of the SDK (`cliLaunch.ts:4-11`). `esbuild.ts`'s `copyNativeBinaryPlugin` copies it into `resources/native-binary/` at build time (`esbuild.ts:75-126`). `claude.exe` is 233,691,808 bytes (`docs/sdk-upgrade.md:10`).
+- **The binary.** `findClaudeBinary` looks in `resources/native-binaries/<platform>-<arch>/claude[.exe]`, then `resources/native-binary/claude[.exe]` (`src/services/backend/cliLaunch.ts:55-77`). The native CLI is a per-platform optional dependency of the SDK (`cliLaunch.ts:4-11`). `esbuild.ts`'s `copyNativeBinaryPlugin` copies it into `resources/native-binary/` at build time (`esbuild.ts:75-126`). `claude.exe` is 233,691,808 bytes (`docs/sdk-upgrade.md:10`).
 - **Other SDK calls KodAct makes.**
   - Runtime functions: `query`, `listSessions`, `forkSession`, `renameSession` and `getSubagentMessages` (dynamic imports in `ClaudeSessionService.ts:405`, `ClaudeSdkService.ts:741`, and others).
   - `Query` control methods: `initializationResult`, `setMaxThinkingTokens`, `applyFlagSettings`, `stopTask`, `setMcpServers`, `rewindFiles`, `getSettings`, `mcpServerStatus`, `listPermissionRules`, `updateSettings`, `setPermissionMode` and `interrupt` (grep over `src/`).
@@ -102,7 +102,7 @@ The clean ones:
 | DI | `src/di/*` |
 | KodAct SDK layer | `src/kodact-sdk/**` (guards, CLI hook server). Kept clean by `test/kodactSdkLayer.spec.ts:25-32`. |
 | Shared | `src/shared/**`, including `messages.ts` |
-| Claude host logic | Almost all of `src/services/claude/**`: `cliArgs`, `cliLaunch`, `commandRisk/*`, `permissionRules`, `outputStyles`, `rewindCode`, `forkConversation`, `sessionList`, `archivedSessions`, `unreadSessions`, `sessionPermissionModes`, `sessionGroupStore`, `attachmentStaging`, `chatExport`, `chromeMcp*`, `planPreview`, `pluginManager`, `terminalLaunch`, `terminalBrand`, `settingsWhitelist`, `thinkingLevel`, `sideQuestion`, `sessionWatchdog`, `spawnRetry`, `doctor`, `webviewPaths` |
+| Claude host logic | Almost all of `src/services/backend/**`: `cliArgs`, `cliLaunch`, `commandRisk/*`, `permissionRules`, `outputStyles`, `rewindCode`, `forkConversation`, `sessionList`, `archivedSessions`, `unreadSessions`, `sessionPermissionModes`, `sessionGroupStore`, `attachmentStaging`, `chatExport`, `chromeMcp*`, `planPreview`, `pluginManager`, `terminalLaunch`, `terminalBrand`, `settingsWhitelist`, `thinkingLevel`, `sideQuestion`, `sessionWatchdog`, `spawnRetry`, `doctor`, `webviewPaths` |
 | Endpoints | `src/services/endpoints/**` except `endpointService.ts`, `health.ts` and `selection.ts` (the whole relay and `wire/`) |
 | Other | `agents/loader.ts`, `agents/scope.ts`, `customizations`, `diagnostics/ladder`, `settingsFile`, `telemetryService`, `webviewAssets` |
 
@@ -379,7 +379,7 @@ Module by module:
 | --- | --- |
 | `src/webview/**` | **reused**, plus `TauriTransport`, a desktop stylesheet and `desktop/` components |
 | `src/shared/**`, `src/di/**`, `src/kodact-sdk/**` | **reused as-is** |
-| `src/services/claude/**` (the 50+ vscode-free files), `src/services/endpoints/**` (relay, wire), `agents/loader|scope`, `customizations`, `diagnostics` | **reused as-is** |
+| `src/services/backend/**` (the 50+ vscode-free files), `src/services/endpoints/**` (relay, wire), `agents/loader|scope`, `customizations`, `diagnostics` | **reused as-is** |
 | `ClaudeAgentService.ts`, `ClaudeSdkService.ts`, `handlers/handlers.ts`, `ClaudeSessionService.ts` | **reused**; their few `vscode` uses move behind `host-api` in M3 (§2.1 #7, #10, #12, #15, #28) |
 | `configurationService`, `fileSystemService`, `workspaceService`, `logService`, `notificationService`, `dialogService`, `terminalService`, `endpointService`, `health`, `selection`, `agentService`, `chatLocationSetting` | **wrapped**: logic stays; the host-specific part becomes a `host-api` implementation |
 | `webViewService`, `kodactCommands`, `customizationCommands`, `extension.ts`, `serviceRegistry.ts` | **split**: VS Code half in `src/vscode/`; desktop half in `src/desktop-host/` |

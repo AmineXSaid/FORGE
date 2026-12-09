@@ -12,8 +12,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { logStderrLine, stderrLineLevel } from '../src/services/claude/ClaudeSdkService';
-import { summarizeConfig } from '../src/services/claude/handlers/handlers';
+import { logStderrLine, stderrLineLevel } from '../src/services/backend/ClaudeSdkService';
+import { summarizeConfig } from '../src/services/backend/handlers/handlers';
 import { LogService } from '../src/services/logService';
 
 const ROOT = join(__dirname, '..', 'src');
@@ -79,12 +79,12 @@ describe('per-message lines are trace', () => {
   const read = (p: string) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 
   it.each([
-    ['services/claude/ClaudeAgentService.ts', /this\.logService\.trace\(`  ← message #\$\{messageCount\}/],
-    ['services/claude/ClaudeAgentService.ts', /this\.logService\.trace\(`\[ClaudeAgentService\] request: \$\{request\.type\}`\)/],
-    ['services/claude/transport/VSCodeTransport.ts', /this\.logService\.trace\(`\[VSCodeTransport\] → \$\{message\.type\}`\)/],
+    ['services/backend/ClaudeAgentService.ts', /this\.logService\.trace\(`  ← message #\$\{messageCount\}/],
+    ['services/backend/ClaudeAgentService.ts', /this\.logService\.trace\(`\[ClaudeAgentService\] request: \$\{request\.type\}`\)/],
+    ['services/backend/transport/VSCodeTransport.ts', /this\.logService\.trace\(`\[VSCodeTransport\] → \$\{message\.type\}`\)/],
     ['services/webViewService.ts', /this\.logService\.trace\(`\[WebView → Extension\] \$\{message\.type\}`\)/],
-    ['services/claude/ClaudeSdkService.ts', /this\.logService\.trace\(`\[Hook\] PreToolUse/],
-    ['services/claude/ClaudeSdkService.ts', /this\.logService\.trace\(`  - \$\{key\}: \$\{redactEnvValue\(key, value\)\}`\)/],
+    ['services/backend/ClaudeSdkService.ts', /this\.logService\.trace\(`\[Hook\] PreToolUse/],
+    ['services/backend/ClaudeSdkService.ts', /this\.logService\.trace\(`  - \$\{key\}: \$\{redactEnvValue\(key, value\)\}`\)/],
   ])('%s', (file, pattern) => {
     expect(read(file)).toMatch(pattern);
   });

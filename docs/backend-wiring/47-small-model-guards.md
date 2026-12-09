@@ -125,7 +125,7 @@ terminal through the CLI's own `type: 'http'` hooks:
 | `createGuardHooks` | `kodact-sdk/guards/guardHooks.ts` | every guard hook body, once; the chat wires its methods as SDK callbacks, and `handle()` answers one HTTP hook input in the same order |
 | `startGuardHookServer` | `kodact-sdk/cli/guardHookServer.ts` | `127.0.0.1` only, `POST /hook`, a per-terminal bearer token, Host check, 1 MB cap, fails open |
 | `prepareCliGuards` | `kodact-sdk/cli/cliGuards.ts` | registers the launch, writes the `--settings` file (URL only, 0600), returns `KODACT_HOOK_TOKEN` |
-| `terminalGuards` | `services/claude/terminalGuards.ts` | the extension as host: one server, VS Code diagnostics for 3.2, a VS Code warning on a stop |
+| `terminalGuards` | `services/backend/terminalGuards.ts` | the extension as host: one server, VS Code diagnostics for 3.2, a VS Code warning on a stop |
 
 Measured against CLI 2.1.274:
 

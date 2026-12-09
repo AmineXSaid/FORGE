@@ -24,7 +24,7 @@ import {
   CONFIG_PROBE_BUDGET_MS,
   handleGetClaudeState,
   resetConfigProbe,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import { parseProfile } from '../src/services/endpoints/profile';
 
 const CLI_MODELS = [

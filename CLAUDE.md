@@ -152,8 +152,8 @@ fields. Don't design a protocol when one exists.
 **B2. A request lives in six places. Do all six, every time.**
 1. The request and response types in `src/shared/messages.ts`.
 2. The transport method in `src/webview/src/transport/BaseTransport.ts`.
-3. The dispatcher `case` in `src/services/claude/ClaudeAgentService.ts`.
-4. The handler in `src/services/claude/handlers/handlers.ts`.
+3. The dispatcher `case` in `src/services/backend/ClaudeAgentService.ts`.
+4. The handler in `src/services/backend/handlers/handlers.ts`.
 5. The harness answer in `.claude/skills/ui-parity/harness/mock-host.js`.
 6. A spec under `test/`.
 
@@ -185,7 +185,7 @@ written; take the latest. Before any feature work:
 - read the changelog between the two versions;
 - update `package.json`;
 - re-verify every place that consumes SDK types or the message stream:
-  `src/services/claude/ClaudeSdkService.ts`, `ClaudeAgentService.ts`,
+  `src/services/backend/ClaudeSdkService.ts`, `ClaudeAgentService.ts`,
   `cliArgs.ts`, `handlers/handlers.ts`, `src/shared/messages.ts`,
   `src/webview/src/transport/BaseTransport.ts`, `core/Session.ts`,
   `core/PermissionRequest.ts`, `composables/useSession.ts`, and the `.vue` files
@@ -197,7 +197,7 @@ written; take the latest. Before any feature work:
 After that, use SDK APIs the way the official host does (`query.rewindFiles`,
 `forkSession` / `resumeSessionAt`, `setMaxThinkingTokens(budget, display)`,
 settings APIs) instead of workarounds. Any CLI flag still passed by hand goes
-through `src/services/claude/cliArgs.ts`, whose PROTOCOL / MANAGED / FREE gate
+through `src/services/backend/cliArgs.ts`, whose PROTOCOL / MANAGED / FREE gate
 and tests exist because a bad flag can corrupt the stream protocol.
 
 **B6. Write settings where the official writes them, and check precedence.**
@@ -242,10 +242,10 @@ partial result up to "works".
 | --- | --- |
 | Request / response types | `src/shared/messages.ts` |
 | Webview → host calls | `src/webview/src/transport/BaseTransport.ts` |
-| Host dispatcher | `src/services/claude/ClaudeAgentService.ts` (the `switch` on `request.type`) |
-| Host handlers | `src/services/claude/handlers/handlers.ts` |
-| SDK launch, `--settings kodact.json`, probes | `src/services/claude/ClaudeSdkService.ts` |
-| CLI flag gate | `src/services/claude/cliArgs.ts` + `test/cliArgs.spec.ts` |
+| Host dispatcher | `src/services/backend/ClaudeAgentService.ts` (the `switch` on `request.type`) |
+| Host handlers | `src/services/backend/handlers/handlers.ts` |
+| SDK launch, `--settings kodact.json`, probes | `src/services/backend/ClaudeSdkService.ts` |
+| CLI flag gate | `src/services/backend/cliArgs.ts` + `test/cliArgs.spec.ts` |
 | VS Code commands (source of truth) | `src/commands/kodactCommands.ts` |
 | "/" menu rows and handlers | `src/webview/src/components/ButtonArea.vue` (`menuCommands`, `runCommand`) |
 | "/" menu, "+" menu, sessions dropdown | `src/webview/src/components/kodact/{CommandMenu,AddMenu,SessionsDropdown}.vue` |

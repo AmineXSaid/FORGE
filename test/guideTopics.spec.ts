@@ -27,7 +27,8 @@ import {
 } from '../src/services/customizations/customizations';
 import { loadAgents } from '../src/services/agents/loader';
 import { claudeToolNames } from '../src/services/agents/scope';
-import { KODACT_ACTION_COMMANDS } from '../src/services/claude/handlers/handlers';
+import { KODACT_ACTION_COMMANDS } from '../src/services/backend/handlers/handlers';
+import { kodactConfigDir } from '../src/services/backend/kodactPaths';
 import { KODACT_HELP_TAB, isKodActSettingsTab } from '../src/shared/messages';
 
 const ROOT = join(__dirname, '..');
@@ -108,10 +109,10 @@ describe('the guide says what KodAct writes', () => {
 
     it('puts skills where KodAct puts them', () => {
         const tree = codeTitled('Where skills live');
-        expect(itemsDir('skills', 'user', undefined)).toMatch(/\.claude[\\/]skills$/);
-        expect(tree).toContain('~/.claude/skills/');
-        expect(itemsDir('skills', 'project', '/repo')).toBe(join('/repo', '.claude', 'skills'));
-        expect(tree).toContain('<project>/.claude/skills/');
+        expect(itemsDir('skills', 'user', undefined)).toBe(join(kodactConfigDir(), 'skills'));
+        expect(tree).toContain('<KodAct config>/skills/');
+        expect(itemsDir('skills', 'project', '/repo')).toBe(join('/repo', '.kodact', 'skills'));
+        expect(tree).toContain('<project>/.kodact/skills/');
     });
 
     it('lists the permission modes the mode picker offers, by the same names', () => {

@@ -18,9 +18,9 @@ import {
   sessionListScopeRoot,
   unreadSessionKeysKey,
   type UnreadSessionsMemento,
-} from '../src/services/claude/unreadSessions';
-import { handleSetSessionUnread } from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/unreadSessions';
+import { handleSetSessionUnread } from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import {
   REMOTE_KEY_PREFIX,
   feedHasSession,

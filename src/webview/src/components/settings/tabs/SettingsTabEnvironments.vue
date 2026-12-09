@@ -322,7 +322,7 @@ const KNOWN_ENV_VARS: EnvSuggestion[] = [
   { key: 'CLAUDE_CODE_API_KEY_HELPER_TTL_MS', description: 'TTL for API key helper cache (ms)' },
   { key: 'CLAUDE_CODE_AUTOCOMPACT_PCT_OVERRIDE', description: 'Override auto-compact threshold (%)' },
   // File & Storage
-  { key: 'CLAUDE_CONFIG_DIR', description: 'Custom config/data directory' },
+  { key: 'KODACT_HOME', description: 'Custom KodAct config directory' },
   { key: 'CLAUDE_CODE_TMPDIR', description: 'Override temp directory' },
   // Tools
   { key: 'USE_BUILTIN_RIPGREP', description: 'Use bundled ripgrep binary' },

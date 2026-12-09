@@ -144,7 +144,7 @@ as an intended divergence. Colour differences are expected (Pajamas purple).
 ## Phase 4: security (the webview is untrusted input)
 
 For every request in the dispatcher `switch` of
-`src/services/claude/ClaudeAgentService.ts`, post malformed and hostile
+`src/services/backend/ClaudeAgentService.ts`, post malformed and hostile
 payloads from the webview side (path traversal in ids and file names, leading
 `-` in CLI arguments, unknown enum values, oversized strings, prototype keys
 like `__proto__`) and confirm a refusal with no side effect. Specifically:

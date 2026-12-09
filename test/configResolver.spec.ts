@@ -26,7 +26,7 @@ import {
   handleGetClaudeState,
   resetConfigProbe,
   settleConfigFromLaunch,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 
 const never = <T>() => new Promise<T>(() => {});
 const after = <T>(value: T, ms: number) => new Promise<T>((r) => setTimeout(() => r(value), ms));

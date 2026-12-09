@@ -20,12 +20,12 @@ import { IDialogService, DialogService } from './dialogService';
 import { IWebViewService, WebViewService } from './webViewService';
 
 // Claude services
-import { IClaudeSdkService, ClaudeSdkService } from './claude/ClaudeSdkService';
+import { IClaudeSdkService, ClaudeSdkService } from './backend/ClaudeSdkService';
 import { IEndpointService, EndpointService } from './endpoints/endpointService';
 import { IEndpointHealthService, EndpointHealthService } from './endpoints/health';
 import { IAgentService, AgentService } from './agents/agentService';
-import { IClaudeSessionService, ClaudeSessionService } from './claude/ClaudeSessionService';
-import { IClaudeAgentService, ClaudeAgentService } from './claude/ClaudeAgentService';
+import { IClaudeSessionService, ClaudeSessionService } from './backend/ClaudeSessionService';
+import { IClaudeAgentService, ClaudeAgentService } from './backend/ClaudeAgentService';
 
 /**
  * Register all services to the builder

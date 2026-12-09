@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { alwaysAsks, autoApprovesCommand, editModeAsks } from '../src/services/claude/autoApprove';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { alwaysAsks, autoApprovesCommand, editModeAsks } from '../src/services/backend/autoApprove';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const CWD = '/workspaces/ta_testhouse_main';
 const HOME = '/root';
@@ -180,7 +180,7 @@ describe('Edit automatically makes the CLI ask before a deletion it would run un
     });
 
     it('is wired as a Bash PreToolUse hook that answers ask', () => {
-        const source = fs.readFileSync(path.join(__dirname, '..', 'src/services/claude/ClaudeSdkService.ts'), 'utf8');
+        const source = fs.readFileSync(path.join(__dirname, '..', 'src/services/backend/ClaudeSdkService.ts'), 'utf8');
         // The array can open with the Hermes agent's scope hook (`...(agentOptions ? [...] : [])`).
         const pre = source.slice(source.indexOf('PreToolUse: ['), source.indexOf('PostToolUseFailure: [{'));
         expect(pre).toMatch(/matcher: "Bash",\s*hooks: \[async \(input\) => \{[\s\S]*?editModeAsks\(input, os\.homedir\(\)\)[\s\S]*?permissionDecision: 'ask'/);

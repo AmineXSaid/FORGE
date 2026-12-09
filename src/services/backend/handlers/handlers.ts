@@ -1954,9 +1954,11 @@ export async function handleRunKodActAction(
  * directory that does not exist is an empty list, never an error: a fresh
  * install has neither, and "none yet" is the answer the tab should give.
  *
- * Agents are both kinds: Claude Code agents (`.claude/agents`, the CLI's
- * subagents) and Hermes agents (`kodact.agentsDir`, `.kodact/agents` by default),
- * each marked with its type, and the Hermes agent in use marked active.
+ * Agents are both kinds: Claude Code agents (the CLI's subagents, from every
+ * folder `kodact` reads them in) and Hermes agents (`kodact.agentsDir`,
+ * `.kodact/agents` by default), each marked with its type, and the Hermes agent
+ * in use marked active. A file in both (`kodact` reads `.kodact/agents` as
+ * subagents too) is listed once, as a Hermes agent, which it can be selected as.
  */
 export async function handleListKodActItems(
     request: ListKodActItemsRequest,
@@ -1986,9 +1988,15 @@ export async function handleListKodActItems(
             ...(agent.name === active ? { active: true } : {}),
         }))
         : [];
+    const hermesFiles = new Set(hermes.map((agent) => path.resolve(agent.path)));
     return {
         type: "list_kodact_items_response",
-        items: [...items.map((item) => ({ ...item, agentType: "claude-code" as const })), ...hermes],
+        items: [
+            ...items
+                .filter((item) => !hermesFiles.has(path.resolve(item.path)))
+                .map((item) => ({ ...item, agentType: "claude-code" as const })),
+            ...hermes,
+        ],
     };
 }
 

@@ -33,7 +33,7 @@ const ALLOW = {
     reason: 'the semantic token layer -- maps primitives and host colours onto meaning',
     rules: ['rgb', 'pajamas', 'legacy-claude', 'charts', 'host-font'],
   },
-  'src/services/claude/terminalBrand.ts': {
+  'src/services/backend/terminalBrand.ts': {
     reason: 'terminal ANSI colour cannot resolve a CSS token; test/terminalBrand.spec.ts pins each value to its --kodact-mark-* token',
     rules: ['hex'],
   },

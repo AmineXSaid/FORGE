@@ -228,7 +228,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const ROOT = '/home/user/KODACT';
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const dispatcher = read('src/services/claude/ClaudeAgentService.ts');
+const dispatcher = read('src/services/backend/ClaudeAgentService.ts');
 const types = read('src/shared/messages.ts');
 const transport = read('src/webview/src/transport/BaseTransport.ts');
 const mock = read('.claude/skills/ui-parity/harness/mock-host.js');

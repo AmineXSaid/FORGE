@@ -116,12 +116,14 @@ You are a careful reviewer. Read the diff, find bugs and
 missing tests, and answer with a short list.
 `;
 
-const SKILL_TREE = `~/.claude/skills/            All my projects
+const SKILL_TREE = `<KodAct config>/skills/      All my projects
 └── release-notes/
     ├── SKILL.md             name, description, instructions
     └── template.md          optional files SKILL.md refers to
 
-<project>/.claude/skills/    This project (travels with the repo)`;
+<project>/.kodact/skills/    This project (travels with the repo)
+
+Skills in ~/.claude/skills and <project>/.claude/skills load too.`;
 
 export const GUIDE_TOPICS: GuideTopic[] = [
   {
@@ -312,7 +314,7 @@ sequenceDiagram
         head: ['', 'Claude Code agent', 'Hermes agent'],
         rows: [
           ['What it is', 'A helper the model delegates to', 'The persona the whole conversation runs as'],
-          ['File', '`.claude/agents/<name>.md` (or `~/.claude/agents/`)', '`.kodact/agents/<name>.md`'],
+          ['File', '`.kodact/agents/<name>.md` (or `<KodAct config>/agents/`)', '`.kodact/agents/<name>.md`'],
           ['Create', 'Create agent › Claude Code agent', 'Create agent › Hermes agent'],
           ['Use', 'Ask for it by name, or let the model hand off', 'Use it now, or Command Palette › KodAct: Select Agent'],
           ['Takes effect', 'Right away, per task', 'From the next conversation'],

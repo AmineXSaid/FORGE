@@ -78,11 +78,11 @@ do with the prompt.
 
 ## Changes
 
-- `src/services/claude/planPreview.ts` (new): `yS` as `PlanPreviewPanel`
+- `src/services/backend/planPreview.ts` (new): `yS` as `PlanPreviewPanel`
   (`ready` → content + comments switch; the comment check; `setTitle`,
   `updateContent`, `setCommentsEnabled`, `removeComment`, `detach`, `dispose`),
   `renderPlanHtml` (`marked`, the official `Yh0`), the `claudePlanPreview` view type.
-- `src/services/claude/permissionMode.ts` (new): `ou$`.
+- `src/services/backend/permissionMode.ts` (new): `ou$`.
 - `ClaudeAgentService`: the official `setPermissionMode(channel, mode, userInitiated)`
   (in-band `success`, the bypass gate), and `open_markdown_preview`,
   `get_plan_comments`, `remove_plan_comment`, `close_plan_preview` with the per-channel

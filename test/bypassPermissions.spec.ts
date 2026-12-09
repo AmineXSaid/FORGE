@@ -14,8 +14,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import { ALLOW_BYPASS_ACTION, handleEnableBypassPermissions } from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { ALLOW_BYPASS_ACTION, handleEnableBypassPermissions } from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const originalGetConfiguration = vscode.workspace.getConfiguration;
 let updates: Array<[string, unknown, unknown]>;

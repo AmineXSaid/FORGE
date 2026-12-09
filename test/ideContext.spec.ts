@@ -25,7 +25,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import { handleGetCurrentSelection, selectionFromEditor } from '../src/services/claude/handlers/handlers';
+import { handleGetCurrentSelection, selectionFromEditor } from '../src/services/backend/handlers/handlers';
 import { ideContextBlock } from '../src/webview/src/core/ideContext';
 
 /** A `vscode.TextEditor` as far as `selectionFromEditor` is concerned. */

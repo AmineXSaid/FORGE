@@ -18,8 +18,8 @@ import {
   sendButtonLabel,
   sendButtonState,
 } from '../src/webview/src/utils/composerSubmit';
-import { noteInputSent, noteOutput, type TurnTracking } from '../src/services/claude/pendingInputs';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { noteInputSent, noteOutput, type TurnTracking } from '../src/services/backend/pendingInputs';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { signal } from 'alien-signals';
 import { Session } from '../src/webview/src/core/Session';
 

@@ -16,10 +16,10 @@ that uses [report-template.md](report-template.md).
 | `REF` | `C:\Users\med-a\Music\Real_Claude_Code_VSCODE_extension_files\` |
 | types | `src/shared/messages.ts` |
 | transport | `src/webview/src/transport/BaseTransport.ts` |
-| dispatcher | `src/services/claude/ClaudeAgentService.ts` (the `switch` on `request.type`, ~L660–810) |
-| handlers | `src/services/claude/handlers/handlers.ts` |
-| SDK launch | `src/services/claude/ClaudeSdkService.ts` (`--settings ~/.claude/kodact.json`, probes) |
-| CLI flag gate | `src/services/claude/cliArgs.ts` + `test/cliArgs.spec.ts` |
+| dispatcher | `src/services/backend/ClaudeAgentService.ts` (the `switch` on `request.type`, ~L660–810) |
+| handlers | `src/services/backend/handlers/handlers.ts` |
+| SDK launch | `src/services/backend/ClaudeSdkService.ts` (`--settings ~/.claude/kodact.json`, probes) |
+| CLI flag gate | `src/services/backend/cliArgs.ts` + `test/cliArgs.spec.ts` |
 | "/" rows | `src/webview/src/components/ButtonArea.vue` (`menuCommands`, `runCommand`) |
 | mock host | `.claude/skills/ui-parity/harness/mock-host.js` |
 | specs | `test/*.spec.ts`, with the vscode mock in `test/mocks/vscode.ts` |

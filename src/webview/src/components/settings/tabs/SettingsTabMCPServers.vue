@@ -68,7 +68,7 @@
                   Refresh
                 </Button>
               </Tooltip>
-              <Tooltip content="Open ~/.claude.json (global MCP config)">
+              <Tooltip content="Open the KodAct user settings file (global MCP servers)">
                 <Button variant="tertiary" @click="openGlobalConfig">
                   <template #icon><span class="codicon codicon-globe" aria-hidden="true" /></template>
                   Global config

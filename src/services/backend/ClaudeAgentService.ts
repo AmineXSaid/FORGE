@@ -1583,7 +1583,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
 
                 // A picker row is an endpoint and its model, named by its
                 // profile. Choosing one selects that profile; it does not write
-                // a model into ~/.claude/settings.json, where a gateway id
+                // a model into <kodact config>/settings.json, where a gateway id
                 // leaked into every other CLI session. The switch reaches this
                 // conversation from its next message (`recycleIdleChannels`),
                 // so no channel is needed for it.
@@ -2100,8 +2100,8 @@ export class ClaudeAgentService implements IClaudeAgentService {
      * session-scoped (`sdk.d.ts` L2749).
      *
      * That pairing is also the answer to B6. Flag settings outrank user settings,
-     * and KodAct launches with `--settings ~/.claude/kodact.json`. Writing the
-     * user's choice to `~/.claude/settings.json` alone would be beaten by that
+     * and KodAct launches with `--settings <kodact config>/kodact.json`. Writing the
+     * user's choice to `<kodact config>/settings.json` alone would be beaten by that
      * file; pushing it through `applyFlagSettings` makes it win for the live
      * session, and `stripFlagReservedKeys` keeps profile sync from ever pinning
      * it in kodact.json, so it still wins on the next launch.
@@ -2314,7 +2314,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
      *
      * The official `setModel` is `writeUserSettingsAndPush(channel, {model})`, in
      * this order: the channel must exist (`withChannel`), the patch is merged into
-     * `~/.claude/settings.json`, then `applyFlagSettings` switches the running
+     * `<kodact config>/settings.json`, then `applyFlagSettings` switches the running
      * session. Default clears the key instead of writing "default".
      *
      * B6: kodact.json is the flag layer and outranks user settings, but that does

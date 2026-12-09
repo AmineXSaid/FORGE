@@ -8,9 +8,9 @@ table with `.d.ts` lines) is in [`docs/sdk-upgrade.md`](../../sdk-upgrade.md). T
 | --- | --- |
 | `package.json` | `@anthropic-ai/claude-agent-sdk ^0.3.274`, `@anthropic-ai/sdk ^0.126.0`, `@modelcontextprotocol/sdk ^1.30.0`, `zod ^4.6.5`; `kodact.cliArgs` description matches the new gate |
 | `pnpm-lock.yaml`, `pnpm-workspace.yaml` | resolved 0.3.274 (plus `…-win32-x64@0.3.274`); pnpm's `minimumReleaseAgeExclude` for the nine 0.3.274 packages (see the supply-chain note in `docs/sdk-upgrade.md`) |
-| `src/services/claude/cliLaunch.ts` (new) | official `xh0` / `o1$` / `jh0` binary resolution, no cli.js fallback; the SDK's `AG` package order; the official `l3` env defaults |
-| `src/services/claude/ClaudeSdkService.ts` | uses `resolveClaudeExecutable`; applies `OFFICIAL_CLI_ENV_DEFAULTS`; builds `extraArgs` after the Options, so the gate sees what the SDK emits; `checkCliHealth` returns `{ok:false, error}` when no binary is bundled (the `kodact.runDoctor` command awaits it, and the doctor must never throw) |
-| `src/services/claude/cliArgs.ts` | PROTOCOL + `permission-prompt-tool`; `SDK_DERIVED_FLAGS` (all 40 flags from the 0.3.274 builder, each keyed to its `Options` field); `SDK_INITIALIZE_FLAGS` (`system-prompt`, `append-system-prompt`); a flag is always applied, and warned only when really duplicated |
+| `src/services/backend/cliLaunch.ts` (new) | official `xh0` / `o1$` / `jh0` binary resolution, no cli.js fallback; the SDK's `AG` package order; the official `l3` env defaults |
+| `src/services/backend/ClaudeSdkService.ts` | uses `resolveClaudeExecutable`; applies `OFFICIAL_CLI_ENV_DEFAULTS`; builds `extraArgs` after the Options, so the gate sees what the SDK emits; `checkCliHealth` returns `{ok:false, error}` when no binary is bundled (the `kodact.runDoctor` command awaits it, and the doctor must never throw) |
+| `src/services/backend/cliArgs.ts` | PROTOCOL + `permission-prompt-tool`; `SDK_DERIVED_FLAGS` (all 40 flags from the 0.3.274 builder, each keyed to its `Options` field); `SDK_INITIALIZE_FLAGS` (`system-prompt`, `append-system-prompt`); a flag is always applied, and warned only when really duplicated |
 | `src/services/configurationService.ts` | `defaultPermissionMode: PermissionMode` (the SDK dropped `'delegate'`) |
 | `esbuild.ts` | `copyNativeBinaryPlugin` copies the SDK's platform binary to `resources/native-binary/` (replaces the dead `copyClaudeCliPlugin`) |
 | `.gitignore` | `/resources/native-binary/` |

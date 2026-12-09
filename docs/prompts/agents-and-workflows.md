@@ -149,8 +149,8 @@ Status labels (`gz0`, just before @4800607):
 
 Both follow B2 (six places): `src/shared/messages.ts`,
 `src/webview/src/transport/BaseTransport.ts`,
-`src/services/claude/ClaudeAgentService.ts` (dispatcher), 
-`src/services/claude/handlers/handlers.ts`,
+`src/services/backend/ClaudeAgentService.ts` (dispatcher), 
+`src/services/backend/handlers/handlers.ts`,
 `.claude/skills/ui-parity/harness/mock-host.js`, and a spec under `test/`
 (including the rejection cases: bad agentId, bad sessionId, no running channel).
 

@@ -19,7 +19,7 @@ import {
   handleOpenDiff,
   handleOpenFile,
   handleStatPath,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import {
   MAX_CONTENT_LENGTH,
   MAX_DIFF_EDITS,
@@ -29,7 +29,7 @@ import {
   assertOpenContent,
   isLocalPath,
   localPathProblem,
-} from '../src/services/claude/webviewPaths';
+} from '../src/services/backend/webviewPaths';
 import { FileSystemService } from '../src/services/fileSystemService';
 
 afterEach(() => vi.restoreAllMocks());

@@ -11,8 +11,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { handleResetSetting, handleUpdateSetting } from '../src/services/claude/handlers/handlers';
-import { SETTINGS_PAGE_KEYS } from '../src/services/claude/settingsPageWrites';
+import { handleResetSetting, handleUpdateSetting } from '../src/services/backend/handlers/handlers';
+import { SETTINGS_PAGE_KEYS } from '../src/services/backend/settingsPageWrites';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 

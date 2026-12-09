@@ -3,7 +3,7 @@
  * 文件操作封装 + 文件搜索功能
  */
 
-import { ensureExecutable } from './claude/cliLaunch';
+import { ensureExecutable } from './backend/cliLaunch';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { execFile, ExecFileException } from 'child_process';

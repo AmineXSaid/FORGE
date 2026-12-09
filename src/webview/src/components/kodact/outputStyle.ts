@@ -9,7 +9,7 @@
  * `test/outputStyles.spec.ts` runs a table through both and asserts they agree,
  * so a change to one that is not made to the other fails the build.
  *
- * (The host's live in `src/services/claude/outputStyles.ts`, which imports `fs`
+ * (The host's live in `src/services/backend/outputStyles.ts`, which imports `fs`
  * and `os`, so the webview cannot import it.)
  */
 

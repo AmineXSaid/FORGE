@@ -25,12 +25,12 @@ import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { relayEnvironment } from '../src/services/endpoints/endpointService';
 import { nativeRoute } from '../src/services/endpoints/native';
-import { kodactBinaryName, withEntrypoint } from '../src/services/claude/cliLaunch';
-import { ClaudeSessionService } from '../src/services/claude/ClaudeSessionService';
-import { runDoctor } from '../src/services/claude/doctor';
-import { launchCommand } from '../src/services/claude/terminalLaunch';
-import { readClaudeSettings, toClaudeSettingsSnapshot } from '../src/services/claude/claudeSettings';
-import { readPermissionRules, runPermissionRuleEdit } from '../src/services/claude/permissionRules';
+import { kodactBinaryName, withEntrypoint } from '../src/services/backend/cliLaunch';
+import { ClaudeSessionService } from '../src/services/backend/ClaudeSessionService';
+import { runDoctor } from '../src/services/backend/doctor';
+import { launchCommand } from '../src/services/backend/terminalLaunch';
+import { readClaudeSettings, toClaudeSettingsSnapshot } from '../src/services/backend/claudeSettings';
+import { readPermissionRules, runPermissionRuleEdit } from '../src/services/backend/permissionRules';
 import { execFileSync } from 'node:child_process';
 
 const CLI = [process.env.KODACT_CLI_PATH, path.resolve('resources/native-binary', kodactBinaryName())]
@@ -260,7 +260,7 @@ suite.each(['relay', 'native'] as const)('the kodact backend under the Agent SDK
    * here so a new one cannot slip in unseen.
    */
   it('takes every flag the launch gate names, except the SDK flags KodAct never sends', () => {
-    const source = fs.readFileSync(path.resolve('src/services/claude/cliArgs.ts'), 'utf8');
+    const source = fs.readFileSync(path.resolve('src/services/backend/cliArgs.ts'), 'utf8');
     const protocol = source.match(/PROTOCOL_FLAGS = new Set\(\[([\s\S]*?)\]\)/)![1];
     const named = [
       ...new Set([

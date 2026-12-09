@@ -20,9 +20,9 @@ import {
   readJsonObjectForWrite,
   writeJsonAtomic,
 } from '../src/services/settingsFile';
-import { mergeLaunchEnvironment } from '../src/services/claude/cliLaunch';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { ClaudeSdkService } from '../src/services/claude/ClaudeSdkService';
+import { mergeLaunchEnvironment } from '../src/services/backend/cliLaunch';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { ClaudeSdkService } from '../src/services/backend/ClaudeSdkService';
 
 let dir: string;
 let saved: Record<string, string | undefined>;

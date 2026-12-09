@@ -65,8 +65,11 @@ export interface SessionListRow {
     permissionMode?: PermissionMode;
 }
 
-/** `Sg`: a worktree checkout under `<root>/.claude/worktrees/<name>`. */
-const WORKTREE_PATH = /[/\\]\.claude[/\\]worktrees[/\\]([^/\\]+)$/;
+/**
+ * `Sg`: a worktree checkout under `<root>/.kodact/worktrees/<name>`, where
+ * `kodact --worktree` makes them (the official's `.claude` still recognised).
+ */
+const WORKTREE_PATH = /[/\\]\.(?:kodact|claude)[/\\]worktrees[/\\]([^/\\]+)$/;
 
 /** `l$$`: the worktree a path is in, or undefined when it is the main checkout. */
 export function worktreeOf(dir: string | undefined): { name: string; path: string } | undefined {

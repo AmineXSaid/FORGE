@@ -16,7 +16,7 @@ import {
   parseSideQuestion,
   toSdkHistory,
   toSideQuestionResponse,
-} from '../src/services/claude/sideQuestion';
+} from '../src/services/backend/sideQuestion';
 
 describe('parseBtw (official tG0)', () => {
   it('takes /btw and its question', () => {
@@ -97,7 +97,7 @@ describe('the host side: validation and shapes (B3)', () => {
 
 describe('side_question through the dispatcher (host)', async () => {
   const { vi } = await import('vitest');
-  const { ClaudeAgentService } = await import('../src/services/claude/ClaudeAgentService');
+  const { ClaudeAgentService } = await import('../src/services/backend/ClaudeAgentService');
   const log = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), trace: vi.fn() });
   const svc = (askSideQuestion?: any) => {
     const s = new (ClaudeAgentService as any)(log(), {}, {}, {}, {}, {}, {}, {}, {}, {});

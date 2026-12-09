@@ -21,7 +21,7 @@ import {
   nextEffortPick,
   pillEffortLabel,
 } from '../src/webview/src/components/kodact/effort';
-import { readClaudeSettings, toAppliedSettings, toClaudeSettingsSnapshot } from '../src/services/claude/claudeSettings';
+import { readClaudeSettings, toAppliedSettings, toClaudeSettingsSnapshot } from '../src/services/backend/claudeSettings';
 import { Session } from '../src/webview/src/core/Session';
 import type { CliModelInfo, ClaudeSettingsSnapshot } from '../src/shared/messages';
 

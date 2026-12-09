@@ -1,7 +1,7 @@
 /**
  * Hermes agents on the Claude Agent SDK.
  *
- * KodAct has two kinds of agent. A Claude Code agent (`.claude/agents`) is a
+ * KodAct has two kinds of agent. A Claude Code agent (`.kodact/agents`, or `.claude/agents`) is a
  * subagent the CLI hands tasks to. A Hermes agent (this file) is who the whole
  * conversation runs as. Genesis ran its agents inside its own loop, where it
  * could filter every tool call itself. KodAct's loop is the `claude` CLI, so the

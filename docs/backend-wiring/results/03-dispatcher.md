@@ -40,7 +40,7 @@ The "/" menu still registers 14 rows, in the same order as before the change.
 
 ## Step 10 audit: what is still commented out
 
-`grep -nE '^\s*//\s*case "' src/services/claude/ClaudeAgentService.ts`
+`grep -nE '^\s*//\s*case "' src/services/backend/ClaudeAgentService.ts`
 
 ```
 797:            // case "get_auth_status":

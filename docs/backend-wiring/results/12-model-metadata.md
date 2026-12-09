@@ -59,7 +59,7 @@ session model switch (`mainLoopModelForSession`; `null`/`"default"` → default 
 
 The rejections were sent straight at the mock host, which mirrors the host
 check; the real host's check is `parseSetModelRequest` in
-`src/services/claude/setModel.ts`, covered by the spec.
+`src/services/backend/setModel.ts`, covered by the spec.
 
 **Counts:** works 12 · partial 0 · broken 0 · left out 0
 

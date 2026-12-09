@@ -170,7 +170,7 @@ function normalizeValue(raw: unknown): string | null | undefined {
  *
  * Exported so a spec can assert what actually ships, rather than a copy of it.
  *
- * @param settingsPath the `--settings` file (`~/.claude/kodact.json`)
+ * @param settingsPath the `--settings` file (`<kodact config>/kodact.json`)
  */
 export function kodactBaseCliArgs(settingsPath: string): Record<string, string | null> {
   return {

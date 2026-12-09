@@ -690,9 +690,9 @@ export class ClaudeSdkService implements IClaudeSdkService {
             extraArgs: {},
 
             // 设置源 (控制 CLAUDE.md 和 settings.json 的加载)
-            // 'user': ~/.claude/settings.json, ~/.claude/CLAUDE.md
-            // 'project': .claude/settings.json, .claude/CLAUDE.md
-            // 'local': .claude/settings.local.json, CLAUDE.local.md
+            // 'user': <kodact config>/settings.json, <kodact config>/KODACT.md
+            // 'project': .kodact/settings.json, .claude/CLAUDE.md
+            // 'local': .kodact/settings.local.json, CLAUDE.local.md
             // 注意: kodact.json 通过 extraArgs.settings 传入，作为 flagSettings 优先级最高
             settingSources: ['user', 'project', 'local'],
 
@@ -966,7 +966,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // report it too.
         // KodAct's defaults (attribution header, non-essential traffic, install
         // checks) reach its own launches here and through kodact.json, never
-        // through ~/.claude/settings.json, which the terminal CLI reads too.
+        // through <kodact config>/settings.json, which the terminal CLI reads too.
         await this.configService.whenReady();
         const launchDefaults = this.configService.kodactLaunchDefaults().env as Record<string, string> | undefined;
         const merged = mergeLaunchEnvironment(env, endpointEnv, customVars, launchDefaults ?? {});

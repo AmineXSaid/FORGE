@@ -72,7 +72,7 @@ reload the way `globalState` survives a window reload).
 
 ## Changes
 
-- `src/services/claude/sessionPermissionModes.ts` (new): the store (`C1$`: key, entry
+- `src/services/backend/sessionPermissionModes.ts` (new): the store (`C1$`: key, entry
   check `Cl$`, 30-day age, the 200-entry prune, the move with the official's re-reads),
   `y0`, `bypassPersistGateOpen`, the request logic, the list filter, and
   `initialPermissionModeFrom`.

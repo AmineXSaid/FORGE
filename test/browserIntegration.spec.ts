@@ -22,16 +22,16 @@ import {
     chromeMcpServerConfig,
     claudeCommandLine,
     findChromeExtension,
-} from '../src/services/claude/chromeMcp';
+} from '../src/services/backend/chromeMcp';
 import {
     NEW_TAB_PLACEHOLDER,
     TABS_CONTEXT_TOOL,
     mcpContentText,
     parseBrowserTabs,
     parseNewTabResult,
-} from '../src/services/claude/chromeMcpClient';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { handleInit, handleListFiles } from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/chromeMcpClient';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { handleInit, handleListFiles } from '../src/services/backend/handlers/handlers';
 import {
     BROWSER_INSTRUCTION,
     BROWSER_INSTRUCTION_PREFACE,

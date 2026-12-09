@@ -24,7 +24,7 @@ import {
   scanForShellUrlIssues,
   splitSegments,
   tokenize,
-} from '../src/services/claude/commandRisk';
+} from '../src/services/backend/commandRisk';
 
 const HOME = '/home/dev';
 const CWD = '/home/dev/projects/kodact';

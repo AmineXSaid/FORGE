@@ -35,7 +35,7 @@ vi.mock('../src/services/endpoints/check', async (importOriginal) => {
 
 import { keepServable } from '../src/services/endpoints/check';
 import { EndpointHealthService } from '../src/services/endpoints/health';
-import { handleGetClaudeState, handleInit, handleSdkProbe } from '../src/services/claude/handlers/handlers';
+import { handleGetClaudeState, handleInit, handleSdkProbe } from '../src/services/backend/handlers/handlers';
 
 const keepServableMock = vi.mocked(keepServable);
 

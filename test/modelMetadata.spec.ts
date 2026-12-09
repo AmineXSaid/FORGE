@@ -24,8 +24,8 @@ import {
   servedModelOf,
   type ModelRow,
 } from '../src/webview/src/components/kodact/modelCatalog';
-import { MALFORMED_SET_MODEL, modelSettingsPatch, parseSetModelRequest } from '../src/services/claude/setModel';
-import { KODACT_ENTRYPOINT, withEntrypoint } from '../src/services/claude/cliLaunch';
+import { MALFORMED_SET_MODEL, modelSettingsPatch, parseSetModelRequest } from '../src/services/backend/setModel';
+import { KODACT_ENTRYPOINT, withEntrypoint } from '../src/services/backend/cliLaunch';
 import { Session } from '../src/webview/src/core/Session';
 
 const DEFAULT: ModelRow = {

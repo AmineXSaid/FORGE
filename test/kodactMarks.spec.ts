@@ -232,7 +232,7 @@ describe('the Marketplace icon', () => {
 
 describe('the terminal tab carries the brand cut', () => {
   it('points the terminal icon at a file with its colours baked in', () => {
-    const handlers = read('src/services/claude/handlers/handlers.ts');
+    const handlers = read('src/services/backend/handlers/handlers.ts');
     expect(handlers).toContain('path.join("resources", "kodact-logo-brand.svg")))');
     expect(handlers).not.toContain('path.join("resources", "kodact-logo.svg")');
   });

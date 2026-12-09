@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { KODACT_SETTINGS_TABS, isKodActSettingsTab } from '../src/shared/messages';
-import { handleOpenKodActSettings } from '../src/services/claude/handlers/handlers';
+import { handleOpenKodActSettings } from '../src/services/backend/handlers/handlers';
 
 function contextFor() {
     const openEditorPage = vi.fn();

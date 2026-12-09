@@ -42,7 +42,7 @@ Check each method, option and field against the installed version's typings
 before you use it. Cite the `.d.ts` line in the code comment or in
 `docs/sdk-upgrade.md`. If the SDK lacks something the official host uses:
 - first check whether the official host gets it another way (read the call site);
-- then use that exact mechanism (a CLI flag through `src/services/claude/cliArgs.ts`,
+- then use that exact mechanism (a CLI flag through `src/services/backend/cliArgs.ts`,
   an env var, a settings file);
 - if neither exists, the feature is **not buildable**. Leave the row out (rule 6)
   and say so. Never stub a fake API or a fake response in the real host.
@@ -91,8 +91,8 @@ the wiring can be checked against it.
 
 1. `src/shared/messages.ts`: the request and response types, with official field names.
 2. `src/webview/src/transport/BaseTransport.ts`: the transport method.
-3. `src/services/claude/ClaudeAgentService.ts`: the dispatcher `case`.
-4. `src/services/claude/handlers/handlers.ts`: the handler, with the validation ported literally.
+3. `src/services/backend/ClaudeAgentService.ts`: the dispatcher `case`.
+4. `src/services/backend/handlers/handlers.ts`: the handler, with the validation ported literally.
 5. `.claude/skills/ui-parity/harness/mock-host.js`: the answer with the **official response shape**.
 6. `test/<name>.spec.ts`: the happy path and every rejection (bad keys, bad ids,
    disallowed args, path traversal). The `vscode` mock is `test/mocks/vscode.ts`.

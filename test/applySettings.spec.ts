@@ -25,7 +25,7 @@ import {
   stripFlagReservedKeys,
   unexpectedValueMessage,
   validateSettingsWrite,
-} from '../src/services/claude/settingsWhitelist';
+} from '../src/services/backend/settingsWhitelist';
 
 describe('tu$: which keys the webview may write', () => {
   it('holds only the in-scope keys', () => {

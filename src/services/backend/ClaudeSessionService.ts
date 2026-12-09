@@ -2,7 +2,7 @@
  * ClaudeSessionService - 历史会话加载和管理
  *
  * 职责：
- * 1. 从 ~/.claude/projects/ 目录加载会话历史
+ * 1. 通过 `kodact sessions list --json` 加载会话历史
  * 2. 解析 .jsonl 文件（每行一个 JSON 对象）
  * 3. 组织会话消息和生成摘要
  * 4. 支持会话列表查询和消息检索

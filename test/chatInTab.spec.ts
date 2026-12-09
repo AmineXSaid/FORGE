@@ -16,7 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { chatLocationFrom, DEFAULT_CHAT_LOCATION } from '../src/shared/chatLocation';
-import { handleRevealChat } from '../src/services/claude/handlers/handlers';
+import { handleRevealChat } from '../src/services/backend/handlers/handlers';
 
 const SESSION = '0f8fad5b-d9cb-469f-a165-70867728950e';
 

@@ -24,7 +24,7 @@ import {
 } from '../src/services/endpoints/endpointService';
 import { selectionTarget } from '../src/services/endpoints/selection';
 import { parseProfile } from '../src/services/endpoints/profile';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const A = parseProfile({ name: 'ollama-qwen', wire: 'openai', baseUrl: 'http://127.0.0.1:1/v1', model: 'qwen3-coder', auth: { kind: 'none' } }, 'test');
 const B = parseProfile({ name: 'gateway-gpt', wire: 'openai', baseUrl: 'https://gw.example/v1', model: 'gpt-4o', auth: { kind: 'none' } }, 'test');

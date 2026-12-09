@@ -10,7 +10,7 @@ import {
   localSettingsPath,
   profileSettingsPath,
   projectSettingsPath,
-} from './claude/kodactPaths';
+} from './backend/kodactPaths';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
@@ -18,7 +18,7 @@ import * as fs from 'fs';
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
 import { createDecorator } from '../di/instantiation';
 import { IFileSystemService } from './fileSystemService';
-import { stripFlagReservedKeys } from './claude/settingsWhitelist';
+import { stripFlagReservedKeys } from './backend/settingsWhitelist';
 import { readJsonObjectForWrite, writeJsonAtomic } from './settingsFile';
 
 export { SettingsFileUnreadableError } from './settingsFile';
@@ -28,10 +28,10 @@ export const IConfigurationService = createDecorator<IConfigurationService>('con
 export type SettingScope =
   | 'managed' // managed-settings.json (Enterprise Policies)
   | 'cli' // CLI args via extraArgs
-  | 'local' // .claude/settings.local.json (Workspace Local)
-  | 'shared' // .claude/settings.json (Workspace Shared)
-  | 'profile' // ~/.claude/settings.<name>.json (Profile overlay, only when profile active)
-  | 'global' // ~/.claude/settings.json (User Global, always the default file)
+  | 'local' // .kodact/settings.local.json (Workspace Local)
+  | 'shared' // .kodact/settings.json (Workspace Shared)
+  | 'profile' // <kodact config>/settings.<name>.json (Profile overlay, only when profile active)
+  | 'global' // <kodact config>/settings.json (User Global, always the default file)
   | 'default'; // Internal defaults
 
 export interface ConfigurationInspectResult<T> {
@@ -43,8 +43,8 @@ export interface ConfigurationInspectResult<T> {
     cli?: T;
     local?: T;
     shared?: T;
-    profile?: T;  // ~/.claude/settings.<name>.json (only when profile is active)
-    global?: T;   // ~/.claude/settings.json (always the default file)
+    profile?: T;  // <kodact config>/settings.<name>.json (only when profile is active)
+    global?: T;   // <kodact config>/settings.json (always the default file)
     default?: T;
   };
 }
@@ -156,7 +156,7 @@ export class ConfigurationService implements IConfigurationService {
   /**
    * KodAct's defaults for the sessions it launches.
    *
-   * These used to be written into ~/.claude/settings.json on every start, which
+   * These used to be written into <kodact config>/settings.json on every start, which
    * changed the Claude Code CLI everywhere (the terminal too) and, when that
    * file did not parse, replaced the user's settings with these five keys.
    * They now reach only KodAct's own launches, through kodact.json (the
@@ -227,9 +227,9 @@ export class ConfigurationService implements IConfigurationService {
     this._activeProfile = isProfileName(extensionConfig.activeProfile) ? extensionConfig.activeProfile : null;
 
     // Load all layers, then write kodact.json (KodAct's flag layer) from them.
-    // ~/.claude/settings.json itself is never written here.
+    // <kodact config>/settings.json itself is never written here.
     await this.reloadAll();
-    await this.logFailure('write ~/.claude/kodact.json', () => this.syncProfileToKodAct());
+    await this.logFailure('write kodact.json', () => this.syncProfileToKodAct());
   }
 
   /** A startup step that must not stop the service from loading. */
@@ -283,7 +283,7 @@ export class ConfigurationService implements IConfigurationService {
   }
 
   async deleteProfile(name: string): Promise<void> {
-    // B3: the name becomes a path under ~/.claude, so "../x" must never reach it.
+    // B3: the name becomes a path under the kodact config folder, so "../x" must never reach it.
     assertProfileName(name);
 
     const filename = `settings.${name}.json`;
@@ -418,7 +418,7 @@ export class ConfigurationService implements IConfigurationService {
    * Sync current Profile content to kodact.json
    *
    * kodact.json is passed to SDK via --settings flag as the flagSettings layer.
-   * SDK already reads ~/.claude/settings.json as userSettings (lower priority).
+   * SDK already reads <kodact config>/settings.json as userSettings (lower priority).
    * So kodact.json only needs profile-specific overrides, NOT a full copy.
    *
    * - No profile (Default): only KodAct's launch defaults (`kodactLaunchDefaults`)
@@ -445,7 +445,7 @@ export class ConfigurationService implements IConfigurationService {
     // CLAUDE.md B6. kodact.json is the flag layer, which outranks user settings,
     // so anything a profile pins here beats the user's own choice on every
     // launch -- silently. The keys `apply_settings` owns are therefore stripped:
-    // they belong in ~/.claude/settings.json, and reach a running session
+    // they belong in <kodact config>/settings.json, and reach a running session
     // through applyFlagSettings, which is session-scoped. That is how the
     // official resolves them too; it has no persistent flag file at all.
     // Everything else a profile carries still overlays.
@@ -798,7 +798,7 @@ export class ConfigurationService implements IConfigurationService {
 
 const PROFILE_NAME = /^[a-zA-Z0-9_-]+$/;
 
-/** A profile name: the part between `settings.` and `.json` under ~/.claude. */
+/** A profile name: the part between `settings.` and `.json` in the kodact config folder. */
 export function isProfileName(name: unknown): name is string {
   return typeof name === 'string' && PROFILE_NAME.test(name);
 }

@@ -10,13 +10,13 @@
  * starts.
  */
 import { describe, expect, it } from 'vitest';
-import { PluginManager, type PluginExecFile } from '../src/services/claude/pluginManager';
+import { PluginManager, type PluginExecFile } from '../src/services/backend/pluginManager';
 import {
   handleAddMarketplace,
   handleRefreshMarketplace,
   handleRemoveMarketplace,
   handleUninstallPlugin,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import { OFFICIAL_DIR, readOfficial } from './helpers/officialBundle';
 
 const BINARY = { pathToClaudeCodeExecutable: 'C:/kodact/claude.exe', executableArgs: [], env: {} };

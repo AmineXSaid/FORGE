@@ -25,7 +25,7 @@ import {
   spawnFailureAdvice,
   spawnRetryDelayMs,
   withSpawnRetry,
-} from '../src/services/claude/spawnRetry';
+} from '../src/services/backend/spawnRetry';
 
 const err = (code: string) => Object.assign(new Error(code), { code });
 

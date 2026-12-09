@@ -10,7 +10,7 @@
  * hidden. Asked directly what model it runs on, it answers.
  */
 import { describe, expect, it } from 'vitest';
-import { VS_CODE_APPEND_PROMPT } from '../src/services/claude/ClaudeSdkService';
+import { VS_CODE_APPEND_PROMPT } from '../src/services/backend/ClaudeSdkService';
 
 describe('the appended system prompt', () => {
   it('names KodAct and Lemino', () => {

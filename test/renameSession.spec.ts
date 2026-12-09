@@ -17,16 +17,16 @@ import {
   plannedRename,
   renameableSessionId,
   sessionTitleForDisk,
-} from '../src/services/claude/sessionIdentity';
+} from '../src/services/backend/sessionIdentity';
 import {
   isCurrentWorkspace,
   sessionListOptions,
   toSessionList,
   toSessionListRow,
   worktreeOf,
-} from '../src/services/claude/sessionList';
-import { handleListSessions, handleRenameSession } from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/sessionList';
+import { handleListSessions, handleRenameSession } from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { SessionStore } from '../src/webview/src/core/SessionStore';
 import { Session } from '../src/webview/src/core/Session';
 import { BaseTransport } from '../src/webview/src/transport/BaseTransport';
@@ -120,6 +120,15 @@ describe('host: the list row is the official mapping over SDKSessionInfo', () =>
     });
     expect(worktreeOf('/repo')).toBeUndefined();
     expect(worktreeOf('/repo/.claude/worktrees/feat/src')).toBeUndefined();
+  });
+
+  it('a .kodact/worktrees/<name> checkout, where kodact --worktree makes them', () => {
+    expect(worktreeOf('/repo/.kodact/worktrees/session-1')).toEqual({
+      name: 'session-1',
+      path: '/repo/.kodact/worktrees/session-1',
+    });
+    expect(worktreeOf('C:\\repo\\.kodact\\worktrees\\w')).toEqual({ name: 'w', path: 'C:\\repo\\.kodact\\worktrees\\w' });
+    expect(worktreeOf('/repo/.kodact/other/w')).toBeUndefined();
     expect(worktreeOf(undefined)).toBeUndefined();
   });
 

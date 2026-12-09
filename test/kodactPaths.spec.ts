@@ -11,7 +11,7 @@ import {
   profileSettingsPath,
   projectSettingsPath,
   userSettingsPath,
-} from '../src/services/claude/kodactPaths';
+} from '../src/services/backend/kodactPaths';
 
 const none = () => false;
 

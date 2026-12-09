@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { formatDoctor, parseDoctor, runDoctor, type DoctorExec } from '../src/services/claude/doctor';
+import { formatDoctor, parseDoctor, runDoctor, type DoctorExec } from '../src/services/backend/doctor';
 import { KODACT_CLI } from './kodactCli';
 
 const ANSWER = {

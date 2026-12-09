@@ -50,7 +50,7 @@ Harness on `127.0.0.1:8791`, stylesheets parsed (`[1, 5, 9869]`).
 - `core/Session.ts`: `outputStyle`, `outputStyleList` and the official
   write-sequence bookkeeping, plus `refreshOutputStyleForPicker`,
   `getOutputStyleLocations`, `createOutputStyle` and `setOutputStyle`.
-- Host: `services/claude/outputStyles.ts` and `ClaudeAgentService`'s three
+- Host: `services/backend/outputStyles.ts` and `ClaudeAgentService`'s three
   methods and dispatcher cases; `outputStyle` added to the step 11 whitelist at
   the `localSettings` layer.
 

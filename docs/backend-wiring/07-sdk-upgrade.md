@@ -12,10 +12,10 @@
       breaking change to types, `query()` options, `Query` methods and the message stream.
 - [x] Update `package.json` and the lockfile (`pnpm install`).
 - [x] Re-verify every consumer against the new `.d.ts` (read it; don't assume):
-  - `src/services/claude/ClaudeSdkService.ts`
-  - `src/services/claude/ClaudeAgentService.ts`
-  - `src/services/claude/cliArgs.ts`
-  - `src/services/claude/handlers/handlers.ts`
+  - `src/services/backend/ClaudeSdkService.ts`
+  - `src/services/backend/ClaudeAgentService.ts`
+  - `src/services/backend/cliArgs.ts`
+  - `src/services/backend/handlers/handlers.ts`
   - `src/shared/messages.ts`
   - `src/webview/src/transport/BaseTransport.ts`
   - `core/Session.ts`, `core/PermissionRequest.ts`, `composables/useSession.ts`

@@ -61,9 +61,9 @@ export const DESTINATION_LABELS: Readonly<Record<PermissionUpdateDestination, st
 
 /** [`ao`] The link's `title`. */
 export const DESTINATION_TITLES: Readonly<Record<PermissionUpdateDestination, string>> = {
-  localSettings: 'Saves to .claude/settings.local.json (gitignored)',
-  userSettings: 'Saves to ~/.claude/settings.json',
-  projectSettings: 'Saves to .claude/settings.json (shared with team)',
+  localSettings: 'Saves to .kodact/settings.local.json (gitignored)',
+  userSettings: 'Saves to your KodAct user settings',
+  projectSettings: 'Saves to .kodact/settings.json (shared with team)',
   session: 'Only for this session (not saved)',
   cliArg: 'From options set when the session started',
 };

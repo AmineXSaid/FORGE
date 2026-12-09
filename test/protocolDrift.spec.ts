@@ -17,13 +17,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SETTINGS_PAGE_KEYS } from '../src/services/claude/settingsPageWrites';
+import { SETTINGS_PAGE_KEYS } from '../src/services/backend/settingsPageWrites';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
 const messages = read('src/shared/messages.ts');
-const dispatcher = read('src/services/claude/ClaudeAgentService.ts');
+const dispatcher = read('src/services/backend/ClaudeAgentService.ts');
 const mockHost = read('.claude/skills/ui-parity/harness/mock-host.js');
 
 /** Out of scope by CLAUDE.md: login stays commented out in the dispatcher. */
@@ -93,8 +93,8 @@ describe('host -> webview pushes', () => {
 
   it('every push type the host builds is in ExtensionRequest', () => {
     const hostFiles = [
-      'src/services/claude/ClaudeAgentService.ts',
-      'src/services/claude/handlers/handlers.ts',
+      'src/services/backend/ClaudeAgentService.ts',
+      'src/services/backend/handlers/handlers.ts',
       'src/services/webViewService.ts',
       'src/commands/kodactCommands.ts',
     ].map(read).join('\n');

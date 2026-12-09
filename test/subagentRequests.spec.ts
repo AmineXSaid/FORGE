@@ -12,8 +12,8 @@
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { signal } from 'alien-signals';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { handleGetSubagentTranscript, SUBAGENT_ID } from '../src/services/claude/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { handleGetSubagentTranscript, SUBAGENT_ID } from '../src/services/backend/handlers/handlers';
 import { BaseTransport } from '../src/webview/src/transport/BaseTransport';
 import { Session } from '../src/webview/src/core/Session';
 import { addAgent, EMPTY_AGENT_MAP } from '../src/webview/src/core/agentMap';

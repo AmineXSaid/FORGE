@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { signal } from 'alien-signals';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { handleSetExpertMode } from '../src/services/claude/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { handleSetExpertMode } from '../src/services/backend/handlers/handlers';
 import { Session } from '../src/webview/src/core/Session';
 
 const ROOT = join(__dirname, '..');
@@ -71,7 +71,7 @@ describe('set_expert_mode: the session flag layer', () => {
   });
 
   it('is routed by the dispatcher to the handler', () => {
-    expect(read('src/services/claude/ClaudeAgentService.ts')).toMatch(/case "set_expert_mode":\s*return handleSetExpertMode\(request as SetExpertModeRequest, this\.handlerContext\);/);
+    expect(read('src/services/backend/ClaudeAgentService.ts')).toMatch(/case "set_expert_mode":\s*return handleSetExpertMode\(request as SetExpertModeRequest, this\.handlerContext\);/);
   });
 });
 

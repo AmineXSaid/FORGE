@@ -22,7 +22,7 @@ import {
   handleNewConversationTab,
   handleRenameTab,
   isEditorTabChat,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import { WebViewService } from '../src/services/webViewService';
 import { OFFICIAL_DIR, readOfficial } from './helpers/officialBundle';
 

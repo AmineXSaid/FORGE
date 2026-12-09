@@ -16,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import { ClaudeAgentService, WebviewGoneError } from '../src/services/claude/ClaudeAgentService';
+import { ClaudeAgentService, WebviewGoneError } from '../src/services/backend/ClaudeAgentService';
 import { WebViewService } from '../src/services/webViewService';
-import { handleRevealChat } from '../src/services/claude/handlers/handlers';
+import { handleRevealChat } from '../src/services/backend/handlers/handlers';
 import { describeRejection, isFromExtension, watchUnhandledRejections } from '../src/services/unhandledRejections';
 
 const log = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), show: vi.fn() });
@@ -157,7 +157,7 @@ describe('reveal_chat', () => {
 });
 
 describe('the loops the host starts are caught', () => {
-  const source = readFileSync(join(__dirname, '../src/services/claude/ClaudeAgentService.ts'), 'utf8');
+  const source = readFileSync(join(__dirname, '../src/services/backend/ClaudeAgentService.ts'), 'utf8');
 
   it('the webview message loop', () => {
     expect(source).toMatch(/this\.readFromClient\(\)\.catch\(/);

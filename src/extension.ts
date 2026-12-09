@@ -5,12 +5,12 @@
 import * as vscode from 'vscode';
 import { InstantiationServiceBuilder } from './di/instantiationServiceBuilder';
 import { registerServices, ILogService, IClaudeAgentService, IWebViewService, IClaudeSdkService, IEndpointHealthService } from './services/serviceRegistry';
-import { VSCodeTransport } from './services/claude/transport/VSCodeTransport';
+import { VSCodeTransport } from './services/backend/transport/VSCodeTransport';
 import { registerKodActCommands, KODACT_VIEW_IDS, applySidebarContextKeys } from './commands/kodactCommands';
 import { watchUnhandledRejections } from './services/unhandledRejections';
-import { unsupportedPlatformMessage } from './services/claude/cliLaunch';
+import { unsupportedPlatformMessage } from './services/backend/cliLaunch';
 import { editFollower } from './services/editor/followEdits';
-import { disposeTerminalGuards } from './services/claude/terminalGuards';
+import { disposeTerminalGuards } from './services/backend/terminalGuards';
 
 /**
  * Extension Activation

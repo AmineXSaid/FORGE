@@ -20,8 +20,8 @@ import {
   readThinkingLevel,
   thinkingConfigFor,
   writeThinkingLevel,
-} from '../src/services/claude/thinkingLevel';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/thinkingLevel';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { Session } from '../src/webview/src/core/Session';
 
 describe('m$$: the thinking config for a level', () => {

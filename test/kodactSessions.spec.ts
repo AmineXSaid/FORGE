@@ -11,10 +11,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { runKodactSessions, sessionsArgs } from '../src/services/claude/kodactSessions';
-import { kodactProjectKey, kodactSessionDir, kodactStateDir } from '../src/services/claude/kodactPaths';
-import { ClaudeSessionService, findTranscriptFile, getProjectHistoryDir } from '../src/services/claude/ClaudeSessionService';
-import type { ExecFileLike } from '../src/services/claude/permissionRules';
+import { runKodactSessions, sessionsArgs } from '../src/services/backend/kodactSessions';
+import { kodactProjectKey, kodactSessionDir, kodactStateDir } from '../src/services/backend/kodactPaths';
+import { ClaudeSessionService, findTranscriptFile, getProjectHistoryDir } from '../src/services/backend/ClaudeSessionService';
+import type { ExecFileLike } from '../src/services/backend/permissionRules';
 import { KODACT_CLI, cliSdkService } from './kodactCli';
 
 const SID = '22222222-2222-4222-8222-222222222222';

@@ -49,7 +49,7 @@ vi.mock('../src/services/endpoints/check', async (importOriginal) => {
 
 import { listModels, keepServable, PROBE_CONNECT_TIMEOUT_MS } from '../src/services/endpoints/check';
 import { EndpointHealthService } from '../src/services/endpoints/health';
-import { handleGetClaudeState, handleGetEndpointHealth } from '../src/services/claude/handlers/handlers';
+import { handleGetClaudeState, handleGetEndpointHealth } from '../src/services/backend/handlers/handlers';
 import type { EndpointProfile } from '../src/services/endpoints/profile';
 
 const listModelsMock = vi.mocked(listModels);

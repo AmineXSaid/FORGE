@@ -87,10 +87,10 @@ then the official host implementation (`extension.js`), then what KodAct has
 today, then what to build.
 
 KodAct's request dispatcher is the `switch` in
-`src/services/claude/ClaudeAgentService.ts` (around lines 660–810). Request and
+`src/services/backend/ClaudeAgentService.ts` (around lines 660–810). Request and
 response types live in `src/shared/messages.ts`. Webview transport methods live
 in `src/webview/src/transport/BaseTransport.ts`. Handlers live in
-`src/services/claude/handlers/handlers.ts`.
+`src/services/backend/handlers/handlers.ts`.
 
 ### B1. Dispatcher cases that are commented out (the UI already calls one)
 - `open_claude_in_terminal`: **the "/" menu row "Open Claude in Terminal"

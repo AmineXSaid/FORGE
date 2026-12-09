@@ -118,7 +118,7 @@ with a `flagSettings` rule in the stub state; the real-CLI case is checklist ite
 
 ## Changes
 
-- `src/services/claude/permissionRules.ts` (new): `nu$`, `Wo$`/`Zb`, both shape
+- `src/services/backend/permissionRules.ts` (new): `nu$`, `Wo$`/`Zb`, both shape
   checks, `BH`, `$j0`, `I8`, `pe.edit` (`runPermissionRuleEdit`),
   `listPermissionRules` via a narrow type, `listPermissionRulesUntil`, the
   add/remove "shows up" predicates, `Rf$`, `jf$`, `ew0`, `QI0`, and the

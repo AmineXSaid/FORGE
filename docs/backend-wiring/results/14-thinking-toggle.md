@@ -67,7 +67,7 @@ registerAction({id:"toggle-thinking", label:"Thinking", description:"Toggle exte
 
 ## Changes
 
-- `src/services/claude/thinkingLevel.ts` (new): `m$$` (`thinkingConfigFor`),
+- `src/services/backend/thinkingLevel.ts` (new): `m$$` (`thinkingConfigFor`),
   the level check, the live call (`applyThinkingConfig`), and the globalState
   read/write.
 - `ClaudeAgentService`: launches pass `thinking` from the requested or stored

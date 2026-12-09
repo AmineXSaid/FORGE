@@ -19,7 +19,7 @@ import {
   handleSwitchProfile,
   handleSyncEndpointHealth,
   handleUpdateExtensionConfig,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 
 afterEach(() => vi.restoreAllMocks());
 

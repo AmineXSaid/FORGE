@@ -14,7 +14,7 @@ import { EventEmitter } from '../src/webview/src/utils/events';
 import { Session } from '../src/webview/src/core/Session';
 import { Message } from '../src/webview/src/models/Message';
 import { isFocusVisible } from '../src/webview/src/core/focusView';
-import { convertMessage, guardNotesFrom } from '../src/services/claude/ClaudeSessionService';
+import { convertMessage, guardNotesFrom } from '../src/services/backend/ClaudeSessionService';
 import { GUARD_NOTE_KINDS, guardMarker, guardMarkersIn, guardNoteText, isGuardNoteKind } from '../src/shared/guardNotes';
 
 class TestTransport extends BaseTransport {

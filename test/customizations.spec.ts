@@ -16,6 +16,7 @@ import {
     buildMcpServer,
     commandMarkdown,
     importSkillFolder,
+    itemsDir,
     listItems,
     parseEnvPairs,
     parseHeader,
@@ -33,13 +34,14 @@ import {
     KODACT_ACTION_COMMANDS,
     handleListKodActItems,
     handleRunKodActAction,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import * as vscode from 'vscode';
 
 let tmp: string;
 let home: string;
 let repo: string;
 const savedHome = process.env.CLAUDE_CONFIG_DIR;
+const savedKodactHome = process.env.KODACT_HOME;
 
 beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-custom-'));
@@ -47,11 +49,14 @@ beforeEach(() => {
     repo = path.join(tmp, 'repo');
     fs.mkdirSync(repo, { recursive: true });
     process.env.CLAUDE_CONFIG_DIR = home;
+    process.env.KODACT_HOME = path.join(tmp, 'kodact-home');
 });
 
 afterEach(() => {
     if (savedHome === undefined) delete process.env.CLAUDE_CONFIG_DIR;
     else process.env.CLAUDE_CONFIG_DIR = savedHome;
+    if (savedKodactHome === undefined) delete process.env.KODACT_HOME;
+    else process.env.KODACT_HOME = savedKodactHome;
     fs.rmSync(tmp, { recursive: true, force: true });
 });
 
@@ -120,6 +125,21 @@ describe('what is written is what the CLI reads', () => {
         ]);
         expect(() => writeItem('commands', user, 'review-pr', 'x')).toThrow(/already exists/);
         expect(() => writeItem('commands', user, '../evil', 'x')).toThrow(/Invalid name/);
+    });
+
+    it('new items go to kodact`s own folders; the reference CLI`s are still read', () => {
+        expect(itemsDir('skills', 'user', repo)).toBe(path.join(tmp, 'kodact-home', 'skills'));
+        expect(itemsDir('agents', 'project', repo)).toBe(path.join(repo, '.kodact', 'agents'));
+        expect(itemsDir('commands', 'project', undefined)).toBeUndefined();
+        writeItem('skills', itemsDir('skills', 'user', repo)!, 'mine', skillMarkdown('mine', 'A skill of my own.'));
+        writeItem('skills', path.join(home, 'skills'), 'old', skillMarkdown('old', 'Made for the reference CLI.'));
+        writeItem('skills', path.join(repo, '.claude', 'skills'), 'same', skillMarkdown('same', 'The older copy here.'));
+        writeItem('skills', itemsDir('skills', 'project', repo)!, 'same', skillMarkdown('same', 'The copy kodact uses.'));
+        expect(listItems('skills', repo).map((i) => [i.name, i.scope, i.description])).toEqual([
+            ['same', 'project', 'The copy kodact uses.'],
+            ['mine', 'user', 'A skill of my own.'],
+            ['old', 'user', 'Made for the reference CLI.'],
+        ]);
     });
 
     it('a fresh install lists nothing rather than failing', () => {

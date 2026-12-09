@@ -16,6 +16,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { kodactConfigDir } from '../backend/kodactPaths';
 
 export type ItemKind = 'skills' | 'agents' | 'commands';
 export type ItemScope = 'user' | 'project';
@@ -31,15 +32,32 @@ export interface KodActItem {
     argumentHint?: string;
 }
 
-/** The CLI's config home, honouring `CLAUDE_CONFIG_DIR` as the CLI does. */
-export function claudeHome(): string {
-    return process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
+/**
+ * The reference CLI's config folder, which `kodact` also reads so items made
+ * for it load unchanged (`compat_home` in kodact-config).
+ */
+export function compatHome(): string {
+    return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 }
 
-/** Where items of a kind live for a scope. `undefined` for a project scope with no workspace. */
+/**
+ * Where a new item of a kind is written for a scope: KodAct's own folders,
+ * `<kodact config>/<kind>` and `<root>/.kodact/<kind>`. `undefined` for a
+ * project scope with no workspace.
+ */
 export function itemsDir(kind: ItemKind, scope: ItemScope, workspaceRoot: string | undefined): string | undefined {
-    if (scope === 'user') return path.join(claudeHome(), kind);
-    return workspaceRoot ? path.join(workspaceRoot, '.claude', kind) : undefined;
+    if (scope === 'user') return path.join(kodactConfigDir(), kind);
+    return workspaceRoot ? path.join(workspaceRoot, '.kodact', kind) : undefined;
+}
+
+/**
+ * Every folder `kodact` reads items of a kind from for a scope, lowest
+ * precedence first, as `resource_dirs` in kodact-config orders them.
+ */
+export function itemsDirs(kind: ItemKind, scope: ItemScope, workspaceRoot: string | undefined): string[] {
+    if (scope === 'user') return [...new Set([path.join(compatHome(), kind), path.join(kodactConfigDir(), kind)])];
+    if (!workspaceRoot) return [];
+    return ['.claude', '.agents', '.forge', '.kodact'].map((d) => path.join(workspaceRoot, d, kind));
 }
 
 /**
@@ -243,12 +261,20 @@ export function listItemsIn(kind: ItemKind, scope: ItemScope, dir: string | unde
     return items.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Project items first (they win when names collide), then the user's. */
+/**
+ * Project items first (they win when names collide), then the user's. Within a
+ * scope, a name defined in a later folder hides the same name in an earlier one,
+ * as `kodact` resolves it.
+ */
 export function listItems(kind: ItemKind, workspaceRoot: string | undefined): KodActItem[] {
-    return [
-        ...listItemsIn(kind, 'project', itemsDir(kind, 'project', workspaceRoot)),
-        ...listItemsIn(kind, 'user', itemsDir(kind, 'user', workspaceRoot)),
-    ];
+    const scoped = (scope: ItemScope) => {
+        const byName = new Map<string, KodActItem>();
+        for (const dir of itemsDirs(kind, scope, workspaceRoot)) {
+            for (const item of listItemsIn(kind, scope, dir)) byName.set(item.name, item);
+        }
+        return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+    };
+    return [...scoped('project'), ...scoped('user')];
 }
 
 /**

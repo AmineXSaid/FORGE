@@ -14,7 +14,7 @@
  * - `wf$` / `Pf$` (@2891843) -- the YAML front matter, quoted the official way;
  * - `userOutputStylesDir` (@3091874) -- the CLI's `user_output_styles_dir` is
  *   only trusted when it is absolute, already normalised, and actually named
- *   `output-styles`; otherwise this host's own `~/.claude/output-styles`.
+ *   `output-styles`; otherwise this host's own `<kodact config>/output-styles`.
  *
  * The write itself (`mv` / `Bf$` / `fe` / `yA0`, @2885715-@2887000) is hardened
  * against the directory being swapped under it: every open is `O_EXCL` +
@@ -32,6 +32,7 @@ import * as fsSync from 'fs';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { kodactConfigDir, type PathEnv } from './kodactPaths';
 
 /** The official `cA0`, `lA0`, `dA0`. */
 const NAME_SEPARATORS = /[\\/:*?"<>|]/;
@@ -100,8 +101,15 @@ export function isOutputStyleLevel(value: unknown): value is OutputStyleLevel {
     return value === 'project' || value === 'user';
 }
 
-/** The official `A1.join(".claude","output-styles")` -- relative, as sent. */
-export const PROJECT_OUTPUT_STYLES_DIR = path.join('.claude', 'output-styles');
+/**
+ * The official `A1.join(".claude","output-styles")`, relative as it sends it,
+ * on KodAct's own project folder: `kodact` reads `.kodact/output-styles` last,
+ * so a style saved here wins over the same name in `.claude`.
+ */
+export const PROJECT_OUTPUT_STYLES_DIR = path.join('.kodact', 'output-styles');
+
+/** The project folder `PROJECT_OUTPUT_STYLES_DIR` sits in. */
+export const PROJECT_CONFIG_DIR = '.kodact';
 
 /** The official `W_`. */
 export const OUTPUT_STYLE_FOLDER_CHANGED =
@@ -120,9 +128,13 @@ export function tildify(absolute: string, homedir = os.homedir()): string {
     return absolute.startsWith(homedir + path.sep) ? '~' + absolute.slice(homedir.length) : absolute;
 }
 
-/** This host's own folder, the official's fallback (`A1.join(q1(),"output-styles")`). */
-export function hostUserOutputStylesDir(homedir = os.homedir()): string {
-    return path.join(process.env.CLAUDE_CONFIG_DIR || path.join(homedir, '.claude'), 'output-styles');
+/**
+ * This host's own folder, the official's fallback (`A1.join(q1(),"output-styles")`):
+ * `output-styles` in `kodact`'s config folder, which it reads for user styles.
+ * `kodact` does not report `user_output_styles_dir`, so this is the folder used.
+ */
+export function hostUserOutputStylesDir(o: PathEnv = {}): string {
+    return path.join(kodactConfigDir(o), 'output-styles');
 }
 
 /**
@@ -264,13 +276,13 @@ export async function replaceViaTemp(
 }
 
 /**
- * The official `createOutputStyle`'s folder probe: neither `<cwd>/.claude` nor
+ * The official `createOutputStyle`'s folder probe: neither `<cwd>/.kodact` nor
  * the styles directory may be a symlink, and the styles directory's identity is
  * remembered so the write can prove it did not change underneath.
  */
 export async function probeOutputStyleFolder(cwd: string, stylesDir: string): Promise<DirIdentity | undefined> {
     let identity: DirIdentity | undefined;
-    for (const dir of [path.join(cwd, '.claude'), stylesDir]) {
+    for (const dir of [path.join(cwd, PROJECT_CONFIG_DIR), stylesDir]) {
         const stat = await fs.lstat(dir).catch((error) => {
             if (isEnoent(error)) return undefined;
             throw error;

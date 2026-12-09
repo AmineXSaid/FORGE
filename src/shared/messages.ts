@@ -584,7 +584,7 @@ export interface SessionListEntry {
     tag?: string;
     /** `SDKSessionInfo.createdAt`, ms since epoch, from the first entry. */
     createdAt?: number;
-    /** `l$$(cwd)`: the `.claude/worktrees/<name>` checkout, when it is one. */
+    /** `l$$(cwd)`: the `.kodact/worktrees/<name>` checkout, when it is one. */
     worktree?: { name: string; path: string };
     /** `BI0(cwd, hostCwd)`: whether this window owns the session. */
     isCurrentWorkspace: boolean;
@@ -922,7 +922,7 @@ export interface GetOutputStyleLocationsRequest {
 
 export interface GetOutputStyleLocationsResponse {
     type: "get_output_style_locations_response";
-    /** `path.join(".claude","output-styles")` — **relative**, as the official sends it. */
+    /** `.kodact/output-styles` (the official's `path.join(".claude","output-styles")`) — **relative**, as the official sends it. */
     project: string;
     /** The user folder, tildified (`WO$`). */
     user: string;
@@ -1527,7 +1527,7 @@ export interface KodActItemEntry {
     kind: KodActItemKind;
     name: string;
     description: string;
-    /** `project`: the workspace's `.claude/` (or `.kodact/agents`); `user`: the CLI's config home. */
+    /** `project`: the workspace's `.kodact/` (or `.claude/`); `user`: the kodact config folder. */
     scope: "user" | "project";
     /** The file to open: a skill's SKILL.md, an agent's or a command's .md. */
     path: string;
@@ -1864,7 +1864,7 @@ export interface ApplySettingsRequest {
     settings: Record<string, unknown>;
     /** Write to the session-scoped flag layer only, not to a file. */
     flagsOnly?: boolean;
-    /** `"localSettings"` targets `.claude/settings.local.json`. */
+    /** `"localSettings"` targets `.kodact/settings.local.json`. */
     scope?: string;
 }
 

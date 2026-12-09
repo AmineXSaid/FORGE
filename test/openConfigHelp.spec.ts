@@ -37,7 +37,7 @@ import {
     handleRevealChat,
     handleRunEndpointAction,
     SIDEBAR_HANDOFF_MS,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import { __setVersion } from './mocks/vscode';
 
 const logService = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), show: vi.fn() };

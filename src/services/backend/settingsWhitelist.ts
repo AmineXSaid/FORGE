@@ -52,7 +52,7 @@ export const WEBVIEW_WRITABLE_SETTINGS: Readonly<Record<string, WritableSetting>
 
 /**
  * Keys `apply_settings` owns, which therefore must never be pinned by the flag
- * settings file KodAct launches with (`--settings ~/.claude/kodact.json`).
+ * settings file KodAct launches with (`--settings <kodact config>/kodact.json`).
  *
  * Flag settings outrank user settings, so a profile that carried `effortLevel`
  * into kodact.json would silently beat the user's own choice on every launch --

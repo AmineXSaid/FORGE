@@ -14,8 +14,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { getProjectHistoryDir, sessionTranscriptExists } from '../src/services/claude/ClaudeSessionService';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { getProjectHistoryDir, sessionTranscriptExists } from '../src/services/backend/ClaudeSessionService';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const ID = '032ab02e-d82f-4de6-abfb-32ab81dd8c72';
 let configDir: string;

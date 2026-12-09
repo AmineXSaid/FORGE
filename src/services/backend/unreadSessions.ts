@@ -62,8 +62,8 @@ export const MAX_UNREAD_SESSION_KEYS = 500;
 /** `cs$`: the longest key the store accepts. */
 export const MAX_SESSION_KEY_LENGTH = 200;
 
-/** `Sg`: a worktree checkout, stripped from the scope root by `A7$`. */
-const WORKTREE_SUFFIX = /[/\\]\.claude[/\\]worktrees[/\\][^/\\]+$/;
+/** `Sg`: a worktree checkout (`.kodact/worktrees`, or the official's `.claude`), stripped from the scope root by `A7$`. */
+const WORKTREE_SUFFIX = /[/\\]\.(?:kodact|claude)[/\\]worktrees[/\\][^/\\]+$/;
 
 /** `A7$`: the scope root is the main checkout, so a worktree shares its list. */
 export function sessionListScopeRoot(workspaceFolder: string): string {

@@ -10,7 +10,7 @@
 import { readFileSync } from 'fs';
 import { createRequire } from 'module';
 import { describe, it, expect } from 'vitest';
-import { SDK_DERIVED_FLAGS, SDK_INITIALIZE_FLAGS, buildExtraArgs, describeBuild } from '../src/services/claude/cliArgs';
+import { SDK_DERIVED_FLAGS, SDK_INITIALIZE_FLAGS, buildExtraArgs, describeBuild } from '../src/services/backend/cliArgs';
 
 const BASE = {
   debug: null,

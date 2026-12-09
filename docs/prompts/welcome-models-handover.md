@@ -58,7 +58,7 @@ never arrives.
 
 ### Leading hypothesis — confirm it, do not assume it
 
-`handleGetClaudeState` in `src/services/claude/handlers/handlers.ts:214` picks
+`handleGetClaudeState` in `src/services/backend/handlers/handlers.ts:214` picks
 one of two paths:
 
 ```ts
@@ -122,7 +122,7 @@ Already implemented at `6f5a05b`, **never seen working in real VS Code.**
 What exists: the sessions view is its own activity-bar container, so
 "New conversation" reveals the chat in the secondary side bar and the host then
 closes the primary one. `handleRevealChat`
-(`src/services/claude/handlers/handlers.ts:1232`) runs
+(`src/services/backend/handlers/handlers.ts:1232`) runs
 `kodact.newConversation`, waits `SIDEBAR_HANDOFF_MS` (110ms, less whatever the reveal already took), then
 `workbench.action.closeSidebar` — guarded by `chatLivesInSecondarySideBar()` so
 it never closes the panel the chat is in. The leaving panel animates itself via

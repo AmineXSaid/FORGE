@@ -15,14 +15,14 @@ import {
     validateMarketplaceSource,
     validatePluginId,
     type PluginExecFile,
-} from '../src/services/claude/pluginManager';
+} from '../src/services/backend/pluginManager';
 import {
     handleInstallPlugin,
     handleListMarketplaces,
     handleListPlugins,
     handleSetPluginEnabled,
     handleUpdatePlugin,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 
 const BINARY = { pathToClaudeCodeExecutable: 'C:/kodact/claude.exe', executableArgs: [], env: { KODACT_TEST: '1' } };
 

@@ -3,8 +3,8 @@
  * guards' wrap-up nudge, and where `ClaudeAgentService` resets it.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { countTurn, isModelTurn, resetTurns, type TurnCount } from '../src/services/claude/turnCounter';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { countTurn, isModelTurn, resetTurns, type TurnCount } from '../src/services/backend/turnCounter';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const toolTurn = (extra: Record<string, unknown> = {}) => ({
     type: 'assistant',

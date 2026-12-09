@@ -9,9 +9,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import { BYPASS_REFUSED_AS_ROOT, cliRefusesBypass } from '../src/services/claude/bypassGate';
-import { ClaudeSdkService } from '../src/services/claude/ClaudeSdkService';
-import { ALLOW_BYPASS_ACTION, handleEnableBypassPermissions } from '../src/services/claude/handlers/handlers';
+import { BYPASS_REFUSED_AS_ROOT, cliRefusesBypass } from '../src/services/backend/bypassGate';
+import { ClaudeSdkService } from '../src/services/backend/ClaudeSdkService';
+import { ALLOW_BYPASS_ACTION, handleEnableBypassPermissions } from '../src/services/backend/handlers/handlers';
 
 describe('the CLI rule (isRootOutsideDeliberateSandbox)', () => {
     it('refuses root on Linux outside a sandbox', () => {

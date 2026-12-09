@@ -31,7 +31,7 @@ import {
   statusLineCommand,
   terminalSettings,
   withHooks,
-} from '../src/services/claude/terminalBrand';
+} from '../src/services/backend/terminalBrand';
 
 const ROOT = join(__dirname, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');

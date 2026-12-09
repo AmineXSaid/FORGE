@@ -176,7 +176,7 @@ describe('query options', () => {
   it('leaves perTaskStopAffordance / agentProgressSummaries / forwardSubagentText unset, as the official host does', () => {
     // extension.js @3289793 passes `agentProgressSummaries: void 0` and neither of
     // the other two (sdk.d.ts L1719 / L1781 / L1969).
-    const sdk = readFileSync(join(__dirname, '../src/services/claude/ClaudeSdkService.ts'), 'utf8');
+    const sdk = readFileSync(join(__dirname, '../src/services/backend/ClaudeSdkService.ts'), 'utf8');
     for (const option of ['perTaskStopAffordance', 'agentProgressSummaries', 'forwardSubagentText']) {
       expect(sdk).not.toContain(option);
     }

@@ -12,9 +12,9 @@ import { signal } from 'alien-signals';
 import {
   MAX_FORK_TITLE_LENGTH,
   planForkConversation,
-} from '../src/services/claude/forkConversation';
-import { handleForkConversation } from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/forkConversation';
+import { handleForkConversation } from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { BaseTransport } from '../src/webview/src/transport/BaseTransport';
 import { AppContext } from '../src/webview/src/core/AppContext';
 import { SessionStore } from '../src/webview/src/core/SessionStore';

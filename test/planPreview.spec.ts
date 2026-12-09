@@ -14,9 +14,9 @@ import {
   commentFromPageMessage,
   renderPlanHtml,
   type PlanPreviewHostPanel,
-} from '../src/services/claude/planPreview';
-import { isPermissionMode } from '../src/services/claude/permissionMode';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/planPreview';
+import { isPermissionMode } from '../src/services/backend/permissionMode';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import {
   DEFAULT_PLAN_TITLE,
   KEEP_PLANNING_MESSAGE,

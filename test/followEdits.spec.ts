@@ -439,7 +439,7 @@ describe('the setting and the hook', () => {
     });
 
     it('is driven by PostToolUse for every file-changing tool, and not awaited', () => {
-        const source = fs.readFileSync(path.join(ROOT, 'src/services/claude/ClaudeSdkService.ts'), 'utf8');
+        const source = fs.readFileSync(path.join(ROOT, 'src/services/backend/ClaudeSdkService.ts'), 'utf8');
         const post = source.slice(source.indexOf('PostToolUse: [{'));
         expect(post).toMatch(/matcher: "Edit\|Write\|MultiEdit\|NotebookEdit",\s*hooks: \[async \(input\) => \{\s*if \('tool_name' in input && input.hook_event_name === 'PostToolUse'\) \{\s*void editFollower\.follow\(input\.tool_name, input\.tool_input, input\.cwd, input\.tool_response\);/);
     });

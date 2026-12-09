@@ -15,7 +15,7 @@
  * - a NUL byte, an empty string or an absurd length is refused.
  *
  * Any other local path may be opened or stat-ed, inside the workspace or not:
- * the model legitimately points at files outside it (`~/.claude/settings.json`,
+ * the model legitimately points at files outside it (`<kodact config>/settings.json`,
  * a temp file), and opening one in an editor runs nothing.
  */
 

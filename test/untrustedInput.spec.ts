@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import * as handlers from '../src/services/claude/handlers/handlers';
+import * as handlers from '../src/services/backend/handlers/handlers';
 import {
   clampProbeTimeout,
   handleGetSession,
@@ -24,8 +24,8 @@ import {
   handleSdkProbe,
   handleUpdateSetting,
   isOpenableUrl,
-} from '../src/services/claude/handlers/handlers';
-import { SETTINGS_PAGE_KEYS } from '../src/services/claude/settingsPageWrites';
+} from '../src/services/backend/handlers/handlers';
+import { SETTINGS_PAGE_KEYS } from '../src/services/backend/settingsPageWrites';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -33,7 +33,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 describe('exec is gone', () => {
   it('has no handler, no dispatcher case, no transport method and no message type', () => {
     expect((handlers as Record<string, unknown>).handleExec).toBeUndefined();
-    expect(read('src/services/claude/ClaudeAgentService.ts')).not.toMatch(/case\s+"exec"/);
+    expect(read('src/services/backend/ClaudeAgentService.ts')).not.toMatch(/case\s+"exec"/);
     expect(read('src/webview/src/transport/BaseTransport.ts')).not.toMatch(/type:\s*"exec"/);
     expect(read('src/shared/messages.ts')).not.toMatch(/type:\s*"exec"/);
   });

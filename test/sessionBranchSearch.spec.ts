@@ -14,7 +14,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { matchesSessionQuery } from '../src/webview/src/core/sessionStates';
-import { toSessionListRow } from '../src/services/claude/sessionList';
+import { toSessionListRow } from '../src/services/backend/sessionList';
 import { Session } from '../src/webview/src/core/Session';
 import { signal } from 'alien-signals';
 

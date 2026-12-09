@@ -14,8 +14,8 @@ vi.mock('@anthropic-ai/claude-agent-sdk', () => ({
     }),
 }));
 
-import { ClaudeSdkService } from '../src/services/claude/ClaudeSdkService';
-import { AsyncStream } from '../src/services/claude/transport/AsyncStream';
+import { ClaudeSdkService } from '../src/services/backend/ClaudeSdkService';
+import { AsyncStream } from '../src/services/backend/transport/AsyncStream';
 
 const ROOT = path.resolve(__dirname, '..');
 

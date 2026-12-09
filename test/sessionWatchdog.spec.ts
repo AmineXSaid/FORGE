@@ -16,7 +16,7 @@ import {
   SessionWatchdog,
   describeStall,
   type StallReport,
-} from '../src/services/claude/sessionWatchdog';
+} from '../src/services/backend/sessionWatchdog';
 
 /** A watchdog with a controllable clock, so nothing in these specs waits. */
 function makeWatchdog(timeoutMs = 120_000) {

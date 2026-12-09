@@ -8,7 +8,7 @@
  *   let X = await this.writeUserSettingsAndPush($, {model: Q.value === "default" ? null : Q.value});
  *   return {type: "set_model_response", ...X !== void 0 && {applied: X}};
  *
- * So the model is a *user setting*: it is merged into `~/.claude/settings.json`
+ * So the model is a *user setting*: it is merged into `<kodact config>/settings.json`
  * (Default clears the key rather than writing "default"), and the running CLI is
  * switched through `applyFlagSettings`, whose `model` key performs a real
  * session model switch in CLI 2.1.274 (it sets `mainLoopModelForSession`, and

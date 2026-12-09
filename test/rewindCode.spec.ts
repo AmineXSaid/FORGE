@@ -13,10 +13,10 @@ import {
   planRewindCode,
   rewindResponseFields,
   validMessageUuid,
-} from '../src/services/claude/rewindCode';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { convertMessage } from '../src/services/claude/ClaudeSessionService';
-import { buildExtraArgs, kodactBaseCliArgs } from '../src/services/claude/cliArgs';
+} from '../src/services/backend/rewindCode';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { convertMessage } from '../src/services/backend/ClaudeSessionService';
+import { buildExtraArgs, kodactBaseCliArgs } from '../src/services/backend/cliArgs';
 import {
   SKIPPED_LINKS_REASON,
   relativeTime,

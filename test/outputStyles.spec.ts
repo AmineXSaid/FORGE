@@ -1,7 +1,7 @@
 /**
  * Step 29: output styles.
  *
- * Host: `src/services/claude/outputStyles.ts` (the ported `If$` / `Ef$` / `Cf$`
+ * Host: `src/services/backend/outputStyles.ts` (the ported `If$` / `Ef$` / `Cf$`
  * / `Pf$` / `userOutputStylesDir` and the hardened write) and
  * `ClaudeAgentService`'s three methods with their dispatcher cases.
  * Webview: `components/kodact/outputStyle.ts`, whose three checks must stay the
@@ -29,7 +29,7 @@ import {
     tildify,
     userOutputStylesDirFrom,
     yamlScalar,
-} from '../src/services/claude/outputStyles';
+} from '../src/services/backend/outputStyles';
 import {
     outputStyleDescriptionProblem as webviewDescriptionProblem,
     outputStyleFileName as webviewFileName,
@@ -37,8 +37,8 @@ import {
     outputStyleNameProblem as webviewNameProblem,
     OUTPUT_STYLE_STEPS,
 } from '../src/webview/src/components/kodact/outputStyle';
-import { validateSettingsWrite } from '../src/services/claude/settingsWhitelist';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { validateSettingsWrite } from '../src/services/backend/settingsWhitelist';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 // ---------------------------------------------------------------------------
 // The name, description and file name (`If$` / `Ef$` / `Cf$`)
@@ -183,6 +183,8 @@ describe('userOutputStylesDirFrom', () => {
 
     it('defaults to this host`s own folder', () => {
         expect(hostUserOutputStylesDir()).toContain('output-styles');
+        const home = path.resolve('/kodact-home');
+        expect(hostUserOutputStylesDir({ env: { KODACT_HOME: home } })).toBe(path.join(home, 'output-styles'));
     });
 });
 
@@ -198,7 +200,7 @@ describe('tildify (the official `WO$`)', () => {
 describe('PROJECT_OUTPUT_STYLES_DIR', () => {
     it('is relative, as the official sends it', () => {
         expect(path.isAbsolute(PROJECT_OUTPUT_STYLES_DIR)).toBe(false);
-        expect(PROJECT_OUTPUT_STYLES_DIR).toBe(path.join('.claude', 'output-styles'));
+        expect(PROJECT_OUTPUT_STYLES_DIR).toBe(path.join('.kodact', 'output-styles'));
     });
 });
 
@@ -559,7 +561,7 @@ describe('symlinked folders', () => {
             await fsp.mkdir(cwd, { recursive: true });
             await fsp.mkdir(real, { recursive: true });
             try {
-                await fsp.symlink(real, path.join(cwd, '.claude'), 'dir');
+                await fsp.symlink(real, path.join(cwd, '.kodact'), 'dir');
             } catch {
                 // Windows without developer mode cannot make links; the check
                 // itself is exercised by the "outside the cwd" case above.

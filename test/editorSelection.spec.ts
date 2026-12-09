@@ -23,8 +23,8 @@ import {
   resetTrackedSelection,
   trackEditorSelection,
   type EditorSelectionSource,
-} from '../src/services/claude/editorSelection';
-import { handleGetCurrentSelection } from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/editorSelection';
+import { handleGetCurrentSelection } from '../src/services/backend/handlers/handlers';
 
 type Listener<T> = (value: T) => void;
 

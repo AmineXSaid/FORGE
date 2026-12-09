@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { relayEnvironment } from '../src/services/endpoints/endpointService';
-import { kodactBinaryName } from '../src/services/claude/cliLaunch';
+import { kodactBinaryName } from '../src/services/backend/cliLaunch';
 import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { AgentService } from '../src/services/agents/agentService';

@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 // Static, so its cold import (the whole handler module) is not timed as a test.
-import { handleOpenClaudeInTerminal } from '../src/services/claude/handlers/handlers';
+import { handleOpenClaudeInTerminal } from '../src/services/backend/handlers/handlers';
 import {
   INVALID_REQUEST_MESSAGE,
   SET_UP_ENDPOINT_ACTION,
@@ -36,7 +36,7 @@ import {
   shouldDisposeAfterExecution,
   terminalPlacement,
   validateSessionId,
-} from '../src/services/claude/terminalLaunch';
+} from '../src/services/backend/terminalLaunch';
 
 const SESSION = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 

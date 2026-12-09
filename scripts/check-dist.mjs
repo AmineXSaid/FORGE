@@ -127,7 +127,7 @@ if (!existsSync(at('resources/kodact-plugin/output-styles/expert.md'))) {
   contents.push('resources/kodact-plugin/output-styles/expert.md is missing (the Expert output style).');
 }
 
-/** Must match `RELEASE_TARGETS` in src/services/claude/cliLaunch.ts (a spec checks it). */
+/** Must match `RELEASE_TARGETS` in src/services/backend/cliLaunch.ts (a spec checks it). */
 const RELEASE_TARGETS = ['win32-x64', 'linux-x64'];
 const MIN_BINARY = 1024 * 1024;
 const isWindowsExe = (file) => head(file) === 'MZ';

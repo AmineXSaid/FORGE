@@ -16,7 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { extensionRoot, resolveRipgrep } from '../src/services/fileSystemService';
-import { KODACT_INSTALL_HINT, RELEASE_TARGETS, ensureExecutable, releaseBinaryName, unsupportedPlatformMessage } from '../src/services/claude/cliLaunch';
+import { KODACT_INSTALL_HINT, RELEASE_TARGETS, ensureExecutable, releaseBinaryName, unsupportedPlatformMessage } from '../src/services/backend/cliLaunch';
 
 const ROOT = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

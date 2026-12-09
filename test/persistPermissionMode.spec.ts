@@ -22,10 +22,10 @@ import {
   sessionModeKey,
   validSessionId,
   type SessionModeMemento,
-} from '../src/services/claude/sessionPermissionModes';
-import { toClaudeSettingsSnapshot } from '../src/services/claude/claudeSettings';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
-import { handleInit, handleListSessions } from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/sessionPermissionModes';
+import { toClaudeSettingsSnapshot } from '../src/services/backend/claudeSettings';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
+import { handleInit, handleListSessions } from '../src/services/backend/handlers/handlers';
 import {
   ModePersist,
   bypassGateDecidablyOpen,

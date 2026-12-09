@@ -16,7 +16,7 @@ import {
   handleGetClaudeState,
   handleSdkProbe,
   resetConfigProbe,
-} from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/handlers/handlers';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { pairRow, profileModelRows, isEffortLevel, EFFORT_LEVELS } from '../src/services/endpoints/models';
 

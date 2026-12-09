@@ -34,7 +34,7 @@ import {
   parseMcpToolName,
   scopeRefusal,
 } from '../src/services/agents/scope';
-import { KODACT_ACTION_COMMANDS, handleListKodActItems } from '../src/services/claude/handlers/handlers';
+import { KODACT_ACTION_COMMANDS, handleListKodActItems } from '../src/services/backend/handlers/handlers';
 
 const ROOT = path.join(__dirname, '..');
 
@@ -201,7 +201,7 @@ describe('the SDK options a Hermes agent contributes', () => {
   });
 
   it('the session launch passes them as a scope and denies out-of-scope calls', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/services/claude/ClaudeSdkService.ts'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'src/services/backend/ClaudeSdkService.ts'), 'utf8');
     expect(src).toMatch(/\.\.\.\(agentOptions\?\.tools \? \{ tools: agentOptions\.tools \} : \{\}\)/);
     expect(src).toMatch(/\.\.\.\(agentOptions\?\.skills \? \{ skills: agentOptions\.skills \} : \{\}\)/);
     expect(src).not.toMatch(/\ballowedTools: agentOptions/);
@@ -268,7 +268,7 @@ describe('"KodAct: Create Agent" asks which kind', () => {
   it('offers both kinds, Claude Code first, each saying where it lives', () => {
     expect(AGENT_KINDS.map((k) => k.agentKind)).toEqual(['claude', 'hermes']);
     expect(AGENT_KINDS[0].label).toMatch(/Claude Code agent/);
-    expect(AGENT_KINDS[0].description).toBe('.claude/agents');
+    expect(AGENT_KINDS[0].description).toBe('.kodact/agents');
     expect(AGENT_KINDS[1].label).toMatch(/Hermes agent/);
     expect(AGENT_KINDS[1].description).toBe('.kodact/agents');
   });
@@ -338,7 +338,7 @@ describe('"KodAct: Create Agent" asks which kind', () => {
     await createAgent(deps);
 
     expect((inputs.mock.calls[0][0] as any).title).toBe('Create Claude Code agent (1/4): name');
-    const file = path.join(tmp, '.claude', 'agents', 'code-reviewer.md');
+    const file = path.join(tmp, '.kodact', 'agents', 'code-reviewer.md');
     expect(fs.readFileSync(file, 'utf8')).toMatch(/^---\nname: code-reviewer\ndescription: Reviews a diff for bugs before it is committed\.\ntools: Read, Grep, Glob\n---/);
     expect(deps.create).not.toHaveBeenCalled();
   });

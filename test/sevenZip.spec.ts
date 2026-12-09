@@ -5,8 +5,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { extractWithSevenZip, parseListing } from '../src/services/claude/sevenZip';
-import { describeStaged, safeEntryPath, stageAttachment } from '../src/services/claude/attachmentStaging';
+import { extractWithSevenZip, parseListing } from '../src/services/backend/sevenZip';
+import { describeStaged, safeEntryPath, stageAttachment } from '../src/services/backend/attachmentStaging';
 
 const FIXTURES = path.join(__dirname, 'fixtures', 'archives');
 const LIMITS = { maxEntries: 5000, maxBytes: 512 * 1024 * 1024 };

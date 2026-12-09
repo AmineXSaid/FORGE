@@ -10,6 +10,8 @@
  */
 import * as vscode from 'vscode';
 import * as path from 'node:path';
+import * as os from 'node:os';
+import { kodactConfigDir } from '../services/backend/kodactPaths';
 import { execFile } from 'node:child_process';
 import {
     addToMcpJson,
@@ -44,6 +46,12 @@ function workspaceRoot(): string | undefined {
     return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 }
 
+/** A path under the home folder as `~/…`, as people write it. */
+function shortHome(p: string): string {
+    const home = os.homedir();
+    return p === home || p.startsWith(home + path.sep) ? '~' + p.slice(home.length) : p;
+}
+
 /** "This project" first when there is one; the user scope otherwise. */
 async function pickScope(kind: ItemKind, title: string): Promise<ItemScope | undefined> {
     const root = workspaceRoot();
@@ -52,13 +60,13 @@ async function pickScope(kind: ItemKind, title: string): Promise<ItemScope | und
         [
             {
                 label: '$(repo) This project',
-                description: `.claude/${kind}`,
+                description: `.kodact/${kind}`,
                 detail: 'Travels with the repository, so everyone who opens it gets it.',
                 scope: 'project' as ItemScope,
             },
             {
                 label: '$(account) All my projects',
-                description: `~/.claude/${kind}`,
+                description: shortHome(path.join(kodactConfigDir(), kind)),
                 detail: 'Only on this machine, in every workspace.',
                 scope: 'user' as ItemScope,
             },
@@ -140,8 +148,8 @@ export const AGENT_KINDS: ReadonlyArray<vscode.QuickPickItem & { agentKind: Agen
     {
         agentKind: 'claude',
         label: '$(hubot) Claude Code agent',
-        description: '.claude/agents',
-        detail: 'A subagent the Claude CLI hands tasks to. It works in its own context with its own tools and reports back; your conversation stays in charge.',
+        description: '.kodact/agents',
+        detail: 'A subagent KodAct hands tasks to. It works in its own context with its own tools and reports back; your conversation stays in charge.',
     },
     {
         agentKind: 'hermes',

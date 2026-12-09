@@ -15,13 +15,13 @@ import {
   UNARCHIVE_TIME_MAX_AGE_MS,
   pruneUnarchiveTimes,
   type ArchivedSessionsMemento,
-} from '../src/services/claude/archivedSessions';
+} from '../src/services/backend/archivedSessions';
 import {
   handleArchiveSession,
   handleListSessions,
   handleUnarchiveSession,
-} from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { SessionStore } from '../src/webview/src/core/SessionStore';
 import { Session } from '../src/webview/src/core/Session';
 import { BaseTransport } from '../src/webview/src/transport/BaseTransport';

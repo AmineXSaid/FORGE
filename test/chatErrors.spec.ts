@@ -15,8 +15,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { ClaudeBinaryError, KODACT_INSTALL_HINT, describeLaunchError, isAbortError, stderrReason } from '../src/services/claude/cliLaunch';
-import { handleOpenOutputPanel } from '../src/services/claude/handlers/handlers';
+import { ClaudeBinaryError, KODACT_INSTALL_HINT, describeLaunchError, isAbortError, stderrReason } from '../src/services/backend/cliLaunch';
+import { handleOpenOutputPanel } from '../src/services/backend/handlers/handlers';
 import { SESSION_LOAD_FAILED, Session } from '../src/webview/src/core/Session';
 import { signal } from 'alien-signals';
 
@@ -115,7 +115,7 @@ describe('isAbortError', () => {
 });
 
 describe('the host', () => {
-  const source = readFileSync(join(__dirname, '../src/services/claude/ClaudeAgentService.ts'), 'utf8');
+  const source = readFileSync(join(__dirname, '../src/services/backend/ClaudeAgentService.ts'), 'utf8');
 
   it('sends describeLaunchError on both launch-failure and mid-turn close paths', () => {
     expect(source).not.toMatch(/closeChannel\(channelId, true, String\(error\)\)/);
@@ -233,7 +233,7 @@ describe('open_output_panel (the banner\'s "View output logs")', () => {
   it('is wired in the transport, the dispatcher and the harness', () => {
     const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
     expect(read('src/webview/src/transport/BaseTransport.ts')).toMatch(/openOutputPanel\(\): Promise<OpenOutputPanelResponse> \{\s*return this\.sendRequest<OpenOutputPanelResponse>\(\{ type: "open_output_panel" \}\);/);
-    expect(read('src/services/claude/ClaudeAgentService.ts')).toMatch(/case "open_output_panel":\s*return handleOpenOutputPanel\(request, this\.handlerContext\);/);
+    expect(read('src/services/backend/ClaudeAgentService.ts')).toMatch(/case "open_output_panel":\s*return handleOpenOutputPanel\(request, this\.handlerContext\);/);
     expect(read('.claude/skills/ui-parity/harness/mock-host.js')).toMatch(/case 'open_output_panel': \{[\s\S]*?respond\(requestId, \{ type: 'open_output_panel_response' \}\);/);
   });
 });

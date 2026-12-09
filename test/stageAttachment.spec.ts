@@ -15,8 +15,8 @@ import {
   safeFileName,
   stageAttachment,
   xlsxToCsv,
-} from '../src/services/claude/attachmentStaging';
-import { handleStageAttachment } from '../src/services/claude/handlers/handlers';
+} from '../src/services/backend/attachmentStaging';
+import { handleStageAttachment } from '../src/services/backend/handlers/handlers';
 
 /** A minimal zip writer for fixtures (stored or deflated entries). */
 function makeZip(entries: Array<{ name: string; data: string | Buffer; deflate?: boolean }>): Buffer {
@@ -214,7 +214,7 @@ describe('other archive formats (2026-10-03: zip, rar, 7z ...)', () => {
   }
 
   it('knows the formats', async () => {
-    const { archiveFormat, stripArchiveExtension } = await import('../src/services/claude/attachmentStaging');
+    const { archiveFormat, stripArchiveExtension } = await import('../src/services/backend/attachmentStaging');
     expect(archiveFormat('a.zip')).toBe('zip');
     expect(archiveFormat('a.tar')).toBe('tar');
     expect(archiveFormat('a.tar.gz')).toBe('tgz');

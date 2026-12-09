@@ -32,7 +32,7 @@ describe('the KodAct SDK layer', () => {
     });
 
     it('the extension takes the guards from the layer, not from its own copies', () => {
-        const sdk = readFileSync(join(__dirname, '..', 'src', 'services', 'claude', 'ClaudeSdkService.ts'), 'utf8');
+        const sdk = readFileSync(join(__dirname, '..', 'src', 'services', 'backend', 'ClaudeSdkService.ts'), 'utf8');
         expect(sdk).toContain("from '../../kodact-sdk/guards/guardHooks'");
         expect(sdk).not.toMatch(/repeatGuard\.check\(|loopGuard\.record\(|stopGate\.onStop\(/);
     });

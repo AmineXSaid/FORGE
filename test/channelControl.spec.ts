@@ -12,7 +12,7 @@
  *   stderr, shown in the transcript during a turn and as a notification outside one.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { postVisibility } from '../src/services/webViewService';
 import { BaseTransport, PENDING_AT_MENTION_MS } from '../src/webview/src/transport/BaseTransport';
 import { readFileSync } from 'node:fs';

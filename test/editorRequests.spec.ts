@@ -20,7 +20,7 @@ vi.mock('../src/services/diff/proposedDiff', () => ({
   closeDiffEditor: vi.fn(async () => {}),
 }));
 
-import { handleOpenContent, handleOpenDiff } from '../src/services/claude/handlers/handlers';
+import { handleOpenContent, handleOpenDiff } from '../src/services/backend/handlers/handlers';
 
 let dir: string;
 beforeEach(() => {

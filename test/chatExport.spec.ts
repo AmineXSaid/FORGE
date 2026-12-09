@@ -15,9 +15,9 @@ import {
   rekeyTranscript,
   toJsonl,
   transcriptTitle,
-} from '../src/services/claude/chatExport';
-import { handleExportConversation, handleImportConversation } from '../src/services/claude/handlers/handlers';
-import { ClaudeSessionService, getProjectHistoryDir } from '../src/services/claude/ClaudeSessionService';
+} from '../src/services/backend/chatExport';
+import { handleExportConversation, handleImportConversation } from '../src/services/backend/handlers/handlers';
+import { ClaudeSessionService, getProjectHistoryDir } from '../src/services/backend/ClaudeSessionService';
 import { KODACT_CLI, cliSdkService } from './kodactCli';
 
 const SID = '11111111-1111-4111-8111-111111111111';

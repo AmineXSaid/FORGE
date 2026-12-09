@@ -9,7 +9,7 @@
  */
 
 import { readCollapsedPanelSections } from '../shared/sessionGroups';
-import { COLLAPSED_PANEL_SECTIONS_KEY } from './claude/sessionGroupStore';
+import { COLLAPSED_PANEL_SECTIONS_KEY } from './backend/sessionGroupStore';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { createDecorator } from '../di/instantiation';

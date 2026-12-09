@@ -41,8 +41,8 @@ import {
   SessionGroupStore,
   sessionGroupsKey,
   sessionSectionCollapseStateKey,
-} from '../src/services/claude/sessionGroupStore';
-import { ArchivedSessionStore } from '../src/services/claude/archivedSessions';
+} from '../src/services/backend/sessionGroupStore';
+import { ArchivedSessionStore } from '../src/services/backend/archivedSessions';
 import {
   handleGetCollapsedPanelSections,
   handleGetSessionGroups,
@@ -50,8 +50,8 @@ import {
   handleUpdateCollapsedPanelSections,
   handleUpdateSessionGroups,
   handleUpdateSessionSectionCollapseState,
-} from '../src/services/claude/handlers/handlers';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+} from '../src/services/backend/handlers/handlers';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001';
 const B = 'bbbbbbbb-0000-4000-8000-000000000002';
@@ -487,7 +487,7 @@ describe('the pending group: a new conversation joins the group it was started i
 
 describe('reveal_chat with a groupId', () => {
   it('sets the pending group only for a new conversation into a stored group; a bad id is refused', async () => {
-    const { handleRevealChat } = await import('../src/services/claude/handlers/handlers');
+    const { handleRevealChat } = await import('../src/services/backend/handlers/handlers');
     const vscode = await import('vscode');
     (vscode.commands as any).executeCommand = vi.fn(async () => undefined);
     const { context } = handlerContext({ [GROUPS_KEY]: [group('g1')] });

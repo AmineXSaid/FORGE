@@ -6,7 +6,7 @@
  * Webview: `core/focusView.ts`, the ported `DL1` and its labels.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { Message } from '../src/webview/src/models/Message';
 import { ContentBlockWrapper } from '../src/webview/src/models/ContentBlockWrapper';
 import {

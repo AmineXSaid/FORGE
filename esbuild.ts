@@ -2,7 +2,7 @@ import esbuild from "esbuild";
 import { createRequire } from "module";
 import path from "path";
 import fs from "fs/promises";
-import { kodactBinaryName, RELEASE_TARGETS, releaseBinaryName } from "./src/services/claude/cliLaunch";
+import { kodactBinaryName, RELEASE_TARGETS, releaseBinaryName } from "./src/services/backend/cliLaunch";
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
@@ -126,7 +126,7 @@ const copyNativeBinaryPlugin = {
 };
 
 /**
- * Ship the built-in 7-Zip (src/services/claude/sevenZip.ts): `7zz.wasm`,
+ * Ship the built-in 7-Zip (src/services/backend/sevenZip.ts): `7zz.wasm`,
  * unmodified, with its LGPL and unRAR license texts, in dist/7z-wasm/.
  */
 const copySevenZipPlugin = {

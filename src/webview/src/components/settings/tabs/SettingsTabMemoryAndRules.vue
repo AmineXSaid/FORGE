@@ -18,7 +18,7 @@
             </Button>
           </template>
           <template #bottom>
-            <code class="memory__path">~/.claude/CLAUDE.md</code>
+            <code class="memory__path">KODACT.md in the KodAct config folder</code>
           </template>
         </SettingsCell>
 
@@ -35,7 +35,7 @@
               </Button>
             </template>
             <template #bottom>
-              <code class="memory__path">CLAUDE.md</code>
+              <code class="memory__path">KODACT.md</code>
             </template>
           </SettingsCell>
 
@@ -51,7 +51,7 @@
               </Button>
             </template>
             <template #bottom>
-              <code class="memory__path">CLAUDE.local.md</code>
+              <code class="memory__path">KODACT.local.md</code>
             </template>
           </SettingsCell>
         </template>

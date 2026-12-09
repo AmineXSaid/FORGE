@@ -12,9 +12,9 @@
  * `list_sessions_request`, not the reopened panel's `init`.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
+import { ClaudeAgentService } from '../src/services/backend/ClaudeAgentService';
 import { isStatePush } from '../src/services/webViewService';
-import { createSessionStoreWatcher } from '../src/services/claude/sessionStoreWatcher';
+import { createSessionStoreWatcher } from '../src/services/backend/sessionStoreWatcher';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const until = async (check: () => boolean, ms = 1000) => {

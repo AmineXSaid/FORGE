@@ -12,12 +12,16 @@
  * the default, as the official's is (the user, 2026-09-26: "Open as editor tab
  * a panel with the right size"); the side-bar values keep their meaning, so a
  * setting written before still does what it did.
+ *
+ * The default is now `secondary` again (the user, 2026-12-09: "two side bars,
+ * the left with sessions, the right with coding"): the sessions list stays in
+ * the primary side bar and the chat opens in the secondary one, both on screen.
  */
 export type ChatLocation = 'panel' | 'secondary' | 'primary';
 
 export const CHAT_LOCATIONS: readonly ChatLocation[] = ['panel', 'secondary', 'primary'];
 
-export const DEFAULT_CHAT_LOCATION: ChatLocation = 'panel';
+export const DEFAULT_CHAT_LOCATION: ChatLocation = 'secondary';
 
 /** A setting value as the host should read it: anything unknown is the default. */
 export function chatLocationFrom(value: unknown): ChatLocation {

@@ -133,7 +133,7 @@ export function documentText(block: AnthropicBlock): string {
 }
 
 /** Anthropic content -> OpenAI `content`, as a string when it can be one. */
-function toOpenAiContent(content: string | AnthropicBlock[], caps: Capabilities): unknown {
+function toOpenAiContent(content: string | AnthropicBlock[], caps: Capabilities, separator = '\n\n'): unknown {
   if (typeof content === 'string') return content;
 
   const parts: unknown[] = [];
@@ -159,8 +159,12 @@ function toOpenAiContent(content: string | AnthropicBlock[], caps: Capabilities)
   if (!parts.length) return '';
   // Collapse to a plain string when there is nothing but text. Some gateways
   // reject the array form on a system message, and it is what the CLI sent.
+  // Separate blocks stay apart: the CLI merges back-to-back user messages into
+  // one ("[Request interrupted by user for tool use]", then the next prompt),
+  // and joined with nothing the model read "...tool use]run the tests".
+  // An assistant's own text is joined as it was written (`separator` '').
   if (parts.every((p: any) => p.type === 'text')) {
-    return parts.map((p: any) => p.text).join('');
+    return parts.map((p: any) => p.text).join(separator);
   }
   return parts;
 }
@@ -231,7 +235,7 @@ function translateMessage(
     out.push({
       role: 'assistant',
       // OpenAI wants null, not "", when an assistant turn is only tool calls.
-      content: toOpenAiContent(blocks.filter((b) => b.type !== 'tool_use'), caps) || null,
+      content: toOpenAiContent(blocks.filter((b) => b.type !== 'tool_use'), caps, '') || null,
       tool_calls: toolUses.map((u, i) => {
         // Gemini signs the first of parallel calls; the rest go back unsigned.
         const signature = echo.store?.signatureFor(u.id) ?? (echo.required && i === 0 ? SKIP_SIGNATURE : undefined);
@@ -247,7 +251,7 @@ function translateMessage(
     return out;
   }
 
-  const translated = toOpenAiContent(blocks, caps);
+  const translated = toOpenAiContent(blocks, caps, msg.role === 'assistant' ? '' : '\n\n');
   // An empty assistant turn would be rejected by several gateways; skip it.
   if (translated === '' && msg.role === 'assistant') return [];
   out.push({ role: msg.role, content: translated });

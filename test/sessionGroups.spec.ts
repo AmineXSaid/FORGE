@@ -489,12 +489,13 @@ describe('reveal_chat with a groupId', () => {
   it('sets the pending group only for a new conversation into a stored group; a bad id is refused', async () => {
     const { handleRevealChat } = await import('../src/services/backend/handlers/handlers');
     const vscode = await import('vscode');
-    (vscode.commands as any).executeCommand = vi.fn(async () => undefined);
+    const executeCommand = vi.fn(async () => undefined);
+    (vscode.commands as any).executeCommand = executeCommand;
     const { context } = handlerContext({ [GROUPS_KEY]: [group('g1')] });
     const pending: Array<string | undefined> = [];
     context.agentService = { notifyClient: vi.fn(), setPendingGroup: (g: string | undefined) => pending.push(g) };
-    // The default location, an editor tab: the group waits for the new tab's
-    // first conversation just as it did for the side bar's.
+    // The default location, the right side bar: the group waits for its new
+    // conversation, as it does for an editor tab's.
     const showChatTab = vi.fn();
     context.webViewService = { showChatTab };
     await handleRevealChat({ type: 'reveal_chat', newConversation: true, groupId: 'g1' }, context);
@@ -502,7 +503,10 @@ describe('reveal_chat with a groupId', () => {
     await handleRevealChat({ type: 'reveal_chat', newConversation: false, groupId: 'g1' }, context);
     await handleRevealChat({ type: 'reveal_chat', newConversation: true }, context);
     expect(pending).toEqual(['g1', undefined, undefined, undefined]);
-    expect(showChatTab).toHaveBeenCalledTimes(4);
+    expect(executeCommand.mock.calls.map((c: unknown[]) => c[0])).toEqual([
+      'kodact.newConversation', 'kodact.newConversation', 'kodact.sidebar.open', 'kodact.newConversation',
+    ]);
+    expect(showChatTab).not.toHaveBeenCalled();
     for (const groupId of ['', 'x'.repeat(201), 42]) {
       await expect(handleRevealChat({ type: 'reveal_chat', newConversation: true, groupId } as any, context)).rejects.toThrow(/groupId/);
     }

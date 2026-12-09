@@ -88,10 +88,10 @@ describe('what the manifest contributes', () => {
   const sessions = activitybar.find((c) => c.id === 'kodact-sessions-sidebar');
   const chatSecondary = secondary.find((c) => c.id === 'kodact-sidebar-secondary');
 
-  it('opens the chat as an editor tab by default, as Claude Code does', () => {
-    // The official `claudeCode.preferredLocation` defaults to "panel" (a new tab).
+  it('opens the chat in the right side bar by default, beside the sessions on the left', () => {
+    // The user, 2026-12-09: two side bars, sessions on the left, the chat on the right.
     expect(manifest.contributes.configuration.properties['kodact.preferredLocation'].default)
-      .toBe('panel');
+      .toBe('secondary');
     expect(manifest.contributes.configuration.properties['kodact.preferredLocation'].enum)
       .toEqual(['panel', 'secondary', 'primary']);
   });

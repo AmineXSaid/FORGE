@@ -140,19 +140,17 @@ describe('WebViewService.onDidDisposeWebview', () => {
 describe('reveal_chat', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('observes the side-bar close even when the reveal fails', async () => {
-    // With the chat in the secondary side bar, `closing` starts before the
-    // reveal is awaited. Both fail here; vitest fails the run on any
-    // unhandled rejection, so reaching the end is the assertion.
+  it('a failed reveal rejects, and no side bar is closed', async () => {
+    // The sessions list stays open beside the chat (two side bars), so the
+    // only command is the reveal itself; its failure reaches the caller.
     vi.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue({ get: () => 'secondary' } as any);
-    vi.spyOn(vscode.commands, 'executeCommand').mockImplementation(async (id: string) => {
+    const run = vi.spyOn(vscode.commands, 'executeCommand').mockImplementation(async (id: string) => {
       throw new Error(`${id} failed`);
     });
     const context = { logService: log(), agentService: { notifyClient: vi.fn(), setPendingGroup: vi.fn() } } as any;
 
     await expect(handleRevealChat({ type: 'reveal_chat', fromView: true } as any, context)).rejects.toThrow('kodact.sidebar.open failed');
-    await new Promise((r) => setTimeout(r, 80));
-    expect(context.logService.warn).toHaveBeenCalledWith(expect.stringMatching(/could not close the side bar/));
+    expect(run.mock.calls.map((c) => c[0])).toEqual(['kodact.sidebar.open']);
   });
 });
 

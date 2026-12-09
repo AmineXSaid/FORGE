@@ -21,8 +21,9 @@ import { handleRevealChat } from '../src/services/backend/handlers/handlers';
 const SESSION = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 describe('the setting', () => {
-    it('defaults to an editor tab, and keeps the side-bar values it had', () => {
-        expect(DEFAULT_CHAT_LOCATION).toBe('panel');
+    it('defaults to the right side bar (two side bars), and keeps the other values', () => {
+        // The user, 2026-12-09: sessions on the left, the chat on the right.
+        expect(DEFAULT_CHAT_LOCATION).toBe('secondary');
         expect(chatLocationFrom('secondary')).toBe('secondary');
         expect(chatLocationFrom('primary')).toBe('primary');
         expect(chatLocationFrom('panel')).toBe('panel');
@@ -30,7 +31,7 @@ describe('the setting', () => {
 
     it('reads anything else as the default', () => {
         for (const bad of [undefined, null, '', 'sidebar', 'PANEL', 42, {}]) {
-            expect(chatLocationFrom(bad)).toBe('panel');
+            expect(chatLocationFrom(bad)).toBe('secondary');
         }
     });
 });
@@ -42,7 +43,11 @@ describe('the history hands off to an editor tab', () => {
     let context: any;
 
     beforeEach(() => {
-        // The mock returns each setting's in-code fallback: the default location.
+        // The chat set to open as an editor tab.
+        vi.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue({
+            get: (key: string, fallback?: unknown) => (key === 'preferredLocation' ? 'panel' : fallback),
+            update: () => Promise.resolve(),
+        } as any);
         executeCommand = vi.fn(async () => undefined);
         (vscode.commands as any).executeCommand = executeCommand;
         showChatTab = vi.fn();

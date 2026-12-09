@@ -243,3 +243,33 @@ describe('the wrapper itself', () => {
     expect(error).toHaveBeenCalled();
   });
 });
+
+describe('two side bars: KodAct: Open in Side Bar', () => {
+  /** The commands run, with the chat set to `location`. */
+  async function openWith(location: string): Promise<string[]> {
+    vi.restoreAllMocks();
+    const commands = register(vi.fn());
+    vi.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue({
+      get: (key: string, fallback?: unknown) => (key === 'preferredLocation' ? location : fallback),
+      update: () => Promise.resolve(),
+    } as any);
+    const run: string[] = [];
+    vi.spyOn(vscode.commands, 'executeCommand').mockImplementation((async (id: string) => {
+      run.push(id);
+    }) as never);
+    await commands.get('kodact.sidebar.open')!();
+    return run;
+  }
+
+  it('opens the sessions on the left, then the chat on the right, which keeps the focus', async () => {
+    // The user, 2026-12-09: the left side bar with the sessions, the right one with the chat.
+    expect(await openWith('secondary')).toEqual([
+      'workbench.view.extension.kodact-sessions-sidebar',
+      'kodact.chatViewSecondary.focus',
+    ]);
+  });
+
+  it('leaves the left side bar alone when the chat is in it', async () => {
+    expect(await openWith('primary')).toEqual(['kodact.chatView.focus']);
+  });
+});

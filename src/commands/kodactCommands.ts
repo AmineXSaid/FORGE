@@ -54,6 +54,9 @@ export const CHAT_VIEW_ID = 'kodact.chatView';
 export const CHAT_VIEW_ID_SECONDARY = 'kodact.chatViewSecondary';
 export const SESSIONS_VIEW_ID = 'kodact.sessionsView';
 
+/** Opens the sessions list's activity-bar container, on the left. */
+export const SESSIONS_CONTAINER_COMMAND = 'workbench.view.extension.kodact-sessions-sidebar';
+
 export const KODACT_VIEW_IDS = [
   CHAT_VIEW_ID,
   CHAT_VIEW_ID_SECONDARY,
@@ -298,6 +301,15 @@ export function registerKodActCommands(
       const order = primary
         ? [CHAT_VIEW_ID, CHAT_VIEW_ID_SECONDARY]
         : [CHAT_VIEW_ID_SECONDARY, CHAT_VIEW_ID];
+
+      // Two side bars: the sessions on the left, the chat on the right (the
+      // user, 2026-12-09). The list is opened first, so the chat still takes
+      // the focus below.
+      if (!primary && vscode.workspace.getConfiguration('kodact').get<boolean>('showSessionsSidebar', true) !== false) {
+        await Promise.resolve(vscode.commands.executeCommand(SESSIONS_CONTAINER_COMMAND)).catch(() => {
+          // The list's container is not contributed in this configuration.
+        });
+      }
 
       for (const viewId of order) {
         try {

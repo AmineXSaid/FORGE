@@ -192,7 +192,6 @@ import * as crypto from 'node:crypto';
 import { pairRow, statedContextWindow } from '../../endpoints/models';
 import { checkedProfileCount } from '../../endpoints/healthStore';
 import { answeringModelCount, isOffered } from '../../../shared/pairHealth';
-import { supportsSecondarySidebar } from '../../../commands/kodactCommands';
 import { planForkConversation } from '../forkConversation';
 import {
     applyPanelSectionToggle,
@@ -2242,10 +2241,6 @@ export async function handleRevealChat(
     request: RevealChatRequest,
     context: HandlerContext
 ): Promise<RevealChatResponse> {
-    // The history started fading out when it was clicked, which is (to within a
-    // message hop) now. Everything below is measured from here.
-    const startedAt = Date.now();
-
     // B3: a session id is checked before it goes anywhere, and a malformed one
     // is refused rather than dropped, so the row that sent it can say so.
     const sessionId = request.sessionId;
@@ -2290,30 +2285,10 @@ export async function handleRevealChat(
         request.newConversation && !sessionId ? 'kodact.newConversation' : 'kodact.sidebar.open'
     );
 
-    // The request came from the sessions view in the primary side bar. With
-    // the chat in the secondary one, the history that launched it has served
-    // its purpose, so the primary side bar closes.
-    //
-    // Only then. With the chat in the primary side bar this would close what
-    // is being revealed; and the history opened as an editor tab
-    // ("KodAct: Past Conversations") is not in a side bar at all, so closing one
-    // would take away Explorer or whatever else is there.
-    //
-    // "Very very fast" (2026-09-24): it no longer waits for the reveal. The
-    // side bar goes as soon as the history's own short exit has played, while
-    // the chat is still being shown, so the two panels move together rather
-    // than one after the other.
-    //
-    // Settled on its own: if the reveal below rejects, this promise is never
-    // awaited, and an uncaught rejection from it would be reported against the
-    // extension (production audit, 2026-09-24).
-    const closing = request.fromView && chatLivesInSecondarySideBar()
-        ? delay(Math.max(0, SIDEBAR_HANDOFF_MS - (Date.now() - startedAt)))
-            .then(() => vscode.commands.executeCommand('workbench.action.closeSidebar'))
-            .then(undefined, (error: unknown) => {
-                context.logService.warn(`[reveal_chat] could not close the side bar: ${error instanceof Error ? error.message : String(error)}`);
-            })
-        : undefined;
+    // The request came from the sessions view in the primary side bar. The
+    // list stays open: the two side bars are meant to be on screen together,
+    // the sessions on the left and the chat on the right (the user,
+    // 2026-12-09). It used to close the primary side bar here.
 
     await reveal;
 
@@ -2324,34 +2299,9 @@ export async function handleRevealChat(
         context.agentService.notifyClient({ type: 'ui_command', command: 'open_session', sessionId });
     }
 
-    await closing;
     return { type: "reveal_chat_response" };
 }
 
-/**
- * How long the host waits before closing the side bar it handed off from.
- *
- * Paired with `--kodact-handoff-duration` in `kodact-design.css`: the webview
- * fades the history out over that long, and the panel must not be taken away
- * mid-fade. Keep this the longer of the two if they ever drift. Two frames
- * since 2026-09-24 ("very very fast"), down from 70ms.
- */
-export const SIDEBAR_HANDOFF_MS = 30;
-
-function delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * The same two inputs the container `when` clauses use, in the same order.
- *
- * Duplicating the rule would let it drift from the manifest, which is how the
- * "/" rows ended up opening General; this reads the setting and the version
- * check that decide it.
- */
-function chatLivesInSecondarySideBar(): boolean {
-    return readChatLocation() !== 'primary' && supportsSecondarySidebar(vscode.version);
-}
 
 
 /**

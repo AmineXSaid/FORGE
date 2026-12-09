@@ -928,7 +928,7 @@ export const SCENARIOS = [
         const banner = await chat.waitFor(`document.querySelector('.fg-chat__errorBanner')?.innerText`, { label: 'the error banner', timeoutMs: 60_000 });
         // Windows x64 and Linux x64: "The Claude Code binary is missing from
         // this KodAct install"; elsewhere the platform notice says there is no binary.
-        assert(/binary is missing|no Claude Code binary/i.test(banner), `banner: ${banner}`);
+        assert(/KodAct CLI not found/.test(banner), `banner: ${banner}`);
         evidence(`binary missing: the banner reads "${banner.replace(/\s+/g, ' ').slice(0, 140)}"`);
       } finally {
         fs.renameSync(aside, binary);

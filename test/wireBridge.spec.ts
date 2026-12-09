@@ -67,6 +67,27 @@ describe('toOpenAI: request translation', () => {
     expect((body.messages as any[])[0].content).toBe('A. B.');
   });
 
+  it('keeps a user message\'s text blocks apart, and an assistant\'s as written', () => {
+    // The CLI merges back-to-back user messages into one: the note that the
+    // last tool call was refused, then the next prompt. Joined with nothing,
+    // the model read "...for tool use]run the tests".
+    const { body } = toOpenAI(
+      {
+        messages: [
+          { role: 'user', content: [
+            { type: 'text', text: '[Request interrupted by user for tool use]' },
+            { type: 'text', text: 'run the tests' },
+          ] },
+          { role: 'assistant', content: [{ type: 'text', text: 'Run' }, { type: 'text', text: 'ning.' }] },
+        ] as any,
+      },
+      profile(),
+    );
+    const [user, assistant] = (body.messages as any[]).filter((m) => m.role !== 'system');
+    expect(user.content).toBe('[Request interrupted by user for tool use]\n\nrun the tests');
+    expect(assistant.content).toBe('Running.');
+  });
+
   it('honours systemRole: prepend-user for endpoints with no system role', () => {
     const { body } = toOpenAI(
       { system: 'RULES', messages: [{ role: 'user', content: 'hi' }] },

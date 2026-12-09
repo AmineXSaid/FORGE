@@ -15,6 +15,17 @@ Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
   stem, its cube sending a trail of smaller cubes up and away. Drawn by
   `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
 
+### Two side bars
+
+- KodAct opens in two side bars: your sessions on the left (the primary side
+  bar), the chat on the right (the secondary one). `kodact.preferredLocation`
+  now defaults to `secondary`; picking a session no longer closes the list, and
+  **KodAct: Open in Side Bar** opens both. `panel` (the chat in an editor tab)
+  and `primary` still work as before.
+- The OpenAI wire keeps a user message's text blocks apart. A prompt sent right
+  after a refused tool call reached the model glued to the refusal note
+  ("…for tool use]run the tests").
+
 ### Only KodAct
 
 KodAct needs no other CLI: it ships the `kodact` binary for Windows x64 and

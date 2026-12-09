@@ -36,7 +36,6 @@ import {
     handleOpenHelp,
     handleRevealChat,
     handleRunEndpointAction,
-    SIDEBAR_HANDOFF_MS,
 } from '../src/services/backend/handlers/handlers';
 import { __setVersion } from './mocks/vscode';
 
@@ -336,87 +335,21 @@ describe('the hand-off: the history closes behind the chat', () => {
 
         await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: true }, context);
 
-        expect(order).toEqual(['notify:arrive', 'run:kodact.newConversation', 'run:workbench.action.closeSidebar']);
+        expect(order).toEqual(['notify:arrive', 'run:kodact.newConversation']);
         notifyClient.mockReset();
         executeCommand.mockResolvedValue(undefined as never);
     });
 
-    it('closes the side bar after revealing the chat, in that order', async () => {
+    it('keeps the sessions side bar open beside the chat (two side bars)', async () => {
+        // The user, 2026-12-09: the sessions on the left, the chat on the
+        // right, both on screen. Picking a session used to close the left one.
         configReturning('secondary');
 
         await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: true }, context);
+        await handleRevealChat({ type: 'reveal_chat', sessionId: '11111111-1111-4111-8111-111111111111', fromView: true }, context);
 
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual([
-            'kodact.newConversation',
-            'workbench.action.closeSidebar',
-        ]);
-    });
-
-    it('waits for the exit before taking the panel away', async () => {
-        // The webview fades the history out over --kodact-handoff-duration. Closing
-        // the panel sooner cuts the fade off mid-way, which is the snap this whole
-        // change exists to remove.
-        configReturning('secondary');
-
-        const started = Date.now();
-        await handleRevealChat({ type: 'reveal_chat', fromView: true }, context);
-        const elapsed = Date.now() - started;
-
-        // Timers overshoot; they never fire early.
-        expect(elapsed).toBeGreaterThanOrEqual(SIDEBAR_HANDOFF_MS - 20);
-        expect(executeCommand).toHaveBeenCalledWith('workbench.action.closeSidebar');
-    });
-
-    it('never closes a side bar for the history opened as an editor tab', async () => {
-        // "KodAct: Past Conversations" opens the same page in an editor tab. It is
-        // not in a side bar, so closing one took away Explorer instead.
-        configReturning('secondary');
-
-        await handleRevealChat({ type: 'reveal_chat', newConversation: true, fromView: false }, context);
-        await handleRevealChat({ type: 'reveal_chat', newConversation: true }, context);
-
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.newConversation', 'kodact.newConversation']);
-    });
-
-    it('closes the side bar while a slow reveal is still running, not after it', async () => {
-        // "Very very fast" (2026-09-24): the two panels move together. A reveal
-        // that takes 200ms used to add its whole length before the side bar
-        // went; now the side bar goes once the short exit has played.
-        configReturning('secondary');
-        let closedAt = 0;
-        let revealedAt = 0;
-        const started = Date.now();
-        executeCommand.mockImplementation(async (id: string) => {
-            if (id === 'kodact.sidebar.open') {
-                await new Promise((r) => setTimeout(r, 200));
-                revealedAt = Date.now() - started;
-            }
-            if (id === 'workbench.action.closeSidebar') closedAt = Date.now() - started;
-            return undefined as never;
-        });
-
-        await handleRevealChat({ type: 'reveal_chat', fromView: true }, context);
-
-        expect(closedAt).toBeGreaterThanOrEqual(SIDEBAR_HANDOFF_MS - 20);
-        expect(closedAt).toBeLessThan(revealedAt);
-        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.sidebar.open', 'workbench.action.closeSidebar']);
-        executeCommand.mockResolvedValue(undefined as never);
-    });
-
-    it('holds the panel exactly as long as the webview fades it', () => {
-        // The pairing is the invariant, not the number. This used to assert
-        // `>= 190`, which pinned a value that was only ever a guess and said
-        // nothing about the thing that actually matters: close early and the fade
-        // is cut off mid-way, close late and the empty panel sits there. Either
-        // half can now be retuned as long as both are.
-        const css = readFileSync(
-            join(dirname(fileURLToPath(import.meta.url)), '..', 'src/webview/src/styles/kodact-design.css'),
-            'utf8',
-        );
-        const declared = /--kodact-handoff-duration:\s*(\d+)ms/.exec(css)?.[1];
-
-        expect(declared).toBeTruthy();
-        expect(Number(declared)).toBe(SIDEBAR_HANDOFF_MS);
+        expect(executeCommand.mock.calls.map((c) => c[0])).toEqual(['kodact.newConversation', 'kodact.sidebar.open']);
+        expect(executeCommand).not.toHaveBeenCalledWith('workbench.action.closeSidebar');
     });
 
     it('leaves the side bar alone when the chat is in it', async () => {

@@ -137,7 +137,9 @@ function handOff(options: { newConversation?: boolean; sessionId?: string; group
   // length to how long the click takes to do anything.
   // With the chat opening in an editor tab (the default, as the official's),
   // this side bar stays: nothing to hand off, so nothing to fade.
-  handingOff.value = fromView && !transport.config()?.chatOpensInTab;
+  // The sessions list stays on screen beside the chat (two side bars, the
+  // user, 2026-12-09), so there is no exit to play.
+  handingOff.value = false;
   runHostAction('open the chat', () =>
     transport.revealChat({ ...options, fromView }).then(
       () => {

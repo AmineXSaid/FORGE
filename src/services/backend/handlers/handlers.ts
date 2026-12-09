@@ -666,7 +666,8 @@ function startFallbackProbe(context: HandlerContext, resolver: ConfigResolver): 
  * settled by it too. A later launch refreshes the cache instead: the official
  * patches its model lists there, and KodAct's model rows come from settings,
  * so what it refreshes is the command list, which a new plugin or skill
- * changes. A launch that fails before answering hands the config back to the
+ * changes, and the CLI's settings read (`claudeSettings`), which a saved
+ * effort changes. A launch that fails before answering hands the config back to the
  * fallback probe rather than rejecting it, so the handshake's provisional
  * answer is still followed by a real one.
  */
@@ -687,8 +688,17 @@ export async function settleConfigFromLaunch(
 
         const shared = sharedConfig(context);
         if (shared.settled) {
-            if (JSON.stringify(shared.settled.commands) === JSON.stringify(config.commands)) return;
-            const patched = { ...shared.settled, commands: config.commands };
+            // The command list, and the CLI's settings read: the effort a new
+            // conversation shows is seeded from it, so a level saved since the
+            // first launch must not wait for a window reload to appear.
+            const sameCommands = JSON.stringify(shared.settled.commands) === JSON.stringify(config.commands);
+            const sameSettings = JSON.stringify(shared.settled.claudeSettings) === JSON.stringify(config.claudeSettings);
+            if (sameCommands && (sameSettings || config.claudeSettings === undefined)) return;
+            const patched = {
+                ...shared.settled,
+                commands: config.commands,
+                ...(config.claudeSettings !== undefined && { claudeSettings: config.claudeSettings }),
+            };
             shared.settled = patched;
             shared.config = Promise.resolve(patched);
             context.agentService.schedulePushStateUpdate?.();

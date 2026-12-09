@@ -67,6 +67,9 @@ const editDiagnostics = new EditDiagnostics(vscodeDiagnostics);
 /** The official globalState key for the Claude-in-Chrome install prompt. */
 const CHROME_EXTENSION_PROMPT_DISMISSED_KEY = 'chromeExtensionNotificationDismissed';
 
+/** Whether `kodact` serves the browser MCP server (`--claude-in-chrome-mcp`). It does not. */
+export const KODACT_SERVES_BROWSER_MCP = false;
+
 export const IClaudeSdkService = createDecorator<IClaudeSdkService>('claudeSdkService');
 
 /**
@@ -1136,18 +1139,14 @@ export class ClaudeSdkService implements IClaudeSdkService {
     }
 
     /**
-     * Step 28: the browser integration needs `claude --claude-in-chrome-mcp`,
-     * so it is supported exactly when that binary resolves.
-     * `resolveClaudeExecutable` throws when nothing is bundled for this
-     * platform, which is the one case the official's row must not appear in.
+     * Step 28: the browser integration needs the CLI to serve the browser MCP
+     * server (the official runs `claude --claude-in-chrome-mcp`). `kodact` has
+     * no such server -- it refuses the flag -- so the integration is not
+     * supported and the "Browse the web" row stays out (rule B4), as the
+     * official leaves it out when nothing serves it.
      */
     isBrowserIntegrationSupported(): boolean {
-        try {
-            return !!this.resolveClaudeExecutablePath();
-        } catch (error) {
-            this.logService.warn(`[isBrowserIntegrationSupported] no kodact binary: ${error}`);
-            return false;
-        }
+        return KODACT_SERVES_BROWSER_MCP;
     }
 
     /** The official globalState key, verbatim. */

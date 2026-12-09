@@ -147,6 +147,29 @@ describe('a chat launch settles the config', () => {
     expect(names((await ask(ctx)).config)).toEqual(['review', 'deploy']);
   });
 
+  it('a later launch refreshes the settings read, so a saved effort reaches a new conversation', async () => {
+    const ctx = context();
+    const withEffort = (effortLevel: string | undefined) => {
+      const query = fakeQuery(LAUNCH_COMMANDS, 5);
+      query.getSettings = async () => ({ effective: effortLevel ? { effortLevel } : {}, applied: { effort: effortLevel ?? null } });
+      return query;
+    };
+    const first = settleConfigFromLaunch(ctx, undefined, withEffort(undefined));
+    await vi.advanceTimersByTimeAsync(10);
+    await first;
+    ctx.agentService.schedulePushStateUpdate.mockClear();
+
+    // The user saved effort "low"; the next chat launch reads it.
+    const second = settleConfigFromLaunch(ctx, undefined, withEffort('low'));
+    await vi.advanceTimersByTimeAsync(10);
+    await second;
+
+    expect(ctx.agentService.schedulePushStateUpdate).toHaveBeenCalledTimes(1);
+    const config = (await ask(ctx)).config as any;
+    expect(config.claudeSettings.effective.effortLevel).toBe('low');
+    expect(config.claudeSettings.applied.effort).toBe('low');
+  });
+
   it('an unchanged list is not pushed again', async () => {
     const ctx = context();
     for (let i = 0; i < 2; i++) {

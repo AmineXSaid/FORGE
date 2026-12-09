@@ -789,7 +789,7 @@ export const SCENARIOS = [
   },
   {
     id: 16,
-    title: 'Open in Terminal runs the CLI through the endpoint; the "+" menu; a failed @browser attach says why',
+    title: 'Open in Terminal runs the CLI through the endpoint; the "+" menu (no "Browse the web": kodact serves no browser server)',
     async run(ctx) {
       const { evidence, wb, dirs } = ctx;
       const chat = await openChat(ctx);
@@ -872,29 +872,12 @@ export const SCENARIOS = [
       await chat.waitFor(`document.querySelector('.fg-addmenu__menuItemLabel')`, { label: 'the "+" menu' });
       const rows = await chat.evaluate(`return [...document.querySelectorAll('.fg-addmenu__menuItemLabel')].map(e => e.textContent.trim())`);
       await wb.key('Escape');
-      // KodAct offers the row whenever the bundled CLI resolves (step 28: the
-      // browser MCP server is that binary). Whether the attach then works needs
-      // the Claude in Chrome extension, which this host does not have.
+      // The row appears only when something serves the browser MCP server (step
+      // 28, rule B4). kodact has none -- it refuses `--claude-in-chrome-mcp` --
+      // so the row stays out, as the official leaves it out with nothing to serve it.
       evidence(`"+" menu: ${rows.join(' / ')}`);
-      assert(rows.includes('Browse the web'), 'no "Browse the web" row');
-
-      // Without the extension the attach fails; the chat says why, in the
-      // browser server's own words, and keeps the message (Phase 6, item 4).
-      const typed = `@browser:new_tab look at example.com ${Date.now()}`;
-      await chat.compose(typed);
-      await wb.key('Enter');
-      const banner = await chat.waitFor(`document.querySelector('.fg-chat__errorBanner .fg-chat__errorMessage')?.textContent`, { label: 'the attach error', timeoutMs: 60_000 });
-      assert(/^Couldn't attach a browser tab: Browser extension is not connected/.test(banner), `banner: ${banner.slice(0, 200)}`);
-      evidence(`the attach failed and the chat said why: "${banner.split('View output logs')[0].trim().slice(0, 170)}…"`);
-      const kept = await chat.evaluate(`return document.querySelector('.fg-composer__messageInput')?.textContent ?? ''`);
-      assert(kept.includes(typed), `the composer holds "${kept.slice(0, 80)}"`);
-      evidence('the message is back in the composer, not lost');
-      await chat.click('.fg-chat__errorDismiss').catch(() => {});
-      await chat.click('.fg-composer__messageInput');
-      await wb.key('a', 2);
-      await wb.key('Backspace');
-      evidence('a successful attach needs the Claude in Chrome extension: on the Windows checklist');
-      return 'partial';
+      assert(!rows.includes('Browse the web'), 'a "Browse the web" row kodact cannot serve');
+      evidence('no "Browse the web" row: kodact serves no browser MCP server');
     },
   },
   {
@@ -1110,8 +1093,8 @@ export const SCENARIOS = [
       evidence(`footer: "Expert", glyph ${colours.glyph} (orange-400, the gold token)`);
       const first = `expert on ${Date.now()}`;
       await turn(chat, first);
-      assert((await systemOf(first)).includes('# Output Style: kodact:Expert'), 'the Expert style did not reach the model');
-      evidence('turned on after a plain turn: the next request carries "# Output Style: kodact:Expert" and its text');
+      assert((await systemOf(first)).includes('master teacher'), 'the Expert style did not reach the model');
+      evidence('turned on after a plain turn: the next request\'s system prompt carries the Expert text ("master teacher")');
       assert((fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '') === localBefore, 'Expert wrote .kodact/settings.local.json');
       evidence('no settings file changed: the style is in the session flag layer only');
 
@@ -1128,17 +1111,13 @@ export const SCENARIOS = [
       assert((await systemOf(second)).includes('master teacher'), 'after the relaunch the Expert style is gone');
       evidence(`CLI ${cli.pid} killed; the next message relaunched it${relaunched ? ` (pid ${relaunched.pid})` : ''} and the style was re-applied`);
 
-      // Off mid-conversation: the CLI keeps its system prompt stable (the
-      // sections are memoized for the prompt cache) and sends the change as a
-      // notice instead, "The output style was reset to the default" (gTt(null)
-      // in CLI 2.1.274), after the last "kodact:Expert output style is active".
+      // Off mid-conversation: kodact rebuilds the system prompt before the next
+      // turn (Input::OutputStyle), so the style's text is simply gone.
       await setMode(chat, 'Manual');
       const third = `expert off ${Date.now()}`;
       await turn(chat, third);
-      const after = await systemOf(third);
-      const reset = after.lastIndexOf('The output style was reset to the default');
-      assert(reset >= 0 && reset > after.lastIndexOf('output style is active'), 'Manual: no reset notice after the last Expert reminder');
-      evidence('Manual: the next request ends with the CLI\'s "The output style was reset to the default" notice');
+      assert(!(await systemOf(third)).includes('master teacher'), 'Manual: the Expert text is still in the system prompt');
+      evidence('Manual: the next request\'s system prompt no longer carries the Expert text');
     },
   },
   {
@@ -1512,7 +1491,11 @@ export const SCENARIOS = [
         const before = approvals();
         const onAsked = await run(chat, reading('on', subB));
         assert(!onAsked, 'with the setting on, the reading chain still asked');
-        await waitUntil(() => approvals() > before, { label: '[AutoApprove] in the KodAct log', timeoutMs: 10_000 });
+        await waitUntil(() => approvals() > before, { label: '[AutoApprove] in the KodAct log', timeoutMs: 10_000 }).catch(async (error) => {
+          // What the model was sent last: a turn that never called the tool asks nobody.
+          const log = await (await fetch(`${ctx.stubUrl}/__log`)).json().catch(() => []);
+          throw new Error(`${error.message}; the gateway's last request ended with: ${JSON.stringify(log.at(-1)?.lastUser ?? '').slice(-300)}`);
+        });
         evidence(`setting on, Edit automatically: "cd … && git log … && echo … && grep … | head" ran with no prompt; KodAct.log: "[AutoApprove] Bash ran without asking"`);
         // A command the CLI does not count as read-only on its own.
         const probe = approvals();

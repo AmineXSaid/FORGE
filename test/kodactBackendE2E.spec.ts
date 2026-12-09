@@ -24,6 +24,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { relayEnvironment } from '../src/services/endpoints/endpointService';
+import { nativeRoute } from '../src/services/endpoints/native';
 import { kodactBinaryName, withEntrypoint } from '../src/services/claude/cliLaunch';
 import { ClaudeSessionService } from '../src/services/claude/ClaudeSessionService';
 import { runDoctor } from '../src/services/claude/doctor';
@@ -38,7 +39,9 @@ const suite = process.env.KODACT_CLI_E2E === '1' && CLI ? describe : describe.sk
 
 type Reply = { text?: string; call?: { name: string; args: unknown } };
 
-suite('the kodact backend under the Agent SDK', () => {
+// Phase 4: every scenario runs twice, through the relay and with kodact talking to
+// the gateway itself, on the same profile but for its `route`.
+suite.each(['relay', 'native'] as const)('the kodact backend under the Agent SDK (%s)', (route) => {
   const cleanup: (() => Promise<void> | void)[] = [];
   afterEach(async () => {
     for (const fn of cleanup.splice(0)) await fn();
@@ -74,19 +77,25 @@ suite('the kodact backend under the Agent SDK', () => {
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
     cleanup.push(() => new Promise<void>((r) => server.close(() => r())));
 
-    const relay = await startRelay({
-      profile: parseProfile({
-        name: 'e2e', wire: 'openai', baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
-        model: 'small', proxy: { useEnvironment: false }, capabilities: { contextWindow: 128_000 },
-      }, 'e2e'),
-      secrets: () => undefined,
-      workspaceRoot: dir,
-      log: () => {},
-    });
-    cleanup.push(() => relay.close());
-    // The extension's launch environment: the relay in KodAct's names, and a home of the run's own.
+    const profile = parseProfile({
+      name: 'e2e', wire: 'openai', baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
+      model: 'small', route: route === 'relay' ? 'relay' : 'auto',
+      capabilities: { contextWindow: 128_000, vision: true, maxOutputTokens: 16_384 },
+    }, 'e2e');
+    // The endpoint service's own decision (`native.ts`), with the launch environment below.
+    const decided = nativeRoute(profile, () => undefined, {});
+    expect(decided.native).toBe(route === 'native');
+    let endpoint: Record<string, string>;
+    if (decided.native) {
+      endpoint = decided.env;
+    } else {
+      const relay = await startRelay({ profile, secrets: () => undefined, workspaceRoot: dir, log: () => {} });
+      cleanup.push(() => relay.close());
+      endpoint = relayEnvironment(relay, 'small');
+    }
+    // The extension's launch environment: the endpoint in KodAct's names, and a home of the run's own.
     const env: Record<string, string> = {
-      PATH: process.env.PATH ?? '', HOME: dir, KODACT_HOME: path.join(dir, '.kodact'), ...relayEnvironment(relay, 'small'),
+      PATH: process.env.PATH ?? '', HOME: dir, KODACT_HOME: path.join(dir, '.kodact'), ...endpoint,
     };
     return { dir, requests, env };
   }

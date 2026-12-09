@@ -217,6 +217,12 @@ export interface EndpointProfile {
    * CLI, the default 32k guess cannot.
    */
   statedCapabilities?: string[];
+  /**
+   * How the CLI reaches this endpoint. `auto` (the default): directly, when
+   * `kodact` can serve everything the profile asks for (`native.ts`), else
+   * through the relay. `relay`: always through the relay.
+   */
+  route?: "auto" | "relay";
   /** Relative path to a .js/.ts module exporting transformRequest/transformResponse. */
   transform?: string;
   /**
@@ -364,6 +370,9 @@ export function parseProfile(doc: any, source: string): EndpointProfile {
     if (doc.ocr.engine === "model" && !doc.ocr.model) {
       throw new ProfileError("ocr.engine: model needs ocr.model.", source);
     }
+  }
+  if (doc.route !== undefined && !["auto", "relay"].includes(doc.route)) {
+    throw new ProfileError(`route must be auto or relay - got "${doc.route}"`, source);
   }
   if (doc.guards !== undefined && !GUARD_LEVELS.includes(doc.guards)) {
     throw new ProfileError(`guards must be strict, standard, or off - got "${doc.guards}"`, source);

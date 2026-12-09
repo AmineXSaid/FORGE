@@ -751,7 +751,12 @@ export function registerKodActCommands(
           );
         }
 
-        logService.info(`  relay                 : ${status.baseUrl ?? '(not running)'}`);
+        logService.info(
+          `  route                 : ${
+            status.route === 'native' ? 'kodact, directly (no relay)'
+              : status.route === 'relay' ? `relay at ${status.baseUrl}` : '(not started)'
+          }`,
+        );
         for (const line of status.report) logService.info(`    ${line}`);
 
         logService.info(`  profiles found        : ${profiles.length}`);

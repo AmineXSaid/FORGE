@@ -102,6 +102,27 @@ describe('a selected endpoint that cannot be used is an error, never Anthropic',
     expect(env.KODACT_BASE_URL).toMatch(/^http:\/\/127\.0\.0\.1:\d+/);
     await svc.reset();
   });
+
+  // Phase 4: a profile kodact can serve itself starts no relay.
+  it('sends a profile kodact can serve straight to it, and the rest through the relay', async () => {
+    const direct = { wire: 'openai', baseUrl: 'http://127.0.0.1:1/v1', model: 'qwen3-coder', capabilities: { vision: true } };
+    configure({ direct, relayed: { ...direct, route: 'relay' } }, 'direct');
+    const svc = service();
+    const env = await svc.getEnvironment();
+    expect(env).toMatchObject({ KODACT_OPENAI_BASE_URL: 'http://127.0.0.1:1/v1', KODACT_BASE_URL: '', KODACT_MODEL: 'qwen3-coder' });
+    expect(svc.getStatus()).toMatchObject({ route: 'native', baseUrl: undefined });
+    expect(svc.getStatus().report.join(' ')).toMatch(/with no relay/);
+
+    const relayed = await svc.getEnvironment('relayed');
+    expect(relayed.KODACT_BASE_URL).toMatch(/^http:\/\/127\.0\.0\.1:\d+/);
+    expect(relayed.KODACT_OPENAI_BASE_URL).toBeUndefined();
+    expect(svc.getStatus().route).toBe('relay');
+
+    // Back to the direct one: the relay is stopped.
+    await svc.getEnvironment('direct');
+    expect(svc.getStatus()).toMatchObject({ route: 'native', baseUrl: undefined });
+    await svc.reset();
+  });
 });
 
 describe('set_model picks a pair', () => {

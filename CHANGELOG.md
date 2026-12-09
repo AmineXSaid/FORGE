@@ -24,6 +24,16 @@ example `~/.config/kodact/settings.json` on Linux), `.kodact/` in the project,
 and `KODACT.md` for memory. Settings left in `~/.claude` are no longer read by
 the extension.
 
+### Endpoints without the relay
+
+An OpenAI-compatible endpoint, or a Messages API endpoint with a plain key, is
+now reached by the KodAct CLI directly, with no relay in between, when the
+profile uses nothing only the relay can do (a token exchange, TLS or proxy
+settings, a transform, extra body fields, a model map, forced tool use, or
+reading pictures out for a model without vision). "KodAct: Show Endpoint Status"
+shows the route, and the output channel says why a profile keeps the relay.
+`route: relay` in a profile keeps it on the relay.
+
 ### History, fork and the doctor on kodact
 
 The sessions list, opening a past conversation, rename, "Fork conversation",

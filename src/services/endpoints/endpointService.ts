@@ -33,6 +33,7 @@ import { createDecorator } from '../../di/instantiation';
 import { ILogService } from '../logService';
 import { loadAllProfiles, parseProfileMap, type EndpointProfile, type ProfileError } from './profile';
 import { startRelay, type RunningRelay } from './relay';
+import { nativeRoute } from './native';
 import { clearAuthCache } from './auth';
 import { clearSecureContexts } from './transport';
 import { secretLookupFor, type SecretReader } from './secretStore';
@@ -90,6 +91,8 @@ export interface EndpointStatus {
   profile?: EndpointProfile;
   /** Where the relay is listening, when one is running. */
   baseUrl?: string;
+  /** How the CLI reaches the active profile: by itself, or through the relay. */
+  route?: 'native' | 'relay';
   /** How the transport was built. Never contains a credential. */
   report: string[];
   /** Profiles that failed to load, so a typo is visible rather than silent. */
@@ -341,6 +344,27 @@ export class EndpointService implements IEndpointService {
       );
     }
 
+    // Phase 4: a profile `kodact` can serve itself skips the relay (`native.ts`).
+    const secrets = await this.secretsFor(profile);
+    const direct = nativeRoute(profile, secrets);
+    if (direct.native) {
+      const same =
+        !this.relay && this.activeProfile?.name === profile.name &&
+        fingerprintOf(this.activeProfile) === fingerprintOf(profile);
+      if (!same) {
+        await this.reset();
+        this.activeProfile = profile;
+        this.report = direct.report;
+        for (const line of this.report) this.logService.info(`[endpoints] ${line}`);
+      }
+      return direct.env;
+    }
+    if (this.activeProfile?.name !== profile.name || !this.relay) {
+      this.logService.info(
+        `[endpoints] "${profile.name}" goes through the relay: ${direct.reasons.join('; ')}.`,
+      );
+    }
+
     // Reuse a relay that is already serving this exact profile. The
     // fingerprint catches a hand edit under the same name, which used to keep
     // the old relay (and its old URL, key or model) running.
@@ -357,7 +381,7 @@ export class EndpointService implements IEndpointService {
     try {
       this.relay = await startRelay({
         profile,
-        secrets: await this.secretsFor(profile),
+        secrets,
         workspaceRoot:
           vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd(),
         log: (m) => this.logService.info(m),
@@ -401,6 +425,7 @@ export class EndpointService implements IEndpointService {
     return {
       profile,
       baseUrl: this.relay?.baseUrl,
+      route: this.relay ? 'relay' : this.activeProfile ? 'native' : undefined,
       report: this.report,
       errors: this.errors,
       available: this.available,

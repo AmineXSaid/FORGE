@@ -640,6 +640,19 @@
                 "default": 2,
                 "markdownDescription": "Retries for **connection-level** failures only: refused, reset, DNS, TLS. HTTP statuses are passed straight through to the CLI, which does its own 429/529 backoff; retrying them here too would multiply the wait."
               },
+              "route": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "relay"
+                ],
+                "default": "auto",
+                "markdownDescription": "How the KodAct CLI reaches this endpoint. `auto`: directly, when it can serve everything the profile asks for (an `openai` or `anthropic` wire, a plain key, no TLS, proxy or transform settings, and `capabilities.vision: true` or `ocr.engine: off`); otherwise through the extension's relay. `relay`: always through the relay. The output channel says which, and why.",
+                "enumDescriptions": [
+                  "Directly when the CLI can, else the relay.",
+                  "Always through the relay."
+                ]
+              },
               "guards": {
                 "type": "string",
                 "enum": [

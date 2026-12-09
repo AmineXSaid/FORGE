@@ -23,6 +23,7 @@ import { ILogService } from '../logService';
 import { IConfigurationService } from '../configurationService';
 import { IFileSystemService } from '../fileSystemService';
 import { IEndpointService, resolveProfile } from '../endpoints/endpointService';
+import { endpointUrlOf } from '../endpoints/native';
 import { composeSystemPromptAppend, defaultRulesFor, endpointRulesFor } from '../endpoints/endpointRules';
 import { guardPolicy } from '../../kodact-sdk/guards/policy';
 import type { GuardNoteKind } from '../../shared/guardNotes';
@@ -380,13 +381,13 @@ export class ClaudeSdkService implements IClaudeSdkService {
         // are one choice. The webview names the pair (its row value is the
         // profile name), which is not a model id, and a Claude default would be
         // sent to a gateway that does not serve it -- the "first message fails"
-        // report. `relayEnvironment` put the profile's model in the env.
-        const endpointModel = env.KODACT_BASE_URL && env.KODACT_MODEL ? env.KODACT_MODEL : undefined;
+        // report. The endpoint service put the profile's model in the env.
+        const endpointModel = endpointUrlOf(env) && env.KODACT_MODEL ? env.KODACT_MODEL : undefined;
 
         // The rules KodAct ships for the gateway this session runs on, matched
         // on the host of the profile's baseUrl whatever the profile is called
         // (`endpointRules.ts`). Only when an endpoint is in use.
-        const rulesProfile = env.KODACT_BASE_URL
+        const rulesProfile = endpointUrlOf(env)
             ? resolveProfile(
                 this.endpointService.listProfiles().profiles,
                 this.agentService.getActiveSdkOptions()?.endpointProfile?.trim() || this.endpointService.resolveActiveProfile()?.name,
@@ -951,12 +952,11 @@ export class ClaudeSdkService implements IClaudeSdkService {
         });
 
         // Endpoint routing. When a profile is active this points the spawned CLI
-        // at a loopback relay that owns the mTLS / proxy / transform path the
-        // binary cannot do itself. With no profile it returns {} and the default
-        // Anthropic endpoint is used untouched.
+        // at the endpoint itself when `kodact` can serve it (`native.ts`), else
+        // at a loopback relay that owns the mTLS / proxy / transform path.
         const endpointEnv = await this.endpointService.getEnvironment(endpointProfile);
         if (Object.keys(endpointEnv).length > 0) {
-            this.logService.info(`🔌 Endpoint in use: KODACT_BASE_URL=${endpointEnv.KODACT_BASE_URL}`);
+            this.logService.info(`🔌 Endpoint in use: ${endpointUrlOf(endpointEnv)}`);
         }
 
         // User-defined variables win over the host's and the official defaults,

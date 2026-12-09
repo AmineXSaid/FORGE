@@ -272,6 +272,47 @@ Not done in phase 3, and why:
   `kodact` answers it); it was not re-verified here.
 - Nothing was seen in desktop VS Code.
 
+### Phase 4 status (2026-12-09)
+
+A profile `kodact` can serve itself now skips the relay (`src/services/endpoints/native.ts`,
+called first in `EndpointService.getEnvironment`). The relay stays for every profile that uses
+something only it does, and the output channel says which reasons applied.
+
+| Profile | Goes to `kodact` directly as | Keeps the relay when |
+| --- | --- | --- |
+| `wire: openai` | `KODACT_OPENAI_BASE_URL`, the key in `KODACT_OPENAI_API_KEY` (bearer) or in the header named by `KODACT_OPENAI_AUTH_HEADER` (`auth.kind: header`), `headers` in `KODACT_CUSTOM_HEADERS`, the reply cap the relay applied (`capabilities.maxOutputTokens`, default 4096) in `KODACT_MAX_OUTPUT_TOKENS`, a stated `contextWindow` in `KODACT_CONTEXT_WINDOW` | Anything in the list below |
+| `wire: anthropic` with a plain key | `KODACT_BASE_URL` (a trailing `/v1` dropped: `kodact` adds `/v1/messages`), `x-api-key` in `KODACT_API_KEY` or a bearer in `KODACT_AUTH_TOKEN` | No key; a key in another header; a base ending in another version |
+| Gemini | — | There is no Gemini wire in a profile. Google's OpenAI-compatible URL is an `openai` profile and goes direct |
+
+Relay-only, each a reason: a `raw` wire or transform; a token exchange or helper command; TLS
+settings; a proxy of the profile's own (or `useEnvironment: false` while proxy variables are
+set); a query string; another chat path; `extraBody`; `modelMap`; HTTP/2; `forceToolUse`;
+Anthropic caching on the OpenAI wire; pictures for a model without stated vision (the relay
+reads them out with OCR) unless `ocr.engine: off`; `route: relay` (new profile field, `auto`
+by default). Every endpoint variable `kodact` reads is set, unused ones empty, so a variable
+left in the shell can't redirect the session.
+
+Proof:
+- `test/nativeRoute.spec.ts`: each route, each reason.
+- `test/endpointPair.spec.ts` "sends a profile kodact can serve straight to it": the
+  service starts no relay for a direct profile, starts one for `route: relay`, and stops it
+  when switching back. It fails with the native branch removed.
+- `test/kodactBackendE2E.spec.ts` now runs every scenario twice, on the same profile through
+  the relay and directly: 16/16 pass on `kodact` (chat, a tool call with a permission prompt,
+  host hooks, effort, permission rules, MCP, the flag gate, and the phase 3 history run).
+
+Not done in phase 4, and why:
+- **`kodact-eval compare` was not run**: no API key in this container. To run it: the same
+  task subset with `KODACT_OPENAI_BASE_URL` pointed at the gateway directly, then at a relay
+  (`route: relay`), and `kodact-eval compare` on the two runs. Until then "native is no worse"
+  is unmeasured. What differs: the relay's tool-call, JSON and text-call repair, repetition and
+  truncation handling are replaced by `kodact`'s own (`kodact-api/src/repair.rs`, cut-off call
+  refusal); the KodAct guards (hooks) run on both.
+- The code-server run: still not run (phase 3's reason).
+- The key now reaches `kodact` as an environment variable of its process, where the relay
+  kept it in the extension; anyone who can read that process's environment can read it.
+- Nothing was seen in desktop VS Code.
+
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 
 Each phase is a pull request in each repository. The KodAct PR merges first, then the

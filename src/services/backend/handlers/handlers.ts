@@ -1956,9 +1956,10 @@ export async function handleRunKodActAction(
  *
  * Agents are both kinds: Claude Code agents (the CLI's subagents, from every
  * folder `kodact` reads them in) and Hermes agents (`kodact.agentsDir`,
- * `.kodact/agents` by default), each marked with its type, and the Hermes agent
- * in use marked active. A file in both (`kodact` reads `.kodact/agents` as
- * subagents too) is listed once, as a Hermes agent, which it can be selected as.
+ * `.kodact/hermes-agents` by default), each marked with its type, and the Hermes agent
+ * in use marked active. A file in both (`kodact.agentsDir` set to a folder
+ * `kodact` reads subagents from) is listed once, as a Hermes agent, which it
+ * can be selected as.
  */
 export async function handleListKodActItems(
     request: ListKodActItemsRequest,

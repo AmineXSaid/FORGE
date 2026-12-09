@@ -202,7 +202,7 @@ export function registerKodActCommands(
      * Agent" does, and "Use it now" after "Create Agent" makes one.
      */
     const useHermesAgent = async (name: string): Promise<void> => {
-      // The workspace's agents (`.kodact/agents`) are the workspace's to
+      // The workspace's agents (`.kodact/hermes-agents`) are the workspace's to
       // pick; with no folder open there is no Workspace target to write.
       const hasFolder = (vscode.workspace.workspaceFolders?.length ?? 0) > 0;
       await vscode.workspace

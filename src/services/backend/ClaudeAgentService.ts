@@ -1021,7 +1021,7 @@ export class ClaudeAgentService implements IClaudeAgentService {
                         // Opt-in: nothing runs unasked until the user turns it on.
                         enabled: vscode.workspace.getConfiguration('kodact').get<boolean>('autoApproveSafeCommands', true) !== false,
                     })) {
-                        this.logService.info(`[AutoApprove] ${toolName} ran without asking (Edit automatically, nothing risky found)`);
+                        this.logService.info(`[AutoApprove] ${toolName} ran without asking (${currentMode === 'acceptEdits' ? 'Edit automatically, nothing risky found' : 'a read, nothing risky found'})`);
                         return { behavior: 'allow' as const, updatedInput: input };
                     }
 

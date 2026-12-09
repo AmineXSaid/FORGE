@@ -249,7 +249,7 @@ export function kodactBanner(info: BannerInfo): string {
   if ((info.layout ?? 'compact') === 'compact') {
     // Claude Code's box, KodAct's: the crafted mark (16 columns by 8 rows)
     // beside who, on what, where, and the keys to know.
-    const beside = ['', title, runsOn, info.cwd ? paint(shortPath(info.cwd), DIM) : paint('Claude Code, reforged.', DIM), '', keys, '', ''];
+    const beside = ['', title, runsOn, info.cwd ? paint(shortPath(info.cwd), DIM) : paint('From code to impact, with any model.', DIM), '', keys, '', ''];
     if (color) {
       const mark = spriteLines(MARK_SPRITE);
       for (let i = 0; i < mark.length; i++) lines.push(`  ${mark[i]}   ${beside[i] ?? ''}`);
@@ -258,7 +258,7 @@ export function kodactBanner(info: BannerInfo): string {
     }
     lines.push('');
   } else {
-    const text = ['', title, paint('Claude Code, reforged.', DIM), '', runsOn, '', keys, '', ''];
+    const text = ['', title, paint('From code to impact, with any model.', DIM), '', runsOn, '', keys, '', ''];
     if (color) {
       const mark = markLines();
       const height = Math.max(mark.length, text.length);

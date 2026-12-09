@@ -106,6 +106,15 @@ describe('only where it was asked for', () => {
         expect(approves('rm a.py', 'default')).toBe(false);
     });
 
+    it('in Manual and Plan, a command that creates or changes files asks, as an edit does', () => {
+        for (const command of ['touch notes.txt', 'mkdir build', 'cp a.py b.py', 'sed -i s/a/b/ a.py', 'ls && touch x']) {
+            expect(approves(command, 'default'), command).toBe(false);
+            expect(approves(command, 'plan'), command).toBe(false);
+        }
+        expect(approves('touch notes.txt', 'acceptEdits')).toBe(true);
+        expect(approves('sed -n 1,5p a.py', 'default')).toBe(true);
+    });
+
     it('in Edit automatically, moves inside the project run unasked; deletions ask', () => {
         expect(approves('mv helper.py old_helper.py')).toBe(true);
         expect(approves('mv -f src/a.ts src/lib/a.ts')).toBe(true);
@@ -245,6 +254,13 @@ describe('the host answers the CLI itself, in the mode the session is in now', (
         expect(prompt).not.toHaveBeenCalled();
         await ask('mv a.py b.py');
         expect(prompt).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks in Manual for a touch inside the project (the code-server run saw it run unasked)', async () => {
+        const { ask, prompt, log } = await launch('default');
+        await ask(`touch ${CWD}/e2e-perm.txt`);
+        expect(prompt).toHaveBeenCalledTimes(1);
+        expect(log.info.mock.calls.some(([l]: [string]) => l.startsWith('[AutoApprove]'))).toBe(false);
     });
 
     it('follows a mode the CLI reports itself', async () => {

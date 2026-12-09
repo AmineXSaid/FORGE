@@ -33,7 +33,7 @@ import { createDecorator } from '../../di/instantiation';
 import { ILogService } from '../logService';
 import { loadAllProfiles, parseProfileMap, type EndpointProfile, type ProfileError } from './profile';
 import { startRelay, type RunningRelay } from './relay';
-import { nativeRoute } from './native';
+import { nativeRoute, effortLevelsEnvironment } from './native';
 import { clearAuthCache } from './auth';
 import { clearSecureContexts } from './transport';
 import { secretLookupFor, type SecretReader } from './secretStore';
@@ -74,7 +74,11 @@ export function resolveProfile(
  * through, and subagents -- so nothing it does asks the endpoint for a Claude id
  * it does not serve.
  */
-export function relayEnvironment(relay: { baseUrl: string; token: string }, model: string): Record<string, string> {
+export function relayEnvironment(
+  relay: { baseUrl: string; token: string },
+  model: string,
+  capabilities?: { effort: boolean; effortLevels: string[] },
+): Record<string, string> {
   // The names `kodact` reads (crates/kodact-core/src/endpoint.rs): the relay
   // address, its token (sent as a bearer token), and the profile's model.
   // KodAct uses the session's model for subagents and side calls unless a
@@ -83,6 +87,9 @@ export function relayEnvironment(relay: { baseUrl: string; token: string }, mode
     KODACT_BASE_URL: relay.baseUrl,
     KODACT_AUTH_TOKEN: relay.token,
     KODACT_MODEL: model,
+    // The relay turns `output_config.effort` into `reasoning_effort`, but
+    // kodact sends it only for a model whose levels it knows: the profile's.
+    ...(capabilities && effortLevelsEnvironment(capabilities)),
   };
 }
 
@@ -373,7 +380,7 @@ export class EndpointService implements IEndpointService {
       this.activeProfile?.name === profile.name &&
       fingerprintOf(this.activeProfile) === fingerprintOf(profile)
     ) {
-      return relayEnvironment(this.relay, profile.model);
+      return relayEnvironment(this.relay, profile.model, profile.capabilities);
     }
 
     await this.reset();
@@ -395,7 +402,7 @@ export class EndpointService implements IEndpointService {
       this.activeProfile = profile;
       this.report = this.relay.report;
       for (const line of this.report) this.logService.info(`[endpoints] ${line}`);
-      return relayEnvironment(this.relay, profile.model);
+      return relayEnvironment(this.relay, profile.model, profile.capabilities);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       this.logService.error(`[endpoints] could not start the relay for "${profile.name}": ${message}`);

@@ -3,7 +3,7 @@
  *
  * - A **Claude Code agent** (`.claude/agents`) is a subagent the CLI hands
  *   tasks to.
- * - A **Hermes agent** (`.kodact/agents`) is who the whole conversation runs
+ * - A **Hermes agent** (`.kodact/hermes-agents`) is who the whole conversation runs
  *   as: persona, model, memory, and a scope of tools that is enforced.
  *
  * "KodAct: Create Agent" asks which kind first, from every way in. What is under
@@ -49,7 +49,7 @@ function agent(overrides: Partial<Agent> = {}): Agent {
     skills: [],
     mcp: [],
     allMcp: true,
-    file: '/repo/.kodact/agents/reviewer.md',
+    file: '/repo/.kodact/hermes-agents/reviewer.md',
     ...overrides,
   };
 }
@@ -211,8 +211,8 @@ describe('the SDK options a Hermes agent contributes', () => {
 });
 
 describe('where Hermes agents live', () => {
-  it('in the workspace’s .kodact/agents, or kodact.agentsDir', () => {
-    expect(resolveAgentsDir('', '/repo')).toBe(path.join('/repo', '.kodact', 'agents'));
+  it('in the workspace’s .kodact/hermes-agents, or kodact.agentsDir', () => {
+    expect(resolveAgentsDir('', '/repo')).toBe(path.join('/repo', '.kodact', 'hermes-agents'));
     expect(resolveAgentsDir('agents/team', '/repo')).toBe(path.join('/repo', 'agents/team'));
     expect(resolveAgentsDir('/shared/agents', undefined)).toBe('/shared/agents');
   });
@@ -228,7 +228,7 @@ describe('writing a Hermes agent', () => {
     (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: tmp } }];
     const service = new AgentService(log() as any);
     const file = await service.create({ name: 'reviewer', description: 'Reviews changes: bugs first.', tools: ['Read', 'Grep', 'Glob'] });
-    expect(file).toBe(path.join(tmp, '.kodact', 'agents', 'reviewer.md'));
+    expect(file).toBe(path.join(tmp, '.kodact', 'hermes-agents', 'reviewer.md'));
     const [loaded] = loadAgents(path.dirname(file)).agents;
     expect(loaded.name).toBe('reviewer');
     expect(loaded.description).toBe('Reviews changes: bugs first.');
@@ -258,9 +258,9 @@ describe('writing a Hermes agent', () => {
 
 describe('"KodAct: Create Agent" asks which kind', () => {
   const hermesDeps = (overrides: Partial<HermesAgentDeps> = {}): HermesAgentDeps => ({
-    agentsDir: () => path.join(tmp, '.kodact', 'agents'),
+    agentsDir: () => path.join(tmp, '.kodact', 'hermes-agents'),
     existingNames: () => ['taken'],
-    create: vi.fn(async () => path.join(tmp, '.kodact', 'agents', 'reviewer.md')),
+    create: vi.fn(async () => path.join(tmp, '.kodact', 'hermes-agents', 'reviewer.md')),
     use: vi.fn(async () => {}),
     ...overrides,
   });
@@ -270,7 +270,7 @@ describe('"KodAct: Create Agent" asks which kind', () => {
     expect(AGENT_KINDS[0].label).toMatch(/Claude Code agent/);
     expect(AGENT_KINDS[0].description).toBe('.kodact/agents');
     expect(AGENT_KINDS[1].label).toMatch(/Hermes agent/);
-    expect(AGENT_KINDS[1].description).toBe('.kodact/agents');
+    expect(AGENT_KINDS[1].description).toBe('.kodact/hermes-agents');
   });
 
   it('Hermes: name, what it is for, what it may use; then it can be used at once', async () => {
@@ -380,11 +380,14 @@ describe('Settings › Agents lists both kinds', () => {
   }) as any;
 
   it('Claude Code agents and Hermes agents, each marked, the one in use marked active', async () => {
-    fs.mkdirSync(path.join(tmp, '.claude', 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tmp, '.claude', 'agents', 'helper.md'), '---\nname: helper\ndescription: Helps with the work.\n---\n\nBody.\n');
+    // Where "Create Agent" writes each kind: a subagent in `.kodact/agents`,
+    // where kodact reads it, and a Hermes agent in `.kodact/hermes-agents`.
+    // Sharing one folder listed the subagent as a Hermes agent (code-server run, scenario 28).
     fs.mkdirSync(path.join(tmp, '.kodact', 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tmp, '.kodact', 'agents', 'reviewer.md'), hermesAgentMarkdown({ name: 'reviewer', description: 'Reviews changes.', tools: ['Read'] }));
-    fs.writeFileSync(path.join(tmp, '.kodact', 'agents', 'writer.md'), hermesAgentMarkdown({ name: 'writer', description: 'Writes docs.', tools: [] }));
+    fs.writeFileSync(path.join(tmp, '.kodact', 'agents', 'helper.md'), '---\nname: helper\ndescription: Helps with the work.\ntools: Read, Grep, Glob\n---\n\nBody.\n');
+    fs.mkdirSync(path.join(tmp, '.kodact', 'hermes-agents'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.kodact', 'hermes-agents', 'reviewer.md'), hermesAgentMarkdown({ name: 'reviewer', description: 'Reviews changes.', tools: ['Read'] }));
+    fs.writeFileSync(path.join(tmp, '.kodact', 'hermes-agents', 'writer.md'), hermesAgentMarkdown({ name: 'writer', description: 'Writes docs.', tools: [] }));
     vi.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue({
       get: (key: string, fallback?: unknown) => (key === 'activeAgent' ? 'reviewer' : fallback),
       update: () => Promise.resolve(),
@@ -397,7 +400,7 @@ describe('Settings › Agents lists both kinds', () => {
       ['reviewer', 'hermes', 'project', true],
       ['writer', 'hermes', 'project', false],
     ]);
-    expect(out.items[1].path).toBe(path.join(tmp, '.kodact', 'agents', 'reviewer.md'));
+    expect(out.items[1].path).toBe(path.join(tmp, '.kodact', 'hermes-agents', 'reviewer.md'));
   });
 
   it('skills and commands carry no agent type', async () => {

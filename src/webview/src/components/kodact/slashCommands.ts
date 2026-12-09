@@ -24,8 +24,13 @@ export type CliSlashCommand = SlashCommand & { aliases?: string[] };
 
 export const SLASH_COMMAND_ID_PREFIX = 'slash-command-';
 
-/** Official `X55`: rows whose action is not "send the command". */
-const OUT_OF_SCOPE_INVOCATIONS = new Set(['usage', 'context']);
+/**
+ * Official `X55`: rows whose action is not "send the command" (`usage`,
+ * `context`), and the CLI commands KodAct keeps out of its UI (CLAUDE.md
+ * scope: feedback, account and Remote Control). `kodact` lists `feedback`
+ * among its own commands, so the filter is needed, not just defensive.
+ */
+const OUT_OF_SCOPE_INVOCATIONS = new Set(['usage', 'context', 'feedback', 'bug', 'login', 'logout', 'remote-control']);
 
 /** Official `Y55`: the name the command is invoked by. */
 export function slashCommandInvocations(commands: readonly CliSlashCommand[]): Array<{ cmd: CliSlashCommand; invocation: string }> {

@@ -314,7 +314,7 @@ sequenceDiagram
         head: ['', 'Claude Code agent', 'Hermes agent'],
         rows: [
           ['What it is', 'A helper the model delegates to', 'The persona the whole conversation runs as'],
-          ['File', '`.kodact/agents/<name>.md` (or `<KodAct config>/agents/`)', '`.kodact/agents/<name>.md`'],
+          ['File', '`.kodact/agents/<name>.md` (or `<KodAct config>/agents/`)', '`.kodact/hermes-agents/<name>.md`'],
           ['Create', 'Create agent › Claude Code agent', 'Create agent › Hermes agent'],
           ['Use', 'Ask for it by name, or let the model hand off', 'Use it now, or Command Palette › KodAct: Select Agent'],
           ['Takes effect', 'Right away, per task', 'From the next conversation'],

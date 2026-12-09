@@ -23,7 +23,7 @@
  * The scope is fixed for the lifetime of a session, so switching agents starts
  * a new one.
  *
- * Agents are Markdown files with YAML frontmatter, in `.kodact/agents` in the
+ * Agents are Markdown files with YAML frontmatter, in `.kodact/hermes-agents` in the
  * workspace (or wherever `kodact.agentsDir` points). The loader is ported from
  * Genesis unchanged, so existing Hermes agent files work as they are.
  */
@@ -246,7 +246,7 @@ export class AgentService implements IAgentService {
   async create(agent: NewHermesAgent): Promise<string> {
     const dir = this.getWorkspaceAgentsDir();
     if (!dir) {
-      throw new Error('Open a folder first: a Hermes agent lives in the workspace, in .kodact/agents.');
+      throw new Error('Open a folder first: a Hermes agent lives in the workspace, in .kodact/hermes-agents.');
     }
     return this.write(dir, agent.name, hermesAgentMarkdown(agent));
   }

@@ -608,3 +608,49 @@ describe('--replay-user-messages survives the cliArgs gate', () => {
 
 // A signal import is needed for the Session fake's shape in some environments.
 void signal;
+
+describe('a note the CLI adds for the model is not a user message (code-server run, scenario 8)', () => {
+  const sessionContext = {
+    currentSelection: signal(undefined),
+    commandRegistry: { registerAction: () => {} },
+    fileOpener: {},
+    renameTab: () => {},
+  } as any;
+  const user = (uuid: string, text: string, extra: Record<string, unknown> = {}) => ({
+    type: 'user', uuid, parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'text', text }] }, ...extra,
+  });
+
+  it('leaves a synthetic reminder out, so the last user message is still the prompt', async () => {
+    const s = new Session(async () => ({}) as never, sessionContext, {} as any);
+    async function* stream() {
+      yield user('u-prompt', 'write notes.txt :: v1');
+      yield {
+        type: 'user', uuid: 'u-result', parent_tool_use_id: null, isSynthetic: true,
+        message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+      };
+      yield user('u-note', '<system-reminder>\nYou changed `notes.txt` this turn.\n</system-reminder>', { isSynthetic: true });
+    }
+    await (s as any).readMessages(stream());
+    const users = s.messages().filter((m: any) => m.type === 'user');
+    expect(users.map((m: any) => m.uuid)).toEqual(['u-prompt', 'u-result']);
+    expect(JSON.stringify(s.messages())).not.toContain('system-reminder');
+  });
+
+  it('shows a prompt without the note kodact put in front of it', async () => {
+    const s = new Session(async () => ({}) as never, sessionContext, {} as any);
+    async function* stream() {
+      yield {
+        type: 'user', uuid: 'u-1', parent_tool_use_id: null,
+        message: { role: 'user', content: [
+          { type: 'text', text: '<system-reminder>\nThe user switched the permission mode to Accept edits.\n</system-reminder>' },
+          { type: 'text', text: 'baseline' },
+        ] },
+      };
+    }
+    await (s as any).readMessages(stream());
+    const [row] = s.messages() as any[];
+    expect(row.uuid).toBe('u-1');
+    expect(JSON.stringify(row.message.content)).not.toContain('system-reminder');
+    expect(JSON.stringify(row.message.content)).toContain('baseline');
+  });
+});

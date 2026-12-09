@@ -1529,6 +1529,13 @@ export class Session {
       this.rereadAppliedOnResult = true;
     }
 
+    // A note the CLI added for the model (a `<system-reminder>`: the mode
+    // switched, a change went unchecked), marked `isSynthetic`. A conversation
+    // loaded from disk drops these rows (`convertMessage` skips `isMeta`), and
+    // the official never offers one as a prompt (`BL1`); shown live, it took the
+    // place of the user's last message, so "Rewind code to here" rewound to it.
+    if (isSyntheticNote(event)) return;
+
     // 1. 获取当前消息数组（转为可变数组）
     let currentMessages = [...this.messages()] as Message[];
 
@@ -1784,4 +1791,15 @@ export class Session {
       a.selectedText === b.selectedText
     );
   }
+}
+
+/**
+ * A user message the CLI wrote for the model, not the user: `isSynthetic`,
+ * with no tool result in it (a tool result must still reach its tool call).
+ */
+export function isSyntheticNote(event: unknown): boolean {
+  const e = event as { type?: unknown; isSynthetic?: unknown; parent_tool_use_id?: unknown; message?: { content?: unknown } } | null;
+  if (e?.type !== 'user' || e.isSynthetic !== true || e.parent_tool_use_id) return false;
+  const content = e.message?.content;
+  return !(Array.isArray(content) && content.some((b: { type?: unknown } | null) => b?.type === 'tool_result'));
 }

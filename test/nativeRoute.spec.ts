@@ -64,6 +64,14 @@ describe('an OpenAI-compatible profile', () => {
 });
 
 describe('a Messages API profile', () => {
+  it('states the effort levels the profile declares, so kodact sends effort to a model its table lacks', () => {
+    const anth = { wire: 'anthropic', baseUrl: 'https://api.example.com', auth: { kind: 'header', header: 'x-api-key', value: 'ak' } };
+    expect(native({ ...anth, capabilities: { vision: true, effort: true, effortLevels: ['low', 'high', 'turbo'] } }).KODACT_EFFORT_LEVELS).toBe('low,high');
+    // Not declared: blanked, so an older value never lingers.
+    expect(native(anth).KODACT_EFFORT_LEVELS).toBe('');
+    expect(native({ ...anth, capabilities: { vision: true, effort: false, effortLevels: ['low'] } }).KODACT_EFFORT_LEVELS).toBe('');
+  });
+
   it('takes an x-api-key key, and a base ending in /v1 loses it (kodact adds /v1/messages)', () => {
     const env = native({ wire: 'anthropic', baseUrl: 'https://api.example.com/v1', auth: { kind: 'header', header: 'x-api-key', value: 'ak' } });
     expect(env).toMatchObject({ KODACT_BASE_URL: 'https://api.example.com', KODACT_API_KEY: 'ak', KODACT_OPENAI_BASE_URL: '' });

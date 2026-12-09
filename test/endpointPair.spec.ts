@@ -46,6 +46,12 @@ describe('which pair a launch runs on', () => {
       KODACT_MODEL: 'qwen3-coder',
     });
   });
+
+  it('through the relay, states the effort levels of the profile (kodact sends effort only for levels it knows)', () => {
+    const relay = { baseUrl: 'http://127.0.0.1:5555', token: 't' };
+    expect(relayEnvironment(relay, 'qwen3-coder', { effort: true, effortLevels: ['low', 'medium', 'high', 'xhigh'] }).KODACT_EFFORT_LEVELS).toBe('low,medium,high,xhigh');
+    expect(relayEnvironment(relay, 'qwen3-coder', { effort: false, effortLevels: ['low'] })).not.toHaveProperty('KODACT_EFFORT_LEVELS');
+  });
 });
 
 describe('where the selection is written', () => {

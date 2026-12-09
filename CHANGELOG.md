@@ -15,6 +15,41 @@ Forge for VS Code is now **KodAct**, a new extension (`msaid.kodact`): every
   stem, its cube sending a trail of smaller cubes up and away. Drawn by
   `scripts/gen-welcome-art.mjs`, in a dark and a light cut.
 
+### Only KodAct
+
+KodAct needs no other CLI: it ships the `kodact` binary for Windows x64 and
+Linux x64 in the one VSIX, and never runs `claude`.
+
+- At startup the extension checks the binary it will run: the bundled one
+  against the checksum written beside it at build time ("Reinstall KodAct" if
+  it was damaged or replaced), and any one, bundled or set in
+  `kodact.kodactPath`, against the oldest version this extension works with.
+- New skills, agents and slash commands go to `kodact`'s folders: its user
+  config folder, and `.kodact/<kind>` in the project. Output styles go to
+  `.kodact/output-styles`. Items made for Claude Code in `~/.claude` and
+  `.claude` still show in Settings and still load.
+- Worktrees made by `kodact --worktree` (`.kodact/worktrees/<name>`) are
+  recognised in the sessions list.
+- The README, the guide and every error say "the kodact CLI".
+- Hermes agents now live in `.kodact/hermes-agents` (`kodact.agentsDir` still
+  moves them). `.kodact/agents` is where `kodact` reads its subagents, and with
+  both kinds in one folder a subagent was listed, and run, as a Hermes agent.
+- Effort reaches a model through the relay: the profile's `effortLevels` are
+  passed to `kodact` (`KODACT_EFFORT_LEVELS`), which sent no effort for a model
+  outside its own table. The model pill and the effort menu now agree with what
+  is sent.
+- In Manual and Plan, `touch`, `mkdir`, `cp`, `sed -i` and other commands that
+  create or change files ask, as an edit does. With
+  `kodact.autoApproveSafeCommands` on (the default) they ran unasked.
+- The notes `kodact` adds for the model (the mode switched, a change went
+  unchecked) no longer show as your messages, so "Rewind code to here" on your
+  last message rewinds what it changed.
+- While the endpoint is down, the chat says "Endpoint error 502. Retrying 3/10…"
+  instead of "not responding": `kodact` now reports the status and the number of
+  tries, and keeps trying (about 7 minutes) until the endpoint is back or you
+  press Stop.
+- The terminal banner's tagline is KodAct's own.
+
 ### Settings, permission rules and MCP servers on kodact
 
 Effort, Ultracode, output style, the permission-rule menu and MCP servers added

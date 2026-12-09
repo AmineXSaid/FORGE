@@ -140,7 +140,7 @@
         "kodact.agentsDir": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Folder of Hermes agent files. A relative path is resolved against the first workspace folder. Defaults to `.kodact/agents` in the workspace."
+          "markdownDescription": "Folder of Hermes agent files. A relative path is resolved against the first workspace folder. Defaults to `.kodact/hermes-agents` in the workspace (`.kodact/agents` holds the CLI's own subagents)."
         },
         "kodact.agentEndpoints": {
           "type": "object",

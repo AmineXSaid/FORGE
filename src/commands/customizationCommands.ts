@@ -154,7 +154,7 @@ export const AGENT_KINDS: ReadonlyArray<vscode.QuickPickItem & { agentKind: Agen
     {
         agentKind: 'hermes',
         label: '$(person) Hermes agent',
-        description: '.kodact/agents',
+        description: '.kodact/hermes-agents',
         detail: 'Who KodAct runs as for a whole conversation: its own persona, model, memory and tools. You switch to it with KodAct: Select Agent.',
     },
 ];
@@ -240,12 +240,12 @@ export async function createClaudeAgent(): Promise<void> {
  * A Hermes agent (who the conversation runs as): name, what it is for, what it
  * may use -- then its file opens on the persona, with every other key written
  * out as a commented example, and it can be switched to at once. It lives in
- * the workspace (`.kodact/agents`), so there is no "where" to ask.
+ * the workspace (`.kodact/hermes-agents`), so there is no "where" to ask.
  */
 export async function createHermesAgent(deps: HermesAgentDeps): Promise<void> {
     if (!deps.agentsDir()) {
         void vscode.window.showWarningMessage(
-            'KodAct: open a folder first. A Hermes agent lives in the workspace, in .kodact/agents.',
+            'KodAct: open a folder first. A Hermes agent lives in the workspace, in .kodact/hermes-agents.',
         );
         return;
     }

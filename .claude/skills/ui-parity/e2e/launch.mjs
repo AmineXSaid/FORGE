@@ -37,8 +37,8 @@
  *                               (same --root and --cdp; add --stub if it used one)
  *
  * Isolation: the host gets its own user-data and extensions folders, and a
- * HOME/USERPROFILE of its own, so `~/.claude` is a fresh folder the run can
- * inspect. Its environment is rebuilt from nothing but PATH, locale and
+ * HOME/USERPROFILE of its own, so kodact's config and state folders are fresh
+ * ones the run can inspect. Its environment is rebuilt from nothing but PATH, locale and
  * system variables, so no credential of the machine running this script
  * reaches the CLI. The window is titled `kodact-e2e-<run id>`; on Windows it is
  * closed by that exact title and nothing else.
@@ -82,7 +82,10 @@ export function isolatedRoot(root) {
 export function cleanEnvironment(home, base = process.env) {
   const keep = IS_WIN
     ? ['SystemRoot', 'SystemDrive', 'windir', 'ComSpec', 'PATHEXT', 'TEMP', 'TMP', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'OS']
-    : ['LANG', 'LC_ALL', 'TMPDIR', 'USER', 'LOGNAME', 'SHELL', 'TERM', 'DISPLAY'];
+    : ['LANG', 'LC_ALL', 'TMPDIR', 'USER', 'LOGNAME', 'SHELL', 'TERM', 'DISPLAY',
+       // A deliberate sandbox (a root container): the host's bypass gate and
+       // scenario 20 read it, so both must see the same value.
+       'IS_SANDBOX'];
   const env = {};
   for (const key of keep) if (base[key] !== undefined) env[key] = base[key];
   env.PATH = base.PATH ?? base.Path ?? '';

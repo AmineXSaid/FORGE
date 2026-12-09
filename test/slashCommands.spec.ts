@@ -47,6 +47,13 @@ describe('slashCommandRows (official qz0)', () => {
 		expect(ids).toEqual(['slash-command-compact']);
 	});
 
+	it('leaves out the commands kodact lists that KodAct keeps out of its UI', () => {
+		const names = ['feedback', 'bug', 'login', 'logout', 'remote-control', 'btw', 'compact'];
+		const ids = slashCommandRows(names.map(cmd)).map((r) => r.id);
+		expect(ids).toEqual(['slash-command-btw', 'slash-command-compact']);
+		expect(slashCommandSelection('slash-command-feedback', false)).toBeNull();
+	});
+
 	it('rejects malformed entries and non-arrays', () => {
 		expect(slashCommandRows(undefined)).toEqual([]);
 		expect(slashCommandRows('nope' as unknown as CliSlashCommand[])).toEqual([]);

@@ -117,6 +117,25 @@ export interface AutoApproveInput {
 const READ_ONLY_MODES = new Set(['default', 'plan']);
 
 /**
+ * Programs that create or change files without deleting anything. The risk
+ * check grades only damage, so it finds these harmless; they are edits, not
+ * reads, and in Manual and Plan an edit asks. `touch` ran unasked in Manual.
+ */
+const FILE_WRITERS = new Set(['touch', 'mkdir', 'cp', 'ln', 'tee', 'install', 'truncate', 'chmod', 'chown', 'chgrp', 'patch']);
+
+/** The program in `command` that writes files, or undefined. */
+function writesFiles(command: string): string | undefined {
+    for (const segment of splitSegments(command)) {
+        const w = words(segment);
+        const program = w[0] ? basename({ text: w[0] } as Token) : undefined;
+        if (!program) continue;
+        if (FILE_WRITERS.has(program)) return program;
+        if ((program === 'sed' || program === 'perl') && w.slice(1).some((a) => /^-[a-zA-Z]*i/.test(a))) return `${program} -i`;
+    }
+    return undefined;
+}
+
+/**
  * Whether KodAct answers this permission request itself, with allow.
  *
  * Every mode (Manual, Expert, Plan, Edit automatically): a command the risk
@@ -132,7 +151,7 @@ export function autoApprovesCommand(request: AutoApproveInput): boolean {
     if (typeof command !== 'string' || !command.trim()) return false;
     if (edits) return whyItAsks(command, request) === undefined;
     // Manual and Plan: reads only -- nothing that writes, moves or deletes.
-    return assess(command, request).level === RiskLevel.Safe && alwaysAsks(command) === undefined;
+    return assess(command, request).level === RiskLevel.Safe && alwaysAsks(command) === undefined && writesFiles(command) === undefined;
 }
 
 /**

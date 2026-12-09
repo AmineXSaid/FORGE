@@ -152,11 +152,20 @@ export class Message {
    */
   static fromRaw(raw: any): Message | null {
     if (raw.type === 'user' || raw.type === 'assistant') {
-      const rawContent = Array.isArray(raw.message?.content)
+      let rawContent = Array.isArray(raw.message?.content)
         ? raw.message.content
         : raw.message?.content !== undefined
           ? [{ type: 'text', text: String(raw.message.content) }]
           : [];
+
+      // kodact puts its notes for the model (the mode switched, the task list)
+      // in the prompt's own message, as a leading `<system-reminder>` block.
+      // They are not what the user wrote: the bubble shows the rest.
+      if (raw.type === 'user') {
+        const kept = rawContent.filter((b: unknown) => !isReminderBlock(b));
+        if (kept.length === 0 && rawContent.length > 0) return null;
+        rawContent = kept;
+      }
 
       // 解析原始 content
       const contentBlocks = parseMessageContent(rawContent);
@@ -206,6 +215,12 @@ export class Message {
     // stream_event 等不创建消息
     return null;
   }
+}
+
+/** A text block that is one `<system-reminder>` and nothing else. */
+export function isReminderBlock(block: unknown): boolean {
+  const b = block as { type?: unknown; text?: unknown } | null;
+  return b?.type === 'text' && typeof b.text === 'string' && /^\s*<system-reminder>[\s\S]*<\/system-reminder>\s*$/.test(b.text);
 }
 
 /** The CLI's placeholder for an assistant turn with no text (the official `S_1`). */

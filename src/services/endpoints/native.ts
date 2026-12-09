@@ -45,6 +45,7 @@ const ENDPOINT_VARS = [
   'KODACT_GEMINI_BASE_URL',
   'KODACT_GEMINI_API_KEY',
   'KODACT_CUSTOM_HEADERS',
+  'KODACT_EFFORT_LEVELS',
 ] as const;
 
 const PROXY_VARS = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy'];
@@ -162,6 +163,10 @@ export function nativeRoute(
   out.KODACT_CUSTOM_HEADERS = lines.join('\n');
   out.KODACT_MODEL = profile.model;
   if (stated.has('contextWindow') && caps.contextWindow > 0) out.KODACT_CONTEXT_WINDOW = String(Math.floor(caps.contextWindow));
+  // A model kodact's table doesn't know gets `output_config.effort` on the
+  // Messages wire only when its levels are stated (an OpenAI-compatible
+  // endpoint gets `reasoning_effort` for any model).
+  if (profile.wire === 'anthropic' && stated.has('effortLevels')) Object.assign(out, effortLevelsEnvironment(caps));
   // The relay caps every OpenAI-wire reply at the profile's limit (`toOpenAI.ts`), the
   // default included; on the Messages wire only a stated one.
   if ((profile.wire === 'openai' || stated.has('maxOutputTokens')) && caps.maxOutputTokens > 0) {
@@ -172,4 +177,14 @@ export function nativeRoute(
     env: out,
     report: [`kodact reaches ${baseUrl} itself (${profile.wire} wire), with no relay.`],
   };
+}
+
+/**
+ * `KODACT_EFFORT_LEVELS` from a profile's capabilities: the levels `kodact`
+ * may send a model its own table doesn't know. Nothing when the profile says
+ * the endpoint ignores effort.
+ */
+export function effortLevelsEnvironment(caps: { effort: boolean; effortLevels: string[] }): Record<string, string> {
+  const levels = caps.effort ? caps.effortLevels.filter((l) => /^(low|medium|high|xhigh|max)$/.test(l)) : [];
+  return levels.length ? { KODACT_EFFORT_LEVELS: levels.join(',') } : {};
 }

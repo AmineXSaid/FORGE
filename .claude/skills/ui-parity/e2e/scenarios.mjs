@@ -18,13 +18,28 @@ export function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+/**
+ * kodact's config folder in the isolated home, as `kodactConfigDir` resolves it
+ * there (the host's environment has no KODACT_HOME or XDG_* variables).
+ */
+export function kodactConfig(dirs) {
+  return process.platform === 'win32' ? path.join(dirs.home, 'AppData', 'Roaming', 'kodact') : path.join(dirs.home, '.config', 'kodact');
+}
+
+/** kodact's state folder (sessions) in the isolated home, as `kodactStateDir` resolves it there. */
+export function kodactState(dirs) {
+  return process.platform === 'win32' ? path.join(dirs.home, 'AppData', 'Local', 'kodact') : path.join(dirs.home, '.local', 'state', 'kodact');
+}
+
 /** Every session .jsonl the CLI wrote under the isolated home. */
 export function sessionFiles(dirs) {
-  const projects = path.join(dirs.home, '.claude', 'projects');
+  const projects = path.join(kodactState(dirs), 'projects');
   if (!fs.existsSync(projects)) return [];
   const files = [];
   for (const project of fs.readdirSync(projects)) {
     const dir = path.join(projects, project);
+    // kodact keeps an index.json beside the project folders.
+    if (!fs.statSync(dir).isDirectory()) continue;
     for (const name of fs.readdirSync(dir)) if (name.endsWith('.jsonl')) files.push(path.join(dir, name));
   }
   return files.sort((a, b) => fs.statSync(a).mtimeMs - fs.statSync(b).mtimeMs);
@@ -303,16 +318,18 @@ export const SCENARIOS = [
   },
   {
     id: 1,
-    title: 'Install and activate: KodAct never writes ~/.claude/settings.json',
+    title: 'Install and activate: KodAct writes no user settings, and nothing under ~/.claude',
     async run(ctx) {
       const { dirs, evidence } = ctx;
       const chat = await openChat(ctx);
       evidence(`chat opened (webview ${chat.id})`);
-      const settings = path.join(dirs.home, '.claude', 'settings.json');
+      const settings = path.join(kodactConfig(dirs), 'settings.json');
       assert(!fs.existsSync(settings), `${settings} exists after activation`);
-      evidence('~/.claude/settings.json absent after activation');
-      const kodactJson = path.join(dirs.home, '.claude', 'kodact.json');
-      if (fs.existsSync(kodactJson)) evidence(`KodAct's own flag layer present: ~/.claude/kodact.json (${Object.keys(JSON.parse(fs.readFileSync(kodactJson, 'utf8'))).join(', ')})`);
+      evidence(`${path.relative(dirs.home, settings)} absent after activation`);
+      assert(!fs.existsSync(path.join(dirs.home, '.claude')), '~/.claude was created: KodAct only uses its own folders');
+      evidence('~/.claude absent after activation');
+      const kodactJson = path.join(kodactConfig(dirs), 'kodact.json');
+      if (fs.existsSync(kodactJson)) evidence(`KodAct's own flag layer present: ${path.relative(dirs.home, kodactJson)} (${Object.keys(JSON.parse(fs.readFileSync(kodactJson, 'utf8'))).join(', ')})`);
       const notices = await ctx.wb.notifications();
       for (const n of notices) evidence(`notification: ${n.message}`);
     },
@@ -346,8 +363,9 @@ export const SCENARIOS = [
         return all.length > before && all.find((f) => fs.readFileSync(f, 'utf8').includes(prompt));
       }, { label: 'the session .jsonl with the prompt' });
       evidence(`session file: ${path.relative(dirs.home, files)}`);
-      assert(!fs.existsSync(path.join(dirs.home, '.claude', 'settings.json')), '~/.claude/settings.json appeared after the first message');
-      evidence('~/.claude/settings.json still absent after the first turn');
+      assert(!fs.existsSync(path.join(kodactConfig(dirs), 'settings.json')), 'the user settings file appeared after the first message');
+      assert(!fs.existsSync(path.join(dirs.home, '.claude')), '~/.claude appeared after the first message');
+      evidence('no user settings file, and no ~/.claude, after the first turn');
     },
   },
   {
@@ -393,9 +411,9 @@ export const SCENARIOS = [
       const slash = rows.filter((r) => r.label.startsWith('/'));
       assert(slash.length >= 10, `only ${slash.length} slash rows`);
       evidence(`${slash.length} slash commands from the CLI (e.g. ${slash.slice(0, 6).map((r) => r.label).join(' ')})`);
-      const outOfScope = ['/feedback', '/bug', '/btw', '/remote-control', '/login', '/logout'].filter((c) => slash.some((r) => r.label === c));
+      const outOfScope = ['/feedback', '/bug', '/remote-control', '/login', '/logout'].filter((c) => slash.some((r) => r.label === c));
       assert(!outOfScope.length, `out-of-scope rows shown: ${outOfScope.join(', ')}`);
-      evidence('no out-of-scope row (/feedback /bug /btw /remote-control /login /logout)');
+      evidence('no out-of-scope row (/feedback /bug /remote-control /login /logout)');
       // Run /compact on a conversation with a few turns: the CLI summarises
       // through the gateway and writes a compact boundary.
       await wb.key('Escape');
@@ -476,10 +494,10 @@ export const SCENARIOS = [
       // The number, not the middle: option 2's middle is its save-destination link.
       await chat.click('.fg-permission__button .fg-permission__shortcutNum', { index: 1 });
       await waitForReply(chat, 'Done: Bash');
-      const local = path.join(dirs.workspace, '.claude', 'settings.local.json');
+      const local = path.join(dirs.workspace, '.kodact', 'settings.local.json');
       const rules = await waitUntil(() => fs.existsSync(local) && JSON.parse(fs.readFileSync(local, 'utf8')).permissions?.allow, { label: `an allow rule in ${local}` });
       assert(rules.some((r) => r.includes('touch')), `allow rules: ${JSON.stringify(rules)}`);
-      evidence(`.claude/settings.local.json permissions.allow: ${JSON.stringify(rules)}`);
+      evidence(`.kodact/settings.local.json permissions.allow: ${JSON.stringify(rules)}`);
       assert(fs.existsSync(touched), `${touched} was not created`);
       evidence(`the command ran: ${path.basename(touched)} exists`);
 
@@ -528,9 +546,9 @@ export const SCENARIOS = [
 
       // 3. The lowest rung: saved to the official layer, and sent.
       const lowest = (await setEffortAt(ctx, chat, 0)).toLowerCase();
-      const userSettings = path.join(dirs.home, '.claude', 'settings.json');
-      const saved = await waitUntil(() => fs.existsSync(userSettings) && JSON.parse(fs.readFileSync(userSettings, 'utf8')).effortLevel === lowest && lowest, { label: `effortLevel ${lowest} in ~/.claude/settings.json` });
-      evidence(`~/.claude/settings.json effortLevel: "${saved}" (the official userSettings layer)`);
+      const userSettings = path.join(kodactConfig(dirs), 'settings.json');
+      const saved = await waitUntil(() => fs.existsSync(userSettings) && JSON.parse(fs.readFileSync(userSettings, 'utf8')).effortLevel === lowest && lowest, { label: `effortLevel ${lowest} in the kodact user settings` });
+      evidence(`${path.relative(dirs.home, userSettings)} effortLevel: "${saved}" (the userSettings layer)`);
       await turn(chat, `effort ${lowest} ${Date.now()}`);
       assert((await lastEffort()) === lowest, `effort ${lowest} sent reasoning_effort ${await lastEffort()}`);
       evidence(`effort "${lowest}": the gateway got reasoning_effort "${lowest}"`);
@@ -678,12 +696,12 @@ export const SCENARIOS = [
     async run(ctx) {
       const { dirs, evidence } = ctx;
       const chat = await openChat(ctx);
-      const local = path.join(dirs.workspace, '.claude', 'settings.local.json');
+      const local = path.join(dirs.workspace, '.kodact', 'settings.local.json');
       for (const [style, phrase] of [['Explanatory', 'Insight'], ['kodact:Expert', 'master teacher']]) {
         await newSession(chat);
         await pickOutputStyle(ctx, chat, style);
         const saved = await waitUntil(() => fs.existsSync(local) && JSON.parse(fs.readFileSync(local, 'utf8')).outputStyle === style && style, { label: `outputStyle ${style} in settings.local.json` });
-        evidence(`chose ${saved}: .claude/settings.local.json outputStyle = "${saved}"`);
+        evidence(`chose ${saved}: .kodact/settings.local.json outputStyle = "${saved}"`);
         const prompt = `style probe ${style} ${Date.now()}`;
         await turn(chat, prompt);
         const log = await (await fetch(`${ctx.stubUrl}/__log?system=1`)).json();
@@ -702,9 +720,9 @@ export const SCENARIOS = [
       await wb.runCommand('KodAct: Open Settings');
       const settings = await wb.kodact({ test: `document.querySelector('.cursor-settings-pane-content input[placeholder^="e.g. japanese"]')`, label: 'the Settings page' });
       const files = {
-        User: path.join(dirs.home, '.claude', 'settings.json'),
-        Workspace: path.join(dirs.workspace, '.claude', 'settings.json'),
-        Local: path.join(dirs.workspace, '.claude', 'settings.local.json'),
+        User: path.join(kodactConfig(dirs), 'settings.json'),
+        Workspace: path.join(dirs.workspace, '.kodact', 'settings.json'),
+        Local: path.join(dirs.workspace, '.kodact', 'settings.local.json'),
       };
       const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
       const stamp = Date.now();
@@ -781,7 +799,7 @@ export const SCENARIOS = [
       await wb.waitFor(`[...document.querySelectorAll('.tabs-container .tab, .terminal-tabs-entry, .single-terminal-tab')].some(t => /KodAct/.test(t.textContent) || /KodAct/.test(t.getAttribute('aria-label') ?? ''))`, { label: 'a terminal named KodAct', timeoutMs: 20_000 });
       evidence('a terminal named "KodAct" opened');
       const started = await waitUntil(() => cliProcesses(dirs).find((p) => !cliBefore.some((b) => b.pid === p.pid) && !p.args.includes('stream-json')), { label: 'an interactive CLI process', timeoutMs: 30_000 });
-      evidence(`the terminal runs the bundled CLI (pid ${started.pid}${started.baseUrl ? `, ANTHROPIC_BASE_URL ${started.baseUrl}` : ''})`);
+      evidence(`the terminal runs the bundled CLI (pid ${started.pid}${started.baseUrl ? `, endpoint ${started.baseUrl}` : ''})`);
       assert(!started.baseUrl || /127\.0\.0\.1|localhost/.test(started.baseUrl), `the terminal CLI goes to ${started.baseUrl}`);
 
       // What the user sees, in the real terminal (xterm.js): the banner and the
@@ -843,7 +861,8 @@ export const SCENARIOS = [
       await wb.screenshot(path.join(shots, '4-second-launch-top.png'));
       const again = await screen();
       fs.writeFileSync(path.join(shots, 'screen-second.txt'), again);
-      assert(again.includes('Claude Code, reforged.'), 'the KodAct banner is not on screen on the second launch');
+      // kodact's own banner, with its tagline.
+      assert(again.includes('From code to impact'), 'the KodAct banner is not on screen on the second launch');
       assert(!again.includes('Detected a custom API key'), 'the second launch asked about an API key');
       evidence(`terminal: no API-key question, no unknown-model notice, the KodAct status line up (${(text.split('\n').find((l) => l.includes('▛◆ KodAct')) ?? '').trim()}); screenshots in report/terminal/`);
       await wb.runCommand('View: Toggle Maximized Panel').catch(() => {});
@@ -888,23 +907,33 @@ export const SCENARIOS = [
       const chat = await openChat(ctx);
       const control = (body) => fetch(`${ctx.stubUrl}/__control`, { method: 'POST', body: JSON.stringify(body) });
 
-      // (a) The gateway resets every connection.
+      // (a) The gateway resets every connection. kodact waits an outage out
+      // (5 s doubling to 60 s, 10 tries, Stop ends the wait) instead of
+      // ending the turn on the first errors, so the check is that the chat
+      // says so while it waits, and that the same turn answers once the
+      // gateway is back.
       await newSession(chat);
       await control({ down: true });
       const started = Date.now();
+      const prompt = `while down ${Date.now()}`;
       try {
-        await chat.send(`while down ${Date.now()}`);
+        await chat.send(prompt);
         const shown = await chat.waitFor(
-          `(() => { const t = document.querySelector('.fg-chat__messagesContainer')?.innerText ?? ''; const b = document.querySelector('.fg-chat__errorBanner')?.innerText ?? ''; const m = /(error|failed|unable|connect|refused|reset)[^\\n]{0,160}/i.exec(b + '\\n' + t); return !document.querySelector('.fg-footer__stopIcon') && m && m[0]; })()`,
-          { label: 'an error shown and the turn over', timeoutMs: 300_000 },
+          `(() => { const t = document.querySelector('.fg-chat__messagesContainer')?.innerText ?? ''; const m = /Endpoint (?:error \\d+|not responding)\\. Retrying[^\\n]{0,40}/.exec(t); return m && m[0]; })()`,
+          { label: 'the retry notice', timeoutMs: 60_000 },
         );
-        evidence(`gateway down: after ${Math.round((Date.now() - started) / 1000)}s the chat shows "${shown.slice(0, 120)}" and the turn is over`);
+        evidence(`gateway down: after ${Math.round((Date.now() - started) / 1000)}s the chat shows "${shown}"`);
+        const prompts = await chat.evaluate(`return [...document.querySelectorAll('.fg-chat__messagesContainer .fg-chat__userMessage')].filter(e => e.innerText.includes(${JSON.stringify(prompt)})).length`);
+        assert(prompts <= 1, `the prompt is shown ${prompts} times`);
       } finally {
         await control({ down: false });
       }
+      // The stub echoes the prompt after a colon ("Stub reply N: <prompt>").
+      await waitForReply(chat, `: ${prompt}`, { timeoutMs: 150_000 });
+      evidence(`gateway back: the same turn answered "${prompt}" after ${Math.round((Date.now() - started) / 1000)}s, with no message sent again`);
       const back = `after recovery ${Date.now()}`;
       await turn(chat, back);
-      evidence('gateway back: the next message is answered in the same conversation');
+      evidence('the next message is answered in the same conversation');
 
       // (b) The CLI binary is gone (a damaged install).
       const binary = cliBinary(dirs);
@@ -1065,7 +1094,7 @@ export const SCENARIOS = [
       // Before the new conversation: it launches its CLI straight away.
       const cliBefore = new Set(cliProcesses(dirs).map((p) => p.pid));
       await newSession(chat);
-      const local = path.join(dirs.workspace, '.claude', 'settings.local.json');
+      const local = path.join(dirs.workspace, '.kodact', 'settings.local.json');
       const localBefore = fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '';
       const systemOf = async (prompt) => (await (await fetch(`${ctx.stubUrl}/__log?system=1`)).json()).findLast((e) => e.lastUser.includes(prompt))?.system ?? '';
       // A plain turn first: Expert then comes on mid-conversation, the case
@@ -1083,7 +1112,7 @@ export const SCENARIOS = [
       await turn(chat, first);
       assert((await systemOf(first)).includes('# Output Style: kodact:Expert'), 'the Expert style did not reach the model');
       evidence('turned on after a plain turn: the next request carries "# Output Style: kodact:Expert" and its text');
-      assert((fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '') === localBefore, 'Expert wrote .claude/settings.local.json');
+      assert((fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : '') === localBefore, 'Expert wrote .kodact/settings.local.json');
       evidence('no settings file changed: the style is in the session flag layer only');
 
       // A relaunch: the CLI process ends, the next message starts a new one.
@@ -1181,15 +1210,15 @@ export const SCENARIOS = [
       // What a VSIX packaged on Windows installs as: no execute bit anywhere.
       for (const file of [binary, rg]) fs.chmodSync(file, 0o644);
       const mode = (file) => (fs.statSync(file).mode & 0o777).toString(8);
-      evidence(`stripped: claude ${mode(binary)}, rg ${mode(rg)}`);
+      evidence(`stripped: kodact ${mode(binary)}, rg ${mode(rg)}`);
       // A fresh extension host, which has not checked either file yet.
       await host.reload();
       await wb.ready();
       const chat = await openChat(ctx);
       await newSession(chat);
       await turn(chat, `no execute bit ${Date.now()}`);
-      assert((fs.statSync(binary).mode & 0o111) === 0o111, `claude is ${mode(binary)} after a turn`);
-      evidence(`a turn was answered, and claude is ${mode(binary)} again`);
+      assert((fs.statSync(binary).mode & 0o111) === 0o111, `kodact is ${mode(binary)} after a turn`);
+      evidence(`a turn was answered, and kodact is ${mode(binary)} again`);
       // `@` file search runs the bundled ripgrep.
       await chat.compose('@readm');
       const found = await chat.waitFor(`[...document.querySelectorAll('.dropdown-menu-item')].some(e => /readme\\.txt/.test(e.textContent)) && 'readme.txt'`, { label: 'readme.txt in the @ list', timeoutMs: 20_000 });
@@ -1398,8 +1427,8 @@ export const SCENARIOS = [
       const setOption = (on) => {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const settings = readJson(file);
-        if (on) settings['kodact.autoApproveSafeCommands'] = true;
-        else delete settings['kodact.autoApproveSafeCommands'];
+        // On by default (package.json): "off" must be written, not left out.
+        settings['kodact.autoApproveSafeCommands'] = on;
         fs.writeFileSync(file, JSON.stringify(settings, null, 2));
       };
       const kodactLog = () => {
@@ -1669,10 +1698,10 @@ export const SCENARIOS = [
         await pick('Read-only');
         await waitTitle('Create Claude Code agent (4/4)');
         await pick('This project');
-        const claudeFile = path.join(dirs.workspace, '.claude', 'agents', `${claudeName}.md`);
+        const claudeFile = path.join(dirs.workspace, '.kodact', 'agents', `${claudeName}.md`);
         await waitUntil(() => fs.existsSync(claudeFile), { label: 'the Claude Code agent file' });
         assert(/^tools: Read, Grep, Glob$/m.test(fs.readFileSync(claudeFile, 'utf8')), 'the Claude Code agent lacks its read-only tools line');
-        evidence(`Claude Code agent: .claude/agents/${claudeName}.md written, "tools: Read, Grep, Glob"`);
+        evidence(`Claude Code agent: .kodact/agents/${claudeName}.md written, "tools: Read, Grep, Glob"`);
         await wb.clearNotifications();
 
         // A Hermes agent: name, what it is for, what it may use -- then "Use it now".
@@ -1683,10 +1712,10 @@ export const SCENARIOS = [
         await answer('Create Hermes agent (2/3)', 'Reviews changes and never edits files.');
         await waitTitle('Create Hermes agent (3/3)');
         await pick('Read-only');
-        const hermesFile = path.join(dirs.workspace, '.kodact', 'agents', `${hermesName}.md`);
+        const hermesFile = path.join(dirs.workspace, '.kodact', 'hermes-agents', `${hermesName}.md`);
         await waitUntil(() => fs.existsSync(hermesFile), { label: 'the Hermes agent file' });
         assert(/^tools: \[Read, Grep, Glob\]$/m.test(fs.readFileSync(hermesFile, 'utf8')), 'the Hermes agent lacks its read-only tools line');
-        evidence(`Hermes agent: .kodact/agents/${hermesName}.md written, "tools: [Read, Grep, Glob]"`);
+        evidence(`Hermes agent: .kodact/hermes-agents/${hermesName}.md written, "tools: [Read, Grep, Glob]"`);
         await waitUntil(async () => (await wb.notifications()).some((n) => n.buttons.includes('Use it now')), { label: 'the "Use it now" notification' });
         await clickWorkbench(wb, '.notification-list-item-buttons-container .monaco-button', 'Use it now');
         await waitUntil(() => fs.existsSync(settingsFile) && readJson(settingsFile)['kodact.activeAgent'] === hermesName, { label: 'kodact.activeAgent in the workspace settings' });
@@ -2442,9 +2471,12 @@ export function cliProcesses(dirs) {
   for (const pid of fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
     try {
       const args = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').filter(Boolean);
-      if (!args[0]?.startsWith(dirs.extensions) || !args[0].endsWith('/claude')) continue;
+      if (!args[0]?.startsWith(dirs.extensions) || !args[0].endsWith('/kodact')) continue;
       const env = fs.readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0');
-      const baseUrl = env.find((e) => e.startsWith('ANTHROPIC_BASE_URL='))?.slice('ANTHROPIC_BASE_URL='.length);
+      // The endpoint kodact was given: Anthropic wire, else OpenAI wire (an empty one is unset).
+      const baseUrl = ['KODACT_BASE_URL=', 'KODACT_OPENAI_BASE_URL=']
+        .map((k) => env.find((e) => e.startsWith(k))?.slice(k.length))
+        .find((v) => v);
       found.push({ pid: Number(pid), args: args.join(' '), baseUrl });
     } catch {
       /* gone */
@@ -2460,7 +2492,7 @@ export function cliProcesses(dirs) {
  */
 export function cliBinary(dirs) {
   const ext = fs.readdirSync(dirs.extensions).find((d) => d.startsWith('msaid.kodact-'));
-  const name = process.platform === 'win32' ? 'claude.exe' : 'claude';
+  const name = process.platform === 'win32' ? 'kodact.exe' : 'kodact';
   const universal = path.join(dirs.extensions, ext, 'resources', 'native-binaries', `${process.platform}-${process.arch}`, name);
   if (fs.existsSync(universal)) return universal;
   return path.join(dirs.extensions, ext, 'resources', 'native-binary', name);

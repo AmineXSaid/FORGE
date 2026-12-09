@@ -1518,8 +1518,8 @@ export type KodActItemKind = "skills" | "agents" | "commands";
 
 /**
  * KodAct's two kinds of agent: a Claude Code agent (a subagent in
- * `.claude/agents` the CLI hands tasks to) and a Hermes agent (who the whole
- * conversation runs as, in `.kodact/agents`).
+ * `.kodact/agents` the CLI hands tasks to) and a Hermes agent (who the whole
+ * conversation runs as, in `.kodact/hermes-agents`).
  */
 export type KodActAgentType = "claude-code" | "hermes";
 

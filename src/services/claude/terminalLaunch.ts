@@ -253,7 +253,7 @@ export function quoteArgument(platform: string, value: string, shell: WindowsShe
 
 /**
  * The command sent to the shell to start the CLI, with the binary and the
- * settings file named by environment variable (`KODACT_CLAUDE`,
+ * settings file named by environment variable (`KODACT_CLI`,
  * `KODACT_SETTINGS`, set on the terminal) rather than spelled out.
  *
  * The shell echoes what it is sent, and KodAct's binary lives deep in the
@@ -263,7 +263,7 @@ export function quoteArgument(platform: string, value: string, shell: WindowsShe
  * no quoting. POSIX shells start with `command`, which also keeps the line
  * from opening with a quote (`shouldDisposeAfterExecution`).
  */
-export const LAUNCH_ENV = { cli: 'KODACT_CLAUDE', settings: 'KODACT_SETTINGS' } as const;
+export const LAUNCH_ENV = { cli: 'KODACT_CLI', settings: 'KODACT_SETTINGS' } as const;
 
 export function launchCommand(platform: string, shell: WindowsShellKind): string {
   if (platform === 'win32' && shell === 'powershell') return `& $env:${LAUNCH_ENV.cli} --settings $env:${LAUNCH_ENV.settings}`;
@@ -289,7 +289,7 @@ export function shouldDisposeAfterExecution(
   exitCode: number | undefined
 ): boolean {
   if (exitCode !== 0) return false;
-  if (commandLine.startsWith('claude ')) return true;
+  if (commandLine.startsWith('claude ') || commandLine.startsWith('kodact ')) return true;
   if (commandLine !== expected) return false;
   return !expected.startsWith('"');
 }

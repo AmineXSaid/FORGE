@@ -24,7 +24,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { startRelay } from '../src/services/endpoints/relay';
 import { parseProfile } from '../src/services/endpoints/profile';
 import { relayEnvironment } from '../src/services/endpoints/endpointService';
-import { kodactBinaryName } from '../src/services/claude/cliLaunch';
+import { kodactBinaryName, withEntrypoint } from '../src/services/claude/cliLaunch';
+import { ClaudeSessionService } from '../src/services/claude/ClaudeSessionService';
+import { runDoctor } from '../src/services/claude/doctor';
+import { launchCommand } from '../src/services/claude/terminalLaunch';
 import { readClaudeSettings, toClaudeSettingsSnapshot } from '../src/services/claude/claudeSettings';
 import { readPermissionRules, runPermissionRuleEdit } from '../src/services/claude/permissionRules';
 import { execFileSync } from 'node:child_process';
@@ -279,4 +282,101 @@ suite('the kodact backend under the Agent SDK', () => {
       'task-budget', // Options.taskBudget, never set
     ]);
   }, 120_000);
+
+  /**
+   * Phase 3: history. A real session with a sub-agent, then everything the
+   * sessions dropdown, the Agent map, "Fork" and "Open in Terminal" do with it,
+   * through the extension's own services against the real CLI.
+   */
+  it('lists, reads, renames, forks, resumes and opens a session in a terminal; the doctor sees the same CLI', async () => {
+    const { dir, requests, env: base } = await setup((n, body) => {
+      if (n === 0) return { call: { name: 'Task', args: { description: 'survey', prompt: 'Survey the project.' } } };
+      if (n === 1) return { text: 'AGENT-SURVEY-DONE' };
+      if (JSON.stringify(body.messages).includes('second question')) return { text: 'second answer' };
+      return { text: 'first answer' };
+    });
+    const env = withEntrypoint(base);
+    const { query } = await import('@anthropic-ai/claude-agent-sdk');
+    const turn = async (prompt: string, resume?: string) => {
+      const out: any[] = [];
+      for await (const m of query({
+        prompt,
+        options: {
+          cwd: dir, pathToClaudeCodeExecutable: CLI, model: 'small', maxTurns: 6, env,
+          settingSources: ['user', 'project', 'local'], permissionMode: 'bypassPermissions',
+          ...(resume && { resume }),
+        },
+      })) out.push(m);
+      return out;
+    };
+    const first = await turn('first question');
+    const sid = first.find((m) => m.type === 'result')?.session_id as string;
+    expect(sid).toMatch(/^[0-9a-f-]{36}$/);
+
+    // Resume through the SDK: the model sees the first exchange.
+    await turn('second question', sid);
+    const resumed = JSON.stringify(requests[requests.length - 1].messages);
+    expect(resumed).toContain('first question');
+    expect(resumed).toContain('second question');
+
+    const sessions = new ClaudeSessionService(
+      { info: () => {}, warn: () => {}, error: () => {} } as any,
+      { getClaudeBinary: async () => ({ pathToClaudeCodeExecutable: CLI!, executableArgs: [], env }) },
+    );
+    // History: one session, under its first prompt.
+    const listed = await sessions.listSessions(dir);
+    expect(listed.map((s) => [s.id, s.summary])).toEqual([[sid, 'first question']]);
+
+    // The chat view's rows, in order, both turns.
+    const rows = await sessions.getSession(sid, dir);
+    const textOf = (c: any) => (typeof c === 'string' ? c : c.filter((b: any) => b.type === 'text').map((b: any) => b.text).join(''));
+    const said = rows.filter((m: any) => m.type === 'user').map((m: any) => textOf(m.message.content)).filter(Boolean);
+    expect(said).toEqual(['first question', 'second question']);
+
+    // Every row the IDE wrote carries its entrypoint.
+    const file = path.join(dir, '.kodact', 'state', 'projects');
+    const transcript = fs.readdirSync(file).map((d) => path.join(file, d, `${sid}.jsonl`)).find((f) => fs.existsSync(f))!;
+    const chained = fs.readFileSync(transcript, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.uuid);
+    expect(chained.every((r) => r.entrypoint === 'kodact-vscode')).toBe(true);
+
+    // Rename shows in the list.
+    expect(await sessions.renameSession(sid, 'Survey work', dir)).toBe(false);
+    expect((await sessions.listSessions(dir)).find((s) => s.id === sid)?.summary).toBe('Survey work');
+
+    // The Agent map's transcript: the sub-agent's own conversation.
+    const agentsDir = path.join(dir, '.kodact', 'state', 'projects', 'agents', sid);
+    const agentFile = fs.readdirSync(agentsDir, { recursive: true }).map(String).find((f) => f.endsWith('.jsonl'))!;
+    const agentId = path.basename(agentFile, '.jsonl');
+    const agent = (await sessions.getSubagentMessages(sid, agentId, dir)) as any[];
+    expect(JSON.stringify(agent)).toContain('AGENT-SURVEY-DONE');
+
+    // Fork from the first answer: the copy stops there.
+    const firstAnswer = rows.find((m: any) => m.type === 'assistant' && JSON.stringify(m.message.content).includes('first answer'));
+    const forked = await sessions.forkSession({ forkedFromSession: sid, upToMessageId: firstAnswer.uuid, title: 'Branch' }, dir);
+    const branch = await sessions.getSession(forked, dir);
+    expect(JSON.stringify(branch)).toContain('first answer');
+    expect(JSON.stringify(branch)).not.toContain('second question');
+
+    // "Open in Terminal": the command line the terminal runs, with its variables, resumes the session.
+    const flagFile = path.join(dir, '.kodact', 'kodact.json');
+    fs.writeFileSync(flagFile, '{}');
+    const line = `${launchCommand('linux', 'unknown')} --resume ${sid} -p 'third question'`;
+    // Async: the gateway answering the CLI runs in this process.
+    const { promisify } = await import('node:util');
+    const { execFile } = await import('node:child_process');
+    const { stdout: out } = await promisify(execFile)('/bin/sh', ['-c', `${line} < /dev/null`], {
+      cwd: dir, encoding: 'utf8', env: { ...env, KODACT_CLI: CLI!, KODACT_SETTINGS: flagFile }, timeout: 60_000,
+    });
+    // The gateway's reply when the history holds the earlier turns.
+    expect(out).toContain('second answer');
+    const third = JSON.stringify(requests[requests.length - 1].messages);
+    expect(third).toContain('first question');
+    expect(third).toContain('third question');
+
+    // The doctor runs the same binary with the same environment.
+    const health = await runDoctor({ pathToClaudeCodeExecutable: CLI!, executableArgs: [], env });
+    expect(health.error).toBeUndefined();
+    expect(health.checks?.find((c) => c.name === 'endpoint')?.detail).toContain('127.0.0.1');
+    expect(health.checks?.find((c) => c.name === 'credentials')?.status).toBe('ok');
+  }, 180_000);
 });

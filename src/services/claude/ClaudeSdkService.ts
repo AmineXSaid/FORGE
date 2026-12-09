@@ -140,7 +140,7 @@ export interface IClaudeSdkService {
     interrupt(query: Query): Promise<void>;
 
     /**
-     * 运行 `claude doctor`，报告 CLI 版本与健康状况
+     * `kodact doctor --json` with the session's binary and environment: version, endpoint, key, MCP
      */
     checkCliHealth(): Promise<DoctorResult>;
 
@@ -736,10 +736,7 @@ export class ClaudeSdkService implements IClaudeSdkService {
         this.logService.info('🚀 Calling the Claude Agent SDK');
         this.logService.info('----------------------------------------');
 
-        // 设置入口点环境变量
-        process.env.CLAUDE_CODE_ENTRYPOINT = 'claude-vscode';
         this.logService.info(`🔧 Environment:`);
-        this.logService.info(`  - CLAUDE_CODE_ENTRYPOINT: ${process.env.CLAUDE_CODE_ENTRYPOINT}`);
         const customEnvVars = await this.configService.getEnvironmentVariables();
         for (const [key, value] of Object.entries(customEnvVars)) {
             // Redacted like the env dump above: a custom variable is where people
@@ -989,19 +986,19 @@ export class ClaudeSdkService implements IClaudeSdkService {
      * 收到一个不透明的 spawn 错误。此检查仅供参考，绝不阻塞激活。
      */
     async checkCliHealth(): Promise<DoctorResult> {
-        let cliPath: string;
+        let binary: ClaudeBinary;
         try {
-            cliPath = await this.getClaudeExecutablePath();
+            binary = await this.getClaudeBinary();
         } catch (error) {
             // No bundled binary (resources/native-binaries is filled by the build):
             // report it like any other doctor failure instead of throwing.
             const message = error instanceof Error ? error.message : String(error);
-            this.logService.warn(`🩺 claude doctor could not run: ${message}`);
+            this.logService.warn(`🩺 kodact doctor could not run: ${message}`);
             return { ok: false, output: '', error: message };
         }
-        this.logService.info(`🩺 claude doctor: ${cliPath}`);
+        this.logService.info(`🩺 kodact doctor: ${binary.pathToClaudeCodeExecutable}`);
 
-        const result = await runDoctor(cliPath);
+        const result = await runDoctor(binary);
         if (result.error) {
             this.logService.warn(`  doctor could not run: ${result.error}`);
             return result;

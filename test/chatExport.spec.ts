@@ -18,6 +18,7 @@ import {
 } from '../src/services/claude/chatExport';
 import { handleExportConversation, handleImportConversation } from '../src/services/claude/handlers/handlers';
 import { ClaudeSessionService, getProjectHistoryDir } from '../src/services/claude/ClaudeSessionService';
+import { KODACT_CLI, cliSdkService } from './kodactCli';
 
 const SID = '11111111-1111-4111-8111-111111111111';
 const U1 = '22222222-2222-4222-8222-222222222222';
@@ -39,6 +40,8 @@ describe('the export format', () => {
     const rows = parseTranscript(text);
     expect(rows).toHaveLength(3);
     expect(transcriptTitle(rows)).toBe('Parser');
+    // KodAct's title row wins over an older one, as the latest title does.
+    expect(transcriptTitle([...rows, { type: 'title', title: 'Lexer', sessionId: SID }])).toBe('Lexer');
   });
 
   it('names the file after the title, safely', () => {
@@ -62,7 +65,9 @@ describe('re-keying an import for this workspace', () => {
     const rows = rekeyTranscript(doc, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '/new', () => `bbbbbbbb-bbbb-4bbb-8bbb-00000000000${n++}`);
     expect(rows[0]).toMatchObject({ sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', cwd: '/new', uuid: 'bbbbbbbb-bbbb-4bbb-8bbb-000000000000', parentUuid: null });
     expect(rows[1]).toMatchObject({ uuid: 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001', parentUuid: 'bbbbbbbb-bbbb-4bbb-8bbb-000000000000' });
-    expect(rows[2]).toEqual({ type: 'custom-title', customTitle: 'Fix the parser bug (imported)', sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+    // KodAct's own title row, the one `kodact sessions rename` appends.
+    expect(rows[2]).toMatchObject({ type: 'title', title: 'Fix the parser bug (imported)', sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+    expect(Date.parse(rows[2]!.timestamp as string)).not.toBeNaN();
     // The export is not changed.
     expect(doc.transcript[0]).toMatchObject({ sessionId: SID, uuid: U1 });
   });
@@ -80,11 +85,11 @@ describe('the handlers', () => {
   beforeEach(() => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-claude-'));
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-work-'));
-    process.env.CLAUDE_CONFIG_DIR = home;
+    process.env.KODACT_HOME = home;
     (vscode.window as any).showInformationMessage = vi.fn(async () => undefined);
   });
   afterEach(() => {
-    delete process.env.CLAUDE_CONFIG_DIR;
+    delete process.env.KODACT_HOME;
     (vscode.window as any).showSaveDialog = saved.save;
     (vscode.window as any).showOpenDialog = saved.open;
     (vscode.window as any).showInformationMessage = saved.info;
@@ -112,7 +117,8 @@ describe('the handlers', () => {
     expect(imported.title).toBe('Fix the parser bug (imported)');
   });
 
-  it('an imported chat loads with every message, in order, as the chat view shows it', async () => {
+  // Read back through the real CLI (`kodact sessions show` / `list`), as the chat view reads it.
+  it.skipIf(!KODACT_CLI)('an imported chat loads with every message, in order, as the chat view shows it', async () => {
     // A longer conversation, with timestamps and a tool call, as the CLI writes it.
     const t = (s: number) => new Date(Date.UTC(2026, 9, 3, 12, 0, s)).toISOString();
     const ids = Array.from({ length: 6 }, (_, i) => `44444444-4444-4444-8444-44444444444${i}`);
@@ -129,7 +135,7 @@ describe('the handlers', () => {
     (vscode.window as any).showOpenDialog = vi.fn(async () => [{ fsPath: file }]);
     const { sessionId } = await handleImportConversation({ type: 'import_conversation' }, context());
 
-    const sessions = new ClaudeSessionService({ info: () => {}, warn: () => {}, error: () => {} } as any);
+    const sessions = new ClaudeSessionService({ info: () => {}, warn: () => {}, error: () => {} } as any, cliSdkService());
     const loaded = await sessions.getSession(sessionId!, work);
     expect(loaded).toHaveLength(6);
     const text = (m: any) => typeof m.message.content === 'string' ? m.message.content : m.message.content.map((b: any) => b.text ?? b.name ?? b.content).join('');

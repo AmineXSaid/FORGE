@@ -1,76 +1,100 @@
 /**
- * `claude doctor` health probe.
+ * The CLI's health check: `kodact doctor --json`.
  *
- * KodAct drives the real CLI, and CLI flags drift between versions -- a flag that
- * works today can vanish or change shape in the next release, and the failure
- * shows up as an opaque spawn error mid-conversation. Running the CLI's own
- * doctor at activation surfaces the version and any environment problems up
- * front, in the output channel, where they are actually diagnosable.
+ * Run at activation and from "KodAct: Check CLI health", with the binary and
+ * the environment a session runs with (`getClaudeBinary()`), so it checks the
+ * endpoint, the key and the MCP servers the session will actually use -- not
+ * the extension host's own environment. The answer is
+ * `{version, entrypoint, ok, checks: [{name, status: ok|note|fail, detail}]}`;
+ * each check becomes one line in the output channel.
  *
  * This is advisory only: it never blocks activation and never throws.
  */
-import { execFile } from 'node:child_process';
+import { execFile as nodeExecFile } from 'node:child_process';
+import { claudeCommand, type ClaudeBinary } from './permissionRules';
+
+export interface DoctorCheck {
+  name: string;
+  status: 'ok' | 'note' | 'fail';
+  detail: string;
+}
 
 export interface DoctorResult {
   ok: boolean;
   version?: string;
+  checks?: DoctorCheck[];
   output: string;
   error?: string;
 }
 
 const TIMEOUT_MS = 15_000;
 
-function run(cliPath: string, args: string[]): Promise<{ code: number; out: string }> {
-  // The SDK resolves either a native `claude` binary or the bundled cli.js.
-  // A .js entry has to go through node; a native binary must not.
-  const isScript = /\.[cm]?js$/i.test(cliPath);
-  const file = isScript ? process.execPath : cliPath;
-  const argv = isScript ? [cliPath, ...args] : args;
+export type DoctorExec = (
+  command: string,
+  args: string[],
+  options: { env: Record<string, string | undefined>; timeout: number; windowsHide: boolean; maxBuffer: number },
+  callback: (error: (Error & { code?: unknown }) | null, stdout: unknown, stderr: unknown) => void,
+) => unknown;
 
-  return new Promise((resolve) => {
-    execFile(
-      file,
-      argv,
-      { timeout: TIMEOUT_MS, windowsHide: true, maxBuffer: 1024 * 1024 },
-      (err, stdout, stderr) => {
-        const out = `${stdout ?? ''}${stderr ?? ''}`.trim();
-        const code = err && typeof (err as NodeJS.ErrnoException).code === 'number'
-          ? Number((err as NodeJS.ErrnoException).code)
-          : err
-            ? 1
-            : 0;
-        resolve({ code, out });
-      },
-    );
-  });
+/** The doctor's answer, checked field by field; `undefined` when it is not one. */
+export function parseDoctor(stdout: string): { version: string; ok: boolean; checks: DoctorCheck[] } | undefined {
+  let v: unknown;
+  try {
+    v = JSON.parse(stdout);
+  } catch {
+    return undefined;
+  }
+  const d = v as { version?: unknown; ok?: unknown; checks?: unknown };
+  if (!d || typeof d.version !== 'string' || typeof d.ok !== 'boolean' || !Array.isArray(d.checks)) return undefined;
+  const checks = d.checks.flatMap((c: { name?: unknown; status?: unknown; detail?: unknown }) =>
+    typeof c?.name === 'string' && (c.status === 'ok' || c.status === 'note' || c.status === 'fail')
+      ? [{ name: c.name, status: c.status, detail: typeof c.detail === 'string' ? c.detail : '' } as DoctorCheck]
+      : [],
+  );
+  return { version: d.version, ok: d.ok, checks };
 }
 
-/**
- * Probe the CLI that KodAct will spawn.
- *
- * @param cliPath path to the `claude` executable or cli.js the SDK will run
- */
-export async function runDoctor(cliPath: string): Promise<DoctorResult> {
+/** One line per check, as `kodact doctor` prints them. */
+export function formatDoctor(version: string, checks: readonly DoctorCheck[]): string {
+  const mark = { ok: 'ok  ', note: 'note', fail: 'FAIL' } as const;
+  return [`KodAct ${version}`, ...checks.map((c) => `${mark[c.status]} ${c.name.padEnd(12)} ${c.detail}`)].join('\n');
+}
+
+/** Run `kodact doctor --json` with the session's binary and environment. */
+export async function runDoctor(
+  binary: ClaudeBinary,
+  exec: DoctorExec = nodeExecFile as unknown as DoctorExec,
+): Promise<DoctorResult> {
   try {
-    const version = await run(cliPath, ['--version']);
-    const doctor = await run(cliPath, ['doctor']);
-
-    const versionLine = version.out.split('\n').find((l) => l.trim()) ?? undefined;
-    const output = [
-      versionLine ? `version: ${versionLine.trim()}` : 'version: (no output)',
-      doctor.out || '(doctor produced no output)',
-    ].join('\n');
-
-    return {
-      ok: version.code === 0,
-      version: versionLine?.trim(),
-      output,
-    };
+    const { command, args } = claudeCommand(binary, ['doctor', '--json']);
+    const { stdout, stderr, spawnError } = await new Promise<{ stdout: string; stderr: string; spawnError?: Error }>(
+      (resolve) => {
+        exec(
+          command,
+          args,
+          { env: { ...process.env, ...binary.env }, timeout: TIMEOUT_MS, windowsHide: true, maxBuffer: 1024 * 1024 },
+          (err, out, errOut) =>
+            resolve({
+              stdout: typeof out === 'string' ? out : String(out ?? ''),
+              stderr: typeof errOut === 'string' ? errOut : String(errOut ?? ''),
+              // A failed check exits non-zero with its JSON on stdout; only a
+              // failure to start is an error here.
+              ...(err && typeof err.code !== 'number' && { spawnError: err }),
+            }),
+        );
+      },
+    );
+    if (spawnError) throw spawnError;
+    const parsed = parseDoctor(stdout);
+    if (!parsed) {
+      return {
+        ok: false,
+        output: `${stdout}${stderr}`.trim(),
+        error: 'kodact doctor did not answer with JSON: this kodact is older than the extension; update it.',
+      };
+    }
+    return { ok: parsed.ok, version: parsed.version, checks: parsed.checks, output: formatDoctor(parsed.version, parsed.checks) };
   } catch (e) {
-    return {
-      ok: false,
-      output: '',
-      error: e instanceof Error ? e.message : String(e),
-    };
+    return { ok: false, output: '', error: e instanceof Error ? e.message : String(e) };
   }
 }

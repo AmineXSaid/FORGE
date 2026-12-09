@@ -235,6 +235,43 @@ Not done in phase 2, and why:
   oracle can't run here, as the official stylesheet is not in this container.
 - Nothing was seen in desktop VS Code.
 
+### Phase 3 status (2026-12-09)
+
+| Item | What | Proof (fails without the change) |
+| --- | --- | --- |
+| K6 | `kodact sessions list\|show\|rename\|fork\|subagent --json`: SDKSessionInfo-shaped rows, the live chain's rows, a title row, a fork (whole or up to a message, file history copied), a sub-agent's rows. A bad id exits 1 with the reason | KodAct `e2e::sessions_json_round_trip` |
+| K6+ | A transcript whose prompt is a bare string (an imported chat, or one the reference CLI wrote) loads; it was refused as a corrupt session file, so an imported chat could not be resumed or forked | KodAct `e2e::resume_reads_a_bare_string_prompt` |
+| K7 | `KODACT_ENTRYPOINT` (`kodact-vscode` from the IDE) on every transcript row and on the endpoint user agent; `kodact` has no telemetry, so nothing else to tag. The audit of the launch variables is below | KodAct `e2e::entrypoint_tags_rows_and_user_agent`; here `modelMetadata` "carries the entrypoint", and the e2e reads `entrypoint` off the rows |
+| K8 | `kodact doctor --json` (`{version, entrypoint, ok, checks}`), with a new `mcp` check (servers from the config files, none started) | KodAct `contract::doctor_json`; here `test/doctor.spec.ts` |
+| F4 | `ClaudeSessionService` asks `kodact sessions … --json` (`kodactSessions.ts`) instead of the SDK's `listSessions` / `renameSession` / `forkSession` / `getSubagentMessages` and `~/.claude/projects`. `getProjectHistoryDir`, `findTranscriptFile`, `sessionTranscriptExists` and the store watcher use the CLI's state folder (`kodactStateDir`, `kodactProjectKey`, checked against the CLI with a 220-character path). An imported chat gets `kodact`'s title row | `test/kodactSessions.spec.ts`, `chatExport`, `resumeWithoutTranscript` |
+| F5 | "Open in Terminal" already ran the bundled `kodact`; its variable is now `KODACT_CLI`. The doctor runs `kodact doctor --json` with the session's binary **and environment** (it used the host's), so it checks the endpoint and key the session uses | `test/doctor.spec.ts`, `openClaudeInTerminal`; the e2e runs the terminal's exact command line |
+
+End to end (`KODACT_CLI_E2E=1`, `test/kodactBackendE2E.spec.ts`, 8/8): a real SDK session with a
+sub-agent, resumed through the SDK; then the extension's services list it, read both turns,
+rename it, read the sub-agent's transcript, fork it at the first answer (the copy stops
+there), and the terminal's command line (`command "$KODACT_CLI" --settings … --resume <id>`)
+resumes it; the doctor reports the relay's endpoint and an `ok` key.
+
+Launch variables (K7 audit), what each became:
+
+| Variable the extension set | Now |
+| --- | --- |
+| `CLAUDE_CODE_ENTRYPOINT=claude-vscode` | `KODACT_ENTRYPOINT=kodact-vscode`. The old one gated `unavailable_models`, which `kodact` doesn't send |
+| `CLAUDE_CODE_ENABLE_TASKS=0` | Dropped: `TodoWrite` is `kodact`'s only todo tool |
+| `MCP_CONNECTION_NONBLOCKING=true` | Dropped: `kodact` always connects MCP servers in the background |
+| `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `CLAUDE_CODE_ATTRIBUTION_HEADER`, `DISABLE_INSTALLATION_CHECKS` (the settings template's `env`) | No effect on `kodact` (it sends no such traffic or header). Still in the template; it goes with F10 (phase 5) |
+| `CLAUDE_CODE_TERMINAL_TITLE`, `CLAUDE_CODE_BUBBLEWRAP` | Read by the extension itself, not sent; unchanged |
+
+Not done in phase 3, and why:
+- **The code-server run (step 48) was not run.** `pnpm run package` stages a `kodact` for
+  every release target, and there is no Windows `kodact.exe` in this container. The e2e kit's
+  scenarios also still read `~/.claude`; they move with the packaging work (phase 4).
+- Sessions written by the reference CLI in `~/.claude/projects` are no longer listed. The
+  read-only import in §7 is not built.
+- `rewind_code` still goes through the SDK's `rewindFiles` control request (phase 2's
+  `kodact` answers it); it was not re-verified here.
+- Nothing was seen in desktop VS Code.
+
 KodAct's rules B1–B9 (`CLAUDE.md`) still apply to every KodAct item. B2's six places, B8's definition of done and B9's report table are the proof for each F item; the official extension stays the spec for **what** a request does, and KodAct is what answers it.
 
 Each phase is a pull request in each repository. The KodAct PR merges first, then the

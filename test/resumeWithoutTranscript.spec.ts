@@ -19,16 +19,16 @@ import { ClaudeAgentService } from '../src/services/claude/ClaudeAgentService';
 
 const ID = '032ab02e-d82f-4de6-abfb-32ab81dd8c72';
 let configDir: string;
-const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
+const previousConfigDir = process.env.KODACT_HOME;
 
 beforeEach(() => {
     configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kodact-resume-'));
-    process.env.CLAUDE_CONFIG_DIR = configDir;
+    process.env.KODACT_HOME = configDir;
 });
 
 afterEach(() => {
-    if (previousConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR;
-    else process.env.CLAUDE_CONFIG_DIR = previousConfigDir;
+    if (previousConfigDir === undefined) delete process.env.KODACT_HOME;
+    else process.env.KODACT_HOME = previousConfigDir;
     fs.rmSync(configDir, { recursive: true, force: true });
 });
 

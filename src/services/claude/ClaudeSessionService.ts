@@ -13,10 +13,12 @@
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import * as os from 'os';
 import { createDecorator } from '../../di/instantiation';
 import { ILogService } from '../logService';
-import { sessionListOptions, toSessionList, type SessionListRow } from './sessionList';
+import { toSessionList, type SdkSessionInfoLike, type SessionListRow } from './sessionList';
+import { IClaudeSdkService } from './ClaudeSdkService';
+import { kodactProjectsDir, kodactSessionDir } from './kodactPaths';
+import { runKodactSessions, sessionsArgs } from './kodactSessions';
 import { plannedRename } from './sessionIdentity';
 import type { ForkConversationPlan } from './forkConversation';
 import { guardMarkersIn, guardNoteText, type GuardNoteKind } from '../../shared/guardNotes';
@@ -100,25 +102,17 @@ export interface IClaudeSessionService {
 // 路径管理函数
 // ============================================================================
 
-/**
- * 获取 Claude 配置目录
- */
-function getConfigDir(): string {
-    return process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), ".claude");
-}
-
-/**
- * 获取项目历史目录
- */
+/** Every project's transcripts: the CLI's `<state>/projects`. */
 function getProjectsDir(): string {
-    return path.join(getConfigDir(), "projects");
+    return kodactProjectsDir();
 }
 
 /**
- * 获取特定项目的历史目录
+ * One project's transcripts folder, where the CLI writes a session started in
+ * `cwd`: `<state>/projects/<project key>` (`kodactPaths.ts`).
  */
 export function getProjectHistoryDir(cwd: string): string {
-    return path.join(getProjectsDir(), cwd.replace(/[^a-zA-Z0-9]/g, "-"));
+    return kodactSessionDir(cwd);
 }
 
 /**
@@ -309,173 +303,58 @@ export function convertMessage(msg: SessionMessage): any | undefined {
 // ============================================================================
 
 /**
- * 会话数据容器
- */
-interface SessionData {
-    sessionMessages: Map<string, Set<string>>;
-    messages: Map<string, SessionMessage>;
-    summaries: Map<string, string>;
-}
-
-/**
- * 加载项目的会话历史
- */
-async function loadProjectData(cwd: string): Promise<SessionData> {
-    const projectDir = getProjectHistoryDir(cwd);
-
-    let files: string[];
-    try {
-        files = await fs.readdir(projectDir);
-    } catch {
-        return {
-            sessionMessages: new Map(),
-            messages: new Map(),
-            summaries: new Map()
-        };
-    }
-
-    const fileStats = await Promise.all(
-        files.map(async file => {
-            const filePath = path.join(projectDir, file);
-            const stat = await fs.stat(filePath);
-            return { name: filePath, stat };
-        })
-    );
-
-    const jsonlFiles = fileStats
-        .filter(file => file.stat.isFile() && file.name.endsWith(".jsonl"))
-        .sort((a, b) => a.stat.mtime.getTime() - b.stat.mtime.getTime());
-
-    const loadedData = await Promise.all(
-        jsonlFiles.map(async file => {
-            const sessionId = validateSessionId(path.basename(file.name, ".jsonl"));
-
-            if (!sessionId) {
-                return {
-                    sessionId,
-                    sessionMessages: new Map<string, SessionMessage>(),
-                    summaries: new Map<string, string>()
-                };
-            }
-
-            const messages = new Map<string, SessionMessage>();
-            const summaries = new Map<string, string>();
-
-            try {
-                for (const msg of await readJSONL(file.name)) {
-                    if (
-                        msg.type === "user" ||
-                        msg.type === "assistant" ||
-                        msg.type === "attachment" ||
-                        msg.type === "system"
-                    ) {
-                        messages.set(msg.uuid, msg);
-                    } else if (msg.type === "summary" && msg.leafUuid) {
-                        summaries.set(msg.leafUuid, msg.summary!);
-                    }
-                }
-            } catch {
-            }
-
-            return { sessionId, sessionMessages: messages, summaries };
-        })
-    );
-
-    const sessionMessages = new Map<string, Set<string>>();
-    const allMessages = new Map<string, SessionMessage>();
-    const allSummaries = new Map<string, string>();
-
-    for (const { sessionId, sessionMessages: messages, summaries } of loadedData) {
-        if (!sessionId) continue;
-
-        sessionMessages.set(sessionId, new Set(messages.keys()));
-
-        for (const [uuid, msg] of messages.entries()) {
-            allMessages.set(uuid, msg);
-        }
-
-        for (const [uuid, summary] of summaries.entries()) {
-            allSummaries.set(uuid, summary);
-        }
-    }
-
-    return {
-        sessionMessages,
-        messages: allMessages,
-        summaries: allSummaries
-    };
-}
-
-/**
- * 重建完整的对话链
- */
-function getTranscript(message: SessionMessage, data: SessionData): SessionMessage[] {
-    const result: SessionMessage[] = [];
-    let current: SessionMessage | undefined = message;
-
-    while (current) {
-        result.unshift(current);
-        current = current.parentUuid ? data.messages.get(current.parentUuid) : undefined;
-    }
-
-    return result;
-}
-
-
-// ============================================================================
-// ClaudeSessionService 实现
-// ============================================================================
-
-/**
  * Claude 会话服务实现
  */
 export class ClaudeSessionService implements IClaudeSessionService {
     readonly _serviceBrand: undefined;
 
     constructor(
-        @ILogService private readonly logService: ILogService
+        @ILogService private readonly logService: ILogService,
+        @IClaudeSdkService private readonly sdkService: Pick<IClaudeSdkService, 'getClaudeBinary'>
     ) {
         this.logService.info('[ClaudeSessionService] Initialized');
+    }
+
+    /** `kodact sessions <args> --json`, run with the binary and environment a session runs with. */
+    private async sessions(args: string[], cwd: string): Promise<unknown> {
+        return runKodactSessions(await this.sdkService.getClaudeBinary(), args, cwd);
     }
 
     /**
      * 列出指定工作目录的所有会话
      *
      * The official host reads the list through the SDK (`Lb$` is the bundled
-     * SDK's `listSessions`) and maps `SDKSessionInfo` onto the rows, so KodAct
-     * calls the same API rather than re-deriving `customTitle`, `gitBranch`,
-     * `fileSize`, `tag` and `createdAt` from the transcript itself. The SDK
-     * already prefers the latest `custom-title` line for `summary` and drops
-     * sidechain sessions (`Nu` returns null for `"isSidechain":true`).
+     * SDK's `listSessions`) and maps `SDKSessionInfo` onto the rows. KodAct's
+     * transcripts are not where the SDK looks, so the CLI lists them: `kodact
+     * sessions list --cwd <dir> --json` answers the same `SDKSessionInfo` fields
+     * (`summary` is the latest title, else the first prompt; `customTitle`,
+     * `gitBranch`, `fileSize`, `createdAt`), newest first.
      */
     async listSessions(cwd: string, archivedIds: ReadonlySet<string> = new Set()): Promise<SessionInfo[]> {
         try {
             this.logService.info(`[ClaudeSessionService] Listing sessions: ${cwd}`);
-
-            const { listSessions } = await import('@anthropic-ai/claude-agent-sdk');
-            const infos = await listSessions(sessionListOptions(cwd));
-            const sessions = toSessionList(infos, cwd, archivedIds);
-
+            const infos = await this.sessions(sessionsArgs.list(cwd), cwd);
+            if (!Array.isArray(infos)) throw new Error('kodact sessions list did not answer with a list');
+            const sessions = toSessionList(infos as SdkSessionInfoLike[], cwd, archivedIds);
             this.logService.info(`[ClaudeSessionService] Found ${sessions.length} session(s)`);
             return sessions;
         } catch (error) {
             // Thrown on, not swallowed into `[]`: an empty list is what "no
-            // history" looks like (the SDK answers a missing directory with
-            // none), so a failure has to stay distinguishable from it. The
-            // handler turns this into an answer that carries the error.
+            // history" looks like, so a failure has to stay distinguishable from
+            // it. The handler turns this into an answer that carries the error.
             this.logService.error(`[ClaudeSessionService] Could not list sessions:`, error);
             throw error;
         }
     }
 
     /**
-     * Append one `custom-title` line to the session's transcript (step 20).
+     * Append one title row to the session's transcript (step 20).
      *
      * The official host validates the types, caps the title with `GX`, and
      * hands both to its store; the store answers `skipped` rather than
-     * throwing when the id is unusable or the transcript cannot be found. The
-     * SDK's `renameSession` (sdk.d.ts:3029) performs the same append, so a
-     * failure here is reported the same way: `skipped`.
+     * throwing when the id is unusable or the transcript cannot be found.
+     * `kodact sessions rename` performs the append (whitespace collapsed, 200
+     * characters), so a refusal is reported the same way: `skipped`.
      */
     async renameSession(sessionId: string, title: string, cwd: string): Promise<boolean> {
         const planned = plannedRename(sessionId, title);
@@ -485,27 +364,20 @@ export class ClaudeSessionService implements IClaudeSessionService {
         }
 
         try {
-            const { renameSession } = await import('@anthropic-ai/claude-agent-sdk');
-            await renameSession(planned.sessionId, planned.title, { dir: cwd });
+            await this.sessions(sessionsArgs.rename(planned.sessionId, planned.title), cwd);
             this.logService.info(`[ClaudeSessionService] Session renamed: ${planned.sessionId}`);
             return false;
         } catch (error) {
-            // The transcript moved, is empty, or lives in another project dir.
             this.logService.warn(`[ClaudeSessionService] rename_session skipped: ${error}`);
             return true;
         }
     }
 
     /**
-     * Fork a conversation (step 25), through the SDK rather than through a port
-     * of the official's own store — the user's decision, consistent with the
-     * lister and the rename.
-     *
-     * `forkSession(sessionId, {dir?, upToMessageId?, title?})` (sdk.d.ts:770)
-     * answers `{sessionId}`; the official's response field is the bare string,
-     * so it is unwrapped here. `dir` is the workspace, the same value
-     * `sessionListOptions(cwd)` passes the lister, so a fork is looked up in the
-     * project the window is open on rather than in every project directory.
+     * Fork a conversation (step 25): `kodact sessions fork <id> [--at <uuid>]
+     * [--title <t>]` copies the chain (up to the message when one is given) and
+     * the file history into a new session, and answers `{sessionId}`; the
+     * official's response field is the bare string, so it is unwrapped here.
      *
      * Errors are **not** swallowed: the official's store throws for an unknown
      * session or an unknown message, the handler lets that reach the transport,
@@ -513,67 +385,54 @@ export class ClaudeSessionService implements IClaudeSessionService {
      * `skipped` because the official's rename can; fork cannot.
      */
     async forkSession(plan: ForkConversationPlan, cwd: string): Promise<string> {
-        const { forkSession } = await import('@anthropic-ai/claude-agent-sdk');
-        const result = await forkSession(plan.forkedFromSession, {
-            dir: cwd,
-            ...(plan.upToMessageId !== undefined && { upToMessageId: plan.upToMessageId }),
-            ...(plan.title !== undefined && { title: plan.title }),
-        });
+        const result = (await this.sessions(sessionsArgs.fork(plan), cwd)) as { sessionId?: unknown } | null;
+        const sessionId = result?.sessionId;
+        if (typeof sessionId !== 'string') throw new Error('kodact sessions fork did not name the new session');
         this.logService.info(
-            `[ClaudeSessionService] Session forked: ${plan.forkedFromSession} -> ${result.sessionId}` +
+            `[ClaudeSessionService] Session forked: ${plan.forkedFromSession} -> ${sessionId}` +
             (plan.upToMessageId ? ` (up to ${plan.upToMessageId})` : ' (whole conversation)')
         );
-        return result.sessionId;
+        return sessionId;
     }
 
     /**
      * The official reads the subagent's JSONL through its own store
      * (`X.readSessionForHost($,(z,W)=>Jf$(z,Q,W,void 0,J))`, extension.js
-     * @3049731). KodAct reads it through the SDK, as fork and rename do:
-     * `getSubagentMessages(sessionId, agentId, {dir})` (sdk.d.ts L866), with
-     * `dir` the workspace -- the project the session was listed from.
+     * @3049731). KodAct asks the CLI (`kodact sessions subagent <id> <agentId>`)
+     * and converts its rows as a session's are, into the SDK's
+     * `SessionMessage` shape the Agent map reads.
      */
     async getSubagentMessages(sessionId: string, agentId: string, cwd: string): Promise<unknown[]> {
-        const { getSubagentMessages } = await import('@anthropic-ai/claude-agent-sdk');
-        return getSubagentMessages(sessionId, agentId, { dir: cwd });
+        const rows = await this.sessions(sessionsArgs.subagent(sessionId, agentId), cwd);
+        if (!Array.isArray(rows)) return [];
+        return (rows as SessionMessage[]).map((m) => convertMessage(m)).filter((m) => !!m);
     }
 
     /**
      * 获取指定会话的所有消息
+     *
+     * A session id is read through `kodact sessions show <id>`, which answers
+     * the rows on the chain that ends at the last one (a rewind's or a fork's
+     * abandoned branch is left out, as `--resume` leaves it out). A `.jsonl`
+     * path (an export's own file) is read as it is.
      */
     async getSession(sessionIdOrPath: string, cwd: string): Promise<any[]> {
         try {
             this.logService.info(`[ClaudeSessionService] Reading session: ${sessionIdOrPath}`);
 
             if (sessionIdOrPath.endsWith(".jsonl")) {
-                const messages: any[] = [];
-                for (const msg of await readJSONL(sessionIdOrPath)) {
-                    messages.push(msg);
-                }
-                return messages;
+                return await readJSONL(sessionIdOrPath);
             }
-
-            const data = await loadProjectData(cwd);
-
-            const messageUuids = data.sessionMessages.get(sessionIdOrPath);
-            if (!messageUuids) {
+            if (!validateSessionId(sessionIdOrPath)) {
                 return [];
             }
 
-            const sessionMessageList = Array.from(data.messages.values())
-                .filter(msg => messageUuids.has(msg.uuid))
-                .sort((a, b) =>
-                    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-                );
-
-            const latestMessage = sessionMessageList[0];
-            if (!latestMessage) {
-                return [];
-            }
+            const rows = await this.sessions(sessionsArgs.show(sessionIdOrPath), cwd);
+            if (!Array.isArray(rows)) return [];
 
             // Guard notes come first, before the `isMeta` drop in
             // `convertMessage`, and each row's own conversion after them.
-            const result = getTranscript(latestMessage, data)
+            const result = (rows as SessionMessage[])
                 .flatMap((m) => [...guardNotesFrom(m), convertMessage(m)])
                 .filter(msg => !!msg);
 

@@ -176,7 +176,7 @@ sequenceDiagram
           'Type in the composer and press Enter. Add context with `@` (files, folders, and `@browser:` tabs when available) or the `+` button.',
           'The reply streams in. Each tool the model uses (reading a file, running a command, calling an MCP tool) appears as its own row.',
           'When a tool needs your approval, a permission prompt appears above the composer. What asks first depends on the mode below.',
-          'Everything is saved on your machine under `~/.claude/projects/`. Reopen it with the history button, or type `/` and pick Resume conversation.',
+          'Everything is saved on your machine, in the KodAct state folder (`kodact config paths` shows where). Reopen it with the history button, or type `/` and pick Resume conversation.',
           'Went the wrong way? `/` then Rewind restores code and conversation to an earlier point. Or hover one of your messages, open Message actions and choose Fork conversation from here.',
         ],
       },

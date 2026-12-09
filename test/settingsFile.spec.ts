@@ -172,7 +172,7 @@ describe("KodAct's launch defaults reach the CLI environment", () => {
       { A: 'kodact', B: 'kodact', C: 'kodact', D: 'kodact', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' },
     );
     expect(env).toMatchObject({ A: 'host', B: 'kodact', C: 'user', D: 'endpoint', CLAUDE_CODE_ATTRIBUTION_HEADER: '0' });
-    expect(env.CLAUDE_CODE_ENTRYPOINT).toBe('claude-vscode');
+    expect(env.KODACT_ENTRYPOINT).toBe('kodact-vscode');
   });
 
   it("are what a launch's environment carries, after startup has finished", async () => {

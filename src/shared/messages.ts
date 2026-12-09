@@ -475,8 +475,8 @@ export interface ClaudeConfig {
     models: CliModelInfo[];
     /**
      * Models the account can see but not select, each `disabled: true` with the
-     * reason in its description. The CLI only sends these to a host whose
-     * `CLAUDE_CODE_ENTRYPOINT` is `claude-vscode`, and omits the key when empty.
+     * reason in its description. The reference CLI sends these only to its own
+     * IDE host; `kodact` doesn't send them, so the picker shows none.
      */
     unavailable_models?: CliModelInfo[];
     accountInfo: AccountInfo | null;

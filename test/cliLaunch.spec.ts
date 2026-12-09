@@ -10,7 +10,6 @@ import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import {
   ClaudeBinaryError,
-  OFFICIAL_CLI_ENV_DEFAULTS,
   findClaudeBinary,
   isMuslLinux,
   resolveClaudeExecutable,
@@ -147,13 +146,13 @@ describe('isMuslLinux (official jh0)', () => {
   });
 });
 
-describe('OFFICIAL_CLI_ENV_DEFAULTS (official l3)', () => {
-  it('keeps TodoWrite and background MCP connection, and nothing else', () => {
-    expect(OFFICIAL_CLI_ENV_DEFAULTS).toEqual({ MCP_CONNECTION_NONBLOCKING: 'true', CLAUDE_CODE_ENABLE_TASKS: '0' });
-  });
-
-  it('cannot be mutated by a caller', () => {
-    expect(Object.isFrozen(OFFICIAL_CLI_ENV_DEFAULTS)).toBe(true);
+describe('the launch environment', () => {
+  it("sends none of the reference CLI's launch variables: kodact reads none of them", async () => {
+    const { mergeLaunchEnvironment } = await import('../src/services/claude/cliLaunch');
+    const { env } = mergeLaunchEnvironment({ PATH: '/bin' }, {}, {});
+    for (const name of ['CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_ENABLE_TASKS', 'MCP_CONNECTION_NONBLOCKING']) {
+      expect(env).not.toHaveProperty(name);
+    }
   });
 });
 
@@ -205,11 +204,11 @@ describe('the launch environment on an endpoint', () => {
     expect(env.ANTHROPIC_MODEL).toBe('qwen3-coder');
     expect(env.MY_FLAG).toBe('1');
     expect(env.PATH).toBe('/bin');
-    expect(env.CLAUDE_CODE_ENTRYPOINT).toBe('claude-vscode');
+    expect(env.KODACT_ENTRYPOINT).toBe('kodact-vscode');
     expect(shadowed.sort()).toEqual(['ANTHROPIC_API_KEY', 'ANTHROPIC_MODEL']);
   });
 
-  it('still lets custom variables override the host and the official defaults', async () => {
+  it('still lets custom variables override the host', async () => {
     const { mergeLaunchEnvironment } = await import('../src/services/claude/cliLaunch');
     const { env, shadowed } = mergeLaunchEnvironment({ HTTP_PROXY: 'a' }, {}, { HTTP_PROXY: 'b', CLAUDE_CODE_ENABLE_TASKS: '1' });
     expect(env.HTTP_PROXY).toBe('b');

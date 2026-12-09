@@ -66,7 +66,7 @@ export function activate(context: vscode.ExtensionContext) {
 		if (vscode.workspace.getConfiguration('kodact').get<boolean>('runDoctorOnStartup', true)) {
 			const sdkService = accessor.get(IClaudeSdkService);
 			void sdkService.checkCliHealth().catch((e) => {
-				logService.warn(`claude doctor failed: ${e instanceof Error ? e.message : String(e)}`);
+				logService.warn(`kodact doctor failed: ${e instanceof Error ? e.message : String(e)}`);
 			});
 		}
 	});

@@ -352,6 +352,7 @@ describe('Ya$: disposing the terminal once the command has finished', () => {
   it('disposes when the shell reports back the command that was sent', () => {
     expect(shouldDisposeAfterExecution(bare, bare, 0)).toBe(true);
     expect(shouldDisposeAfterExecution('claude --resume x', 'anything', 0)).toBe(true);
+    expect(shouldDisposeAfterExecution('kodact --resume x', 'anything', 0)).toBe(true);
   });
 
   it('leaves a quoted command line alone, and one the shell rewrote', () => {
@@ -482,12 +483,12 @@ describe('the terminal runs on the chat`s endpoint', () => {
 
 describe('launchCommand: the CLI and its settings file, by variable', () => {
   it('reads both paths from the environment, in each shell\'s syntax', () => {
-    expect(launchCommand('linux', 'unknown')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
-    expect(launchCommand('darwin', 'unknown')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
-    expect(launchCommand('win32', 'bash')).toBe('command "$KODACT_CLAUDE" --settings "$KODACT_SETTINGS"');
-    expect(launchCommand('win32', 'powershell')).toBe('& $env:KODACT_CLAUDE --settings $env:KODACT_SETTINGS');
-    expect(launchCommand('win32', 'cmd')).toBe('"%KODACT_CLAUDE%" --settings "%KODACT_SETTINGS%"');
-    expect(launchCommand('win32', 'unknown')).toBe('"%KODACT_CLAUDE%" --settings "%KODACT_SETTINGS%"');
+    expect(launchCommand('linux', 'unknown')).toBe('command "$KODACT_CLI" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('darwin', 'unknown')).toBe('command "$KODACT_CLI" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('win32', 'bash')).toBe('command "$KODACT_CLI" --settings "$KODACT_SETTINGS"');
+    expect(launchCommand('win32', 'powershell')).toBe('& $env:KODACT_CLI --settings $env:KODACT_SETTINGS');
+    expect(launchCommand('win32', 'cmd')).toBe('"%KODACT_CLI%" --settings "%KODACT_SETTINGS%"');
+    expect(launchCommand('win32', 'unknown')).toBe('"%KODACT_CLI%" --settings "%KODACT_SETTINGS%"');
   });
 
   it('is one short line whatever the paths are, and closes the terminal after a clean exit', () => {
@@ -580,7 +581,7 @@ describe('Open KodAct in Terminal: the small-model guards', () => {
     expect(command.match(/--settings /g)).toHaveLength(1);
     expect(command).toBe(launchCommand(process.platform, 'unknown'));
     expect(env.KODACT_SETTINGS).toBe(settingsFile);
-    expect(env.KODACT_CLAUDE).toBe('/opt/kodact/claude');
+    expect(env.KODACT_CLI).toBe('/opt/kodact/claude');
     expect(settings.hooks.PostToolUse[0].hooks[0]).toMatchObject({ type: 'http', allowedEnvVars: ['KODACT_HOOK_TOKEN'] });
     // The branding travels in the same file.
     expect(settings.spinnerVerbs.mode).toBe('replace');

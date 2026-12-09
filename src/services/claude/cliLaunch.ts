@@ -142,32 +142,22 @@ export const KODACT_INSTALL_HINT =
   'Install it with `cargo install --git https://github.com/AmineXSaid/KodAct kodact-cli`, or set kodact.kodactPath to the binary.';
 
 /**
- * The variables the official host (`l3`) sets on the CLI environment before the
- * user's own `environmentVariables`:
- * - `MCP_CONNECTION_NONBLOCKING`: MCP servers connect in the background (the
- *   SDK default since 0.3.142, set explicitly by the official host);
- * - `CLAUDE_CODE_ENABLE_TASKS=0`: keep `TodoWrite`. SDK sessions switched to the
- *   Task tools in 0.3.142, and the transcript's todo list reads `TodoWrite`.
- */
-export const OFFICIAL_CLI_ENV_DEFAULTS: Readonly<Record<string, string>> = Object.freeze({
-  MCP_CONNECTION_NONBLOCKING: 'true',
-  CLAUDE_CODE_ENABLE_TASKS: '0',
-});
-
-/**
- * The entrypoint the official host (`l3`) stamps on the CLI environment, *after*
- * the user's own `environmentVariables`, so it cannot be overridden.
+ * Who started the CLI: `KODACT_ENTRYPOINT`, set *after* the user's own
+ * `environmentVariables` so it cannot be overridden, as the official host (`l3`)
+ * stamps `CLAUDE_CODE_ENTRYPOINT=claude-vscode`. KodAct puts it on every
+ * transcript row (`entrypoint`) and on the endpoint user agent.
  *
- * It is not cosmetic. The CLI only sends `unavailable_models` in its initialize
- * response when `CLAUDE_CODE_ENTRYPOINT` is on its allowlist, which is exactly
- * `["claude-vscode"]` in CLI 2.1.274 (`UNAVAILABLE_MODELS_HOST_ENTRYPOINTS`).
- * Without it the SDK fills in `sdk-ts` and the picker's greyed rows never arrive.
+ * The official's other launch variables are not sent: `kodact` reads none of
+ * them. `CLAUDE_CODE_ENTRYPOINT` gated `unavailable_models` in the reference
+ * CLI's initialize answer, which KodAct doesn't send; `CLAUDE_CODE_ENABLE_TASKS=0`
+ * kept `TodoWrite`, which is KodAct's only todo tool; and
+ * `MCP_CONNECTION_NONBLOCKING` is how KodAct always connects MCP servers.
  */
-export const OFFICIAL_CLI_ENTRYPOINT = 'claude-vscode';
+export const KODACT_ENTRYPOINT = 'kodact-vscode';
 
-/** The last step of the official `l3`: the entrypoint wins over everything before it. */
-export function withOfficialEntrypoint(env: Record<string, string>): Record<string, string> {
-  return { ...env, CLAUDE_CODE_ENTRYPOINT: OFFICIAL_CLI_ENTRYPOINT };
+/** The last step of a launch environment: the entrypoint wins over everything before it. */
+export function withEntrypoint(env: Record<string, string>): Record<string, string> {
+  return { ...env, KODACT_ENTRYPOINT };
 }
 
 /**
@@ -191,7 +181,7 @@ export function mergeLaunchEnvironment(
   return {
     // KodAct's own defaults (`ConfigurationService.kodactLaunchDefaults`) are the
     // lowest layer: they are only the names nothing else sets.
-    env: withOfficialEntrypoint({ ...kodactDefaults, ...base, ...OFFICIAL_CLI_ENV_DEFAULTS, ...customVars, ...endpointEnv }),
+    env: withEntrypoint({ ...kodactDefaults, ...base, ...customVars, ...endpointEnv }),
     shadowed,
   };
 }

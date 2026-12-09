@@ -25,7 +25,7 @@ import {
   type ModelRow,
 } from '../src/webview/src/components/kodact/modelCatalog';
 import { MALFORMED_SET_MODEL, modelSettingsPatch, parseSetModelRequest } from '../src/services/claude/setModel';
-import { OFFICIAL_CLI_ENTRYPOINT, withOfficialEntrypoint } from '../src/services/claude/cliLaunch';
+import { KODACT_ENTRYPOINT, withEntrypoint } from '../src/services/claude/cliLaunch';
 import { Session } from '../src/webview/src/core/Session';
 
 const DEFAULT: ModelRow = {
@@ -288,19 +288,19 @@ describe('set_model (host): the official check and settings patch', () => {
   });
 });
 
-describe('the CLI environment carries the official entrypoint', () => {
-  it('stamps claude-vscode, which is what makes the CLI send unavailable_models', () => {
-    expect(OFFICIAL_CLI_ENTRYPOINT).toBe('claude-vscode');
-    expect(withOfficialEntrypoint({ PATH: '/bin' })).toEqual({ PATH: '/bin', CLAUDE_CODE_ENTRYPOINT: 'claude-vscode' });
+describe('the CLI environment carries the entrypoint', () => {
+  it('stamps kodact-vscode, which kodact puts on transcript rows and its user agent', () => {
+    expect(KODACT_ENTRYPOINT).toBe('kodact-vscode');
+    expect(withEntrypoint({ PATH: '/bin' })).toEqual({ PATH: '/bin', KODACT_ENTRYPOINT: 'kodact-vscode' });
   });
 
-  it('wins over a user variable of the same name, as the official sets it last', () => {
-    expect(withOfficialEntrypoint({ CLAUDE_CODE_ENTRYPOINT: 'sdk-ts' }).CLAUDE_CODE_ENTRYPOINT).toBe('claude-vscode');
+  it('wins over a user variable of the same name, as the official sets its own last', () => {
+    expect(withEntrypoint({ KODACT_ENTRYPOINT: 'other' }).KODACT_ENTRYPOINT).toBe('kodact-vscode');
   });
 
   it('does not mutate the env it is given', () => {
     const env = { A: '1' };
-    withOfficialEntrypoint(env);
+    withEntrypoint(env);
     expect(env).toEqual({ A: '1' });
   });
 });

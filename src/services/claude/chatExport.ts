@@ -56,6 +56,8 @@ export function parseTranscript(text: string): Record<string, unknown>[] {
 export function transcriptTitle(rows: readonly Record<string, unknown>[]): string | undefined {
     for (let i = rows.length - 1; i >= 0; i--) {
         const row = rows[i]!;
+        // KodAct's title row, then the reference CLI's (an export made before the switch).
+        if (row.type === 'title' && typeof row.title === 'string') return row.title;
         if (row.type === 'custom-title' && typeof row.customTitle === 'string') return row.customTitle;
     }
     for (const row of rows) {
@@ -153,7 +155,8 @@ export function rekeyTranscript(
         return out;
     });
     const title = `${(exported.title ?? transcriptTitle(exported.transcript) ?? 'Conversation').slice(0, 180)} (imported)`;
-    rows.push({ type: 'custom-title', customTitle: title, sessionId: newSessionId });
+    // The row `kodact sessions rename` appends (`kodact-session`'s `append_title`).
+    rows.push({ type: 'title', title, sessionId: newSessionId, timestamp: new Date().toISOString() });
     return rows;
 }
 

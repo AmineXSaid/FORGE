@@ -24,6 +24,16 @@ example `~/.config/kodact/settings.json` on Linux), `.kodact/` in the project,
 and `KODACT.md` for memory. Settings left in `~/.claude` are no longer read by
 the extension.
 
+### History, fork and the doctor on kodact
+
+The sessions list, opening a past conversation, rename, "Fork conversation",
+a sub-agent's transcript and "Open in Terminal" now work on `kodact`'s own
+history, in its state folder (`kodact config paths` shows where). Conversations
+saved by Claude Code in `~/.claude/projects` are no longer listed. An imported
+chat can now be resumed and forked. "KodAct: Check CLI health" runs
+`kodact doctor` with the same endpoint and key a conversation uses, and lists
+MCP servers too.
+
 ### Alpha mode is removed
 
 The "/" menu's **Alpha mode** switch is gone, with everything behind it: the

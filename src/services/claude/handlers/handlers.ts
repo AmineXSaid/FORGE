@@ -1729,7 +1729,7 @@ export async function handleImportConversation(
     const dir = getProjectHistoryDir(cwd);
     await fs.promises.mkdir(dir, { recursive: true });
     await fs.promises.writeFile(path.join(dir, `${sessionId}.jsonl`), toJsonl(rows), { encoding: 'utf8', flag: 'wx' });
-    const title = rows[rows.length - 1]?.customTitle as string | undefined;
+    const title = rows[rows.length - 1]?.title as string | undefined;
     context.logService.info(`[import] ${source.fsPath} -> session ${sessionId} (${rows.length} rows)`);
     return { type: "import_conversation_response", sessionId, title };
 }

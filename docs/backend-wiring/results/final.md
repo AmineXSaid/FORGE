@@ -353,6 +353,9 @@ Recorded in the group reports. Marked **still true today** only where I re-check
 
 ## VS Code checklist for the user
 
+> **Superseded on 2026-12-10 by [`docs/vscode-checklist.md`](../../vscode-checklist.md)**, rewritten for the `kodact`
+> backend. The list below is kept for history; many of its paths and binaries no longer apply.
+
 **122 items. None has been run by the author, and none is verified.** Items are numbered globally; the tag
 `[G4 #12]` gives the item's group and its number in that group's report. Tick an item only after running it
 against the real CLI, and report the number back. Items tagged *paused* cannot be run until `TERMINAL_AVAILABLE`

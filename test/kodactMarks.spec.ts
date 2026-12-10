@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { join } from 'node:path';
-import { GLYPHS, MARK, MARK_VECTOR, markRuns, wordmarkRuns, WORDMARK_W, WORDMARK_H } from '../src/webview/src/components/kodact/marks';
+import { MARK, MARK_VECTOR } from '../src/webview/src/components/kodact/marks';
 
 const ROOT = join(__dirname, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
@@ -65,46 +65,17 @@ describe('every shipped SVG is well-formed XML', () => {
 });
 
 /**
- * The rows of the kodact TUI's logo (crates/kodact-cli/src/tui/brand.rs, MARK and
- * GLYPHS), copied here so a drift in marks.ts fails a spec.
+ * The rows of the kodact TUI's logo (crates/kodact-cli/src/tui/brand.rs MARK), copied here so a drift in marks.ts fails a spec.
  */
 const TUI_MARK = [
   '........SS.......CCC', '........SS.....CCC..', '.......SS.....CCC...', '.......SS...CCC.....',
   '......SS...CCC......', '......SS.CCC........', '.....SS..CCC........', '.....SS....CCC......',
   '....SS......CCC.....', '....SS........CCC...', 'DD.SS..........CCC..', 'DD.SS............CCC',
 ];
-const TUI_K = ['XX...XX', 'XX...XX', 'XX..XX.', 'XX.XX..', 'XXXX...', 'XXXX...', 'XX.XX..', 'XX..XX.', 'XX...XX', 'XX...XX'];
-const TUI_T = ['.XX....', '.XX....', '.XX....', 'XXXXXX.', 'XXXXXX.', '.XX....', '.XX....', '.XX....', '.XXXXX.', '..XXXX.'];
 
-describe('the mark and the wordmark are the kodact TUI\'s', () => {
+describe('the mark is the kodact TUI\'s', () => {
   it('the mark is brand.rs MARK, "./<", 20 by 12', () => {
     expect(MARK).toEqual(TUI_MARK);
-  });
-
-  it('the wordmark is brand.rs GLYPHS: K o d A c t, 53 by 11 with the shadow', () => {
-    expect(GLYPHS).toHaveLength(6);
-    expect(GLYPHS[0]).toEqual(TUI_K);
-    expect(GLYPHS[5]).toEqual(TUI_T);
-    expect([WORDMARK_W, WORDMARK_H]).toEqual([53, 11]);
-  });
-
-  it('paints the slash in paper and the chevron and the dot in the gloss, one stop per row', () => {
-    const runs = markRuns();
-    const at = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w);
-    expect(at(8, 0)?.ink).toBe('paper');
-    expect(at(17, 0)).toMatchObject({ ink: 'gloss', stop: 0 });
-    expect(at(19, 11)).toMatchObject({ ink: 'gloss', stop: 9 });
-    expect(at(0, 10)).toMatchObject({ ink: 'gloss', stop: 8 }); // brand.rs: 10 * 9 / 11 = 8
-  });
-
-  it('"Kod" is paper, "Act" is the gloss of its row, and the shadow falls one down and right', () => {
-    const runs = wordmarkRuns();
-    const at = (x: number, y: number) => runs.find((r) => r.y === y && x >= r.x && x < r.x + r.w);
-    expect(at(0, 0)?.ink).toBe('paper'); // K
-    expect(at(27, 0)).toMatchObject({ ink: 'gloss', stop: 0 }); // A's top
-    expect(at(27, 9)).toMatchObject({ ink: 'gloss', stop: 9 }); // A's foot
-    expect(at(2, 10)?.ink).toBe('shadow'); // under the K's stem
-    expect(at(9, 0)).toBeUndefined(); // the gap between K and o
   });
 
   it('the vector mark follows the pixel mark: the dot, the slash and the chevron in the same 20 by 12 box', () => {

@@ -20,10 +20,10 @@ import {
   announcement,
   brandEnvironment,
   kodactBanner,
+  FULL_MARK_COLS,
+  glossAt,
+  inkAt,
   markLines,
-  markPixels,
-  wordmarkLines,
-  wordmarkPixels,
   statusLineCommand,
   terminalSettings,
   withHooks,
@@ -39,34 +39,36 @@ describe('the mark in the terminal', () => {
   const burgundy = read('src/webview/src/styles/kodact-burgundy.css');
   const hex = (name: string) => burgundy.match(new RegExp(`--kodact-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
 
-  it("uses the kodact TUI's dark colours, from kodact-burgundy.css", () => {
+  it("uses the smooth mark's colours, from kodact-burgundy.css", () => {
     expect(MARK_COLOURS.paper).toBe(hex('paper'));
-    expect(MARK_COLOURS.shadow).toBe(hex('wine-950'));
     expect(MARK_COLOURS.brand).toBe(hex('wine-200'));
-    expect(MARK_COLOURS.gloss).toEqual(Array.from({ length: 10 }, (_, i) => hex(`gloss-dark-${i}`)));
+    expect(MARK_COLOURS.gloss).toEqual([hex('wine-rose'), hex('wine-300'), hex('wine-600')]);
+    expect(glossAt(0)).toBe(MARK_COLOURS.gloss[0]);
+    expect(glossAt(6)).toBe(MARK_COLOURS.gloss[1]);
+    expect(glossAt(12)).toBe(MARK_COLOURS.gloss[2]);
   });
 
-  it('draws "./<": a paper slash, the dot and the chevron in the gloss, top stop to foot', () => {
-    const px = markPixels();
-    expect(px).toHaveLength(12);
-    expect(px.every((row) => row.length === 20)).toBe(true);
-    expect(px[0][8]).toBe(MARK_COLOURS.paper); // the slash's top
-    expect(px[11][3]).toBe(MARK_COLOURS.paper); // the slash's foot
-    expect(px[0][17]).toBe(MARK_COLOURS.gloss[0]); // the chevron's upper tip
-    expect(px[11][19]).toBe(MARK_COLOURS.gloss[9]); // its lower tip
-    expect(px[11][0]).toBe(MARK_COLOURS.gloss[9]); // the dot
-    expect(px[0][0]).toBeNull();
+  it('samples the vector mark: the slash in paper, the dot and the chevron in the gloss', () => {
+    expect(inkAt(7, 6)).toBe('paper'); // the slash's middle
+    expect(inkAt(11.3, 6)).toBe('gloss'); // the chevron's tip
+    expect(inkAt(18.8, 1.1)).toBe('gloss'); // its upper end
+    expect(inkAt(1.35, 10.65)).toBe('gloss'); // the dot
+    expect(inkAt(1, 1)).toBeNull();
+    expect(inkAt(15, 6)).toBeNull(); // inside the chevron's mouth
   });
 
-  it('is 6 terminal rows of half blocks, 20 columns wide; the wordmark 6 rows of 53', () => {
+  it('draws in quadrant blocks: 6 rows of 20 columns, 11 rows of 36 for the full banner', () => {
     const lines = markLines();
     expect(lines).toHaveLength(6);
     for (const l of lines) expect([...strip(l)]).toHaveLength(20);
-    const word = wordmarkLines();
-    expect(word).toHaveLength(6);
-    for (const l of word) expect([...strip(l)]).toHaveLength(53);
-    const inks = new Set(wordmarkPixels().flat());
-    for (const c of [MARK_COLOURS.paper, MARK_COLOURS.shadow, ...MARK_COLOURS.gloss]) expect(inks).toContain(c);
+    expect(markLines(FULL_MARK_COLS)).toHaveLength(11);
+    // Quadrants, not half blocks: the diagonals use the one-quarter shapes.
+    const glyphs = new Set(lines.map(strip).join(''));
+    expect([...glyphs].some((c) => '▘▝▖▗▚▞▛▜▙▟'.includes(c))).toBe(true);
+    // Both inks appear: the paper slash and the gradient's top and foot.
+    const all = lines.join('');
+    expect(all).toContain('\x1b[38;2;242;240;233m');
+    expect(all).toMatch(/\x1b\[38;2;2(4[0-9]|5[0-5]);1[6-9][0-9];/); // rose near the top
   });
 });
 
@@ -107,7 +109,7 @@ describe('the banner', () => {
     expect(BANNER_WIDTH).toBeLessThanOrEqual(80);
   });
 
-  it("is compact by default: the TUI's mark beside KodAct, what it runs on, the folder and the keys", () => {
+  it('is compact by default: the mark beside KodAct, what it runs on, the folder and the keys', () => {
     const lines = kodactBanner({ ...info, cwd: '/home/ada/work/kodact' }).split('\r\n');
     const mark = markLines();
     expect(lines[1]).toContain(mark[0].trimEnd());
@@ -115,9 +117,10 @@ describe('the banner', () => {
     expect(strip(lines[2])).toContain('qwen3-coder on company-llama · agent release');
     expect(strip(lines[3])).toContain('/…/work/kodact');
     expect(strip(lines[5])).toContain('/ commands');
-    // The 8-bit wordmark is the full layout's.
-    expect(kodactBanner(info)).not.toContain(wordmarkLines()[0].trimEnd());
-    expect(kodactBanner({ ...info, layout: 'full' })).toContain(wordmarkLines()[0].trimEnd());
+    // The large mark is the full layout's.
+    const large = markLines(FULL_MARK_COLS)[0].trimEnd();
+    expect(kodactBanner(info)).not.toContain(large);
+    expect(kodactBanner({ ...info, layout: 'full' })).toContain(large);
   });
 
   it('shortens the folder to its last two names', () => {

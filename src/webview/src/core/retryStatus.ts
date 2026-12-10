@@ -12,7 +12,7 @@ export interface ApiRetryState {
  * Its own module so the wording can be tested. This is the only thing the user
  * sees during a retry storm, and getting it wrong is how a dead gateway reads
  * as a slow one — which is exactly what happened with the wifi off: 13 retries
- * over several minutes, and a randomly chosen verb ("Forging…") throughout.
+ * over several minutes, and a randomly chosen verb ("Cogitating…") throughout.
  *
  * The HTTP status leads when there is one, because "502" is the difference
  * between "my gateway is down" and "my gateway's upstream is down" and the user

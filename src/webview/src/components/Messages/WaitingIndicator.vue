@@ -1,13 +1,13 @@
 <template>
   <!--
     The official working indicator: an animated mark, then a verb that types
-    itself in. The mark is KodAct's cube; the markup and styles are the official
+    itself in. The mark is KodAct's "./<", lit stroke by stroke; the markup and styles are the official
     spinner's (styles/official/spinner.css), permission-mode tint included.
   -->
   <div class="fg-spinner__container" :data-permission-mode="permissionMode">
     <span aria-hidden="true" class="fg-spinner__icon" :style="{ fontSize: `${size}px` }">
-      <!-- The cube fills the whole 1.5em glyph box, so its voxels read at a glance. -->
-      <KodActCube :size="size * 1.5" />
+      <!-- The mark spans the whole 1.5em glyph box. -->
+      <KodActPulse :size="size * 1.5" />
     </span>
     <!--
       While the CLI is retrying, the verb gives way to what is actually
@@ -52,7 +52,7 @@
 <script setup lang="ts">
   import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
   import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk';
-  import KodActCube from '../kodact/KodActCube.vue';
+  import KodActPulse from '../kodact/KodActPulse.vue';
   import { retryStatusText, type ApiRetryState } from '../../core/retryStatus';
   import { formatElapsed, liveStep, runningTasksLabel, stepLabel, type StepSourceMessage, type StepSubagentTask } from '../../core/currentStep';
 
@@ -126,8 +126,8 @@
     'Cogitating', 'Computing', 'Combobulating', 'Concocting', 'Considering', 'Contemplating',
     'Cooking', 'Crafting', 'Creating', 'Crunching', 'Deciphering', 'Deliberating',
     'Determining', 'Discombobulating', 'Doing', 'Effecting', 'Elucidating', 'Enchanting',
-    'Envisioning', 'Finagling', 'Flibbertigibbeting', 'Forging', 'Forming', 'Frolicking',
-    'Generating', 'Germinating', 'Hammering', 'Hatching', 'Herding', 'Honking', 'Ideating',
+    'Envisioning', 'Finagling', 'Flibbertigibbeting', 'Forming', 'Frolicking',
+    'Generating', 'Germinating', 'Hatching', 'Herding', 'Honking', 'Ideating',
     'Imagining', 'Incubating', 'Inferring', 'Manifesting', 'Marinating', 'Meandering',
     'Moseying', 'Mulling', 'Mustering', 'Musing', 'Noodling', 'Percolating',
     'Perusing', 'Philosophising', 'Pontificating', 'Pondering', 'Processing', 'Puttering',

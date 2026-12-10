@@ -34,6 +34,7 @@
    built to the official extension's layout and components; Claudix contributes
    the engine and a couple of small marks, not the look. */
 @import "./official/index.css";
+@import "./kodact-accents.css";
 
 /* KodAct's terminal surface for tool input and output. After the port, because it
    re-skins the ported tool body (.fg-tool__toolBody.fterm). */

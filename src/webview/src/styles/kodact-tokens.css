@@ -310,35 +310,16 @@ body {
   --kodact-edge-recessed:    var(--pajamas-neutral-100);
 
   /* ---- Brand art ----
-     The mascot and the working cube are illustrations, but they still draw only
+     The mark and the welcome art are illustrations, but they still draw only
      from the Pajamas ramps the rest of the UI uses, so no artwork introduces a
      hue of its own. Not theme-scoped: every piece carries its own dark outline
      or shading, which keeps it legible on light and dark grounds alike. */
 
-  /* The kodact hammer: violet head, wrapped gold grip. */
-  --kodact-hammer-outline:     var(--kodact-wine-950);
-  --kodact-hammer-head-deep:   var(--kodact-wine-800);
-  --kodact-hammer-head-dark:   var(--kodact-wine-700);
-  --kodact-hammer-head:        var(--kodact-wine-500);
-  --kodact-hammer-head-bright: var(--kodact-wine-200);
-  --kodact-hammer-head-light:  var(--kodact-wine-100);
-  --kodact-hammer-head-pale:   var(--kodact-wine-100);
-  --kodact-hammer-glint:       var(--kodact-wine-50);
-  --kodact-hammer-grip-outline: var(--pajamas-orange-950);
-  --kodact-hammer-grip-deep:   var(--pajamas-orange-900);
-  --kodact-hammer-grip-dark:   var(--pajamas-orange-800);
-  --kodact-hammer-grip:        var(--pajamas-orange-600);
-  --kodact-hammer-grip-light:  var(--pajamas-orange-300);
-  --kodact-hammer-grip-glint:  var(--pajamas-orange-200);
 
-  /* The cube. Its finished faces are tints of whatever colour the spinner is
-     painted (brand by default, re-tinted per permission mode exactly like the
-     official glyph), lit from above; the raw stock is graphite. */
-  --kodact-cube-light: var(--pajamas-neutral-0);
-  --kodact-cube-dark:  var(--pajamas-neutral-1000);
-  --kodact-cube-stock: var(--pajamas-neutral-600);
-  /* Chunks struck off the block glow like kodact sparks, then cool as they fall back. */
-  --kodact-cube-spark: var(--pajamas-orange-300);
+  /* A highlight and a shadow for small raised controls (the switch thumb, the
+     effort slider's sheen). */
+  --kodact-sheen-light: var(--pajamas-neutral-0);
+  --kodact-sheen-dark:  var(--pajamas-neutral-1000);
 
   /* The logo: the kodact TUI's "./<" and "KodAct", drawn smooth (marks.ts
      MARK_VECTOR). The slash and "Kod" in paper (ink on a light theme); the dot,

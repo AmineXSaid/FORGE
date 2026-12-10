@@ -156,7 +156,7 @@ export function nextWelcomeCard(
    * `newConversation`: this empty state was opened by New Conversation. The
    * rotation then runs whether or not a message has ever been sent -- the
    * first-run hold is for the very first screen, not for every screen until
-   * the first send, which is what made the space under the hammer look stuck.
+   * the first send, which is what made the space under the wordmark look stuck.
    */
   options: { newConversation?: boolean } = {},
 ): WelcomeCard | undefined {

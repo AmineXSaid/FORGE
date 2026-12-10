@@ -2124,7 +2124,7 @@ export const SCENARIOS = [
       const bar = await wb.evaluate(`const r = document.querySelector('.part.sidebar')?.getBoundingClientRect(); return r ? { right: r.right, mid: r.top + r.height / 2 } : null`);
       if (bar && Math.abs(bar.right - 600) > 8) await wb.drag({ x: bar.right, y: bar.mid }, { x: 600, y: bar.mid });
 
-      // 1. A new conversation: the logo, the hammer, a tip, and the composer.
+      // 1. A new conversation: the wordmark, a tip, and the composer.
       await newSession(chat);
       await chat.waitFor(`document.querySelector('.fg-composer__messageInput') && !document.querySelector('.fg-welcome__container')`, { label: 'the empty chat' });
       await wb.clearNotifications().catch(() => {});
@@ -2149,7 +2149,22 @@ export const SCENARIOS = [
         await writeUserSettings(wb, original, userFile);
       }
       await chat.waitFor(`!document.querySelector('.fg-welcome__container')`, { label: 'the chat back after the endpoint returned', timeoutMs: 30_000 });
-      evidence('screenshots in report/showcase/: 4-empty-chat, 5-first-run-welcome; the endpoint restored');
+
+      // 3. The working indicator: the gateway holds its reply, so the mark is
+      // filmed mid-turn, then the reply is let through.
+      await stubControl(ctx, { delayMs: 8000 });
+      try {
+        await chat.compose('Say hello in one short line.');
+        await wb.key('Enter');
+        await chat.waitFor(`!!document.querySelector('.fg-spinner__container .fg-pulse')`, { label: 'the working indicator', timeoutMs: 20_000 });
+        await sleep(700);
+        await shoot('6-working');
+        evidence('the working indicator is the "./<" mark (.fg-pulse)');
+      } finally {
+        await stubControl(ctx, { delayMs: 0 });
+      }
+      await chat.waitFor(`!document.querySelector('.fg-spinner__container')`, { label: 'the turn to end', timeoutMs: 60_000 });
+      evidence('screenshots in report/showcase/: 4-empty-chat, 6-working, 5-first-run-welcome; the endpoint restored');
     },
   },
   {

@@ -66,7 +66,7 @@
     </div>
 
     <nav class="fd-titlebar__nav" aria-label="Views">
-      <KodActCubeMark :size="15" class="fd-titlebar__mark" />
+      <KodActMark :size="11" class="fd-titlebar__mark" />
       <button
         type="button"
         class="fd-label fd-titlebar__navItem"
@@ -121,7 +121,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import KodActCubeMark from '../components/kodact/KodActCubeMark.vue';
+import KodActMark from '../components/kodact/KodActMark.vue';
 import { desktopHost, type DesktopInfo, type WindowAction } from './desktopHost';
 
 const props = defineProps<{

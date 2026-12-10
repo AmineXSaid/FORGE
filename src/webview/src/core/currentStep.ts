@@ -4,7 +4,7 @@
  *
  * Asked for on 2026-10-04: with a model that writes nothing between tool calls
  * (most non-Claude models), or with Focus view folding the tool rows away, the
- * only thing on screen during a long turn was "Forging…" -- no way to tell
+ * only thing on screen during a long turn was "Cogitating…" -- no way to tell
  * whether it was reading, editing, running a test or stuck. The tool call is
  * already in the transcript the moment it streams in; this names it.
  *

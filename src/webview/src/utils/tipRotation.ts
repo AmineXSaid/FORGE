@@ -1,5 +1,5 @@
 /**
- * Which tip the empty state shows under the hammer.
+ * Which tip the empty state shows under the wordmark.
  *
  * The tips themselves are the existing list in `RandomTip.vue` (the official
  * tips voiced as KodAct, shortcut chips included) plus the opening tip; nothing

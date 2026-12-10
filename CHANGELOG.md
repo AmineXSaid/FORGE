@@ -4,10 +4,12 @@
 
 ### Velvet Bloom: a premium, smooth logo
 
-- The "./<" mark is now drawn smooth: a round dot, a slash and a chevron with round caps, in a rose-to-burgundy gradient with a soft glow. The pixel version stays only in the terminal banner, where text cells are all there is.
+- The "./<" mark is now drawn smooth: a round dot, a slash and a chevron with round caps, in a rose-to-burgundy gradient with a soft glow. 
 - The wordmark is set in KodAct Sans: "Kod" plain, "Act" in the burgundy gradient, with a soft bloom behind it.
 - The first-run welcome shows the mark glowing on a deep burgundy velvet plate, under a glass card and a gradient "Set up an endpoint" button. Its copy now says KodAct runs the `kodact` agent, not the `claude` CLI.
 - The Marketplace icon is the glowing mark on a velvet tile, and the activity-bar, tab and command icons use the smooth mark.
+- The terminal banner draws the mark smooth too, in quadrant blocks with the burgundy gradient, instead of square pixels.
+- No more forge theme. The hammer above the opening tip is gone. The working indicator is now the "./<" mark, its dot, slash and chevron lighting in turn under a soft glow, still tinted by the permission mode. The send button is a clean rounded arrow on the brand gradient, without anvil sparks. The composer, the spinner verbs and KodAct's greeting no longer talk about iron, hammers or forging.
 
 ### The kodact TUI's colours and logo
 

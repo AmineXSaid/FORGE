@@ -103,7 +103,7 @@ const forwarded = useForwardPropsEmits(computed(() => ({
     position: absolute;
     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     width: 14px;
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--kodact-cube-dark) 30%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--kodact-sheen-dark) 30%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

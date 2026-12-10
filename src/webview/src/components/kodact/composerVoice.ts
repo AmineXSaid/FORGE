@@ -5,21 +5,21 @@
  * (2026-09-19): the official reads "Ask Claude to edit…", then "ctrl esc to
  * focus or unfocus Claude", and "Queue another message…" while a turn runs.
  * KodAct keeps the same three states and the same shortcut hint, and words them
- * as a kodact. See docs/kodact-design.md.
+ * in its own plain voice. See docs/kodact-design.md.
  */
 
 /** Before the first-run hint is dismissed: the official "Ask … to edit…". */
-export const FIRST_RUN_PLACEHOLDER = 'What shall we kodact today?';
+export const FIRST_RUN_PLACEHOLDER = 'What are we building today?';
 
 /** While a turn runs: the official "Queue another message…". */
-export const WORKING_PLACEHOLDER = 'The iron’s hot. Queue another message…';
+export const WORKING_PLACEHOLDER = 'Working on it. Queue another message…';
 
 /** The rest of the time, one of these, then the focus shortcut. */
 export const IDLE_LINES: readonly string[] = [
-  'What shall we kodact next?',
-  'Strike while the iron’s hot…',
-  'Bring a spark: a bug, an idea, a feature…',
-  'Hammer out a plan, a fix, a feature…',
+  'What are we building next?',
+  'Describe a bug, an idea, a feature…',
+  'Ask for a plan, a fix, a review…',
+  'From code to impact: what’s next?',
 ];
 
 /** A stable pick for one composer: the same line until the composer is rebuilt. */

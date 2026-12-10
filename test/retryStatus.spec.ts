@@ -8,7 +8,7 @@
  *   … 13 of these over several minutes …
  *   [engine] turn 5 end (… stop=end_turn resultLen=0)
  *
- * What the user saw: a randomly chosen verb ("Forging…"), then the CLI's own
+ * What the user saw: a randomly chosen verb ("Cogitating…"), then the CLI's own
  * "[Your previous response had no visible output…]" nudge rendered as if they
  * had typed it, because a provider eventually answered with nothing.
  *

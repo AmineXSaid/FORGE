@@ -116,7 +116,7 @@
 
             Starting a new conversation swaps transcript for empty state through a
             short choreography (see the fg-conversation styles): the old transcript
-            lifts away, then the wordmark settles, the hammer lands with a tap, and
+            lifts away, then the wordmark settles, and
             the tip and cards rise in after it.
           -->
           <Transition name="fg-conversation" mode="out-in" appear :duration="{ enter: 720, leave: 190 }">
@@ -141,7 +141,7 @@
             <div class="fg-emptystate__container">
               <!--
                 The official layout: the wordmark in the logo slot at the top,
-                horizontally centred, then the hammer and tip centred below. The
+                horizontally centred, then the tip centred below. The
                 wordmark is set larger than the official 120px logo and scales
                 with the panel (wordmarkSize).
               -->
@@ -1358,7 +1358,7 @@
     if (!runtime) return;
 
     // A new conversation starts clean: no draft, no attachments, and a fresh
-    // line (or card) under the hammer. Bumped on both paths below -- it used to
+    // line (or card) under the wordmark. Bumped on both paths below -- it used to
     // be bumped only when the conversation was already empty, so leaving a real
     // conversation kept the old tip and the old draft.
     inputBoxRef.value?.setContent('');
@@ -1900,8 +1900,7 @@
 
 /*
   New conversation. The outgoing transcript lifts away and softens; the empty
-  state then assembles itself: the wordmark settles, the hammer drops in and
-  lands with a tap, and the tip, chips and cards rise in behind it, each a beat
+  state then assembles itself: the wordmark settles, and the tip, chips and cards rise in behind it, each a beat
   later. Under three quarters of a second end to end.
 */
 .fg-conversation-leave-active {
@@ -1918,10 +1917,6 @@
   animation: fg-conversation-settle 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.fg-conversation-enter-active :deep(.fg-hammer) {
-  animation: fg-conversation-land 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
-}
-
 .fg-conversation-enter-active :deep(.fg-tip__messageContainer) {
   animation: fg-conversation-rise 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s both;
 }
@@ -1934,13 +1929,6 @@
 @keyframes fg-conversation-settle {
   from { opacity: 0; transform: scale(0.94); filter: blur(4px); }
   to { opacity: 1; transform: none; filter: none; }
-}
-
-@keyframes fg-conversation-land {
-  0% { opacity: 0; transform: translateY(-14px) rotate(-22deg); }
-  55% { opacity: 1; transform: translateY(1px) rotate(5deg); }
-  78% { transform: translateY(0) rotate(-1.5deg); }
-  100% { opacity: 1; transform: none; }
 }
 
 @keyframes fg-conversation-rise {
@@ -1959,7 +1947,6 @@
   }
 
   .fg-conversation-enter-active :deep(.fg-emptystate__logo),
-  .fg-conversation-enter-active :deep(.fg-hammer),
   .fg-conversation-enter-active :deep(.fg-tip__messageContainer),
   .fg-conversation-enter-active :deep(.fg-notice__container),
   .fg-conversation-enter-active :deep(.fg-banner__banner) {

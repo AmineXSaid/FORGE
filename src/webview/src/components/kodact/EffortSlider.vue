@@ -138,7 +138,7 @@ function onPointerEnd(): void {
 /* Ultracode: violet running into pink, a sheen sweeping along it... */
 .fg-effortslider--ultracode .fg-effortslider__fillUltracode {
   background-image:
-    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--kodact-cube-light) 45%, transparent) 50%, transparent 70%),
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--kodact-sheen-light) 45%, transparent) 50%, transparent 70%),
     linear-gradient(90deg, var(--app-ultracode-color), var(--kodact-ultracode-pink));
   background-size: 250% 100%, 100% 100%;
   animation: fg-ultracode-sheen 1.8s linear infinite;

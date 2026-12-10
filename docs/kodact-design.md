@@ -18,10 +18,10 @@ markup changes are in the components named below.
 | # | What | Official | KodAct | Where |
 | --- | --- | --- | --- | --- |
 | 1 | Header icons | History, then New session | **the same** -- KodAct had them the other way round (an earlier reference); the swap returns to the official order | `pages/ChatPage.vue` |
-| 2 | Send button glyph | a thin up arrow | a **forged arrowhead with three sparks** at its foot; on hover the arrow lifts and the sparks flare (no motion under reduced motion) | `kodact/icons/KodActSendIcon.vue`, `kodact-design.css` |
+| 2 | Send button glyph | a thin up arrow | a **rounded arrow** in the mark's round-capped stroke, on the brand gradient; on hover it lifts (no motion under reduced motion) | `kodact/icons/KodActSendIcon.vue`, `kodact-design.css` |
 | 3 | Model menu: effort row | no divider, no icon | a **divider** above it and the **effort (barbell) glyph** before "Effort", as the official *Modes* menu's effort row has them | `ModelSelect.vue` |
 | 4 | Model menu: rows | name and description | **capability chips** after the name: Max, Ultracode, Fast, only where the CLI lists them (`kodact/effort.ts` `modelCapabilities`); the current model gets a brand edge and a heavier name | `ModelSelect.vue`, `kodact-design.css` |
-| 5 | Composer placeholder | "Ask Claude to edit…" / "ctrl esc to focus or unfocus Claude" / "Queue another message…" | the same three states in KodAct's voice ("What shall we kodact today?", a rotating line plus "ctrl esc toggles focus", "The iron’s hot — queue another message…") with a slow **glint** through the text | `kodact/composerVoice.ts`, `kodact-design.css` |
+| 5 | Composer placeholder | "Ask Claude to edit…" / "ctrl esc to focus or unfocus Claude" / "Queue another message…" | the same three states in KodAct's voice ("What are we building today?", a rotating line plus "ctrl esc toggles focus", "Working on it. Queue another message…") with a slow **glint** through the text | `kodact/composerVoice.ts`, `kodact-design.css` |
 
 What stays official in all five: the elements' own classes and sizes (the send
 icon keeps `sendIcon`, the rows keep `modelItem`), the rows and what they do, and
@@ -133,7 +133,7 @@ reads as a diff. What must stay clean is every **official** element.
 | Window | Result | What the non-clean rows are |
 | --- | --- | --- |
 | `.fg-shell__header` | **15/15** | none -- the official order |
-| `.fg-composer__inputWrapper` (idle, Send disabled) | **30/33** | the three sparks' opacity (0.35 while Send is disabled: `kodact-design.css`). The placeholder is a pseudo-element, which the oracle does not measure. |
+| `.fg-composer__inputWrapper` (idle, Send disabled) | **30/33** | (measured with the earlier spark glyph, since removed). The placeholder is a pseudo-element, which the oracle does not measure. |
 | `.fg-commandmenu__menuPopup`, model menu, chips set aside (`display:none` on `.kodact-model-chips`, which travels with the clone) | Sonnet **53/73** · Opus **56/76** · Haiku **37/57** | the hidden chips' own styling, and the current model's name at weight 600. Every official element -- popup, list, rows, the divider, the effort label and glyph -- is clean. |
 
 A row with chips is exactly as tall as one without (39.2px in the harness): the
@@ -322,7 +322,7 @@ it without ever naming itself.
 
 `VS_CODE_APPEND_PROMPT` in `ClaudeSdkService.ts` now opens with an Identity
 section: **KodAct, made by Lemino**, with a sample greeting in the product's own
-voice ("What are we forging today?") offered as spirit rather than a script, so
+voice ("What are we building today?") offered as spirit rather than a script, so
 it does not recite the same sentence every time.
 
 It leads the append rather than trailing it. The preset's version of who it is
@@ -471,7 +471,7 @@ KodAct-only elements, so no ported rule is overridden (rule 4).
 **Velvet Bloom** (2026-12-10, replacing the 2026-12-08 K-and-cube art): the art
 is now a component, `KodActWelcomeArt.vue`, not a pair of PNGs. The kodact TUI's
 "./<", drawn smooth (marks.ts MARK_VECTOR), glows on a deep burgundy velvet plate
-with a scatter of sparks, the same plate in every theme. The card over its foot is
+with a scatter of soft twinkling lights, the same plate in every theme. The card over its foot is
 glass on dark themes and white on light ones; the primary action is the brand
 gradient. The history below is kept for reference.
 
@@ -723,7 +723,7 @@ conversation is always in place; `rename_tab` keeps 200 code points.
 
 | # | What | Official | KodAct | Where |
 | --- | --- | --- | --- | --- |
-| 46 | The working indicator | an animated glyph in `monospace`, in a 31px row | the voxel cube struck from stock (`KodActCube.vue`), a canvas coloured from hidden CSS probes, so it takes the permission-mode tint; the row is 24.6px, 6.4px shorter | `WaitingIndicator.vue`, `KodActCube.vue` |
+| 46 | The working indicator | an animated glyph in `monospace`, in a 31px row | the KodAct mark "./<", its dot, slash and chevron lighting in turn under a soft glow (`KodActPulse.vue`), painted in currentColor so it takes the permission-mode tint; the row is 24.6px, 6.4px shorter | `WaitingIndicator.vue`, `KodActPulse.vue` |
 
 `probe-oracle.js` on `.fg-chat__messagesContainer` with a transcript: 48
 checked, 34 clean, 8 structural, all in the spinner row (its height, the

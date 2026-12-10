@@ -492,7 +492,7 @@ body.kodact-desktop .fd-serif {
 
 /* ========================================================================== *
  * 7. The empty state: Monad's blurred coral -> sky -> mint wash behind KodAct's
- *    pixel hammer (GI's pixel art), and the tip in GI's serif voice.
+ *    wordmark, and the tip in GI's serif voice.
  * ========================================================================== */
 body.kodact-desktop .fg-chat__emptyState {
   position: relative;
@@ -517,28 +517,6 @@ body.kodact-desktop .fg-tip__message {
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--fd-graphite);
-}
-
-/* ========================================================================== *
- * 8. The pixel hammer (GI's pixel art) in the references' colours: a head in
- *    the blues (dusk -> Lake Blue -> sky -> periwinkle), a grip in Monad's
- *    warm stops (crimson -> gold).
- * ========================================================================== */
-body.kodact-desktop {
-  --kodact-hammer-outline:      var(--fd-dusk);
-  --kodact-hammer-head-deep:    color-mix(in srgb, var(--fd-primary) 55%, var(--fd-dusk));
-  --kodact-hammer-head-dark:    var(--fd-primary);
-  --kodact-hammer-head:         color-mix(in srgb, var(--fd-primary) 50%, var(--fd-sky));
-  --kodact-hammer-head-bright:  var(--fd-sky);
-  --kodact-hammer-head-light:   var(--fd-selected);
-  --kodact-hammer-head-pale:    color-mix(in srgb, var(--fd-selected) 50%, var(--fd-white));
-  --kodact-hammer-glint:        var(--fd-white);
-  --kodact-hammer-grip-outline: var(--fd-dusk);
-  --kodact-hammer-grip-deep:    color-mix(in srgb, var(--fd-crimson) 60%, var(--fd-dusk));
-  --kodact-hammer-grip-dark:    var(--fd-crimson);
-  --kodact-hammer-grip:         color-mix(in srgb, var(--fd-crimson) 45%, var(--fd-gold));
-  --kodact-hammer-grip-light:   var(--fd-gold);
-  --kodact-hammer-grip-glint:   color-mix(in srgb, var(--fd-gold) 40%, var(--fd-white));
 }
 
 /* The model pill speaks like every other label: mono uppercase. */

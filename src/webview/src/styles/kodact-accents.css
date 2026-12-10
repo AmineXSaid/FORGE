@@ -1,0 +1,15 @@
+/*!
+ * kodact-accents.css -- Velvet Bloom's finishing touches on ported surfaces.
+ *
+ * Additive only: each rule sets a property the ported official rule does not
+ * set (a background image, a shadow), so every official value still applies
+ * underneath and nothing ported is overridden (CLAUDE.md rule 4).
+ */
+
+/* The send button in Manual mode (the official's brand-coloured state): the
+   brand gradient over the ported background colour, and a soft glow. The other
+   modes keep their official colours, which say which mode is on. */
+.fg-footer__sendButton[data-permission-mode='default']:not(:disabled) {
+  background-image: linear-gradient(135deg, var(--kodact-gradient-from), var(--kodact-gradient-via) 60%, var(--kodact-gradient-to));
+  box-shadow: 0 3px 10px -3px var(--kodact-gradient-glow);
+}

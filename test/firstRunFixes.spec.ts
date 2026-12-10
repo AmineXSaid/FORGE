@@ -7,7 +7,7 @@
  * - `update_state` carries the endpoint counts the gate reads;
  * - the sessions list re-reads on `session_store_changed`, drops deleted rows,
  *   and turns a failed or unanswered read into an error instead of a spinner;
- * - the line under the hammer changes with every new conversation.
+ * - the line under the wordmark changes with every new conversation.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { signal } from 'alien-signals';
@@ -276,7 +276,7 @@ describe('the sessions list', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The line under the hammer
+// The line under the wordmark
 // ---------------------------------------------------------------------------
 
 describe('the tip rotation', () => {

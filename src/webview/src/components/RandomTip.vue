@@ -1,7 +1,6 @@
 <template>
-  <!-- The official opening tip: mascot above one line of advice. -->
+  <!-- The opening tip: one line of advice (the official puts a mascot above it; KodAct has none). -->
   <div class="fg-tip__container">
-    <KodActHammer :size="64" />
     <div v-if="props.showMessage" class="fg-tip__messageContainer">
       <div class="fg-tip__message">
         <template v-for="(part, i) in tip" :key="i">
@@ -18,7 +17,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import KodActHammer from './kodact/KodActHammer.vue';
 import { firstRunBypassed, isWindowsPlatform } from '../utils/firstRun';
 import { pickDifferent, readLastTip, rememberTip } from '../utils/tipRotation';
 
@@ -30,7 +28,7 @@ interface Props {
    * This empty state was opened by New Conversation, so it gets a fresh tip even
    * before the first message has ever been sent. Without it the first-run rule
    * held the opening tip on every new conversation for as long as nothing had
-   * been sent -- the line under the hammer "never changed".
+   * been sent -- the line under the wordmark "never changed".
    */
   rotate?: boolean;
 }

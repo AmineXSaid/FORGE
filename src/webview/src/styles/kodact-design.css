@@ -9,45 +9,15 @@
 
 /* ---------------------------------------------------------------- send --- */
 
-/* The forged arrow lifts and its sparks flare when the button can send. */
+/* The arrow lifts when the button can send. */
 .kodact-send-glyph .kodact-send-arrow {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transition: transform 160ms ease-out;
 }
 
-.kodact-send-glyph .kodact-spark {
-  opacity: 0.55;
-  transform-box: fill-box;
-  transform-origin: 50% 0%;
-  transition: opacity 160ms ease-out, transform 160ms ease-out;
-}
-
 .fg-footer__sendButton:hover:not(:disabled) .kodact-send-arrow {
   transform: translateY(-1.5px);
-}
-
-.fg-footer__sendButton:hover:not(:disabled) .kodact-spark {
-  opacity: 1;
-  animation: kodact-spark-flare 900ms ease-out infinite;
-}
-
-.fg-footer__sendButton:hover:not(:disabled) .kodact-spark--mid {
-  animation-delay: 150ms;
-}
-
-.fg-footer__sendButton:hover:not(:disabled) .kodact-spark--right {
-  animation-delay: 300ms;
-}
-
-.fg-footer__sendButton:disabled .kodact-spark {
-  opacity: 0.35;
-}
-
-@keyframes kodact-spark-flare {
-  0% { transform: scale(1); opacity: 1; }
-  60% { transform: scale(1.35) translateY(0.6px); opacity: 0.45; }
-  100% { transform: scale(1); opacity: 1; }
 }
 
 /* ------------------------------------------------------ bypass colour --- */
@@ -212,7 +182,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kodact-send-glyph .kodact-send-arrow,
-  .kodact-send-glyph .kodact-spark,
   .fg-composer__messageInput:empty:before {
     animation: none !important;
     transition: none !important;

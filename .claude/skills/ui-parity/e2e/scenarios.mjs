@@ -2129,6 +2129,10 @@ export const SCENARIOS = [
       await chat.waitFor(`document.querySelector('.fg-composer__messageInput') && !document.querySelector('.fg-welcome__container')`, { label: 'the empty chat' });
       await wb.clearNotifications().catch(() => {});
       await sleep(1200);
+      // A new conversation is idle: the CLI's startup init is not a turn.
+      const idle = await chat.evaluate(`return { stop: !!document.querySelector('.fg-footer__sendButton[data-state="stop"], .fg-footer__stopButton'), spinner: !!document.querySelector('.fg-spinner__container'), placeholder: getComputedStyle(document.querySelector('.fg-composer__messageInput'), '::before').content }`);
+      assert(!idle.spinner && !/Working on it/.test(idle.placeholder), `a new conversation looks busy: ${JSON.stringify(idle)}`);
+      evidence(`the new conversation is idle: no spinner, placeholder ${idle.placeholder}`);
       await shoot('4-empty-chat');
 
       // 2. The first-run welcome: what someone sees before any endpoint is set

@@ -163,6 +163,16 @@ export class Session {
   readonly connection = signal<BaseTransport | undefined>(undefined);
 
   readonly busy = signal(false);
+  /**
+   * Messages sent to the CLI that have not had their `result` yet. The
+   * reference CLI sends `system/init` when a turn starts, so the official
+   * webview reads `init` as "busy". The kodact CLI also sends one when it
+   * starts and when a command switches sessions, with no turn running: read
+   * as "busy" then, a new conversation showed "Working on it" and a stop button
+   * until a result that never came. So `init` marks busy only while a sent
+   * message is still waiting for its result.
+   */
+  private inputsAwaitingResult = 0;
 
   /**
    * The API retry the CLI is currently sitting in, if any.
@@ -631,6 +641,7 @@ export class Session {
       const channelId = this.claudeChannelId();
       if (!channelId) throw new Error('No active channel');
       connection.sendInput(channelId, userMessage, false);
+      this.inputsAwaitingResult++;
     } catch (error) {
       this.busy(false);
       throw error;
@@ -831,6 +842,7 @@ export class Session {
     this.claudeChannelId(undefined);
     this.resetPerProcessTaskState();
     this.busy(false);
+    this.inputsAwaitingResult = 0;
     await this.launchClaude();
   }
 
@@ -1412,6 +1424,7 @@ export class Session {
       this.busy(false);
     } finally {
       this.claudeChannelId(undefined);
+      this.inputsAwaitingResult = 0;
       this.resetPerProcessTaskState();
     }
   }
@@ -1599,7 +1612,7 @@ export class Session {
       }
 
       if (event.subtype === 'init') {
-        this.busy(true);
+        if (this.inputsAwaitingResult > 0) this.busy(true);
         // The official init: the CLI says which mode it started in; a mode
         // restored from the host's store gives way to it.
         if (typeof event.permissionMode === 'string') {
@@ -1612,6 +1625,7 @@ export class Session {
       }
     } else if (event?.type === 'result') {
       this.busy(false);
+      this.inputsAwaitingResult = Math.max(0, this.inputsAwaitingResult - 1);
       if (this.rereadAppliedOnResult) {
         this.rereadAppliedOnResult = false;
         void this.rereadAppliedSettings();

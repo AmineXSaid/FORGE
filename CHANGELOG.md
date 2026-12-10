@@ -2,6 +2,10 @@
 
 ## 0.1.1 (unreleased)
 
+### Fixed: a new conversation looked busy
+
+- A new chat showed "Working on it…" and a stop button before anything was sent. The `kodact` CLI announces itself (`init`) as soon as it starts, and the chat read that as a turn starting. Now `init` only counts while a sent message is waiting for its answer.
+
 ### Velvet Bloom: a premium, smooth logo
 
 - The "./<" mark is now drawn smooth: a round dot, a slash and a chevron with round caps, in a rose-to-burgundy gradient with a soft glow. 

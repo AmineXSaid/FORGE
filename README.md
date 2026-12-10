@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/kodact-logo.png" width="112" alt="KodAct logo: a purple K whose lower leg is a cube">
+  <img src="resources/kodact-logo.png" width="112" alt="KodAct logo: the kodact mark, ./<, glowing on a deep burgundy tile">
 </p>
 
 <h1 align="center">KodAct</h1>
@@ -7,10 +7,6 @@
 <p align="center">
   <b>An AI coding partner for VS Code, run by the KodAct CLI.</b><br>
   Claude Code's interface. Your models, your agents, your rules.
-</p>
-
-<p align="center">
-  <img src="resources/kodact-welcome-dark.png" width="640" alt="KodAct welcome artwork: the K in three dimensions, its cube kicked out of the leg and sending a trail of smaller cubes up and away">
 </p>
 
 ---

@@ -86,7 +86,7 @@ try {
     JSON.stringify(a) === JSON.stringify(['Set up an endpoint', 'Use the terminal']), JSON.stringify(a));
   record('1 first run: no header, as the official login page', (await page.eval(HEADER)) === 0);
   const headline = await page.eval(`return document.querySelector('.kodact-welcome__headline').textContent.trim().replace(/\\s+/g, ' ')`);
-  record('1 first run: the headline', headline === 'Claude Code, reforged,on the model you choose', JSON.stringify(headline));
+  record('1 first run: the headline', headline === 'From code to impact,with any model.', JSON.stringify(headline));
   const noSummary = await page.eval(`return document.querySelectorAll('.kodact-welcome__summary, .kodact-welcome__chip').length`);
   record('1 first run: no summary, only the statement', noSummary === 0, `summary nodes=${noSummary}`);
 

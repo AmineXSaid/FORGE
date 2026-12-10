@@ -185,15 +185,6 @@ export interface WebviewBootstrapConfig {
 	 */
 	sessionId?: string;
 	/**
-	 * The welcome artwork, one URI per theme.
-	 *
-	 * Passed in rather than imported by the webview because only the host can
-	 * turn a path inside the extension into something a webview is allowed to
-	 * load. The official does the same thing through `assetUris["welcome-art"]`,
-	 * which also carries a light and a dark cut.
-	 */
-	welcomeArt?: { light: string; dark: string };
-	/**
 	 * The session manager's collapsed sections, read when the page is built
 	 * (the official `data-initial-collapsed-sections`, its
 	 * `collapsedPanelSectionsSeed`), so a collapsed section does not open for a
@@ -602,24 +593,6 @@ export class WebViewService implements IWebViewService {
 	 * tab ended up showing nothing. The official ships a literal `#D97757` for
 	 * the same reason and passes the one file as both light and dark.
 	 */
-	/**
-	 * The welcome artwork, as URIs the webview may load.
-	 *
-	 * Two cuts of one drawing, inverses of each other, exactly as the official
-	 * ships `welcome-art-dark.svg` and `welcome-art-light.svg`: white ink on a
-	 * dark panel, black ink on a light one, with the accent colour the same in
-	 * both.
-	 */
-	private welcomeArtUris(webview: vscode.Webview): { light: string; dark: string } {
-		const extensionUri = vscode.Uri.file(this.context.extensionPath);
-		const uri = (file: string) =>
-			webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'resources', file)).toString();
-		return {
-			light: uri('kodact-welcome-light.png'),
-			dark: uri('kodact-welcome-dark.png'),
-		};
-	}
-
 	private panelIcon(): { light: vscode.Uri; dark: vscode.Uri } {
 		const uri = vscode.Uri.file(
 			path.join(this.context.extensionPath, 'resources', 'kodact-logo-brand.svg')
@@ -701,10 +674,6 @@ export class WebViewService implements IWebViewService {
 		const isDev = this.context.extensionMode === vscode.ExtensionMode.Development;
 		const nonce = this.getNonce();
 
-		// Resolved here because this is the one place that has both the webview
-		// and the extension path. `img-src ${webview.cspSource}` below already
-		// allows it, and `resources` is in every panel's localResourceRoots.
-		bootstrap = { ...bootstrap, welcomeArt: this.welcomeArtUris(webview) };
 		if (bootstrap.page === 'sessions') {
 			bootstrap.collapsedPanelSections = readCollapsedPanelSections(
 				this.context.globalState.get(COLLAPSED_PANEL_SECTIONS_KEY)

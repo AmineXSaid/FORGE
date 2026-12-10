@@ -25,6 +25,14 @@
   --kodact-wine-950: #45091b; /* the wordmark's shadow, dark */
   --kodact-wine-shadow-light: #e8c9d1; /* the wordmark's shadow, light */
 
+  /* Velvet: the deep burgundy behind the glowing mark (the welcome hero, the
+     Marketplace tile), and the rose at the top of the smooth mark's gradient. */
+  --kodact-wine-rose:   #f7c1cf;
+  --kodact-velvet-700:  #7a1230;
+  --kodact-velvet-900:  #3b0716;
+  --kodact-velvet-1000: #2a0610;
+  --kodact-velvet-1100: #140a0e;
+
   /* The wordmark's "Kod" and the mark's slash. */
   --kodact-paper: #f2f0e9;
   --kodact-ink:   #101214;

@@ -33,11 +33,11 @@
           <p class="kodact-welcome__eyebrow">KodAct for VS Code</p>
           <template v-if="state === 'no-profiles'">
             <h1 class="kodact-welcome__headline">
-              Claude Code, <span class="kodact-welcome__accent">reforged</span>,<br>on the model you choose
+              From code to impact,<br><span class="kodact-welcome__accent">with any model.</span>
             </h1>
             <p class="kodact-welcome__lede">
-              KodAct runs the real <code class="kodact-welcome__code">claude</code> CLI in VS Code, and adds its own
-              craft: any endpoint, edits you watch live, guards against loops.
+              KodAct runs the <code class="kodact-welcome__code">kodact</code> agent in VS Code, on any endpoint:
+              edits you watch live, guards against loops.
             </p>
           </template>
           <template v-else>
@@ -297,34 +297,30 @@ function openTerminal(): void {
 }
 
 .kodact-welcome__panel {
-  background: linear-gradient(
-    180deg,
-    var(--kodact-welcome-panel-top) 0%,
-    var(--kodact-welcome-panel-mid) 42%,
-    var(--kodact-welcome-panel-bottom) 100%
-  );
-  border: 1px solid var(--kodact-welcome-panel-border);
-  border-radius: 4px;
-  padding: 22px 18px 92px;
+  display: flex;
 }
 
+/* Glass over the foot of the velvet plate. */
 .kodact-welcome__card {
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
   background: var(--kodact-welcome-card);
   border: 1px solid var(--kodact-welcome-card-border);
-  border-radius: 4px;
+  border-radius: 14px;
   box-shadow: var(--kodact-welcome-card-shadow);
   display: flex;
   flex-direction: column;
-  margin: -76px 14px 0;
+  margin: -52px 16px 0;
   padding: 18px 18px 20px;
   position: relative;
 }
 
 .kodact-welcome__eyebrow {
   color: var(--kodact-welcome-eyebrow);
+  font-family: var(--app-monospace-font-family);
   font-size: 0.846em;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   line-height: 1.4;
   margin: 0;
   text-transform: uppercase;
@@ -341,7 +337,10 @@ function openTerminal(): void {
 }
 
 .kodact-welcome__accent {
-  color: var(--kodact-welcome-accent-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(90deg, var(--kodact-mark-hi), var(--kodact-mark-mid) 55%, var(--kodact-mark-lo));
+  color: transparent;
 }
 
 .kodact-welcome__lede {
@@ -613,30 +612,38 @@ function openTerminal(): void {
   white-space: nowrap;
 }
 
-/* The pill: the page's one filled action. */
+/* The page's one filled action, in the brand gradient with a soft glow. */
 .kodact-welcome__primary {
-  background: var(--kodact-welcome-pill);
-  border: 1px solid var(--kodact-welcome-pill-border);
-  border-radius: 9999px;
-  color: var(--kodact-welcome-pill-fg);
+  background: linear-gradient(135deg, var(--kodact-gradient-from), var(--kodact-gradient-via) 60%, var(--kodact-gradient-to));
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--kodact-gradient-fg) 22%, transparent),
+    0 10px 28px -10px var(--kodact-gradient-glow);
+  color: var(--kodact-gradient-fg);
   flex: 1 1 auto;
+  font-weight: 600;
   padding: 0 20px;
+  transition: filter 160ms var(--kodact-ease-out), box-shadow 160ms var(--kodact-ease-out);
 }
 
 .kodact-welcome__primary:hover:not(:disabled) {
-  background: var(--kodact-welcome-pill-hover);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--kodact-gradient-fg) 28%, transparent),
+    0 12px 32px -8px var(--kodact-gradient-glow);
+  filter: brightness(1.08);
 }
 
 .kodact-welcome__primary:disabled {
-  background: var(--kodact-welcome-pill-busy);
   cursor: progress;
+  filter: saturate(0.6) brightness(0.9);
 }
 
-/* The square: its sharp corners against the pill are the pair's rhythm. */
+/* The quiet action beside it. */
 .kodact-welcome__secondary {
   background: transparent;
   border: 1px solid var(--kodact-welcome-square-border);
-  border-radius: 0;
+  border-radius: 12px;
   color: var(--kodact-welcome-fg);
   flex: 0 0 auto;
   padding: 0 20px;

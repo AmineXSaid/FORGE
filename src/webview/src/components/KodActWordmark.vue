@@ -1,62 +1,71 @@
 <template>
   <!--
-    The KodAct wordmark, as the kodact TUI draws it (marks.ts): "KodAct" in
-    heavy 8-bit letters, "Kod" in paper, "Act" in the burgundy gloss, and under
-    every letter a burgundy shadow one pixel down and right. One SVG in the
-    official logo slot. That slot fixes its SVG at 120px; the wordmark is sized
-    by its own attributes and stays centred on the axis of the tip below it.
+    The KodAct wordmark: the kodact TUI's "KodAct", drawn smooth in KodAct's own
+    sans. "Kod" in paper (ink on a light theme), "Act" in the burgundy gradient,
+    and a soft bloom behind the word.
 
-    Pixel art: each art pixel covers a whole number of device pixels
-    (usePixelSnap) and is drawn with crisp edges, so it never smears.
+    Set as text, not an SVG: the official logo slot fixes any SVG in it at 120px,
+    and live text renders with the same rasterisation as the rest of the UI.
   -->
-  <svg
+  <span
     class="fg-wordmark"
     :class="props.class"
-    :width="width"
-    :height="height"
-    :viewBox="`0 0 ${WORDMARK_W} ${WORDMARK_H}`"
-    shape-rendering="crispEdges"
     role="img"
     aria-label="KodAct"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <rect
-      v-for="(r, i) in runs"
-      :key="i"
-      :x="r.x"
-      :y="r.y"
-      :width="r.w"
-      height="1"
-      :style="{ fill: paintOf(r) }"
-    />
-  </svg>
+    :style="{ fontSize: `${fontSize}px` }"
+  ><span class="fg-wordmark__kod" aria-hidden="true">Kod</span><span class="fg-wordmark__act" aria-hidden="true">Act</span></span>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { usePixelSnap } from '../composables/usePixelSnap';
-import { GLYPH_H, WORDMARK_H, WORDMARK_W, wordmarkRuns, paintOf } from './kodact/marks';
 
 interface Props {
   class?: string;
-  /** Cap height in CSS px: the height of the K, snapped to whole device pixels per art pixel. */
+  /** Cap height in CSS px: the height of the K. */
   size?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), { size: 24 });
-const runs = wordmarkRuns();
-const cap = usePixelSnap(GLYPH_H, () => props.size);
-const cell = computed(() => cap.value / GLYPH_H);
-const width = computed(() => WORDMARK_W * cell.value);
-const height = computed(() => WORDMARK_H * cell.value);
 
+/** Anthropic Sans bold's cap height, in em (measured from the bundled face). */
+const CAP_HEIGHT = 0.72;
+const fontSize = computed(() => Math.round((props.size / CAP_HEIGHT) * 10) / 10);
 </script>
 
 <style scoped>
-/* The official logo slot fixes its SVG at 120px wide; the wordmark is sized by
-   its own attributes instead (see the template note). */
 .fg-wordmark {
-  width: auto;
-  height: auto;
+  align-self: center;
+  display: inline-block;
+  font-family: var(--kodact-font-sans);
+  font-weight: 700;
+  isolation: isolate;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  padding: 0.12em 0.2em 0.16em;
+  position: relative;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* The bloom: a soft burgundy halo behind the word. */
+.fg-wordmark::before {
+  background: radial-gradient(closest-side, var(--kodact-bloom), transparent);
+  content: '';
+  inset: -0.9em -0.6em;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.fg-wordmark__kod {
+  color: var(--kodact-mark-paper);
+}
+
+.fg-wordmark__act {
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(180deg, var(--kodact-mark-hi) 8%, var(--kodact-mark-mid) 52%, var(--kodact-mark-lo) 96%);
+  color: transparent;
+  filter: drop-shadow(0 0.08em 0.25em var(--kodact-mark-glow));
 }
 </style>

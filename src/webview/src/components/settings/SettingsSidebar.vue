@@ -2,7 +2,7 @@
   <div class="cursor-settings-sidebar">
     <div class="cursor-settings-sidebar-header">
       <div class="cursor-settings-sidebar-avatar">
-        <KodActMark :size="12" />
+        <KodActMark :size="13" />
       </div>
       <div class="cursor-settings-sidebar-header-content">
         <p class="cursor-settings-sidebar-header-email">KodAct</p>

@@ -2,6 +2,13 @@
 
 ## 0.1.1 (unreleased)
 
+### Velvet Bloom: a premium, smooth logo
+
+- The "./<" mark is now drawn smooth: a round dot, a slash and a chevron with round caps, in a rose-to-burgundy gradient with a soft glow. The pixel version stays only in the terminal banner, where text cells are all there is.
+- The wordmark is set in KodAct Sans: "Kod" plain, "Act" in the burgundy gradient, with a soft bloom behind it.
+- The first-run welcome shows the mark glowing on a deep burgundy velvet plate, under a glass card and a gradient "Set up an endpoint" button. Its copy now says KodAct runs the `kodact` agent, not the `claude` CLI.
+- The Marketplace icon is the glowing mark on a velvet tile, and the activity-bar, tab and command icons use the smooth mark.
+
 ### The kodact TUI's colours and logo
 
 - The brand is the kodact TUI's burgundy (from its `palette.rs`), in place of Pajamas purple: buttons, links, focus, the welcome panel and the hammer's accents. The primitives are in `kodact-burgundy.css`.

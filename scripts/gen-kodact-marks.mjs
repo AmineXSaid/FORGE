@@ -2,28 +2,24 @@
 /**
  * Generates the packaged KodAct marks from the one source of brand geometry.
  *
- * The mark is the kodact TUI's "./<": a dot, a slash and a chevron on a 20 by
- * 12 pixel grid (crates/kodact-cli/src/tui/brand.rs). Its rows are read straight
- * out of src/webview/src/components/kodact/marks.ts, which the webview's
- * KodActMark also draws, and its colours out of kodact-burgundy.css, so the
- * packaged icons can never drift from the UI or the CLI.
+ * The mark is the kodact TUI's "./<" (crates/kodact-cli/src/tui/brand.rs),
+ * drawn smooth: a round dot, a slash and a chevron with round caps, on the pixel
+ * mark's 20 by 12 box. The geometry is read straight out of
+ * src/webview/src/components/kodact/marks.ts (MARK_VECTOR), which the webview's
+ * KodActMark and welcome art also draw; the colours out of kodact-burgundy.css.
  *
  * VS Code draws its surfaces two ways, so there are two SVG cuts:
  *   resources/kodact-logo.svg        24px, currentColor. For `viewsContainers`:
  *                                   VS Code masks those to the theme colour, so
  *                                   a baked fill would be thrown away.
- *   resources/kodact-logo-brand.svg  24px, colours baked in: the chevron and the
- *                                   dot in the burgundy gloss, the slash in the
- *                                   TUI's subtle grey, which reads on a light and
- *                                   on a dark theme. For command icons, the editor
- *                                   tab, the terminal tab and <img>: those are drawn
- *                                   as images, where currentColor resolves to
- *                                   black and vanishes on a dark theme.
- *   resources/kodact-logo.png        256x256 Marketplace / extension icon: the mark
- *                                   as the TUI shows it, paper slash and gloss on
- *                                   an ink tile with rounded, transparent corners.
- *
- * Every pixel of the mark lands on whole pixels at every native size.
+ *   resources/kodact-logo-brand.svg  24px, colours baked in: the dot and the
+ *                                   chevron in the burgundy gradient, the slash
+ *                                   in the TUI's subtle grey, which reads on a
+ *                                   light and on a dark theme. For command icons,
+ *                                   the editor tab, the terminal tab and <img>.
+ *   resources/kodact-logo.png        256x256 Marketplace / extension icon, "Velvet
+ *                                   Bloom": the mark glowing on a deep burgundy
+ *                                   tile with rounded, transparent corners.
  *
  * Usage: node scripts/gen-kodact-marks.mjs
  */
@@ -43,100 +39,125 @@ const primitive = (name) => {
   if (!hex) throw new Error(`--kodact-${name} is missing from kodact-burgundy.css`);
   return hex.toLowerCase();
 };
-const GLOSS = Array.from({ length: 10 }, (_, i) => primitive(`gloss-dark-${i}`));
-const COLOUR = { paper: primitive('paper'), ink: primitive('ink'), slate: primitive('slate') };
+const COLOUR = {
+  paper: primitive('paper'),
+  slate: primitive('slate'),
+  rose: primitive('wine-rose'),
+  hi: primitive('wine-300'),
+  mid: primitive('wine-400'),
+  lo: primitive('wine-600'),
+  tileHi: primitive('velvet-700'),
+  tileLo: primitive('velvet-1000'),
+};
 
 // ---------------------------------------------------------------- geometry ---
 const source = readFileSync(SRC, 'utf8');
-const markBlock = source.match(/export const MARK\b[^=]*=\s*\[([\s\S]*?)\];/)?.[1];
-if (!markBlock) throw new Error('Could not read MARK from marks.ts');
-const MARK = [...markBlock.matchAll(/'([.SCD]+)'/g)].map((m) => m[1]);
-const W = MARK[0]?.length;
-const H = MARK.length;
-if (H !== 12 || MARK.some((row) => row.length !== W)) throw new Error('marks.ts MARK is not a 12-row grid');
-/** The ink of a pixel: 'slash', a gloss stop (0-9), or null. Same rule as marks.ts markRuns. */
-const inkAt = (x, y) => {
-  const c = MARK[y]?.[x];
-  if (c === 'S') return 'slash';
-  if (c === 'C' || c === 'D') return Math.floor((y * 9) / (H - 1));
-  return null;
+const block = source.match(/export const MARK_VECTOR = \{([\s\S]*?)\} as const;/)?.[1];
+if (!block) throw new Error('Could not read MARK_VECTOR from marks.ts');
+const num = (key) => Number(block.match(new RegExp(`\\b${key}:\\s*([\\d.]+)`))?.[1]);
+const points = (key) => {
+  const list = block.match(new RegExp(`${key}:\\s*\\[(\\[[^\\n]*\\])\\]`))?.[1];
+  return [...(list ?? '').matchAll(/\[\s*([\d.]+),\s*([\d.]+)\s*\]/g)].map((m) => [Number(m[1]), Number(m[2])]);
 };
+const dotBlock = block.match(/dot:\s*\{([^}]*)\}/)?.[1] ?? '';
+const dotNum = (key) => Number(dotBlock.match(new RegExp(`${key}:\\s*([\\d.]+)`))?.[1]);
+const M = {
+  w: num('width'), h: num('height'), stroke: num('stroke'),
+  dot: { cx: dotNum('cx'), cy: dotNum('cy'), r: dotNum('r') },
+  slash: points('slash'), chevron: points('chevron'),
+};
+if (!(M.w === 20 && M.h === 12 && M.stroke > 0 && M.dot.r > 0 && M.slash.length === 2 && M.chevron.length === 3)) {
+  throw new Error('marks.ts MARK_VECTOR is incomplete');
+}
+const d = (pts) => 'M' + pts.map(([x, y]) => `${x} ${y}`).join(' L');
 
 // --------------------------------------------------------------------- SVG ---
 const SIZE = 24;
-const OX = (SIZE - W) / 2;
-const OY = (SIZE - H) / 2;
-const svg = (paint) => {
-  const rects = [];
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; ) {
-      const ink = inkAt(x, y);
-      if (ink === null) { x++; continue; }
-      let end = x + 1;
-      while (end < W && inkAt(end, y) === ink) end++;
-      rects.push(`  <rect x="${OX + x}" y="${OY + y}" width="${end - x}" height="1" fill="${paint(ink)}"/>`);
-      x = end;
-    }
-  }
-  return (
-    // No double hyphen inside the comment: SVG is XML and XML forbids one there.
-    `<!-- GENERATED by scripts/gen-kodact-marks.mjs. Do not edit by hand. -->\n` +
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" shape-rendering="crispEdges">\n` +
-    `${rects.join('\n')}\n</svg>\n`
-  );
-};
+const SCALE = 1.1; // the 20 x 12 mark at 22 x 13.2, centred in 24
+const TX = (SIZE - M.w * SCALE) / 2;
+const TY = (SIZE - M.h * SCALE) / 2;
+const svg = ({ defs = '', dot, slash, chevron, stroke = M.stroke }) =>
+  // No double hyphen inside the comment: SVG is XML and XML forbids one there.
+  `<!-- GENERATED by scripts/gen-kodact-marks.mjs. Do not edit by hand. -->\n` +
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" fill="none">\n` +
+  defs +
+  `  <g transform="translate(${+TX.toFixed(3)} ${+TY.toFixed(3)}) scale(${SCALE})" stroke-linecap="round" stroke-linejoin="round" stroke-width="${stroke}">\n` +
+  `    <circle cx="${M.dot.cx}" cy="${M.dot.cy}" r="${M.dot.r}" fill="${dot}"/>\n` +
+  `    <path d="${d(M.slash)}" stroke="${slash}"/>\n` +
+  `    <path d="${d(M.chevron)}" stroke="${chevron}"/>\n` +
+  `  </g>\n</svg>\n`;
 
-writeFileSync(join(RES, 'kodact-logo.svg'), svg(() => 'currentColor'));
-writeFileSync(join(RES, 'kodact-logo-brand.svg'), svg((ink) => (ink === 'slash' ? COLOUR.slate : GLOSS[ink])));
+writeFileSync(join(RES, 'kodact-logo.svg'), svg({ dot: 'currentColor', slash: 'currentColor', chevron: 'currentColor', stroke: 2.4 }));
+writeFileSync(
+  join(RES, 'kodact-logo-brand.svg'),
+  svg({
+    defs:
+      `  <defs>\n    <linearGradient id="kodact-gloss" x1="0" y1="0" x2="0" y2="${M.h}" gradientUnits="userSpaceOnUse">\n` +
+      `      <stop offset="0" stop-color="${COLOUR.hi}"/>\n      <stop offset="1" stop-color="${COLOUR.lo}"/>\n    </linearGradient>\n  </defs>\n`,
+    dot: 'url(#kodact-gloss)',
+    slash: COLOUR.slate,
+    chevron: 'url(#kodact-gloss)',
+  }),
+);
 
 // --------------------------------------------------------------------- PNG ---
+// Rendered from signed distances, so every edge is antialiased exactly.
 const PX = 256;
-const UNIT = 10; // 20 x 12 pixels at 10px: 200 x 120, centred on the tile
-const PX0 = (PX - W * UNIT) / 2;
-const PY0 = (PX - H * UNIT) / 2;
-const TILE = 8; // the tile's margin to the icon's edge
-const RADIUS = 48;
-const SS = 4; // samples per pixel, for the tile's rounded corners
+const TILE = 8; // margin from the icon's edge to the tile
+const RADIUS = 56;
+const UNIT = 9; // 20 x 12 at 9px: 180 x 108
+const OX = (PX - M.w * UNIT) / 2;
+const OY = (PX - M.h * UNIT) / 2 + 2;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
-/** Whether a point lies on the rounded tile. */
-const onTile = (x, y) => {
-  const lo = TILE + RADIUS;
-  const hi = PX - TILE - RADIUS;
-  if (x < TILE || y < TILE || x > PX - TILE || y > PX - TILE) return false;
-  const cx = Math.min(Math.max(x, lo), hi);
-  const cy = Math.min(Math.max(y, lo), hi);
-  return (x - cx) ** 2 + (y - cy) ** 2 <= RADIUS ** 2;
+const segDist = (px, py, [ax, ay], [bx, by]) => {
+  const vx = bx - ax, vy = by - ay;
+  const t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy));
+  return Math.hypot(px - ax - t * vx, py - ay - t * vy);
 };
-const colourAt = (x, y) => {
-  if (!onTile(x, y)) return null;
-  const mx = Math.floor((x - PX0) / UNIT);
-  const my = Math.floor((y - PY0) / UNIT);
-  const ink = x >= PX0 && y >= PY0 ? inkAt(mx, my) : null;
-  if (ink === 'slash') return COLOUR.paper;
-  if (ink !== null) return GLOSS[ink];
-  return COLOUR.ink;
+/** Distances in pixels from a point to the slash, and to the dot and chevron (the gloss). */
+const shapes = (x, y) => {
+  const mx = (x - OX) / UNIT, my = (y - OY) / UNIT;
+  const half = M.stroke / 2;
+  const slash = (segDist(mx, my, ...M.slash) - half) * UNIT;
+  const chevron = Math.min(segDist(mx, my, M.chevron[0], M.chevron[1]), segDist(mx, my, M.chevron[1], M.chevron[2])) - half;
+  const dot = Math.hypot(mx - M.dot.cx, my - M.dot.cy) - M.dot.r;
+  return { slash, gloss: Math.min(chevron, dot) * UNIT, my };
 };
+const tileDist = (x, y) => {
+  const c = PX / 2, h = PX / 2 - TILE - RADIUS;
+  const qx = Math.abs(x - c) - h, qy = Math.abs(y - c) - h;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - RADIUS;
+};
+const glossAt = (my) => {
+  const t = clamp(my / M.h);
+  return t < 0.45 ? mix(rgb(COLOUR.rose), rgb(COLOUR.hi), t / 0.45) : mix(rgb(COLOUR.hi), rgb(COLOUR.lo), (t - 0.45) / 0.55);
+};
+const glow = rgb(COLOUR.hi);
 
 const raw = Buffer.alloc(PX * (PX * 4 + 1));
 for (let py = 0; py < PX; py++) {
   for (let px = 0; px < PX; px++) {
-    let r = 0, g = 0, b = 0, a = 0;
-    for (let sy = 0; sy < SS; sy++) {
-      for (let sx = 0; sx < SS; sx++) {
-        const hex = colourAt(px + (sx + 0.5) / SS, py + (sy + 0.5) / SS);
-        if (!hex) continue;
-        const [cr, cg, cb] = rgb(hex);
-        r += cr; g += cg; b += cb; a += 1;
-      }
-    }
+    const x = px + 0.5, y = py + 0.5;
+    const tileA = clamp(0.5 - tileDist(x, y));
+    if (tileA <= 0) continue;
+    // The velvet: a radial gradient, lit above the centre.
+    const r = Math.hypot(x - PX / 2, (y - PX * 0.42) * 1.05) / (PX * 0.62);
+    let c = mix(rgb(COLOUR.tileHi), rgb(COLOUR.tileLo), clamp(r));
+    const { slash, gloss, my } = shapes(x, y);
+    // The bloom around the mark: a tight glow and a wide one.
+    const near = Math.max(0, Math.min(slash, gloss));
+    const halo = 0.55 * Math.exp(-((near / 5) ** 2)) + 0.35 * Math.exp(-((near / 18) ** 2));
+    c = mix(c, glow, clamp(halo) * 0.6);
+    c = mix(c, glossAt(my), clamp(0.5 - gloss));
+    c = mix(c, rgb(COLOUR.paper), clamp(0.5 - slash));
     const o = py * (PX * 4 + 1) + 1 + px * 4;
-    if (a > 0) {
-      raw[o] = Math.round(r / a);
-      raw[o + 1] = Math.round(g / a);
-      raw[o + 2] = Math.round(b / a);
-      raw[o + 3] = Math.round((a / (SS * SS)) * 255);
-    }
+    raw[o] = Math.round(c[0]);
+    raw[o + 1] = Math.round(c[1]);
+    raw[o + 2] = Math.round(c[2]);
+    raw[o + 3] = Math.round(tileA * 255);
   }
 }
 
@@ -176,6 +197,6 @@ writeFileSync(join(RES, 'kodact-logo.png'), Buffer.concat([
 ]));
 
 console.log(
-  `kodact marks: ./< -> kodact-logo.svg (${SIZE}px, currentColor), ` +
-  `kodact-logo-brand.svg (${SIZE}px, gloss ${GLOSS[0]}..${GLOSS[9]}), kodact-logo.png (${PX}x${PX})`,
+  `kodact marks: ./< (vector) -> kodact-logo.svg (${SIZE}px, currentColor), ` +
+  `kodact-logo-brand.svg (${SIZE}px, ${COLOUR.hi} to ${COLOUR.lo}), kodact-logo.png (${PX}x${PX}, velvet tile)`,
 );

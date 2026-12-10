@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { join } from 'node:path';
-import { GLYPHS, MARK, markRuns, wordmarkRuns, WORDMARK_W, WORDMARK_H } from '../src/webview/src/components/kodact/marks';
+import { GLYPHS, MARK, MARK_VECTOR, markRuns, wordmarkRuns, WORDMARK_W, WORDMARK_H } from '../src/webview/src/components/kodact/marks';
 
 const ROOT = join(__dirname, '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
@@ -107,37 +107,44 @@ describe('the mark and the wordmark are the kodact TUI\'s', () => {
     expect(at(9, 0)).toBeUndefined(); // the gap between K and o
   });
 
+  it('the vector mark follows the pixel mark: the dot, the slash and the chevron in the same 20 by 12 box', () => {
+    expect([MARK_VECTOR.width, MARK_VECTOR.height]).toEqual([20, 12]);
+    // Each stroke runs along its pixel run: the slash from column 8-9 at the top
+    // to column 3-4 at the foot, the chevron from the top right to its tip and back.
+    // Within one cell of a pixel of the same part.
+    const near = (x: number, y: number, c: string) =>
+      [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => TUI_MARK[Math.floor(y) + dy]?.[Math.floor(x) + dx] === c));
+    for (const [x, y] of MARK_VECTOR.slash) expect(near(x, y, 'S'), `slash ${x},${y}`).toBe(true);
+    for (const [x, y] of MARK_VECTOR.chevron) expect(near(x, y, 'C'), `chevron ${x},${y}`).toBe(true);
+    expect(near(MARK_VECTOR.dot.cx, MARK_VECTOR.dot.cy, 'D')).toBe(true);
+  });
+
   it('the masked cut is currentColor only', () => {
-    expect(maskedCut).toContain('fill="currentColor"');
-    expect(maskedCut).not.toMatch(/fill="#/);
+    expect(maskedCut).toContain('stroke="currentColor"');
+    expect(maskedCut).not.toMatch(/(fill|stroke)="#/);
+  });
+
+  it('both cuts draw the dot, the slash and the chevron smooth, with round caps', () => {
+    for (const svg of [maskedCut, brandCut]) {
+      expect((svg.match(/<circle /g) ?? []).length).toBe(1);
+      expect((svg.match(/<path /g) ?? []).length).toBe(2);
+      expect(svg).toContain('stroke-linecap="round"');
+      expect(svg).not.toContain('<rect');
+    }
   });
 
   it('the brand cut names its colours, so it survives being drawn as an image', () => {
     expect(brandCut).not.toContain('currentColor');
-    const fills = new Set([...brandCut.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]));
-    // The slate slash and the ten gloss stops.
-    expect(fills.size).toBe(11);
-  });
-
-  it('both cuts draw every pixel of the mark, crisp', () => {
-    const inked = TUI_MARK.join('').replace(/\./g, '').length;
-    for (const svg of [maskedCut, brandCut]) {
-      expect(svg).toContain('shape-rendering="crispEdges"');
-      const area = [...svg.matchAll(/<rect [^>]*width="(\d+)" height="1"/g)].reduce((n, m) => n + Number(m[1]), 0);
-      expect(area).toBe(inked);
-    }
-  });
-
-  it('the brand colours are the gloss in kodact-burgundy.css, and the slash its slate', () => {
     const burgundy = read('src/webview/src/styles/kodact-burgundy.css');
     const hex = (name: string) => burgundy.match(new RegExp(`--kodact-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toLowerCase();
-    for (let i = 0; i < 10; i++) expect(brandCut).toContain(`fill="${hex(`gloss-dark-${i}`)}"`);
-    expect(brandCut).toContain(`fill="${hex('slate')}"`);
+    expect(brandCut).toContain(`stop-color="${hex('wine-300')}"`);
+    expect(brandCut).toContain(`stop-color="${hex('wine-600')}"`);
+    expect(brandCut).toContain(`stroke="${hex('slate')}"`);
   });
 
   it('the webview paints the --kodact-mark-* tokens, light and dark', () => {
     const tokens = read('src/webview/src/styles/kodact-tokens.css');
-    for (const t of ['paper', 'shadow', ...Array.from({ length: 10 }, (_, i) => `gloss-${i}`)]) {
+    for (const t of ['paper', 'hi', 'mid', 'lo', 'glow']) {
       expect((tokens.match(new RegExp(`--kodact-mark-${t}:`, 'g')) ?? []).length).toBe(2);
     }
   });
@@ -200,9 +207,9 @@ describe('the Marketplace icon', () => {
     for (const [x, y] of [[0, 0], [255, 0], [0, 255], [255, 255], [128, 3], [252, 128]]) {
       expect(alpha(x, y)).toBe(0);
     }
-    // The ink tile, its rounded corners clear.
+    // The velvet tile, its rounded corners clear.
     expect(alpha(128, 20)).toBe(255);
-    expect(alpha(12, 12)).toBe(0);
+    expect(alpha(14, 14)).toBe(0);
   });
 });
 

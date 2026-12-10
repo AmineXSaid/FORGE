@@ -16,7 +16,31 @@
  *   gloss, and under every letter a burgundy shadow one pixel down and right.
  *
  * test/kodactMarks.spec.ts checks these rows against brand.rs's.
+ *
+ * The pixel rows draw the logo where only cells exist: the terminal banner.
+ * Everywhere else -- the webview, the packaged icons -- the mark is the vector
+ * cut below (MARK_VECTOR): the same "./<" on the same 20 by 12 box, drawn as a
+ * round dot and two round-capped strokes, so it stays smooth at every size.
  */
+
+/**
+ * The mark as vectors, in the pixel mark's 20 by 12 box: the dot, the slash and
+ * the chevron. Both strokes are `stroke` wide with round caps and joins; each
+ * follows the centre line of its pixel run.
+ */
+export const MARK_VECTOR = {
+  viewBox: '0 0 20 12',
+  width: 20,
+  height: 12,
+  stroke: 2.2,
+  dot: { cx: 1.35, cy: 10.65, r: 1.3 },
+  slash: [[9.5, 1.1], [4.5, 10.9]],
+  chevron: [[18.8, 1.1], [11.3, 6], [18.8, 10.9]],
+} as const;
+
+/** A polyline as SVG path data. */
+export const pathOf = (points: ReadonlyArray<readonly [number, number]>): string =>
+  'M' + points.map(([x, y]) => `${x} ${y}`).join(' L');
 
 /**
  * The mark's pixel rows: `D` the dot, `S` the slash, `C` the chevron. brand.rs `MARK`.
@@ -134,20 +158,3 @@ export function wordmarkRuns(): Run[] {
   return runsOf(grid);
 }
 
-/** The webview's paints for each ink, written out so the token check sees every one. */
-export const GLOSS_PAINTS: readonly string[] = [
-  'var(--kodact-mark-gloss-0)',
-  'var(--kodact-mark-gloss-1)',
-  'var(--kodact-mark-gloss-2)',
-  'var(--kodact-mark-gloss-3)',
-  'var(--kodact-mark-gloss-4)',
-  'var(--kodact-mark-gloss-5)',
-  'var(--kodact-mark-gloss-6)',
-  'var(--kodact-mark-gloss-7)',
-  'var(--kodact-mark-gloss-8)',
-  'var(--kodact-mark-gloss-9)',
-];
-
-/** The CSS paint of a run in the webview. */
-export const paintOf = (r: Run): string =>
-  r.ink === 'gloss' ? GLOSS_PAINTS[r.stop] : r.ink === 'shadow' ? 'var(--kodact-mark-shadow)' : 'var(--kodact-mark-paper)';

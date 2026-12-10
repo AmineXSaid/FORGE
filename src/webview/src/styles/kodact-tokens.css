@@ -215,11 +215,12 @@ body {
   --kodact-welcome-panel-mid:    var(--kodact-wine-50);
   --kodact-welcome-panel-bottom: var(--pajamas-neutral-50);
   --kodact-welcome-panel-border: transparent;
+  /* Glass over the velvet plate's foot. */
   --kodact-welcome-card:         var(--pajamas-neutral-0);
   --kodact-welcome-card-border:  color-mix(in srgb, var(--pajamas-neutral-950) 8%, transparent);
   --kodact-welcome-card-shadow:
-    0 1px 2px color-mix(in srgb, var(--pajamas-neutral-950) 10%, transparent),
-    0 4px 12px color-mix(in srgb, var(--pajamas-neutral-950) 8%, transparent);
+    0 1px 2px color-mix(in srgb, var(--pajamas-neutral-950) 8%, transparent),
+    0 22px 44px -22px color-mix(in srgb, var(--kodact-velvet-900) 45%, transparent);
   --kodact-welcome-track:        var(--pajamas-neutral-50);
   --kodact-welcome-track-ring:   var(--pajamas-neutral-200);
   --kodact-welcome-track-edge:   transparent;
@@ -238,7 +239,7 @@ body {
   --kodact-welcome-pill-fg:      var(--pajamas-neutral-0);
   --kodact-welcome-pill-hover:   var(--pajamas-neutral-800);
   --kodact-welcome-pill-busy:    var(--pajamas-neutral-600);
-  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-neutral-950) 92%, transparent);
+  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-neutral-950) 18%, transparent);
   --kodact-welcome-square-hover: color-mix(in srgb, var(--pajamas-neutral-950) 6%, transparent);
 
   /* ---- Form fields: every box a user types into ----
@@ -339,22 +340,37 @@ body {
   /* Chunks struck off the block glow like kodact sparks, then cool as they fall back. */
   --kodact-cube-spark: var(--pajamas-orange-300);
 
-  /* The logo, as the kodact TUI draws it (marks.ts): the mark's slash and the
-     wordmark's "Kod" in paper (ink on a light theme), the chevron, the dot and
-     "Act" in the burgundy gloss, one stop per pixel row, over a burgundy
-     shadow. Light-theme stops here, dark-theme stops below. */
-  --kodact-mark-paper:  var(--kodact-ink);
-  --kodact-mark-shadow: var(--kodact-wine-shadow-light);
-  --kodact-mark-gloss-0: var(--kodact-gloss-light-0);
-  --kodact-mark-gloss-1: var(--kodact-gloss-light-1);
-  --kodact-mark-gloss-2: var(--kodact-gloss-light-2);
-  --kodact-mark-gloss-3: var(--kodact-gloss-light-3);
-  --kodact-mark-gloss-4: var(--kodact-gloss-light-4);
-  --kodact-mark-gloss-5: var(--kodact-gloss-light-5);
-  --kodact-mark-gloss-6: var(--kodact-gloss-light-6);
-  --kodact-mark-gloss-7: var(--kodact-gloss-light-7);
-  --kodact-mark-gloss-8: var(--kodact-gloss-light-8);
-  --kodact-mark-gloss-9: var(--kodact-gloss-light-9);
+  /* The logo: the kodact TUI's "./<" and "KodAct", drawn smooth (marks.ts
+     MARK_VECTOR). The slash and "Kod" in paper (ink on a light theme); the dot,
+     the chevron and "Act" in a burgundy gradient, top to foot; a soft glow.
+     Light-theme values here, dark-theme values below. */
+  --kodact-mark-paper: var(--kodact-ink);
+  --kodact-mark-hi:    var(--kodact-wine-400);
+  --kodact-mark-mid:   var(--kodact-wine-600);
+  --kodact-mark-lo:    var(--kodact-wine-800);
+  --kodact-mark-glow:  color-mix(in srgb, var(--kodact-wine-600) 25%, transparent);
+  /* The bloom behind the empty chat's wordmark. */
+  --kodact-bloom:      color-mix(in srgb, var(--kodact-wine-100) 40%, transparent);
+
+  /* Velvet: the welcome hero and the Marketplace tile. Deep burgundy in every
+     theme, like a printed plate, so the glowing mark always has its ground. */
+  --kodact-velvet-core:  var(--kodact-wine-800);
+  --kodact-velvet-mid:   var(--kodact-velvet-900);
+  --kodact-velvet-edge:  var(--kodact-velvet-1100);
+  --kodact-velvet-paper: var(--kodact-paper);
+  --kodact-velvet-hi:    var(--kodact-wine-rose);
+  --kodact-velvet-mid-stop: var(--kodact-wine-300);
+  --kodact-velvet-lo:    var(--kodact-wine-600);
+  --kodact-velvet-spark: var(--kodact-wine-100);
+  --kodact-velvet-glow:  color-mix(in srgb, var(--kodact-wine-300) 65%, transparent);
+  --kodact-velvet-bloom: color-mix(in srgb, var(--kodact-wine-500) 55%, transparent);
+
+  /* The brand gradient: the welcome's primary action and the send button. */
+  --kodact-gradient-from: var(--kodact-wine-300);
+  --kodact-gradient-via:  var(--kodact-wine-600);
+  --kodact-gradient-to:   var(--kodact-wine-800);
+  --kodact-gradient-glow: color-mix(in srgb, var(--kodact-wine-400) 55%, transparent);
+  --kodact-gradient-fg:   var(--kodact-paper);
 
   /* ---- Effort heat ----
      The effort scale warms as it climbs, like metal in the kodact: everyday levels
@@ -371,19 +387,13 @@ body {
    surfaces. Same hue -- KodAct still reads burgundy -- just legible (the TUI's dark BRAND, e8678a, and BRAND_FILL, a3173f). */
 .vscode-dark,
 .vscode-high-contrast {
-  /* The logo on a dark theme: paper, the dark gloss and its deep shadow. */
-  --kodact-mark-paper:  var(--kodact-paper);
-  --kodact-mark-shadow: var(--kodact-wine-950);
-  --kodact-mark-gloss-0: var(--kodact-gloss-dark-0);
-  --kodact-mark-gloss-1: var(--kodact-gloss-dark-1);
-  --kodact-mark-gloss-2: var(--kodact-gloss-dark-2);
-  --kodact-mark-gloss-3: var(--kodact-gloss-dark-3);
-  --kodact-mark-gloss-4: var(--kodact-gloss-dark-4);
-  --kodact-mark-gloss-5: var(--kodact-gloss-dark-5);
-  --kodact-mark-gloss-6: var(--kodact-gloss-dark-6);
-  --kodact-mark-gloss-7: var(--kodact-gloss-dark-7);
-  --kodact-mark-gloss-8: var(--kodact-gloss-dark-8);
-  --kodact-mark-gloss-9: var(--kodact-gloss-dark-9);
+  /* The logo on a dark theme: paper, the rose-to-burgundy gradient, a brighter glow. */
+  --kodact-mark-paper: var(--kodact-paper);
+  --kodact-mark-hi:    var(--kodact-wine-rose);
+  --kodact-mark-mid:   var(--kodact-wine-300);
+  --kodact-mark-lo:    var(--kodact-wine-600);
+  --kodact-mark-glow:  color-mix(in srgb, var(--kodact-wine-500) 45%, transparent);
+  --kodact-bloom:      color-mix(in srgb, var(--kodact-wine-700) 38%, transparent);
 
   --kodact-brand:        var(--kodact-wine-200);
   --kodact-brand-hover:  var(--kodact-wine-100);
@@ -456,7 +466,7 @@ body {
   --kodact-terminal-bright-white:   var(--pajamas-neutral-50);
 
   /* The welcome page on a dark theme: the canvas design's exact stops. */
-  --kodact-welcome-bg:           var(--pajamas-neutral-950);
+  --kodact-welcome-bg:           var(--kodact-velvet-1100);
   --kodact-welcome-fg:           var(--pajamas-gray-50);
   --kodact-welcome-muted:        color-mix(in srgb, var(--pajamas-gray-50) 64%, var(--pajamas-neutral-950));
   --kodact-welcome-lede:         var(--pajamas-neutral-200);
@@ -472,12 +482,9 @@ body {
   --kodact-welcome-panel-mid:    var(--kodact-wine-900);
   --kodact-welcome-panel-bottom: var(--pajamas-neutral-900);
   --kodact-welcome-panel-border: transparent;
-  --kodact-welcome-card:         var(--pajamas-neutral-800);
-  --kodact-welcome-card-border:  transparent;
-  --kodact-welcome-card-shadow:
-    0 1px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 30%, transparent),
-    0 2px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 20%, transparent),
-    0 4px 1px color-mix(in srgb, var(--pajamas-neutral-1000) 6%, transparent);
+  --kodact-welcome-card:         color-mix(in srgb, var(--kodact-velvet-1100) 62%, transparent);
+  --kodact-welcome-card-border:  color-mix(in srgb, var(--pajamas-neutral-0) 11%, transparent);
+  --kodact-welcome-card-shadow:  0 24px 48px -24px var(--pajamas-neutral-1000);
   --kodact-welcome-track:        var(--pajamas-neutral-800);
   --kodact-welcome-track-ring:   var(--pajamas-neutral-700);
   --kodact-welcome-track-edge:   transparent;
@@ -495,7 +502,7 @@ body {
   --kodact-welcome-pill-fg:      var(--pajamas-neutral-950);
   --kodact-welcome-pill-hover:   var(--pajamas-neutral-0);
   --kodact-welcome-pill-busy:    var(--pajamas-neutral-200);
-  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-gray-50) 92%, transparent);
+  --kodact-welcome-square-border: color-mix(in srgb, var(--pajamas-gray-50) 22%, transparent);
   --kodact-welcome-square-hover: color-mix(in srgb, var(--pajamas-gray-50) 8%, transparent);
 
   --kodact-field-bg:          color-mix(in srgb, var(--pajamas-neutral-950) 72%, transparent);

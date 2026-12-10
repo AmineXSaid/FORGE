@@ -468,6 +468,14 @@ the inline gaps = 387.34px, against KodAct's 189.48px). That height reaches
 image's specified value, not a sizing difference. KodAct-only classes on
 KodAct-only elements, so no ported rule is overridden (rule 4).
 
+**Flat, after the official sign-in page** (2026-12-10, later the same day, replacing Velvet Bloom on the
+welcome page): the user found the glowing plate "too shiny". The page now follows the official sign-in
+page's new look (`newLook.css`, `*_nqbmpA`) and the Codex sign-in screen: no art, on the panel's own
+ground, a column at most 31em wide, a small ink "./<" and "KodAct", one bold line and one plain
+paragraph, compact buttons (28px, one filled in the brand, one hairline outline), and a muted note.
+Endpoints, once there are some, are hairline rows like the official method rows. `KodActWelcomeArt.vue`
+is removed.
+
 **Velvet Bloom** (2026-12-10, replacing the 2026-12-08 K-and-cube art): the art
 is now a component, `KodActWelcomeArt.vue`, not a pair of PNGs. The kodact TUI's
 "./<", drawn smooth (marks.ts MARK_VECTOR), glows on a deep burgundy velvet plate
@@ -652,7 +660,7 @@ match the welcome page".
 
 | # | What | Official | KodAct | Where |
 | --- | --- | --- | --- | --- |
-| 35 | Welcome art | `welcome-art-dark.svg` / `-light.svg` | "Velvet Bloom": a vector component (`KodActWelcomeArt.vue`), the smooth "./<" glowing on a burgundy velvet plate in every theme; no images, so no host URIs and no light/dark cuts (2026-12-10). |
+| 35 | Welcome art | `welcome-art-dark.svg` / `-light.svg` | none since 2026-12-10: a small flat "./<" and the name, as the official sign-in page's head (the Velvet Bloom plate, `KodActWelcomeArt.vue`, is removed) in every theme; no images, so no host URIs and no light/dark cuts (2026-12-10). |
 | 36 | The primary action | the ported `fullWidthButton primary`: the theme's button colour, 2px corners | a block of the art's cube: square corners, the cube's face colour with its lit top edge and shaded bottom edge (inset 2px / 3px), and its violet glow. Hover lightens the face, lifts 1px and widens the glow; pressing moves the shade to the top edge and sinks 1px. The provider chips lose their pill ends for the small radius the inline code chips use | `EndpointWelcome.vue`, `--kodact-welcome-cta-*` |
 
 ### #36, colours sampled from the drawing

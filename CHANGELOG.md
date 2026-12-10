@@ -2,6 +2,10 @@
 
 ## 0.1.1 (unreleased)
 
+### A quieter welcome page
+
+- The first-run page is flat, like Claude Code's and Codex's sign-in pages: a small "./<" and the name, one line saying what to do, one paragraph, and two compact buttons. The glowing burgundy plate, the glass card and the gradient button are gone.
+
 ### Fixed: a new conversation looked busy
 
 - A new chat showed "Working on it…" and a stop button before anything was sent. The `kodact` CLI announces itself (`init`) as soon as it starts, and the chat read that as a turn starting. Now `init` only counts while a sent message is waiting for its answer.
